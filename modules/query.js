@@ -105,8 +105,7 @@ export class Digitalis_Query {
 
             if (event.state && event.state.hasOwnProperty('form')) for (const field_name in event.state.form) {
 
-                let field_selector = `${this.options.selectors.form} [name='${field_name}']:not([type='hidden'])`;
-                let fields = document.querySelectorAll(field_selector);
+                let fields = this.get_fields_named(field_name).filter(field => field.type != 'hidden');
 
                 fields.forEach(field => {
 
@@ -115,7 +114,7 @@ export class Digitalis_Query {
                     switch (field.type) {
 
                         case 'radio':
-                            document.querySelectorAll(field_selector).forEach(el => { if (el.value == value) el.checked = true; });
+                            fields.forEach(el => { if (el.value == value) el.checked = true; });
                             break;
 
                         case 'checkbox':
@@ -227,8 +226,8 @@ export class Digitalis_Query {
         const form_data = new FormData(this.elements.form);
         const filtered = Array.from(form_data.keys()).filter(key => {
             url.searchParams.delete(key);
-            const field = this.elements.form.querySelector(`[name='${key}']`);
-            return !field.closest(`[data-field-inactive]`);
+            const field = this.get_fields_named(key)[0];
+            return !field?.closest(`[data-field-inactive]`);
         });
 
         const entries = Object.fromEntries(Array.from(filtered, key => {
@@ -368,6 +367,13 @@ export class Digitalis_Query {
     }
 
     // utils
+
+    // `form.elements` holds fields placed outside the form that join it with a `form` attribute; a selector inside it misses them.
+    get_fields_named (name) {
+
+        return [...this.elements.form.elements].filter(field => field.name == name);
+
+    }
 
     get_page_from_url (url) {
 
