@@ -109,7 +109,7 @@ if ((typeof ACF_AJAX !== 'function')) {
                 this.message(this.options.success_message, 'success');
 
                 let args = {options: this.options, response: response};
-                document.dispatchEvent(new CustomEvent('Digitalis/ACF_AJAX/Success', {detail: args}));
+                document.dispatchEvent(new CustomEvent('lattice.acf_ajax.success', {detail: args}));
     
             }).fail((jqXHR, text_status, error) => {
 
@@ -118,7 +118,7 @@ if ((typeof ACF_AJAX !== 'function')) {
                 this.message(error, 'error');
 
                 let args = {xhr: jqXHR, text_status: text_status, error: error};
-                document.dispatchEvent(new CustomEvent('Digitalis/ACF_AJAX/Error', {detail: args}));
+                document.dispatchEvent(new CustomEvent('lattice.acf_ajax.error', {detail: args}));
 
             });
     

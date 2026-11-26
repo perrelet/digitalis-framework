@@ -19,11 +19,11 @@ class Scroll_Classes extends Feature {
 
     public function enqueue () {
 
-        $handle = 'digitalis-scroll-classes';
+        $handle = 'lattice-scroll-classes';
 
         wp_enqueue_script($handle, plugin_dir_url(__FILE__) . 'scroll-classes.js', [], null, true);
 
-        wp_localize_script($handle, 'digitalis_scroll_style', [
+        wp_localize_script($handle, 'latticeScrollStyle', [
             'offset'     => (int) $this->offset,
             'hysteresis' => (int) $this->hysteresis,
         ]);

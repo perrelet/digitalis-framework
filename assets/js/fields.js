@@ -1,4 +1,4 @@
-class Digitalis_Fields {
+class LatticeFields {
 
     constructor () {
 
@@ -123,4 +123,4 @@ class Digitalis_Fields {
 
 }
 
-new Digitalis_Fields();
+new LatticeFields();

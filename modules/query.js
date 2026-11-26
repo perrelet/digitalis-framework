@@ -1,10 +1,10 @@
 export default function boot (options) {
 
-    return new Digitalis_Query(options);
+    return new LatticeQuery(options);
 
 }
 
-export class Digitalis_Query {
+export class LatticeQuery {
 
     static default_options = {
 
@@ -17,7 +17,6 @@ export class Digitalis_Query {
 
         base_url:               window.location.origin,
         ajax_url:               '/wp-admin/admin-ajax.php',
-        action:                 'digitalis_query',
         nonce:                  false,
         cache_initial_items:    true,
         auto_submit:            true,
@@ -39,8 +38,8 @@ export class Digitalis_Query {
 
     constructor (options) {
 
-        this.options = Object.assign({}, Digitalis_Query.default_options, options || {});
-        this.options.selectors = Object.assign({}, Digitalis_Query.default_options.selectors, options.selectors || {});
+        this.options = Object.assign({}, LatticeQuery.default_options, options || {});
+        this.options.selectors = Object.assign({}, LatticeQuery.default_options.selectors, options.selectors || {});
         this.init();
 
         // console.log(this.options); 
@@ -83,7 +82,7 @@ export class Digitalis_Query {
 
         });
 
-        document.addEventListener('Digitalis/Query/Control/Submit', (e) => {
+        document.addEventListener('lattice.query.control.submit', (e) => {
 
             this.submit();
 
@@ -172,7 +171,7 @@ export class Digitalis_Query {
             event:       e,
         };
 
-        document.dispatchEvent(new CustomEvent(`Digitalis/Query/Auto_Submit`, {detail: args}));
+        document.dispatchEvent(new CustomEvent(`lattice.query.auto_submit`, {detail: args}));
 
         if (args.auto_submit) this.submit();
 
@@ -250,7 +249,7 @@ export class Digitalis_Query {
         if (!data.hasOwnProperty('paged') && url.searchParams.has('paged')) url.searchParams.delete('paged');
 
         let args = {action: this.options.action, data: data, url: url};
-        document.dispatchEvent(new CustomEvent('Digitalis/Query/Request_Items', {detail: args}));
+        document.dispatchEvent(new CustomEvent('lattice.query.request_items', {detail: args}));
 
         for (const [key, value] of Object.entries(data)) args.url.searchParams.set(key, value);
 
@@ -270,7 +269,7 @@ export class Digitalis_Query {
         const http = new XMLHttpRequest();
 
         let args = {action: action, data: data, url: url, http: http};
-        document.dispatchEvent(new CustomEvent('Digitalis/Query/Request', {detail: args}));
+        document.dispatchEvent(new CustomEvent('lattice.query.request', {detail: args}));
 
         args.http.open('POST', args.url.href, true);
         args.http.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
@@ -300,7 +299,7 @@ export class Digitalis_Query {
 
                 }
 
-                document.dispatchEvent(new CustomEvent('Digitalis/Query/Response', {detail: {action: action, data: data, url: url, http: http, response: response, status: http.status}}));
+                document.dispatchEvent(new CustomEvent('lattice.query.response', {detail: {action: action, data: data, url: url, http: http, response: response, status: http.status}}));
 
                 switch (http.status) {
 
@@ -329,7 +328,7 @@ export class Digitalis_Query {
 
                 }
 
-                document.dispatchEvent(new CustomEvent(`Digitalis/Query/Response/${http.status}`, {detail: {action: action, data: data, url: url, http: http, response: response}}));
+                document.dispatchEvent(new CustomEvent(`lattice.query.response.${http.status}`, {detail: {action: action, data: data, url: url, http: http, response: response}}));
 
             }
 
@@ -357,7 +356,7 @@ export class Digitalis_Query {
 
         this.run_inner_html(this.elements.items, html);
 
-        document.dispatchEvent(new CustomEvent('Digitalis/Query/Update_Items', {detail: {items: this.elements.items}}));
+        document.dispatchEvent(new CustomEvent('lattice.query.update_items', {detail: {items: this.elements.items}}));
         if (typeof htmx !== 'undefined') htmx.process(this.elements.items);
 
         this.find_elements();

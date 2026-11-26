@@ -7,8 +7,8 @@ namespace Lattice;
 abstract class Term_Archive extends Archive {
 
     protected static $defaults = [
-        'id'         => 'digitalis-term-archive',
-        'classes'    => ['digitalis-term-archive'],
+        'id'         => 'lattice-term-archive',
+        'classes'    => ['lattice-term-archive'],
         'no_items'   => 'No terms found.',
         'pagination' => false,
         'query_vars' => [],

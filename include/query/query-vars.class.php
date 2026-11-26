@@ -198,7 +198,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     public function get_stamp () {
 
-        $stamp = $this->get('digitalis');
+        $stamp = $this->get(Query_Manager::STAMP_KEY);
 
         return is_array($stamp) ? $stamp : [];
 

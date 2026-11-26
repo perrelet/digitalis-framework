@@ -1,15 +1,15 @@
 /* The iterator screen, on the admin tokens (admin-tokens.css). Selectors sit under :where(.lattice) at (0,1,0) so a consumer
    overrides without a fight. State is cascade-driven: --state is the colour of the badge and the bar, set once per state. */
 
-:where(.lattice) .digitalis-iterator {
+:where(.lattice) .lattice-iterator {
     --state: var(--text-3);
 }
 
-:where(.lattice) .digitalis-iterator.is-busy     { --state: var(--running); }
-:where(.lattice) .digitalis-iterator.is-complete { --state: var(--ok); }
-:where(.lattice) .digitalis-iterator.is-halted,
-:where(.lattice) .digitalis-iterator.is-fault    { --state: var(--err); }
-:where(.lattice) .digitalis-iterator.is-stalled  { --state: var(--warn); }
+:where(.lattice) .lattice-iterator.is-busy     { --state: var(--running); }
+:where(.lattice) .lattice-iterator.is-complete { --state: var(--ok); }
+:where(.lattice) .lattice-iterator.is-halted,
+:where(.lattice) .lattice-iterator.is-fault    { --state: var(--err); }
+:where(.lattice) .lattice-iterator.is-stalled  { --state: var(--warn); }
 
 /* Surfaces: standalone panels are cards; the panels inside the iterator join into one surface with hairlines between. */
 
@@ -23,21 +23,21 @@
     font-size: 13px;
 }
 
-:where(.lattice) .digitalis-iterator > .iterator-panel                    { margin: 0; border-radius: 0; }
-:where(.lattice) .digitalis-iterator > .iterator-panel + .iterator-panel  { border-top: 0; }
-:where(.lattice) .digitalis-iterator > .iterator-panel:first-child        { border-radius: var(--radius) var(--radius) 0 0; }
-:where(.lattice) .digitalis-iterator > .iterator-panel:last-child         { border-radius: 0 0 var(--radius) var(--radius); }
+:where(.lattice) .lattice-iterator > .iterator-panel                    { margin: 0; border-radius: 0; }
+:where(.lattice) .lattice-iterator > .iterator-panel + .iterator-panel  { border-top: 0; }
+:where(.lattice) .lattice-iterator > .iterator-panel:first-child        { border-radius: var(--radius) var(--radius) 0 0; }
+:where(.lattice) .lattice-iterator > .iterator-panel:last-child         { border-radius: 0 0 var(--radius) var(--radius); }
 
 /* Controls: core buttons; Stop is the one destructive act. */
 
 :where(.lattice) .controls { display: flex; flex-wrap: wrap; gap: 8px; }
 
-:where(.lattice) .digitalis-iterator:not(.is-busy) button[data-task='stop'] { display: none; }
-:where(.lattice) .digitalis-iterator.is-busy button[data-task='start'],
-:where(.lattice) .digitalis-iterator.is-busy button[data-task='reset'],
-:where(.lattice) .digitalis-iterator.is-busy button[data-task='once'],
-:where(.lattice) .digitalis-iterator.is-busy button[data-task='background'],
-:where(.lattice) .digitalis-iterator.is-complete button[data-task='background'] { display: none; }
+:where(.lattice) .lattice-iterator:not(.is-busy) button[data-task='stop'] { display: none; }
+:where(.lattice) .lattice-iterator.is-busy button[data-task='start'],
+:where(.lattice) .lattice-iterator.is-busy button[data-task='reset'],
+:where(.lattice) .lattice-iterator.is-busy button[data-task='once'],
+:where(.lattice) .lattice-iterator.is-busy button[data-task='background'],
+:where(.lattice) .lattice-iterator.is-complete button[data-task='background'] { display: none; }
 
 :where(.lattice) .run-options { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: center; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
 :where(.lattice) .run-options label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
@@ -144,7 +144,7 @@
 }
 
 :where(.lattice) .failed-actions                           { display: flex; gap: 8px; }
-:where(.lattice) .digitalis-iterator.is-busy .failed-actions { display: none; }
+:where(.lattice) .lattice-iterator.is-busy .failed-actions { display: none; }
 
 :where(.lattice) .failed-list {
     display: flex;

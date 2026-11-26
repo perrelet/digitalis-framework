@@ -50,4 +50,4 @@
         });
     }
 
-})(typeof digitalis_page_loader !== 'undefined' ? digitalis_page_loader : {});
+})(typeof latticePageLoader !== 'undefined' ? latticePageLoader : {});

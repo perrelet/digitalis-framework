@@ -18,7 +18,7 @@ abstract class Post_Type extends Singleton {
 
     protected static $cache_group = self::class;
 
-    const AJAX_Flag = 'digitalis_ajax_query';
+    const AJAX_Flag = 'lattice_ajax_query';
 
     protected $slug         = 'post-type';
     protected $archive      = 'post-types';

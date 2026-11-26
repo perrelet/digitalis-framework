@@ -10,7 +10,7 @@
             var url = new URL(window.location.href);
             if (url.searchParams.get("ct_builder")) return;
 
-            this.counters = document.querySelectorAll('.digitalis-counter');
+            this.counters = document.querySelectorAll('.lattice-counter');
 
             let observer_options = { 
                 root:       null,

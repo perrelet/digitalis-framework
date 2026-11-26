@@ -286,7 +286,7 @@ abstract class CSV_Iterator extends Iterator {
     
         return new Field\Submit([
             'text'    => 'Upload',
-            'classes' => ['digitalis-field', 'field', 'button', 'button-primary'],
+            'classes' => ['lattice-field', 'field', 'button', 'button-primary'],
         ]);
     
     }

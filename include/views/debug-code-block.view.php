@@ -6,7 +6,7 @@ namespace Lattice {
 
     class Debug_Code_Block extends View {
 
-        protected static $template_path = LATTICE_PATH . "templates/digitalis/debug/";
+        protected static $template_path = LATTICE_PATH . "templates/lattice/debug/";
         protected static $template      = 'debugger-code-block';
 
         protected static $defaults = [

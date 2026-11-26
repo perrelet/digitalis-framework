@@ -9,7 +9,7 @@ namespace Lattice;
 class Iterator_Log_Lines extends View {
 
     protected static $template = 'iterator-log-lines';
-    protected static $template_path = LATTICE_PATH . "templates/digitalis/ui/";
+    protected static $template_path = LATTICE_PATH . "templates/lattice/ui/";
 
     protected static $defaults = [
         'batch'  => [],

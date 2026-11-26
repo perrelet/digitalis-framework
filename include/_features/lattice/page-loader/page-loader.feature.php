@@ -111,11 +111,11 @@ class Page_Loader extends Feature {
 
     public function enqueue () {
 
-        $handle = 'digitalis-page-loader';
+        $handle = 'lattice-page-loader';
 
         wp_enqueue_script($handle, plugin_dir_url(__FILE__) . 'page-loader.js', [], null, true);
 
-        wp_localize_script($handle, 'digitalis_page_loader', [
+        wp_localize_script($handle, 'latticePageLoader', [
             'entrySpeed' => (float) $this->entry_speed,
             'failsafeMs' => (int) round((float) $this->failsafe_speed * 1000),
             'exit'       => ((float) $this->exit_speed > 0) ? 1 : 0,

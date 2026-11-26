@@ -11,7 +11,7 @@ use Lattice\Strict;
 class Field_Group extends \Lattice\Component {
 
     protected static $template = 'components/field-group';
-    protected static $template_path = LATTICE_PATH . "/templates/digitalis/";
+    protected static $template_path = LATTICE_PATH . "/templates/lattice/";
 
     protected static $defaults = [
         'fields'        => [],
@@ -20,7 +20,7 @@ class Field_Group extends \Lattice\Component {
         'id'            => false,
         'tag'           => 'div',
         'condition'     => null,
-        'classes'       => ['digitalis-field-group', 'field-group'],
+        'classes'       => ['lattice-field-group', 'field-group'],
         'attributes'    => [],
         'field_params'  => [],
     ];
@@ -72,7 +72,7 @@ class Field_Group extends \Lattice\Component {
             $p['attributes']['data-field-condition'] = json_encode($p['condition']);
             $p['attributes']['data-field-id']        = $p['id'] ?: "field-group-{$p['view_index']}";
 
-            wp_enqueue_script('digitalis-fields', LATTICE_URI . "assets/js/fields.js", [], LATTICE_VERSION, [
+            wp_enqueue_script('lattice-fields', LATTICE_URI . "assets/js/fields.js", [], LATTICE_VERSION, [
                 'in_footer' => true,
             ]);
 

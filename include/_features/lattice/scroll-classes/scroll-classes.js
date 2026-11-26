@@ -49,4 +49,4 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
-})(typeof digitalis_scroll_style !== 'undefined' ? digitalis_scroll_style : {});
+})(typeof latticeScrollStyle !== 'undefined' ? latticeScrollStyle : {});

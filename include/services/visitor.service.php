@@ -277,10 +277,10 @@ class Visitor extends Service {
     }
 
     // Cloudflare's published ranges (cloudflare.com/ips) plus loopback and the private networks a reverse proxy on the box or
-    // the LAN answers from. Filter `lattice/visitor/trusted_proxies` to add a host's own proxies.
+    // the LAN answers from. Filter `lattice.visitor.trusted_proxies` to add a host's own proxies.
     public function get_trusted_proxies (): array {
 
-        return (array) apply_filters('lattice/visitor/trusted_proxies', [
+        return (array) apply_filters('lattice.visitor.trusted_proxies', [
             '127.0.0.0/8', '::1/128', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7',
             '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18',
             '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',

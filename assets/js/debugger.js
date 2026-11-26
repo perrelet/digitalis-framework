@@ -1,6 +1,6 @@
-class DigitalisDebuggerChip extends HTMLElement {
+class LatticeDebuggerChip extends HTMLElement {
 
-    static tag = `digitalis-debugger-chip`;
+    static tag = `lattice-debugger-chip`;
 
     connectedCallback() {
 
@@ -12,9 +12,9 @@ class DigitalisDebuggerChip extends HTMLElement {
 
     open() {
 
-        DigitalisDebugger.closeAll();
+        LatticeDebugger.closeAll();
 
-        const debuggeer = document.querySelector(DigitalisDebugger.tag + `[data-index="${this.getAttribute(`data-index`)}"]`);
+        const debuggeer = document.querySelector(LatticeDebugger.tag + `[data-index="${this.getAttribute(`data-index`)}"]`);
 
         debuggeer.expand();
         debuggeer.open();
@@ -23,15 +23,15 @@ class DigitalisDebuggerChip extends HTMLElement {
 
 }
 
-class DigitalisDebugger extends HTMLElement {
+class LatticeDebugger extends HTMLElement {
 
     static observedAttributes = [`open`];
-    static tag = `digitalis-debugger`;
+    static tag = `lattice-debugger`;
     static count = 0;
 
     static closeAll() {
 
-        document.querySelectorAll(`digitalis-debugger`).forEach(item => item.close());
+        document.querySelectorAll(`lattice-debugger`).forEach(item => item.close());
 
     }
 
@@ -39,7 +39,7 @@ class DigitalisDebugger extends HTMLElement {
 
         if (i === false) i = this.count;
 
-        return document.querySelector(`digitalis-debugger[data-index='${i}']`)
+        return document.querySelector(`lattice-debugger[data-index='${i}']`)
 
     }
 
@@ -51,7 +51,7 @@ class DigitalisDebugger extends HTMLElement {
 
     connectedCallback() {
 
-        DigitalisDebugger.count = this.getAttribute(`data-index`);
+        LatticeDebugger.count = this.getAttribute(`data-index`);
         this.tabIndex = 0;
 
         if (this.hasAttribute(`open`)) this.focus();
@@ -178,5 +178,5 @@ class DigitalisDebugger extends HTMLElement {
 
 }
 
-customElements.define(DigitalisDebuggerChip.tag, DigitalisDebuggerChip);
-customElements.define(DigitalisDebugger.tag,     DigitalisDebugger);
+customElements.define(LatticeDebuggerChip.tag, LatticeDebuggerChip);
+customElements.define(LatticeDebugger.tag,     LatticeDebugger);

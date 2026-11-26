@@ -9,7 +9,7 @@ use wpdb;
 abstract class Table {
 
     protected static $slug      = 'custom-table';
-    protected static $base_name = 'digitalis_custom_table';
+    protected static $base_name = 'lattice_custom_table';
     protected static $scope     = 'site';
 
     public const SCOPE_SITE    = 'site';

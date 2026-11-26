@@ -8,7 +8,7 @@ namespace Lattice;
 class Iterator_Failed_List extends View {
 
     protected static $template = 'iterator-failed-list';
-    protected static $template_path = LATTICE_PATH . "templates/digitalis/ui/";
+    protected static $template_path = LATTICE_PATH . "templates/lattice/ui/";
 
     protected static $defaults = [
         'failed' => ['count' => 0, 'items' => []],

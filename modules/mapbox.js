@@ -1,4 +1,4 @@
-export class Digitalis_Mapbox {
+export class LatticeMapbox {
 
     static default_options = {
         style:      'mapbox://styles/mapbox/outdoors-v12',
@@ -26,8 +26,8 @@ export class Digitalis_Mapbox {
     constructor (data = {}, options = {}) {
 
         this.data    = data;
-        this.options = Object.assign({}, Digitalis_Mapbox.default_options, options || {});
-        this.state   = Digitalis_Mapbox.default_state;
+        this.options = Object.assign({}, LatticeMapbox.default_options, options || {});
+        this.state   = LatticeMapbox.default_state;
         
         this.add_event_listeners();
 
@@ -50,7 +50,7 @@ export class Digitalis_Mapbox {
 
         });
 
-        document.addEventListener('Digitalis/Query/Request_Items', (e) => {
+        document.addEventListener('lattice.query.request_items', (e) => {
 
             if (this.popup) this.popup.remove();
 
@@ -150,7 +150,7 @@ export class Digitalis_Mapbox {
                 this.set_location(e.lngLat.lng, e.lngLat.lat);
                 this.calc_bounds();
 
-                document.dispatchEvent(new CustomEvent('Digitalis/Query/Control/Submit', {detail: {}}));
+                document.dispatchEvent(new CustomEvent('lattice.query.control.submit', {detail: {}}));
 
             }
 

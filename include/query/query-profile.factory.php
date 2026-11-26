@@ -192,7 +192,7 @@ class Query_Profile extends Registrant {
 
     protected function get_stamp (WP_Query $wp_query) {
 
-        $stamp = $wp_query->get('digitalis');
+        $stamp = $wp_query->get(Query_Manager::STAMP_KEY);
 
         return is_array($stamp) ? $stamp : [];
 

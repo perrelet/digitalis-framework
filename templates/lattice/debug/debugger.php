@@ -1,8 +1,8 @@
 <?php if (!defined('ABSPATH')) exit; ?>
-<digitalis-debugger-chip data-index="<?= esc_attr($view_index) ?>">
+<lattice-debugger-chip data-index="<?= esc_attr($view_index) ?>">
     🤖 <?= $title ?>
-</digitalis-debugger-chip>
-<digitalis-debugger
+</lattice-debugger-chip>
+<lattice-debugger
     <?= $open ? 'open' : '' ?>
     data-closable="<?= esc_attr($closable) ?>"
     data-index="<?= esc_attr($view_index) ?>"
@@ -10,13 +10,13 @@
 >
     <header>
         <?php if ($closable): ?>
-            <button onclick="this.closest(`digitalis-debugger`).toggle();"><span></span></button>
-            <button onclick="this.closest(`digitalis-debugger`).collapseToggle();"><span></span></button>
+            <button onclick="this.closest(`lattice-debugger`).toggle();"><span></span></button>
+            <button onclick="this.closest(`lattice-debugger`).collapseToggle();"><span></span></button>
         <?php endif; ?>
-        <button onclick="this.closest(`digitalis-debugger`).scrollTop();"><span></span></button>
-        <button onclick="this.closest(`digitalis-debugger`).scrollPrev();"><span></span></button>
-        <button onclick="this.closest(`digitalis-debugger`).scrollNext();"><span></span></button>
-        <button onclick="this.closest(`digitalis-debugger`).scrollBottom();"><span></span></button>
+        <button onclick="this.closest(`lattice-debugger`).scrollTop();"><span></span></button>
+        <button onclick="this.closest(`lattice-debugger`).scrollPrev();"><span></span></button>
+        <button onclick="this.closest(`lattice-debugger`).scrollNext();"><span></span></button>
+        <button onclick="this.closest(`lattice-debugger`).scrollBottom();"><span></span></button>
         <button onclick="location.reload();"><span></span></button>
     </header>
     <main>
@@ -37,4 +37,4 @@
             ]);
         } ?>
     </main>
-</digitalis-debugger>
+</lattice-debugger>

@@ -7,7 +7,7 @@ namespace Lattice;
 class Field extends Component {
 
     protected static $template = 'input';
-    protected static $template_path = LATTICE_PATH . "/templates/digitalis/fields/";
+    protected static $template_path = LATTICE_PATH . "/templates/lattice/fields/";
 
     protected static $defaults = [
         'name'              => null,
@@ -17,7 +17,7 @@ class Field extends Component {
         'value'             => null,
         'value_callback'    => false,
         'condition'         => null,
-        'classes'           => ['digitalis-field', 'field'],
+        'classes'           => ['lattice-field', 'field'],
         'styles'            => [],
         'attributes'        => [],
         'row_classes'       => ['row', 'field-row'],
@@ -121,7 +121,7 @@ class Field extends Component {
 
             $attributes['data-field-condition'] = json_encode($this->condition);
 
-            wp_enqueue_script('digitalis-fields', LATTICE_URI . "assets/js/fields.js", [], LATTICE_VERSION, [
+            wp_enqueue_script('lattice-fields', LATTICE_URI . "assets/js/fields.js", [], LATTICE_VERSION, [
                 'in_footer' => true,
             ]);
 

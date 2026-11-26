@@ -11,7 +11,7 @@ use Lattice\Field\Hidden;
 
 abstract class Logs_Page extends Admin_Sub_Page {
 
-    protected $slug           = 'digitalis-logs';
+    protected $slug           = 'lattice-logs';
     protected $parent         = 'tools.php';
     protected $title          = 'Logs';
     protected $menu_title     = 'Logs';
@@ -310,7 +310,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
             'labels'  => wp_json_encode($this->get_labels()),
         ] as $name => $value) $root .= " data-{$name}='" . esc_attr((string) $value) . "'";
 
-        echo "<div class='lattice'><div class='digitalis-logs'{$root}>"; // the token scope: admin-tokens.css styles nothing outside it
+        echo "<div class='lattice'><div class='lattice-logs'{$root}>"; // the token scope: admin-tokens.css styles nothing outside it
 
             echo "<span id='hash-top'></span>";
             
@@ -338,7 +338,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
             if ($pagination && ($bytes >= 5000)) echo $pagination;
 
-            echo "<div class='digitalis-log'>";
+            echo "<div class='lattice-log'>";
 
                 $size = (string) size_format($bytes);
                 if ($more) $size .= ' of ' . size_format($filesize);
@@ -497,7 +497,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
         echo "<p class='results-info' role='status'>" . esc_html($info) . ".</p>";
 
-        if ($found) echo "<div class='digitalis-log'><div class='lines'><div class='entries'>{$html}</div></div></div>";
+        if ($found) echo "<div class='lattice-log'><div class='lines'><div class='entries'>{$html}</div></div></div>";
 
     }
 
@@ -782,7 +782,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
             default        => 'This file is not readable by the web server.',
         };
 
-        echo "<div class='lattice'><div class='digitalis-logs'>";
+        echo "<div class='lattice'><div class='lattice-logs'>";
 
             if (count($logs) > 1) $this->render_menu($logs, $log);
 
@@ -792,7 +792,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
             } else {
 
-                echo "<div class='digitalis-log'>";
+                echo "<div class='lattice-log'>";
                     echo "<div class='log-info'>";
                         echo "<div class='path'>" . esc_html($log['path']) . "</div>";
                         echo "<div class='size'>" . esc_html($reason) . "</div>";
@@ -807,7 +807,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     protected function render_menu ($logs, $current = null) {
     
-        echo "<nav class='digitalis-logs-nav nav-tab-wrapper'>";
+        echo "<nav class='lattice-logs-nav nav-tab-wrapper'>";
 
             foreach ($logs as $log) {
         

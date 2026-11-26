@@ -197,7 +197,7 @@ class Post extends WP_Model {
 
         $qv = new Query_Vars;
 
-        if (static::is_digitalis_ajax($wp_query)) $qv->merge($wp_query->query_vars);
+        if (static::is_lattice_ajax($wp_query)) $qv->merge($wp_query->query_vars);
 
         if (static::$post_status) $qv->post_status = static::$post_status;
 
@@ -253,7 +253,7 @@ class Post extends WP_Model {
 
     }
 
-    public static function is_digitalis_ajax (?WP_Query $wp_query) {
+    public static function is_lattice_ajax (?WP_Query $wp_query) {
     
         return ($wp_query && $wp_query->get(Post_Type::AJAX_Flag) && static::query_is_post_type($wp_query));
     

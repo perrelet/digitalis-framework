@@ -9,11 +9,11 @@ use Lattice\Component\Field_Group;
 abstract class Archive extends Component {
 
     protected static $template = 'archive';
-    protected static $template_path = LATTICE_PATH . "templates/digitalis/components/";
+    protected static $template_path = LATTICE_PATH . "templates/lattice/components/";
 
     protected static $defaults = [
-        'id'             => 'digitalis-archive',
-        'classes'        => ['digitalis-archive'],
+        'id'             => 'lattice-archive',
+        'classes'        => ['lattice-archive'],
         'query_vars'     => [],
         // null  → auto-detect via $item_model::main_query_is_archive()
         // true  → force get_from_main_query() (use page's main loop)
@@ -62,7 +62,7 @@ abstract class Archive extends Component {
     
             }
 
-            echo  "<div class='digitalis-loader'>{$this->get_loader()}</div>";
+            echo  "<div class='lattice-loader'>{$this->get_loader()}</div>";
             echo  "<div class='" . esc_attr($this['child_classes']['items']) . "'>";
 
         }

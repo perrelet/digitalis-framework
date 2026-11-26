@@ -9,7 +9,7 @@ use Lattice\Component\Field_Group;
 abstract class Query_Filters extends Field_Group {
 
     protected static $defaults = [
-        'archive_id'        => 'digitalis-archive',
+        'archive_id'        => 'lattice-archive',
         'selectors'         => [
             'archive'  => null,
             'items'    => null,
@@ -20,7 +20,7 @@ abstract class Query_Filters extends Field_Group {
         'module_url'        => LATTICE_URI . 'modules/query.js',
         'action'            => 'query_[post_type]',
         'js_params_object'  => 'query_params',
-        'classes'           => ['digitalis-filters'],
+        'classes'           => ['lattice-filters'],
         'fields'            => [],
         'tag'               => 'form',
         'attributes'        => [],

@@ -2,7 +2,7 @@
    dark and declares its own --log-* group so a project can retune the terminal without touching the rules. Every rule is scoped
    with :where(.lattice), which adds nothing to its specificity: a consumer rule of the same shape printed after this sheet wins. */
 
-:where(.lattice) .digitalis-logs {
+:where(.lattice) .lattice-logs {
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -10,7 +10,7 @@
 
 /* Core's .button sets display, which beats the attribute. */
 
-.lattice .digitalis-logs [hidden] { display: none !important; }
+.lattice .lattice-logs [hidden] { display: none !important; }
 
 /* Tabs: core's .nav-tab-wrapper does the drawing. */
 
@@ -53,7 +53,7 @@
 
 /* The reading surface. */
 
-:where(.lattice) .digitalis-log {
+:where(.lattice) .lattice-log {
     --log-bg:        #1d2327;
     --log-bar:       #3b3b3b;
     --log-border:    #5c5c5c;
@@ -82,7 +82,7 @@
     overflow: hidden;
 }
 
-:where(.lattice) .digitalis-log .log-info {
+:where(.lattice) .lattice-log .log-info {
     display: flex;
     gap: 16px;
     justify-content: space-between;
@@ -92,7 +92,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-:where(.lattice) .digitalis-log .goto {
+:where(.lattice) .lattice-log .goto {
     --c: currentColor;
     color: inherit; /* an anchor; core's link blue would colour the arrow */
     display: inline-block;
@@ -101,17 +101,17 @@
     cursor: pointer;
 }
 
-:where(.lattice) .digitalis-log .goto:hover  { --c: var(--log-muted); }
-:where(.lattice) .digitalis-log .goto.bottom { border-top-color: var(--c); margin-bottom: -0.4em; }
-:where(.lattice) .digitalis-log .goto.top    { border-bottom-color: var(--c); }
+:where(.lattice) .lattice-log .goto:hover  { --c: var(--log-muted); }
+:where(.lattice) .lattice-log .goto.bottom { border-top-color: var(--c); margin-bottom: -0.4em; }
+:where(.lattice) .lattice-log .goto.top    { border-bottom-color: var(--c); }
 
-:where(.lattice) .digitalis-log .lines {
+:where(.lattice) .lattice-log .lines {
     padding: 8px;
     border-top: 1px solid var(--log-border);
     border-bottom: 1px solid var(--log-border);
 }
 
-:where(.lattice) .digitalis-log .entry {
+:where(.lattice) .lattice-log .entry {
     margin: 0 0 0.25em;
     padding-left: 8px;
     border-left: 3px solid transparent;
@@ -119,98 +119,98 @@
     line-height: 1.4;
 }
 
-:where(.lattice) .digitalis-log .entry pre {
+:where(.lattice) .lattice-log .entry pre {
     margin: 0;
     font: inherit;
     text-wrap: wrap;
     overflow-wrap: anywhere;
 }
 
-:where(.lattice) .digitalis-log .entry[data-level='error']      { border-left-color: var(--log-error); }
-:where(.lattice) .digitalis-log .entry[data-level='warning']    { border-left-color: var(--log-warning); }
-:where(.lattice) .digitalis-log .entry[data-level='notice']     { border-left-color: var(--log-notice); }
-:where(.lattice) .digitalis-log .entry[data-level='deprecated'] { border-left-color: var(--log-deprecated); }
-:where(.lattice) .digitalis-log .entry[data-level='strict']     { border-left-color: var(--log-strict); }
+:where(.lattice) .lattice-log .entry[data-level='error']      { border-left-color: var(--log-error); }
+:where(.lattice) .lattice-log .entry[data-level='warning']    { border-left-color: var(--log-warning); }
+:where(.lattice) .lattice-log .entry[data-level='notice']     { border-left-color: var(--log-notice); }
+:where(.lattice) .lattice-log .entry[data-level='deprecated'] { border-left-color: var(--log-deprecated); }
+:where(.lattice) .lattice-log .entry[data-level='strict']     { border-left-color: var(--log-strict); }
 
-:where(.lattice) .digitalis-log .entry.continued { border-left-color: var(--log-border); }
+:where(.lattice) .lattice-log .entry.continued { border-left-color: var(--log-border); }
 
-:where(.lattice) .digitalis-log .entry .note,
-:where(.lattice) .digitalis-log .entry .fold,
-:where(.lattice) .digitalis-log .entry summary {
+:where(.lattice) .lattice-log .entry .note,
+:where(.lattice) .lattice-log .entry .fold,
+:where(.lattice) .lattice-log .entry summary {
     margin: 0;
     font-size: 11px;
     color: var(--log-muted);
 }
 
-:where(.lattice) .digitalis-log .entry .fold b { color: var(--log-text); }
+:where(.lattice) .lattice-log .entry .fold b { color: var(--log-text); }
 
-:where(.lattice) .digitalis-log .entry summary {
+:where(.lattice) .lattice-log .entry summary {
     width: fit-content;
     cursor: pointer;
 }
 
-:where(.lattice) .digitalis-log .entry summary:hover { color: var(--log-text); }
+:where(.lattice) .lattice-log .entry summary:hover { color: var(--log-text); }
 
-:where(.lattice) .digitalis-log .entry .body {
+:where(.lattice) .lattice-log .entry .body {
     padding-left: 12px;
     color: var(--log-body);
 }
 
-:where(.lattice) .digitalis-log .x-timestamp       { color: var(--log-muted); }
-:where(.lattice) .digitalis-log .x-url             { color: var(--log-function); text-decoration: underline; }
-:where(.lattice) .digitalis-log .x-single-quote    { color: var(--log-string); }
-:where(.lattice) .digitalis-log .x-double-quote    { color: var(--log-string-2); }
-:where(.lattice) .digitalis-log .x-path            { color: var(--log-path); font-style: italic; }
-:where(.lattice) .digitalis-log .x-function        { color: var(--log-function); }
-:where(.lattice) .digitalis-log .x-static-method   { color: var(--log-static); }
-:where(.lattice) .digitalis-log .x-method          { color: var(--log-method); }
-:where(.lattice) .digitalis-log .x-square-brackets { color: var(--log-square); }
-:where(.lattice) .digitalis-log .x-hash-integer    { color: var(--log-hash); }
+:where(.lattice) .lattice-log .x-timestamp       { color: var(--log-muted); }
+:where(.lattice) .lattice-log .x-url             { color: var(--log-function); text-decoration: underline; }
+:where(.lattice) .lattice-log .x-single-quote    { color: var(--log-string); }
+:where(.lattice) .lattice-log .x-double-quote    { color: var(--log-string-2); }
+:where(.lattice) .lattice-log .x-path            { color: var(--log-path); font-style: italic; }
+:where(.lattice) .lattice-log .x-function        { color: var(--log-function); }
+:where(.lattice) .lattice-log .x-static-method   { color: var(--log-static); }
+:where(.lattice) .lattice-log .x-method          { color: var(--log-method); }
+:where(.lattice) .lattice-log .x-square-brackets { color: var(--log-square); }
+:where(.lattice) .lattice-log .x-hash-integer    { color: var(--log-hash); }
 
 /* Actions: core buttons; Clear is outlined in the error colour like the iterator's Stop. */
 
-:where(.lattice) .digitalis-logs form.actions {
+:where(.lattice) .lattice-logs form.actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
 }
 
-:where(.lattice) .digitalis-logs form.actions .clear {
+:where(.lattice) .lattice-logs form.actions .clear {
     color: var(--err);
     border-color: var(--err);
 }
 
-:where(.lattice) .digitalis-logs form.actions .clear:hover {
+:where(.lattice) .lattice-logs form.actions .clear:hover {
     background: color-mix(in srgb, var(--err) 8%, var(--surface));
 }
 
 /* Live: the toggle, the status line and the pill that counts lines arriving below the fold. */
 
-:where(.lattice) .digitalis-logs form.actions .live {
+:where(.lattice) .lattice-logs form.actions .live {
     display: inline-flex;
     align-items: center;
     gap: 8px;
 }
 
-:where(.lattice) .digitalis-logs form.actions .live .reason,
-:where(.lattice) .digitalis-logs .status {
+:where(.lattice) .lattice-logs form.actions .live .reason,
+:where(.lattice) .lattice-logs .status {
     margin: 0;
     font-size: 13px;
     color: var(--text-3);
 }
 
-:where(.lattice) .digitalis-logs .status:empty { display: none; }
+:where(.lattice) .lattice-logs .status:empty { display: none; }
 
-:where(.lattice) .digitalis-logs [data-action='live'][aria-pressed='true'] {
+:where(.lattice) .lattice-logs [data-action='live'][aria-pressed='true'] {
     border-color: var(--running);
     background: var(--running);
     color: var(--surface);
 }
 
-:where(.lattice) .digitalis-logs.is-paused [data-action='live'][aria-pressed='true'] { opacity: 0.6; }
+:where(.lattice) .lattice-logs.is-paused [data-action='live'][aria-pressed='true'] { opacity: 0.6; }
 
-:where(.lattice) .digitalis-logs .pill {
+:where(.lattice) .lattice-logs .pill {
     position: fixed;
     right: 24px;
     bottom: 24px;
@@ -219,7 +219,7 @@
     box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
 }
 
-:where(.lattice) .digitalis-log .partial {
+:where(.lattice) .lattice-log .partial {
     margin: 0;
     padding-left: 11px;
     font: inherit;
@@ -230,29 +230,29 @@
     color: var(--log-muted);
 }
 
-:where(.lattice) .digitalis-log .partial:empty { display: none; }
+:where(.lattice) .lattice-log .partial:empty { display: none; }
 
 /* Search: a GET form, level chips and the results that replace the page. */
 
-:where(.lattice) .digitalis-logs form.search {
+:where(.lattice) .lattice-logs form.search {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
 }
 
-:where(.lattice) .digitalis-logs form.search input[type='search'] {
+:where(.lattice) .lattice-logs form.search input[type='search'] {
     flex: 0 1 320px;
     min-width: 160px;
 }
 
-:where(.lattice) .digitalis-logs .chips {
+:where(.lattice) .lattice-logs .chips {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 4px;
 }
 
-:where(.lattice) .digitalis-logs .chip {
+:where(.lattice) .lattice-logs .chip {
     padding: 2px 10px;
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -263,57 +263,57 @@
     text-decoration: none;
 }
 
-:where(.lattice) .digitalis-logs .chip:hover { background: var(--surface-2); color: var(--text-1); }
+:where(.lattice) .lattice-logs .chip:hover { background: var(--surface-2); color: var(--text-1); }
 
-:where(.lattice) .digitalis-logs .chip.is-active {
+:where(.lattice) .lattice-logs .chip.is-active {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--surface);
 }
 
-:where(.lattice) .digitalis-logs .results-info {
+:where(.lattice) .lattice-logs .results-info {
     margin: 0;
     font-size: 13px;
     color: var(--text-2);
 }
 
-:where(.lattice) .digitalis-log .x-match {
+:where(.lattice) .lattice-log .x-match {
     border-radius: 2px;
     background: var(--log-match);
     color: var(--log-bg);
 }
 
-:where(.lattice) .digitalis-log .entry .locate {
+:where(.lattice) .lattice-log .entry .locate {
     float: right;
     margin-left: 12px;
     font-size: 11px;
     color: var(--log-muted);
 }
 
-:where(.lattice) .digitalis-log .entry .locate:hover { color: var(--log-text); }
+:where(.lattice) .lattice-log .entry .locate:hover { color: var(--log-text); }
 
-:where(.lattice) .digitalis-log .entry.is-target { background: var(--log-bar); }
+:where(.lattice) .lattice-log .entry.is-target { background: var(--log-bar); }
 
 /* Reading controls: page size, plain, the view toggles and download. */
 
-:where(.lattice) .digitalis-logs .controls,
-:where(.lattice) .digitalis-logs .controls form,
-:where(.lattice) .digitalis-logs .controls .view {
+:where(.lattice) .lattice-logs .controls,
+:where(.lattice) .lattice-logs .controls form,
+:where(.lattice) .lattice-logs .controls .view {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
 }
 
-:where(.lattice) .digitalis-logs .controls .download { margin-left: auto; }
+:where(.lattice) .lattice-logs .controls .download { margin-left: auto; }
 
-:where(.lattice) .digitalis-logs .controls label {
+:where(.lattice) .lattice-logs .controls label {
     font-size: 13px;
     color: var(--text-2);
 }
 
-:where(.lattice) .digitalis-logs .controls .button.is-active,
-:where(.lattice) .digitalis-logs .controls .button[aria-pressed='true'] {
+:where(.lattice) .lattice-logs .controls .button.is-active,
+:where(.lattice) .lattice-logs .controls .button[aria-pressed='true'] {
     border-color: var(--accent);
     background: color-mix(in srgb, var(--accent) 10%, var(--surface));
     color: var(--accent);
@@ -325,17 +325,17 @@
     line-height: 28px;
 }
 
-:where(.lattice) .digitalis-logs.is-unwrapped .digitalis-log .lines pre {
+:where(.lattice) .lattice-logs.is-unwrapped .lattice-log .lines pre {
     text-wrap: nowrap;
     overflow-wrap: normal;
 }
 
-:where(.lattice) .digitalis-logs.is-unwrapped .digitalis-log .lines { overflow-x: auto; }
+:where(.lattice) .lattice-logs.is-unwrapped .lattice-log .lines { overflow-x: auto; }
 
 /* Newest first reverses the paint, not the document: the tail still appends and Copy reads file order. */
 
-:where(.lattice) .digitalis-logs.is-newest .digitalis-log .lines,
-:where(.lattice) .digitalis-logs.is-newest .digitalis-log .entries {
+:where(.lattice) .lattice-logs.is-newest .lattice-log .lines,
+:where(.lattice) .lattice-logs.is-newest .lattice-log .entries {
     display: flex;
     flex-direction: column-reverse;
 }

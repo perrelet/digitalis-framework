@@ -14,7 +14,7 @@ abstract class Iterator extends Singleton {
     use Dependency_Injection;
 
     protected $title              = 'Iterator';
-    protected $key                = 'digitalis_iterator';
+    protected $key                = 'lattice_iterator';
     protected $batch_size         = 1;
     protected $capability         = 'administrator';
     protected $menu_slug          = null;
@@ -825,7 +825,7 @@ abstract class Iterator extends Singleton {
 
         echo "<div class='wrap'>";
             echo "<h1>{$this->title}</h1>";
-            echo "<div class='digitalis-iterator-wrap'>";
+            echo "<div class='lattice-iterator-wrap'>";
                 $this->render_controller();
             echo "</div>";
         echo "</div>";

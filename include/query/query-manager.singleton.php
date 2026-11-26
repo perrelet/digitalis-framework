@@ -8,7 +8,7 @@ use WP_Query;
 
 class Query_Manager extends Singleton {
 
-    protected const STAMP_KEY = 'digitalis';
+    public const STAMP_KEY = 'lattice';
 
     protected $profiles   = [];
     protected $sorted     = true;
@@ -96,7 +96,7 @@ class Query_Manager extends Singleton {
 
     public function posts_clauses (array $clauses, WP_Query $wp_query) {
 
-        // Permanent posts_clauses hook: applies only when query has digitalis_query_id AND mods have been registered for that id.
+        // Permanent posts_clauses hook: applies only when the query's stamp carries an id ($stamp['id']) AND mods have been registered for that id.
 
         if (!$id   = $this->get_query_id($wp_query)) return $clauses;
         if (!$mods = $this->mods_by_id[$id] ?? null) return $clauses;
@@ -153,7 +153,7 @@ class Query_Manager extends Singleton {
 
     public function execute (WP_Query $wp_query, array $stamp_merge = []) {
 
-        if (Strict::enabled() && $this->is_applied($wp_query)) Strict::fail(static::class, 'execute() received a WP_Query whose stamp says profiles were already applied (a second execute() on the same object, or query_vars copied from an executed query), so this run skips every profile.', "Drop the stamp after copying vars from an executed query (\$qv->remove('digitalis') or unset(\$wp_query->query_vars['digitalis'])), or build a fresh query with make_query().");
+        if (Strict::enabled() && $this->is_applied($wp_query)) Strict::fail(static::class, 'execute() received a WP_Query whose stamp says profiles were already applied (a second execute() on the same object, or query_vars copied from an executed query), so this run skips every profile.', "Drop the stamp after copying vars from an executed query (\$qv->remove(Query_Manager::STAMP_KEY) or unset(\$wp_query->query_vars[Query_Manager::STAMP_KEY])), or build a fresh query with make_query().");
 
         $id       = $this->ensure_query_id($wp_query);
         $explicit = (bool) $wp_query->get('_profiles') || (bool) $wp_query->get('_suppress');

@@ -7,7 +7,7 @@ namespace Lattice;
 class Iterator_UI extends View {
 
     protected static $template = 'iterator';
-    protected static $template_path = LATTICE_PATH . "templates/digitalis/ui/";
+    protected static $template_path = LATTICE_PATH . "templates/lattice/ui/";
 
     protected static $defaults = [
         'iterator' => null,
@@ -40,7 +40,7 @@ class Iterator_UI extends View {
 
         $labels = $iterator->get_ui_labels();
         // A stall outranks the state in the label and stands beside it in the classes.
-        $classes = ['digitalis-iterator', 'iterator', 'iterator-' . $iterator->get_key(), "is-{$state}"];
+        $classes = ['lattice-iterator', 'iterator', 'iterator-' . $iterator->get_key(), "is-{$state}"];
 
         if ($running)        $classes[] = 'is-busy';
         if ($stalled)        $classes[] = 'is-stalled';

@@ -6,7 +6,7 @@ namespace Lattice {
 
     class Debug extends View {
 
-        protected static $template_path = LATTICE_PATH . "templates/digitalis/debug/";
+        protected static $template_path = LATTICE_PATH . "templates/lattice/debug/";
 
         protected static $defaults = [
             'values'    => [],
@@ -376,7 +376,7 @@ namespace Lattice {
                         'code'  => $value,
                     ]);
 
-                    echo '<script>DigitalisDebugger.find().append(' . json_encode($html) . ');</script>';
+                    echo '<script>LatticeDebugger.find().append(' . json_encode($html) . ');</script>';
 
                     break;
 
@@ -435,7 +435,7 @@ namespace Lattice {
 
 namespace {
 
-    if (!defined('DIGITALIS_GLOBAL_FUNCTIONS') || !DIGITALIS_GLOBAL_FUNCTIONS) {
+    if (!defined('LATTICE_GLOBAL_FUNCTIONS') || !LATTICE_GLOBAL_FUNCTIONS) {
 
         if (!function_exists('dump')) {
 
