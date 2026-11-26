@@ -9,8 +9,9 @@ class ACF_Block extends Registrant {
     protected static $cache_group    = self::class;
     protected static $cache_property = 'slug';
 
-    protected $slug = null;
-    protected $view = false;
+    protected $slug       = null;
+    protected $view       = false;
+    protected $key_prefix = 'lattice_';
 
     protected $block    = [
         'title'           => 'Custom Block',
@@ -63,7 +64,7 @@ class ACF_Block extends Registrant {
         $this->field_key_map = [];
 
         $field_group = [
-            'key'                   => "digitalis_{$this->slug}",
+            'key'                   => $this->key_prefix . $this->slug,
             'title'                 => '',
             'menu_order'            => 0,
             'position'              => 'normal',
@@ -101,7 +102,7 @@ class ACF_Block extends Registrant {
 
         $name          = $this->resolve_field_name($key, $field);
         $full_path     = $path ? "{$path}__{$name}" : $name;
-        $generated_key = "digitalis_{$this->slug}_" . sanitize_key($full_path);
+        $generated_key = $this->key_prefix . $this->slug . '_' . sanitize_key($full_path);
 
         $this->field_key_map[$name]      = $this->field_key_map[$name] ?? $generated_key;
         $this->field_key_map[$full_path] = $generated_key;
@@ -177,7 +178,7 @@ class ACF_Block extends Registrant {
 
                     $ref = $rule['field'];
 
-                    if (str_starts_with($ref, 'digitalis_')) continue;
+                    if (str_starts_with($ref, $this->key_prefix)) continue;
 
                     if (isset($this->field_key_map[$ref])) $rule['field'] = $this->field_key_map[$ref];
 
