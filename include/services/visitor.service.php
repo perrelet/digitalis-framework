@@ -9,7 +9,7 @@ class Visitor extends Service {
     protected $user;
     protected $ip = []; // one answer per get_ip() mode: the forwarded headers are read only when asked
 
-    protected $cookie_prefix       = 'digitalis_';
+    protected $cookie_prefix       = 'lattice_';
     protected $default_cookie_ttl  = MONTH_IN_SECONDS;
 
     public function __construct () {
@@ -221,6 +221,9 @@ class Visitor extends Service {
 
         setcookie($name, '', $args);
         unset($_COOKIE[$name]);
+
+        // A cookie a 0.x copy set under the old default prefix is withdrawn with its 1.0 name.
+        if ($this->get_cookie_prefix() === 'lattice_') setcookie('digitalis_' . $key, '', $args);
 
         return $this;
 
