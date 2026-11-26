@@ -49,7 +49,7 @@ abstract class Cron_Scheduler extends Singleton {
 
     protected function get_option_name () {
 
-        return sanitize_key('digitalis_cron_' . static::class);
+        return sanitize_key('lattice_cron_' . static::class);
 
     }
 
@@ -144,6 +144,9 @@ abstract class Cron_Scheduler extends Singleton {
         }
 
         delete_option($this->get_option_name());
+
+        // The 0.x row is kept for a rollback, so a delete clears it too.
+        delete_option(sanitize_key('digitalis_cron_' . static::class));
 
     }
 

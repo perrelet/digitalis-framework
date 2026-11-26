@@ -9,7 +9,7 @@ final class Option_Migration_Logger extends Migration_Logger {
     private string $option_key;
     private int    $max_entries;
 
-    public function __construct (string $option_key = 'digitalis_migrations_log', int $max_entries = 200) {
+    public function __construct (string $option_key = 'lattice_migrations_log', int $max_entries = 200) {
 
         $this->option_key   = $option_key;
         $this->max_entries  = $max_entries;
@@ -49,6 +49,9 @@ final class Option_Migration_Logger extends Migration_Logger {
     public function clear() : void {
 
         delete_option($this->option_key);
+
+        // The 0.x row is kept for a rollback, so a delete clears it too.
+        if ($this->option_key === 'lattice_migrations_log') delete_option('digitalis_migrations_log');
 
     }
 

@@ -37,16 +37,16 @@ final class Migration_Runner {
 
         if ($installed >= $target) return;
 
-        $lock_key = $this->get_lock_key($module_slug);
+        $lock_keys = $this->get_lock_keys($module_slug);
 
-        if (!$this->acquire_lock($lock_key)) return;
+        if (!$this->acquire_lock($lock_keys)) return;
 
         $module_started = microtime(true);
 
         try {
 
             // Read again under the lock: a request that waited behind another's run would otherwise run it again.
-            if (($installed = (int) $this->read_option($this->get_option_key($module_slug))) >= $target) return;
+            if (($installed = (int) $this->read_option(static::get_version_option($module_slug))) >= $target) return;
 
             $migrations = $schema_class::get_migrations();
             $this->assert_migrations_are_valid($module_slug, $migrations);
@@ -112,7 +112,7 @@ final class Migration_Runner {
 
         } finally {
 
-            $this->release_lock($lock_key);
+            $this->release_lock($lock_keys);
 
         }
 
@@ -130,12 +130,12 @@ final class Migration_Runner {
 
         $this->register_module_tables($schema_class);
 
-        $lock_key = $this->get_lock_key($module_slug);
+        $lock_keys = $this->get_lock_keys($module_slug);
 
-        if (!$this->acquire_lock($lock_key)) {
+        if (!$this->acquire_lock($lock_keys)) {
             $this->logger->warning('Uninstall lock present, skipping', [
                 'module' => $module_slug,
-                'lock'   => $lock_key,
+                'lock'   => $lock_keys,
             ]);
             return;
         }
@@ -162,8 +162,7 @@ final class Migration_Runner {
 
             }
 
-            delete_option($this->get_option_key($module_slug));
-            delete_option($lock_key);
+            static::forget_installed_version($module_slug);
 
             $this->logger->info('Module uninstalled', [
                 'module'      => $module_slug,
@@ -174,12 +173,25 @@ final class Migration_Runner {
 
         } finally {
 
-            $this->release_lock($lock_key);
+            $this->release_lock($lock_keys);
 
         }
 
     }
 
+    public static function get_version_option (string $module_slug) : string {
+
+        return "lattice_schema_{$module_slug}";
+
+    }
+
+    // The 0.x row is kept for a rollback, so a delete clears it too.
+    public static function forget_installed_version (string $module_slug) : void {
+
+        delete_option(static::get_version_option($module_slug));
+        delete_option("digitalis_schema_{$module_slug}");
+
+    }
 
     private function trim_trace (string $trace) : string {
 
@@ -209,21 +221,16 @@ final class Migration_Runner {
 
     }
 
-    private function get_option_key (string $module_slug) : string {
+    // A 0.x runner in the deploy window takes only the 0.x name, so both are held, the 0.x one first.
+    private function get_lock_keys (string $module_slug) : array {
 
-        return "digitalis_schema_{$module_slug}";
-
-    }
-
-    private function get_lock_key (string $module_slug) : string {
-
-        return "digitalis_schema_lock_{$module_slug}";
+        return ["digitalis_schema_lock_{$module_slug}", "lattice_schema_lock_{$module_slug}"];
 
     }
 
     private function installed_version (string $module_slug) : int {
 
-        $value = get_option($this->get_option_key($module_slug), 0);
+        $value = get_option(static::get_version_option($module_slug), 0);
         return (int) $value;
 
     }
@@ -232,12 +239,34 @@ final class Migration_Runner {
 
         wp_cache_delete('alloptions', 'options');
 
-        update_option($this->get_option_key($module_slug), (int) $version, true);
+        update_option(static::get_version_option($module_slug), (int) $version, true);
+
+    }
+
+    private function acquire_lock (array $lock_keys) : bool {
+
+        $taken = [];
+
+        foreach ($lock_keys as $lock_key) {
+
+            if (!$this->take_lock($lock_key)) {
+
+                $this->release_lock($taken);
+
+                return false;
+
+            }
+
+            $taken[] = $lock_key;
+
+        }
+
+        return true;
 
     }
 
     // add_option upserts, so two requests could both believe they hold it. An ignored insert has one winner, and a stale lock is taken by the one update that still finds what it read.
-    private function acquire_lock (string $lock_key) : bool {
+    private function take_lock (string $lock_key) : bool {
 
         $now     = time();
         $options = $this->wpdb->options;
@@ -258,9 +287,9 @@ final class Migration_Runner {
 
     }
 
-    private function release_lock (string $lock_key) : void {
+    private function release_lock (array $lock_keys) : void {
 
-        delete_option($lock_key);
+        foreach ($lock_keys as $lock_key) delete_option($lock_key);
 
     }
 

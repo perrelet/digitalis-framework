@@ -14,7 +14,7 @@ abstract class Schema {
     // For a feature that keeps tables of its own. The runner rethrows: back off rather than fail every request.
     public static function ensure () : void {
 
-        $backoff = 'digitalis_schema_backoff_' . static::$slug;
+        $backoff = 'lattice_schema_backoff_' . static::$slug;
 
         if (get_transient($backoff)) return;
 
@@ -34,7 +34,13 @@ abstract class Schema {
 
     public static function is_current () : bool {
 
-        return (int) get_option('digitalis_schema_' . static::$slug) >= static::$version;
+        return static::installed_version() >= static::$version;
+
+    }
+
+    public static function installed_version () : int {
+
+        return (int) get_option(Migration_Runner::get_version_option(static::$slug), 0);
 
     }
 

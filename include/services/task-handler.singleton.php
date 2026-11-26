@@ -8,7 +8,7 @@ class Task_Handler extends Singleton {
 
     protected $tasks = [];
 
-    protected $option_name = 'digitalis_tasks';
+    protected $option_name = 'lattice_tasks';
 
     protected function switch_on () : void {
 
@@ -36,6 +36,9 @@ class Task_Handler extends Singleton {
     public function purge_history () {
 
         delete_option($this->option_name);
+
+        // The 0.x row is kept for a rollback, so a delete clears it too.
+        delete_option('digitalis_tasks');
 
     }
 

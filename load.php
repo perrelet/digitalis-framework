@@ -31,6 +31,12 @@ define('LATTICE_URI',           plugin_dir_url(__FILE__));
 // The lock for a 0.x copy from before the Lattice\ rename (0.4.0); later 0.x copies return on LATTICE_VERSION, defined above.
 define('DIGITALIS_FRAMEWORK_VERSION', LATTICE_VERSION);
 
+require LATTICE_PATH . 'include/db/stored-names.final.php';
+
+Lattice\DB\Stored_Names::move();
+
+add_action('switch_blog', [Lattice\DB\Stored_Names::class, 'move'], 10, 0);
+
 // Registers languages/ for the 'lattice' domain; since WP 6.7 this only records the path and the .mo loads on first use (eagerly before that; the registry exists since 6.1).
 if (str_starts_with(wp_normalize_path(LATTICE_PATH), wp_normalize_path(trailingslashit(WPMU_PLUGIN_DIR)))) {
     load_muplugin_textdomain('lattice', plugin_basename(LATTICE_PATH) . '/languages');

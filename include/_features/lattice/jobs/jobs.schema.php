@@ -11,8 +11,8 @@ final class Jobs_Schema extends DB\Schema {
 
     public static function forget () : void {
 
-        delete_option('digitalis_schema_' . static::$slug);
-        delete_transient('digitalis_schema_backoff_' . static::$slug);
+        DB\Migration_Runner::forget_installed_version(static::$slug);
+        delete_transient('lattice_schema_backoff_' . static::$slug);
 
     }
 
