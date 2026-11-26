@@ -1,4 +1,4 @@
-# Digitalis Framework: Jobs
+# Lattice: Jobs
 
 Durable background work that runs on any WordPress host: a kind of work is a class, each piece of work is a row.
 

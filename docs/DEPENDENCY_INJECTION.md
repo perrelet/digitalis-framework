@@ -275,7 +275,8 @@ REST routes inject models into `permission()` and `callback()` methods.
 
 ```php
 class Order_Route extends Route {
-    protected $route = 'order/(?P<order>\d+)';
+    protected $namespace = 'my-plugin/v1';
+    protected $route     = 'order/(?P<order>\d+)';
 
     protected $args = [
         'order' => [

@@ -404,7 +404,7 @@ App::get_apps()        // returns all active App instances via Factory cache gro
 ### Route
 
 ```php
-protected $namespace  = 'my-plugin/v1';           // non-static; includes version
+protected $namespace  = 'my-plugin/v1';           // required (no default); non-static; includes version
 protected $route      = 'items/(?P<id>\d+)';      // non-static
 protected $definition = ['methods' => 'POST'];    // non-static; omit entirely for GET
 
@@ -496,6 +496,7 @@ protected static $version = 1;
 
 public static function get_tables(): array      // return Table class names
 public static function get_migrations(): array  // return Migration class names, in order
+public static function installed_version(): int  // the stored version (option lattice_schema_{slug}); 0 before the first run
 ```
 
 ### Query_Vars + Query_Manager
@@ -519,7 +520,7 @@ Query_Manager::get_instance()->execute(\WP_Query $q): array
 
 Full context and code examples for all of these are in [ANTIPATTERNS.md](./docs/ANTIPATTERNS.md).
 
-**Route: `$definition = ['methods' => 'POST']`, `$args` for the argument map, `$namespace` with the version (`'my-plugin/v1'`), override `permission()` not `permission_callback()`, read params from `$request`, and declare methods plus a real `permission()` on anything that changes state: the defaults are `['GET', 'POST']` and an open `permission()`, and 1.0 makes the default `GET` only.**
+**Route: `$definition = ['methods' => 'POST']`, `$args` for the argument map, `$namespace` with the version (`'my-plugin/v1'`), which every concrete route declares (there is no default: one without it is a strict report and is never registered), override `permission()` not `permission_callback()`, read params from `$request`, and declare methods plus a real `permission()` on anything that changes state: the defaults are `['GET', 'POST']` and an open `permission()`, and 1.0 makes the default `GET` only.**
 Strict mode throws at boot for a `$method` or `$version` property, `permission_callback()` and the old `get_params()` API, and at the call for `$this->get_param()`. Redeclaring a config property as static is a PHP compile error.
 
 **`query()` returns a plain `static[]` array — no fluent builder.**

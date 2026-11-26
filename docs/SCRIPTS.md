@@ -1,4 +1,4 @@
-# Digitalis Framework: Scripts
+# Lattice: Scripts
 
 How a framework script is written, loaded and wired to the page it drives.
 

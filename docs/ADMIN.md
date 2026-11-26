@@ -257,13 +257,13 @@ Clear posts to the page's own URL (`get_url()`), is handled on `admin_init` by `
 ]
 ```
 
-The page renders the log tail with pagination, inside a `<div class='lattice'>` scope: the log switcher is core's tab strip (`nav-tab-wrapper`, `nav-tab`, `nav-tab-active`), the actions are core buttons, and the styles come from `assets/css/logs.css` (handle `lattice-logs`, depending on `lattice-tokens`, enqueued on `admin_enqueue_scripts` for the page's own request and from `callback()` elsewhere). The dark reading surface declares a `--log-*` token group on `.digitalis-log` for retuning.
+The page renders the log tail with pagination, inside a `<div class='lattice'>` scope: the log switcher is core's tab strip (`nav-tab-wrapper`, `nav-tab`, `nav-tab-active`), the actions are core buttons, and the styles come from `assets/css/logs.css` (handle `lattice-logs`, depending on `lattice-tokens`, enqueued on `admin_enqueue_scripts` for the page's own request and from `callback()` elsewhere). The dark reading surface declares a `--log-*` token group on `.lattice-log` for retuning.
 
 The page's script is the module `@lattice/logs` (`assets/js/logs.js`, enqueued by `enqueue_script()` beside the stylesheet; wp-admin prints script modules from WordPress 6.6). It follows [SCRIPTS.md](./SCRIPTS.md). Without it the page reads the same: Refresh is a link and Clear posts without asking, guarded by its nonce and capability.
 
 ### The Script Contract
 
-The root is `.digitalis-logs[data-lattice='logs']`, printed only for a viewer who may read the log:
+The root is `.lattice-logs[data-lattice='logs']`, printed only for a viewer who may read the log:
 
 | Attribute | Holds |
 |---|---|
@@ -347,7 +347,7 @@ The script is the module `@lattice/iterator` (`assets/js/iterator.js`), enqueued
 
 ### The Script Contract
 
-The root is `.digitalis-iterator[data-lattice='iterator']`:
+The root is `.lattice-iterator[data-lattice='iterator']`:
 
 | Attribute | Holds |
 |---|---|
@@ -763,7 +763,7 @@ class Project_Details_Box extends Meta_Box {
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `$id` | `string` | `'digitalis-metabox'` | Unique ID |
+| `$id` | `?string` | `null` | Unique ID; every concrete meta box declares one |
 | `$title` | `string` | `'Lattice Metabox'` | Box title |
 | `$screen` | `string\|array\|null` | `null` | Post type(s) or screen |
 | `$context` | `string` | `'advanced'` | Position: normal, side, advanced |

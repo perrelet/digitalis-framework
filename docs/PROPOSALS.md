@@ -1,4 +1,4 @@
-# Digitalis Framework: Proposals
+# Lattice: Proposals
 
 Let an account that may not change a published record propose a change to it. A reviewer approves it, and approving writes the change through the [resources layer](./RESOURCES.md).
 

@@ -255,8 +255,8 @@ Abstract base class for rendering paginated lists of items with filtering contro
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `id` | `string` | `'digitalis-archive'` | Archive container ID |
-| `classes` | `array` | `['digitalis-archive']` | CSS classes |
+| `id` | `string` | `'lattice-archive'` | Archive container ID |
+| `classes` | `array` | `['lattice-archive']` | CSS classes |
 | `query_vars` | `array` | `[]` | Query arguments |
 | `skip_main` | `bool` | `false` | Skip main WordPress query |
 | `items_only` | `bool` | `false` | Render only items (no wrapper) |
@@ -435,7 +435,7 @@ Abstract field group for AJAX-powered archive filtering. Renders filter fields a
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `archive_id` | `string` | `'digitalis-archive'` | Target archive ID |
+| `archive_id` | `string` | `'lattice-archive'` | Target archive ID |
 | `selectors` | `array` | (auto-generated) | DOM selectors |
 | `module_url` | `string` | (framework URL) | ES module URL for the query boot function |
 | `module_version` | `string\|null` | `null` | Version appended as `?ver=` on the module URL |
@@ -495,7 +495,7 @@ The script is rendered inline on every render of the view, not deferred through 
 
 ##### `module_url`: framework default vs. site-side boot module
 
-`query.js` exports both a `default` boot function (which instantiates a plain `Digitalis_Query`) and the named `Digitalis_Query` class. The PHP boot script emits `import boot from "..."` (default-import semantics), so two setups both work:
+`query.js` exports both a `default` boot function (which instantiates a plain `LatticeQuery`) and the named `LatticeQuery` class. The PHP boot script emits `import boot from "..."` (default-import semantics), so two setups both work:
 
 **Simple — use the framework default.** Leave `module_url` at its default and the bundled boot function handles instantiation:
 
@@ -509,11 +509,11 @@ class Product_Filters extends Query_Filters {
 
 ```js
 // assets/js/post-query.js
-import { Digitalis_Query } from "../../lattice/modules/query.js";
+import { LatticeQuery } from "../../lattice/modules/query.js";
 
 export default function boot (params) {
 
-    class Post_Query extends Digitalis_Query {}
+    class Post_Query extends LatticeQuery {}
 
     new Post_Query(params);
 
@@ -608,7 +608,7 @@ Renders a group of form fields together. Each field is a view built with `new` (
 | `id` | `string\|false` | `false` | Group ID |
 | `tag` | `string` | `'div'` | Wrapper tag |
 | `condition` | `array\|null` | `null` | Conditional display |
-| `classes` | `array` | `['digitalis-field-group', 'field-group']` | CSS classes |
+| `classes` | `array` | `['lattice-field-group', 'field-group']` | CSS classes |
 
 #### Usage
 
@@ -1003,7 +1003,7 @@ Base class for all form fields.
 | `required` | `bool\|null` | `null` | Required field |
 | `disabled` | `bool\|null` | `null` | Disabled state |
 | `readonly` | `bool\|null` | `null` | Read-only state |
-| `classes` | `array` | `['digitalis-field', 'field']` | Field classes |
+| `classes` | `array` | `['lattice-field', 'field']` | Field classes |
 | `attributes` | `array` | `[]` | HTML attributes |
 | `wrap` | `bool` | `true` | Wrap in row/wrapper |
 | `width` | `number` | `1` | Flex width ratio |

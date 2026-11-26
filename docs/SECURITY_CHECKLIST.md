@@ -291,7 +291,7 @@ if (!check_ajax_referer('my_ajax_action', 'nonce', false)) {
 
 ```php
 // JavaScript
-fetch('/wp-json/digitalis/v1/endpoint', {
+fetch('/wp-json/my-plugin/v1/endpoint', {
     method: 'POST',
     headers: {
         'X-WP-Nonce': wpApiSettings.nonce,
@@ -302,7 +302,7 @@ fetch('/wp-json/digitalis/v1/endpoint', {
 
 // Or use wp.apiFetch which handles nonces automatically
 wp.apiFetch({
-    path: '/digitalis/v1/endpoint',
+    path: '/my-plugin/v1/endpoint',
     method: 'POST',
     data: { key: 'value' },
 });
@@ -393,7 +393,7 @@ namespace Lattice;
 
 class Secure_Route extends Route {
 
-    protected $namespace  = 'digitalis/v1';
+    protected $namespace  = 'my-plugin/v1';
     protected $route      = 'sensitive/(?P<id>\d+)';
     protected $definition = ['methods' => 'POST'];
 

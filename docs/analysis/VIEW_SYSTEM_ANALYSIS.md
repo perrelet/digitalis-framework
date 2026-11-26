@@ -2,13 +2,13 @@
 
 # View System: Comprehensive Analysis
 
-A detailed technical analysis of the Digitalis Framework's View rendering system.
+A detailed technical analysis of the Lattice framework's View rendering system.
 
 ---
 
 ## 1. Short Summary
 
-The Digitalis View system is a **declarative, inheritance-aware rendering framework** that combines parameter management, dependency injection, and lifecycle hooks into a cohesive templating solution. Views define their data requirements through static properties, which are automatically inherited and merged up the class hierarchy.
+The Lattice View system is a **declarative, inheritance-aware rendering framework** that combines parameter management, dependency injection, and lifecycle hooks into a cohesive templating solution. Views define their data requirements through static properties, which are automatically inherited and merged up the class hierarchy.
 
 Key characteristics:
 - **Declarative** - Define requirements via `$defaults`, `$required`, `$merge`, `$skip_inject`
@@ -362,7 +362,7 @@ public function get_validation_errors() {
 
 ```php
 public function print($return = false) {
-    if (defined('DIGITALIS_VIEW_DEBUG') && DIGITALIS_VIEW_DEBUG) {
+    if (defined('LATTICE_VIEW_DEBUG') && LATTICE_VIEW_DEBUG) {
         error_log(sprintf(
             "View: %s rendering with params: %s",
             static::class,
@@ -393,9 +393,9 @@ protected static function get_defaults() {
 ```php
 public function get_template_path() {
     // Check theme first
-    $theme_path = get_stylesheet_directory() . '/digitalis/' . static::$template . '.php';
+    $theme_path = get_stylesheet_directory() . '/lattice/' . static::$template . '.php';
     if (file_exists($theme_path)) {
-        return get_stylesheet_directory() . '/digitalis/';
+        return get_stylesheet_directory() . '/lattice/';
     }
 
     return static::$template_path;
@@ -487,8 +487,8 @@ public static function render_async($params = []) {
 WordPress actions for view lifecycle:
 
 ```php
-do_action('digitalis/view/before_render', static::class, $this->params);
-do_action('digitalis/view/after_render', static::class, $html);
+do_action('lattice.view.before_render', static::class, $this->params);
+do_action('lattice.view.after_render', static::class, $html);
 ```
 
 ### 6. Schema Validation
@@ -535,7 +535,7 @@ public function get_state() {
 
 ## 7. Overall Reflection
 
-The Digitalis View system represents a **thoughtful evolution of PHP templating** that addresses common pain points in WordPress development while maintaining simplicity.
+The Lattice View system represents a **thoughtful evolution of PHP templating** that addresses common pain points in WordPress development while maintaining simplicity.
 
 ### What It Does Well
 
@@ -606,7 +606,7 @@ The View system is **well-suited for modern WordPress development** where views 
 
 | Approach | Type Safety | Inheritance | DI | Complexity |
 |----------|-------------|-------------|-----|------------|
-| Digitalis View | High | Excellent | Built-in | Medium |
+| Lattice View | High | Excellent | Built-in | Medium |
 | Blade (Laravel) | Low | Via includes | Manual | Low |
 | Twig | Medium | Template inheritance | Manual | Medium |
 | Raw PHP | None | None | Manual | Low |
@@ -616,7 +616,7 @@ The View system is **well-suited for modern WordPress development** where views 
 
 ## 9. Conclusion
 
-The Digitalis View system is a **well-crafted, PHP-native templating solution** that brings component-based thinking to WordPress development. It trades some simplicity for significant gains in maintainability, type safety, and code organization.
+The Lattice View system is a **well-crafted, PHP-native templating solution** that brings component-based thinking to WordPress development. It trades some simplicity for significant gains in maintainability, type safety, and code organization.
 
 ### Key Strengths
 - Self-documenting parameter contracts via `$defaults`

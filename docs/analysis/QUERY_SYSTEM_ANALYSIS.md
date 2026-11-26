@@ -12,7 +12,7 @@ The query system now consists of three collaborating classes:
 
 - **`Query_Vars`** — A fluent builder for `WP_Query` arguments. Implements `ArrayAccess`, `IteratorAggregate`, `JsonSerializable`, and `Countable`. Supports property overloading, smart merging with WordPress quirk handling, path-based finding and upsert for nested meta/tax queries, and produces a bare `WP_Query` via `make_query()`.
 
-- **`Query_Manager`** — A singleton dispatcher that hooks into `pre_get_posts`, `posts_clauses`, and `posts_results`. Maintains a registry of `Query_Profile` instances, applies matching profiles to every query that passes through it, and provides an `execute()` method for programmatic queries. Attaches a `digitalis` stamp to each query it processes.
+- **`Query_Manager`**: a singleton dispatcher that hooks into `pre_get_posts`, `posts_clauses` and `posts_results`. Maintains a registry of `Query_Profile` instances, applies matching profiles to every query that passes through it and provides an `execute()` method for programmatic queries. Attaches a `lattice` stamp to each query it processes.
 
 - **`Query_Profile`** — A `Factory`-based class that self-registers with `Query_Manager` on construction. Each profile declares when it applies (via `$mode`, `$post_type`, `$post_status`, `$role`, `$context`, and a `condition()` method) and what it does (via `apply()` for query var changes, and SQL-level `$mods` closures for `posts_clauses`).
 
@@ -147,7 +147,7 @@ $posts = $wp_query->query($wp_query->query_vars);
 
 ### The stamp
 
-`get_stamp()` returns the `digitalis` query var as an array. `Query_Manager` writes into this to track query identity, role, context, and which profiles were applied.
+`get_stamp()` returns the `lattice` query var (`Query_Manager::STAMP_KEY`) as an array. `Query_Manager` writes into this to track query identity, role, context, and which profiles were applied.
 
 ```php
 $stamp = $qv->get_stamp(); // ['id' => '1', 'role' => 'programmatic', 'context' => 'front', ...]
@@ -159,7 +159,7 @@ $stamp = $qv->get_stamp(); // ['id' => '1', 'role' => 'programmatic', 'context' 
 // True if the wp_query is for the given post type (handles taxonomy archives, 'any', arrays)
 Query_Vars::compare_post_type($wp_query, 'project');
 
-// True if the query is a "listing" context (archive, search, posts page, or digitalis ajax)
+// True if the query is a "listing" context (archive, search, posts page, or Lattice ajax)
 Query_Vars::is_multiple($wp_query);
 Query_Vars::is_multiple(); // null falls back to global $wp_query
 ```
@@ -193,7 +193,7 @@ front  → 'front'
 
 ### The stamp
 
-Every query that passes through `Query_Manager` gets a `digitalis` query var stamped onto it:
+Every query that passes through `Query_Manager` gets a `lattice` query var stamped onto it:
 
 ```php
 [
@@ -326,7 +326,7 @@ Profiles are sorted descending by `$priority` before application. Higher number 
 
 ### Query identity and observability
 - The stamp gives every query a unique ID, role, context, and list of applied profiles.
-- Useful for debugging: `$qv->get_stamp()` or `$wp_query->get('digitalis')`.
+- Useful for debugging: `$qv->get_stamp()` or `$wp_query->get(Query_Manager::STAMP_KEY)`.
 
 ---
 
@@ -336,7 +336,7 @@ Profiles are sorted descending by `$priority` before application. Higher number 
 - `Query_Profile` registers itself on `new`. The profile instance must be created before the query it should affect runs. If a profile class is autoloaded but never instantiated (no `get_instance()`), it silently doesn't apply.
 
 ### Stamp visibility leaks into query args
-- The `digitalis` query var is visible in `WP_Query::query_vars`, which means it appears in `$_GET`-reflected URLs if a query is used as a redirect source. Rare but possible.
+- The `lattice` query var is visible in `WP_Query::query_vars`, which means it appears in `$_GET`-reflected URLs if a query is used as a redirect source. Rare but possible.
 
 ### `posts_clauses` mods are fire-once
 - Mods are cleaned up in `posts_results`. If the same query object is re-run (e.g. `rewind_posts()` + a second `query()`), mods won't re-apply.

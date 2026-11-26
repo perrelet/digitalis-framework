@@ -1244,7 +1244,7 @@ Fields render with row/wrapper structure:
 <div class="row field-row row-email">
     <label for="email-field">Email Address</label>
     <div class="field-wrap">
-        <input type="text" name="email" id="email-field" class="digitalis-field field field-input">
+        <input type="text" name="email" id="email-field" class="lattice-field field field-input">
     </div>
 </div>
 ```

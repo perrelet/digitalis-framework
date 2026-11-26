@@ -302,8 +302,8 @@ class Slack_Integration extends Integration {
 
     public function get_hooks() {
         return [
-            'digitalis/project/created'   => 'notify_created',
-            'digitalis/project/completed' => 'notify_completed',
+            'my-plugin/project/created'   => 'notify_created',
+            'my-plugin/project/completed' => 'notify_completed',
         ];
     }
 
@@ -377,8 +377,6 @@ A string hook name is WordPress's own and is used verbatim: `$this->add_filter('
 Framework hooks follow the pattern:
 
 ```
-digitalis/{component}/{action}
-digitalis/{component}/{class}/{action}
 lattice.{component}.{class}.{property}
 ```
 
@@ -548,7 +546,7 @@ class Project extends Post {
         $this->save();
 
         // Fire custom action
-        do_action('digitalis/project/approved', $this);
+        do_action('my-plugin/project/approved', $this);
     }
 
     public function complete() {
@@ -556,7 +554,7 @@ class Project extends Post {
         $this->set_status('completed');
         $this->save();
 
-        do_action('digitalis/project/completed', $this, User::current());
+        do_action('my-plugin/project/completed', $this, User::current());
     }
 }
 
@@ -565,8 +563,8 @@ class Notifications extends Feature {
 
     public function get_hooks() {
         return [
-            'digitalis/project/approved'  => 'on_approved',
-            'digitalis/project/completed' => 'on_completed',
+            'my-plugin/project/approved'  => 'on_approved',
+            'my-plugin/project/completed' => 'on_completed',
         ];
     }
 
@@ -594,17 +592,17 @@ class Invoice_Generator extends Feature {
         ];
 
         // Allow filtering invoice data
-        $data = apply_filters('digitalis/invoice/data', $data, $order);
+        $data = apply_filters('my-plugin/invoice/data', $data, $order);
 
         // Allow filtering template
-        $template = apply_filters('digitalis/invoice/template', $data['template'], $order);
+        $template = apply_filters('my-plugin/invoice/template', $data['template'], $order);
 
         return $this->render($template, $data);
     }
 }
 
 // Customize invoice
-add_filter('digitalis/invoice/data', function($data, $order) {
+add_filter('my-plugin/invoice/data', function($data, $order) {
     $data['logo'] = get_option('company_logo');
     $data['footer'] = get_option('invoice_footer');
     return $data;
@@ -801,7 +799,7 @@ class ACF_Customizations extends Feature {
 ### Naming Convention
 
 ```
-Custom hooks:     digitalis/{feature}/{action}
+Custom hooks:     my-plugin/{feature}/{action}  (your plugin's own prefix)
 Class hooks:      lattice.{class_name}.{method_name}
 Framework hooks:  lattice.{component}.{class}.{property}  (lowercase; a class name's `\` becomes `.`)
 ```

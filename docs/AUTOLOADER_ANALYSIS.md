@@ -117,14 +117,14 @@ Cache the sorted file list per directory to avoid re-sorting on every request:
 
 ```php
 protected function get_file_names_cached($path, $ext = 'php') {
-    $cache_key = 'digitalis_autoload_' . md5($path);
+    $cache_key = 'lattice_autoload_' . md5($path);
 
-    if ($cached = wp_cache_get($cache_key, 'digitalis')) {
+    if ($cached = wp_cache_get($cache_key, 'lattice')) {
         return $cached;
     }
 
     $names = $this->get_file_names($path, $ext);
-    wp_cache_set($cache_key, $names, 'digitalis', HOUR_IN_SECONDS);
+    wp_cache_set($cache_key, $names, 'lattice', HOUR_IN_SECONDS);
 
     return $names;
 }
@@ -171,7 +171,7 @@ Support version constraints in directory names:
 Generate a static manifest during deployment:
 
 ```php
-// digitalis-manifest.php (generated)
+// lattice-manifest.php (generated)
 return [
     'Digitalis_Co\\User' => 'include/models/user.user.php',
     'Digitalis_Co\\Account' => 'include/models/account.user.php',
@@ -208,8 +208,8 @@ if (WP_DEBUG && $this->files_changed($path)) {
 WordPress actions for load events:
 
 ```php
-do_action('digitalis/before_load', $class_name, $path);
-do_action('digitalis/after_load', $class_name, $instance);
+do_action('lattice.before_load', $class_name, $path);
+do_action('lattice.after_load', $class_name, $instance);
 ```
 
 ### 6. Namespace Auto-Detection

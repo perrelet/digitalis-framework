@@ -450,7 +450,7 @@ The `Archive` view auto-detects which to use based on `item_model::is_main_query
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `is_main_query(WP_Query $wp_query)` | `bool` | True if this is WordPress's main query |
-| `is_digitalis_ajax(WP_Query $wp_query)` | `bool` | True if this is a Lattice AJAX request |
+| `is_lattice_ajax(WP_Query $wp_query)` | `bool` | True if this is a Lattice AJAX request |
 | `query_is_post_type(WP_Query $wp_query)` | `bool` | True if the query is for this post type |
 | `get_from_main_query(&$wp_query)` | `static[]` | Wraps `$GLOBALS['wp_query']->posts` as model instances |
 

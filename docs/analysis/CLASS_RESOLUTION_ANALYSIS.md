@@ -2,13 +2,13 @@
 
 # Model Class Resolution: Comprehensive Analysis
 
-A detailed technical analysis of the Digitalis Framework's automatic model class resolution system.
+A detailed technical analysis of the Lattice framework's automatic model class resolution system.
 
 ---
 
 ## 1. Short Summary
 
-The Digitalis class resolution system is a **specificity-based polymorphic factory pattern** that automatically determines the most appropriate subclass when instantiating models. Instead of returning generic `Post`, `User`, or `Term` instances, the system evaluates all registered subclasses and returns the most specific one that validates for a given ID.
+The Lattice class resolution system is a **specificity-based polymorphic factory pattern** that automatically determines the most appropriate subclass when instantiating models. Instead of returning generic `Post`, `User` or `Term` instances, the system evaluates all registered subclasses and returns the most specific one that validates for a given ID.
 
 Key characteristics:
 - **Automatic** - No explicit type checking or manual class selection
@@ -305,7 +305,7 @@ public static function get_class_name($id, $auto_resolve = null) {
 
 ```php
 public static function get_class_name($id, $auto_resolve = null) {
-    if (defined('DIGITALIS_DEBUG_RESOLUTION') && DIGITALIS_DEBUG_RESOLUTION) {
+    if (defined('LATTICE_DEBUG_RESOLUTION') && LATTICE_DEBUG_RESOLUTION) {
         error_log(sprintf(
             "Resolution: %s::get_class_name(%d) - checking %d subclasses",
             static::class,
@@ -332,7 +332,7 @@ if ($class_specificity === $specificity && $sub_class > $class_name) {
 ```php
 protected static function on_resolution_complete($id, $resolved_class, $candidates) {
     // Hook for debugging or metrics
-    do_action('digitalis/model/resolved', $id, $resolved_class, $candidates);
+    do_action('lattice.model.resolved', $id, $resolved_class, $candidates);
 }
 ```
 
@@ -401,9 +401,9 @@ public static function resolve_batch(array $ids) {
 WordPress hooks for resolution lifecycle:
 
 ```php
-do_action('digitalis/model/before_resolve', $id, static::class);
+do_action('lattice.model.before_resolve', $id, static::class);
 $class_name = static::resolve($id);
-do_action('digitalis/model/after_resolve', $id, $class_name, static::class);
+do_action('lattice.model.after_resolve', $id, $class_name, static::class);
 ```
 
 ### 5. Custom Resolution Strategies
@@ -411,7 +411,7 @@ do_action('digitalis/model/after_resolve', $id, $class_name, static::class);
 Allow plugins to provide custom resolution logic:
 
 ```php
-add_filter('digitalis/model/resolve', function($class_name, $id, $context) {
+add_filter('lattice.model.resolve', function($class_name, $id, $context) {
     // Custom resolution logic
     if ($context['caller'] === 'admin') {
         return Admin_Post::class;
@@ -462,7 +462,7 @@ $project = Post::get_instance($known_project_id);
 
 ## 7. Overall Reflection
 
-The Digitalis class resolution system represents a **sophisticated solution to a common WordPress problem**: the mismatch between WordPress's flat entity storage and object-oriented domain modeling.
+The Lattice class resolution system represents a **sophisticated solution to a common WordPress problem**: the mismatch between WordPress's flat entity storage and object-oriented domain modeling.
 
 ### What It Does Well
 
@@ -536,7 +536,7 @@ The class resolution system is **appropriately sophisticated** for WordPress plu
 
 | Approach | Complexity | Performance | Type Safety |
 |----------|------------|-------------|-------------|
-| Digitalis Resolution | Medium | Medium | Runtime |
+| Lattice Resolution | Medium | Medium | Runtime |
 | Manual Type Checking | Low | High | Manual |
 | Discriminator Maps | High | High | Compile-time |
 | Service Locator | Medium | High | Configuration |
@@ -545,7 +545,7 @@ The class resolution system is **appropriately sophisticated** for WordPress plu
 
 ## 9. Conclusion
 
-The Digitalis Model class resolution system is a **well-crafted, domain-specific solution** for polymorphic model handling in WordPress. It trades some performance and explicitness for significant gains in developer ergonomics and domain modeling capability.
+The Lattice Model class resolution system is a **well-crafted, domain-specific solution** for polymorphic model handling in WordPress. It trades some performance and explicitness for significant gains in developer ergonomics and domain modeling capability.
 
 ### Key Strengths
 - Eliminates repetitive type-checking code

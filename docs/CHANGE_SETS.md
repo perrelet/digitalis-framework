@@ -1,4 +1,4 @@
-# Digitalis Framework: Change Sets
+# Lattice: Change Sets
 
 A change set is a held list of the calls an account could make to the [resources layer](./RESOURCES.md): update this record, run this action, create that one, trash another. Holding one changes nothing on those records. Applying it replays the calls through the layer as the account applying, each with its own checks, preview, `confirm`, journal row and undo. Nothing claims a set is atomic: it stops at the first step that fails or no longer matches what was seen, and what landed stays.
 

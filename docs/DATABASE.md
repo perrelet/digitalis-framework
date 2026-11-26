@@ -20,6 +20,7 @@ Custom database tables, schema versioning, and migrations under the `Lattice\DB`
 - [App Integration](#app-integration)
 - [Logging](#logging)
   - [Option_Migration_Logger](#option_migration_logger)
+- [Stored names](#stored-names)
 - [DB_Context](#db_context)
 - [Quick Reference](#quick-reference)
 
@@ -151,7 +152,7 @@ class My_Plugin_Schema extends Schema {
 }
 ```
 
-- `$slug` — used as the key for the `digitalis_schema_{slug}` option that stores the installed version.
+- `$slug`: used as the key for the `lattice_schema_{slug}` option that stores the installed version (`Migration_Runner::get_version_option()` builds the name; read the number with `My_Schema::installed_version()`).
 - `$version` — the target version. `Migration_Runner` runs all migrations with keys `> installed` and `<= version`.
 - Migration keys **must be integers**. They are `ksort`-ed before running.
 
@@ -261,22 +262,22 @@ $runner->migrate_module(My_Plugin_Schema::class);
 **`migrate_module(string $schema_class)`**
 
 1. Registers the schema's tables into the registry.
-2. Reads the installed version from `digitalis_schema_{slug}`.
+2. Reads the installed version from `lattice_schema_{slug}`.
 3. If already at target version, returns immediately.
-4. Acquires a lock (`digitalis_schema_lock_{slug}`) with a 120-second TTL to prevent concurrent migrations.
+4. Acquires a lock (`lattice_schema_lock_{slug}`) with a 120-second TTL to prevent concurrent migrations. Through 1.x it takes the 0.x name `digitalis_schema_lock_{slug}` first with the same stale takeover and releases it when the second is held elsewhere, so a 0.x request in the deploy window cannot run the same migration ([Stored names](#stored-names)).
 5. Runs each migration in version order, updating the stored version after each one.
 6. Releases the lock in a `finally` block.
 7. Re-throws any exception after logging.
 
 **`uninstall_module(string $schema_class, bool $drop_tables = false, bool $clear_logger = false)`**
 
-Clears the installed version option. Optionally drops all tables and clears the logger.
+Clears the installed version option, under both names (`Migration_Runner::forget_installed_version()`). Optionally drops all tables and clears the logger.
 
 ---
 
 ## Features
 
-A feature that keeps tables of its own calls `My_Schema::ensure()` in its `run()`, since `App::ensure_schema()` is its site's: `ensure()` runs the migrations, and a failure is logged and waits ten minutes (`const BACKOFF`) rather than failing every request. `My_Schema::is_current()` says whether they have run, for code that must not touch a table before then. Guard each table, column and index in a migration: `get_tables()`'s classes describe the current shape, so a new site's first migration may already have made what a later one adds.
+A feature that keeps tables of its own calls `My_Schema::ensure()` in its `run()`, since `App::ensure_schema()` is its site's: `ensure()` runs the migrations, and a failure is logged and waits ten minutes (`const BACKOFF`) rather than failing every request. `My_Schema::is_current()` says whether they have run, for code that must not touch a table before then, and `My_Schema::installed_version()` answers the version stored (0 before the first run). Guard each table, column and index in a migration: `get_tables()`'s classes describe the current shape, so a new site's first migration may already have made what a later one adds.
 
 ---
 
@@ -324,7 +325,7 @@ Persists log entries to a WordPress option as a JSON array, capped at a maximum 
 
 ```php
 $logger = new Option_Migration_Logger(
-    option_key:  'my_plugin_migrations_log', // default: 'digitalis_migrations_log'
+    option_key:  'my_plugin_migrations_log', // default: 'lattice_migrations_log'
     max_entries: 200                          // default: 200
 );
 
@@ -337,6 +338,16 @@ $logger->clear();
 ```
 
 The option is stored with `autoload: false`.
+
+---
+
+## Stored names
+
+The framework's options were named `digitalis_` through 0.x and are `lattice_` from 1.0: `lattice_schema_{slug}`, `lattice_tasks` (`Task_Handler`), `lattice_cron_{class}` (`Cron_Scheduler`, the class through `sanitize_key()`) and `lattice_migrations_log`. `Lattice\DB\Stored_Names::move()` copies them once per blog. `load.php` calls it right after the version lock (before any reader runs) and again on `switch_blog`; it does nothing while `wp_installing()` or once the autoloaded flag `lattice_names_moved` is set.
+
+The pass selects `digitalis_tasks`, `digitalis_migrations_log` and every `digitalis_schema_%` and `digitalis_cron_%` row (the underscores escaped for `LIKE`, the lock rows left out) and copies each with one `INSERT IGNORE ... SELECT`: the value byte for byte, autoload kept, never over a `lattice_` row already there. Then it sets the flag and clears the `alloptions` and `notoptions` caches. A failed select or copy leaves the flag unset, so the next request repeats the pass; it takes no lock, since two first requests copying the same rows keep the first. Readers then read only the `lattice_` names, and a new row deleted on purpose (`wp option delete lattice_tasks` to rerun the tasks) stays deleted.
+
+The old rows are kept through 1.x so a 0.x request in the deploy window (or after a rollback) reads its frozen value and reruns nothing 1.0 ran. Every framework delete clears both names: `Migration_Runner::uninstall_module()` and `forget_installed_version()` (which `Jobs_Schema::forget()` calls), `Task_Handler::purge_history()`, `Cron_Scheduler::unschedule_tasks()` and `Option_Migration_Logger::clear()` on the default key. The schema lock is held under both names (see `migrate_module()`); the lock and the backoff transient `lattice_schema_backoff_{slug}` are not copied. The pass, the double lock and the both-names deletes leave at 2.0. A site deletes the old rows by name once it has settled, and reruns the pass after a long rollback by deleting the flag ([UPGRADING.md](./UPGRADING.md#runtime-names)).
 
 ---
 

@@ -1,4 +1,4 @@
-# Digitalis Framework: Forms that check themselves
+# Lattice: Forms that check themselves
 
 A form posts to the page it is on; its route checks it the form's way and the page draws the result. Works on every site, with htmx as an enhancement.
 
@@ -16,7 +16,7 @@ public function load () {
 
 ## The route
 
-A route that judges a form extends `Form_Route` (shipped by `lattice/forms`, as `Job` is by `lattice/jobs`). Its `$args`, in WordPress's REST schema, are the rules:
+A route that judges a form extends `Form_Route` (shipped by `lattice/forms`, as `Job` is by `lattice/jobs`), which registers under `lattice-forms/v1`, outside the `lattice/v1` resource layer, unless the route declares its own `$namespace`. Its `$args`, in WordPress's REST schema, are the rules:
 
 ```php
 class Signup_Route extends \Lattice\Form_Route {

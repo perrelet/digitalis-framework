@@ -1,4 +1,4 @@
-# Digitalis Framework: Scoped Credentials
+# Lattice: Scoped Credentials
 
 A WordPress application password is its account: whoever holds it may do everything the account may. `lattice/credentials` gives a password a policy that only narrows that. Every request asks one question, may this credential do this verb on this target, answered `allow`, `review` (it may be proposed, and happens if a reviewer approves) or `deny`.
 

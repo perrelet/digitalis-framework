@@ -276,7 +276,7 @@ class Post extends WP_Model
 | `get_permalink()` | `public get_permalink(bool $leavename = false): string\|false` | Returns post URL |
 | `get_thumbnail_id()` | `public get_thumbnail_id(): int` | Returns featured image ID |
 | `is_main_query()` | `static is_main_query(?WP_Query $wp_query): bool` | True if the query is the non-ajax main query for this post type. |
-| `is_digitalis_ajax()` | `static is_digitalis_ajax(?WP_Query $wp_query): bool` | True if the query is a Lattice ajax query for this post type. |
+| `is_lattice_ajax()` | `static is_lattice_ajax(?WP_Query $wp_query): bool` | True if the query is a Lattice ajax query for this post type. |
 | `query_is_post_type()` | `static query_is_post_type(WP_Query $wp_query): bool` | True if the query targets this model's `$post_type` (public). |
 
 ---
@@ -436,7 +436,7 @@ $posts = Query_Manager::get_instance()->execute($qv->make_query());
 | `get_tax_block()` | `public &get_tax_block(array $path): mixed` | Return reference to `tax_query` block at path. |
 | `upsert_meta_query()` | `public upsert_meta_query(mixed $match, array $new_block, int\|string $key = 'key', string $compare = '='): static` | Update existing clause or append. |
 | `upsert_tax_query()` | `public upsert_tax_query(mixed $match, array $new_block, int\|string $key = 'taxonomy', string $compare = '='): static` | Update existing clause or append. |
-| `get_stamp()` | `public get_stamp(): array` | Return the `digitalis` stamp written by `Query_Manager`, or `[]` when unstamped. |
+| `get_stamp()` | `public get_stamp(): array` | Return the stamp written by `Query_Manager` under `Query_Manager::STAMP_KEY` (`'lattice'`), or `[]` when unstamped. |
 | `make_query()` | `public make_query(array $overrides = []): WP_Query` | Produce a bare `WP_Query` with `query_vars` set. No DB call. |
 | `count()` | `public count(): int` | Number of vars set. |
 | `getIterator()` | `public getIterator(): Traversable` | For `foreach`. |
@@ -464,7 +464,7 @@ class Query_Manager extends Singleton
 | `posts_clauses()` | `public posts_clauses(array $clauses, WP_Query $wp_query): array` | WordPress hook — applies SQL-level mods registered by profiles. |
 | `posts_results()` | `public posts_results(array $posts, WP_Query $wp_query): array` | WordPress hook — cleans up mod registry after SQL executes. |
 
-**Stamp keys** written to every processed query's `digitalis` var:
+**Stamp keys** written to every processed query's `lattice` var (`Query_Manager::STAMP_KEY`):
 
 | Key | Description |
 |---|---|
@@ -603,7 +603,7 @@ Invoice_Route::get_instance();
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `$namespace` | `string` | `'digitalis/v1'` | REST namespace including version. |
+| `$namespace` | `?string` | `null` | REST namespace including version (`'my-plugin/v1'`). Required: a route with a `$route` and no namespace is a strict report and is never registered. |
 | `$route` | `?string` | `null` | Route path (WP regex syntax); `null` registers nothing, for base classes. |
 | `$format` | `?string` | `null` | Default URL format for `get_url()`; `null` resolves to `'html'` when `$view` is set, else `'json'`. Set to `'html'` for an HTML REST route without a `$view`. |
 | `$wp_query` | `bool` | `false` | If true, emulates a normal WP query before callbacks run. |
@@ -615,12 +615,12 @@ Invoice_Route::get_instance();
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
-| `register_route()` | `public register_route(): void` | Calls `register_rest_route()`. Hooked to `rest_api_init`. |
+| `register_route()` | `public register_route(): void` | Calls `register_rest_route()`. Hooked to `rest_api_init`. With no `$namespace` it reports through `Strict::report()` and registers nothing. |
 | `get_definition()` | `public get_definition(): array` | Returns merged route definition (cached). |
 | `get_args()` | `public get_args(): array` | Returns `$args`. |
-| `get_namespace()` | `public get_namespace(): string` | Returns `$namespace`. |
+| `get_namespace()` | `public get_namespace(): ?string` | Returns `$namespace`, `null` when undeclared. |
 | `get_route()` | `public get_route(): ?string` | Returns `$route`. |
-| `get_rest_path()` | `public get_rest_path(): string` | `/{namespace}/{route}`, the path `get_url()` and `is_this_route()` use; `/{namespace}/` for a route with no `$route`. |
+| `get_rest_path()` | `public get_rest_path(): string` | `/{namespace}/{route}`, the path `get_url()` and `is_this_route()` use; `/{namespace}/` for a route with no `$route`. A route with no `$namespace` reports once per class. |
 | `get_format()` | `public get_format(): string` | Returns `$format`, auto-detecting `'html'` if `$view` is set. |
 | `get_handler()` | `public get_handler(): string` | Returns `$handler`. |
 | `get_view()` | `public get_view(): string\|false` | Returns `$view`. |
@@ -877,7 +877,7 @@ abstract class Iterator extends Singleton
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `$title` | `string` | `'Iterator'` | Page and menu title |
-| `$key` | `string` | `'digitalis_iterator'` | Unique: keys the AJAX action, the store option and the cron actions |
+| `$key` | `string` | `'lattice_iterator'` | Unique: keys the AJAX action, the store option and the cron actions |
 | `$batch_size` | `int` | `1` | Items per tick |
 | `$capability` | `string` | `'administrator'` | Required for the page and the AJAX tasks |
 | `$menu_slug` | `string\|null` | `null` | Defaults to `iterator_{$key}` |
@@ -1242,6 +1242,7 @@ namespace Lattice;
 
 // API route that returns HTML for HTMX
 class Project_Status_Route extends Route {
+    protected $namespace  = 'my-plugin/v1';
     protected $route      = 'project/(?P<id>\d+)/status';
     protected $definition = ['methods' => 'POST'];
     protected $view       = Project_Status_View::class;
@@ -1331,7 +1332,7 @@ class Order_Actions_View extends View {
             <?php if ($this['show_approve'] && $order->get_status() === 'estimate'): ?>
                 <?php if ($user->can('approve_estimate', $order->get_id())): ?>
                     <button
-                        hx-post="/wp-json/digitalis/v1/estimate/<?= $order->get_id() ?>/approve"
+                        hx-post="/wp-json/my-plugin/v1/estimate/<?= $order->get_id() ?>/approve"
                         hx-swap="outerHTML"
                         class="button button-primary"
                     >

@@ -582,16 +582,16 @@ Prefix all global functions, options, and meta keys:
 
 ```php
 // Functions
-function digitalis_get_option($key) {}
+function my_plugin_get_option($key) {}
 
 // Options
-update_option('digitalis_settings', $value);
+update_option('my_plugin_settings', $value);
 
 // Meta keys
-update_post_meta($id, '_digitalis_custom_field', $value);
+update_post_meta($id, '_my_plugin_custom_field', $value);
 
 // Transients
-set_transient('digitalis_cache_key', $data, HOUR_IN_SECONDS);
+set_transient('my_plugin_cache_key', $data, HOUR_IN_SECONDS);
 ```
 
 ### Database Operations
@@ -601,7 +601,7 @@ class Database_Migration {
     public function run(): void {
         global $wpdb;
 
-        $table = $wpdb->prefix . 'digitalis_custom';
+        $table = $wpdb->prefix . 'my_plugin_custom';
         $charset = $wpdb->get_charset_collate();
 
         $sql = "CREATE TABLE $table (
@@ -683,10 +683,10 @@ class Logger {
 ```php
 class Expensive_Query {
     public function get_results(): array {
-        $cache_key = 'digitalis_expensive_results';
+        $cache_key = 'my_plugin_expensive_results';
 
         // Check cache first
-        $cached = wp_cache_get($cache_key, 'digitalis');
+        $cached = wp_cache_get($cache_key, 'my_plugin');
         if ($cached !== false) {
             return $cached;
         }
@@ -695,7 +695,7 @@ class Expensive_Query {
         $results = $this->run_query();
 
         // Cache for 1 hour
-        wp_cache_set($cache_key, $results, 'digitalis', HOUR_IN_SECONDS);
+        wp_cache_set($cache_key, $results, 'my_plugin', HOUR_IN_SECONDS);
 
         return $results;
     }
@@ -757,18 +757,18 @@ class My_Feature extends Feature {
         }
 
         wp_enqueue_script(
-            'digitalis-product',
-            DIGITALIS_URL . 'assets/js/product.js',
+            'my-plugin-product',
+            MY_PLUGIN_URL . 'assets/js/product.js',
             ['jquery'],
-            DIGITALIS_VERSION,
+            MY_PLUGIN_VERSION,
             true  // Load in footer
         );
 
         wp_enqueue_style(
-            'digitalis-product',
-            DIGITALIS_URL . 'assets/css/product.css',
+            'my-plugin-product',
+            MY_PLUGIN_URL . 'assets/css/product.css',
             [],
-            DIGITALIS_VERSION
+            MY_PLUGIN_VERSION
         );
     }
 }

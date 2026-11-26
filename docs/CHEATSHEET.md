@@ -729,7 +729,8 @@ namespace Lattice;
 
 class Projects_Route extends Route {
 
-    protected $route = 'projects';
+    protected $namespace = 'my-plugin/v1';
+    protected $route     = 'projects';
 
     public function permission(\WP_REST_Request $request): bool {
         return User::get_instance()->can('view_projects');
@@ -755,7 +756,8 @@ namespace Lattice;
 
 class Project_Route extends Route {
 
-    protected $route = 'projects/(?P<id>\d+)';
+    protected $namespace = 'my-plugin/v1';
+    protected $route     = 'projects/(?P<id>\d+)';
 
     protected $args = [
         'id' => [
@@ -781,6 +783,7 @@ class Project_Route extends Route {
 ```php
 class Create_Project_Route extends Route {
 
+    protected $namespace  = 'my-plugin/v1';
     protected $route      = 'projects';
     protected $definition = ['methods' => 'POST'];
 
@@ -1206,7 +1209,7 @@ class Slack_Integration extends Integration {
 
     public function get_hooks(): array {
         return [
-            'digitalis/project/created' => 'notify_project_created',
+            'my-plugin/project/created' => 'notify_project_created',
             'woocommerce_order_status_completed' => 'notify_order_completed',
         ];
     }
@@ -1227,12 +1230,12 @@ class Project extends Post {
         $this->set_status('approved');
 
         // Fire custom hook
-        do_action('digitalis/project/approved', $this);
+        do_action('my-plugin/project/approved', $this);
     }
 }
 
 // Listen elsewhere
-add_action('digitalis/project/approved', function(Project $project) {
+add_action('my-plugin/project/approved', function(Project $project) {
     // Handle approval
 });
 ```

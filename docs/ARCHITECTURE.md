@@ -793,9 +793,10 @@ Front-end rendering (theme calls App::render()):
 
 1. **Lock**: when a 0.x framework copy loaded first (it defines `DIGITALIS_FRAMEWORK_PATH`), this one stands down with an `error_log` line and an admin notice
 2. **Constants** defined (`LATTICE_VERSION`, `LATTICE_PATH`, `LATTICE_LIBRARY_PATH`, `LATTICE_URI`), then `DIGITALIS_FRAMEWORK_VERSION`: a 0.x copy loaded later returns on `LATTICE_VERSION` (since the `Lattice\` rename during 0.4.0) or on `DIGITALIS_FRAMEWORK_VERSION` (before it)
-3. **Bootstrap** required explicitly: `Utility`, `Hook`, the `Autoloader` trait and `Classmap`, the four things `autoload()` reaches for before a sweep can run
-4. **One sweep** of `include/` with instantiation off: every declaration is read (or taken from `.classmap.php` when present and current), a lazy loader is registered, and each file is included once. The framework is a library of base classes, so nothing is constructed; singletons come up on first `get_instance()`
-5. **Gated**: the nine WooCommerce files in `integrations/_woocommerce/` are required when `woocommerce_loaded` fires (WooCommerce raises it at `plugins_loaded` priority -1), or at once if it already has. Without WooCommerce they are never declared. The directory carries the `_` prefix so the sweep never reaches it: `Model::static_init()` would otherwise register `Order` and `Customer` for class resolution, and `Order::validate_id()` calls `wc_get_order()`.
+3. **Stored names**: `Lattice\DB\Stored_Names::move()` copies the framework's 0.x option names to their `lattice_` names once per blog before any reader runs, and again on `switch_blog` ([DATABASE.md](./DATABASE.md#stored-names))
+4. **Bootstrap** required explicitly: `Utility`, `Hook`, the `Autoloader` trait and `Classmap`, the four things `autoload()` reaches for before a sweep can run
+5. **One sweep** of `include/` with instantiation off: every declaration is read (or taken from `.classmap.php` when present and current), a lazy loader is registered and each file is included once. The framework is a library of base classes, so nothing is constructed; singletons come up on first `get_instance()`
+6. **Gated**: the nine WooCommerce files in `integrations/_woocommerce/` are required when `woocommerce_loaded` fires (WooCommerce raises it at `plugins_loaded` priority -1), or at once if it already has. Without WooCommerce they are never declared. The directory carries the `_` prefix so the sweep never reaches it: `Model::static_init()` would otherwise register `Order` and `Customer` for class resolution, and `Order::validate_id()` calls `wc_get_order()`.
 
 ### App boot lifecycle (`plugins_loaded` hook)
 
@@ -1021,7 +1022,8 @@ class User extends \Lattice\User {
 namespace Lattice;
 
 class Invoice_Route extends Route {
-    protected $route = 'invoice/(?P<id>\d+)';
+    protected $namespace = 'my-plugin/v1';
+    protected $route     = 'invoice/(?P<id>\d+)';
 
     public function permission(\WP_REST_Request $request): bool {
         $user = User::current();

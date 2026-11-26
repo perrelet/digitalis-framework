@@ -355,15 +355,15 @@ protected static $defaults = [
 ### 5. Injection Events
 
 ```php
-do_action('digitalis/di/before_inject', $class, $value);
+do_action('lattice.di.before_inject', $class, $value);
 $instance = $class::get_instance($value);
-do_action('digitalis/di/after_inject', $class, $value, $instance);
+do_action('lattice.di.after_inject', $class, $value, $instance);
 ```
 
 ### 6. Debug Mode
 
 ```php
-if (defined('DIGITALIS_DI_DEBUG') && DIGITALIS_DI_DEBUG) {
+if (defined('LATTICE_DI_DEBUG') && LATTICE_DI_DEBUG) {
     error_log("DI: Resolving {$class} from " . print_r($value, true));
 }
 ```

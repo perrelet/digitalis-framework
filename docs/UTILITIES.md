@@ -510,10 +510,10 @@ $wp_query = $qv->make_query(['posts_per_page' => 5]);
 
 ### Stamp
 
-The `digitalis` query var is reserved for framework metadata. Read it as an array:
+The `lattice` query var (`Query_Manager::STAMP_KEY`) is reserved for framework metadata. Read it as an array:
 
 ```php
-$stamp = $qv->get_stamp();  // the 'digitalis' array, or [] when unstamped
+$stamp = $qv->get_stamp();  // the 'lattice' array, or [] when unstamped
 ```
 
 ### Real-World Usage Examples
@@ -951,7 +951,7 @@ $qv->merge($args, $allow_empty);       // Smart merge (skips null/''/[])
 $qv->merge_var($key, $value);          // Merge single var
 $qv->overwrite($args);                 // Replace vars
 $qv->make_query($overrides);           // Build WP_Query (not executed)
-$qv->get_stamp();                      // Get 'digitalis' query var
+$qv->get_stamp();                      // Get 'lattice' query var
 $qv->to_array();                       // Export to array
 
 // Static utilities

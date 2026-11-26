@@ -237,7 +237,7 @@ namespace Lattice;
  */
 class Approve_Estimate_Route extends Route {
 
-    protected $namespace  = 'digitalis/v1';
+    protected $namespace  = 'my-plugin/v1';
     protected $route      = 'estimate/(?P<id>\d+)/approve';
     protected $definition = ['methods' => 'POST'];
     protected $view       = Order_Status_Badge::class;
@@ -299,7 +299,7 @@ class Order_Status_Badge extends View {
 
 ```html
 <button
-    hx-post="/wp-json/digitalis/v1/estimate/<?= $order->get_id() ?>/approve"
+    hx-post="/wp-json/my-plugin/v1/estimate/<?= $order->get_id() ?>/approve"
     hx-target="#order-status-<?= $order->get_id() ?>"
     hx-swap="outerHTML"
     class="button button-primary"
