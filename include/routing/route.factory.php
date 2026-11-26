@@ -22,9 +22,11 @@ class Route extends Registrant {
     protected static $cache_group    = self::class;
     protected static $cache_property = null;
 
+    private static array $unnamed = [];
+
     /**
      * @link /{$format}/{$namespace}/{$route}       JSON Response.
-     * @var string       $namespace               The namespace and version.
+     * @var ?string      $namespace               The namespace and version, 'my-plugin/v1'. No default: a concrete route declares it.
      * @var ?string      $route                   The endpoint for this route. Null registers nothing, for base classes.
      * @var bool         $wp_query                Whether to emulate a normal WordPress query. Note: $wp isn't reset so repeat `rest_do_request` calls may result in unexpected behaviour. 
      * @var string       $handler                 The handler method name responsible for executing the route's primary application logic.
@@ -34,7 +36,7 @@ class Route extends Registrant {
      * @var array        $args                    $args['args'] passed to `register_rest_route`.
      */
 
-    protected $namespace     = 'digitalis/v1';
+    protected $namespace     = null;
     protected $route         = null;
     protected $format        = null;
     protected $wp_query      = false;
@@ -65,6 +67,13 @@ class Route extends Registrant {
 
         if (is_null($this->get_route())) return;
 
+        if (!$this->has_namespace()) {
+
+            $this->report_namespace();
+            return;
+
+        }
+
         register_rest_route($this->get_namespace(), $this->get_route(), $this->get_definition());
 
     }
@@ -89,6 +98,21 @@ class Route extends Registrant {
 
     }
 
+    private function has_namespace () : bool {
+
+        // WordPress refuses an empty() namespace, so '0' counts as none.
+        return !empty(trim((string) $this->get_namespace(), "/ \t\n\r\0\x0B"));
+
+    }
+
+    private function report_namespace () : void {
+
+        self::$unnamed[static::class] = true;
+
+        Strict::report(static::class, 'declares no $namespace, so it is never registered and its URL leads nowhere.', "Declare protected \$namespace = 'my-plugin/v1'.");
+
+    }
+
     public function get_route () {
 
         return $this->route;
@@ -96,6 +120,9 @@ class Route extends Registrant {
     }
 
     public function get_rest_path () {
+
+        // register_route() runs on REST requests only, so a page view building this route's URL reports here.
+        if (!is_null($this->get_route()) && !$this->has_namespace() && !isset(self::$unnamed[static::class])) $this->report_namespace();
 
         return '/' . trim((string) $this->get_namespace(), '/') . '/' . trim((string) $this->get_route(), '/'); // register_rest_route() trims both ends: the server knows no trailing slash
 

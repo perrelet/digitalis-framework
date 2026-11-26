@@ -75,7 +75,18 @@ class Lattice_Forms extends Feature {
 
         [$path, $id] = $this->parse_target((string) ($this->body[static::FIELD] ?? ''));
 
-        if (!$path || is_null($params = $this->match_form_route($path))) return;
+        if (!$path) return;
+
+        $params = $this->match_form_route($path);
+
+        if (is_null($params) && ($mapped = $this->map_old_target($path)) && !is_null($params = $this->match_form_route($mapped))) {
+
+            error_log("Lattice: a form posted to the pre-1.0 target {$path} was handled at {$mapped}.");
+            $path = $mapped;
+
+        }
+
+        if (is_null($params)) return;
 
         nocache_headers();
 
@@ -111,6 +122,13 @@ class Lattice_Forms extends Feature {
         $id   = preg_replace('/[^A-Za-z0-9_-]/', '', $id);
 
         return ($id && ($path !== '/')) ? [$path, $id] : [null, null];
+
+    }
+
+    // A page rendered before 1.0, cached or left open over the deploy, still posts to Route's old default namespace.
+    private function map_old_target (string $path) : ?string {
+
+        return str_starts_with($path, '/digitalis/v1/') ? '/lattice-forms/v1/' . substr($path, strlen('/digitalis/v1/')) : null;
 
     }
 

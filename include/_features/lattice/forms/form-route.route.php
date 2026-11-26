@@ -14,6 +14,8 @@ class Form_Route extends Route {
     const REDIRECT_HEADER = 'X-Lattice-Redirect';
     const UNAVAILABLE     = 'lattice_form_unavailable';
 
+    protected $namespace = 'lattice-forms/v1';
+
     protected $rules;
     protected $verdicts;
 
