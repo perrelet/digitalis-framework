@@ -2,8 +2,9 @@
 // The 1.0 script: rewrites a consumer tree from the 0.x forms to 1.0's and lists what it cannot rewrite.
 // `php bin/lattice-1.0.php CONSUMER_ROOT [--write] [--deps DIR]`. A dry run prints every rewrite, then the hand edits; --write applies the
 // rewrites to a clean git checkout and prints the same. Exit 0 when nothing is left by hand, 1 when hand edits remain, 2 on usage.
-// The walk stops at nested repositories, .gitmodules paths, vendor/ and node_modules/. Names resolve against the framework
-// tree beside this script; the shim's order, the constants and the legacy hooks are embedded, since compat/ leaves in 1.0.
+// The walk reads .php, .scss, .css, .js and .md (not minified files) and stops at nested repositories, .gitmodules paths, vendor/
+// and node_modules/. Names resolve against the framework tree beside this script; the shim's order, the constants and the legacy hooks
+// are embedded, since compat/ leaves in 1.0. CSS, JS and Markdown lines are listed, never rewritten.
 // An empty nested tree (an uninitialised submodule) is read for class ancestry from DIR/<its name>, default the root's siblings.
 // The default scans every sibling directory, so pass --deps when the root sits in a home directory or beside other large trees.
 // What leaves the framework for the consumer to own (the theme chain, Can_Load, scss/) is copied from the framework repository at COPY_SOURCE.
@@ -91,11 +92,16 @@ function usage (string $message): never {
 // ---------------------------------------------------------------------------------------------------------------------
 // Walk
 
-function consumer_files (string $root): array {
+function submodule_paths (string $root): array {
     $skip = [];
     if (is_file("$root/.gitmodules") && preg_match_all('/^\s*path\s*=\s*(.+?)\s*$/m', file_get_contents("$root/.gitmodules"), $m)) {
         foreach ($m[1] as $path) $skip[rtrim("$root/$path", '/')] = true;
     }
+    return $skip;
+}
+
+function consumer_files (string $root): array {
+    $skip  = submodule_paths($root);
     $files = [];
     $walk  = function (string $dir) use (&$walk, &$files, $skip): void {
         $entries = scandir($dir);
@@ -106,7 +112,7 @@ function consumer_files (string $root): array {
             if (is_dir($path)) {
                 if ($entry === 'vendor' || $entry === 'node_modules' || isset($skip[$path]) || file_exists("$path/.git")) continue;
                 $walk($path);
-            } elseif (preg_match('/\.(php|md|scss)$/', $entry)) {
+            } elseif (preg_match('/\.(php|md|scss|css|js)$/', $entry) && !preg_match('/\.min\.(css|js)$/', $entry)) {
                 $files[] = $path;
             }
         }
@@ -445,7 +451,7 @@ function fired_families (array $files): array {
 
 function markdown_lines (string $source): array {
     $hits = [];
-    $patterns = ['/(?<![\w\\\\])\\\\?Digitalis\\\\{1,2}[A-Za-z_]/', '/\bDIGITALIS_(FRAMEWORK_[A-Z]+|LIBRARY_PATH)\b/', '#Digitalis/(Instantiate|Class|Post_Type|Taxonomy|DB/WPDB|Field_Group/Field|Form/Params)\b#', "/['\"]field['\"]\\s*=>\\s*[\\\\\\w]+::class/", '/::(render|inst)\s*\(/i', '/[\'"]data_titles[\'"]/'];
+    $patterns = ['/(?<![\w\\\\])\\\\?Digitalis\\\\{1,2}[A-Za-z_]/', '/\bDIGITALIS_(FRAMEWORK_[A-Z]+|LIBRARY_PATH)\b/', '#Digitalis/(Instantiate|Class|Post_Type|Taxonomy|DB/WPDB|Field_Group/Field|Form/Params)\b#', "/['\"]field['\"]\\s*=>\\s*[\\\\\\w]+::class/", '/::(render|inst)\s*\(/i', '/[\'"]data_titles[\'"]/', NAME_CSS, '#Digitalis/(Query|ACF_AJAX)\b#', '/\bDigitalis_(Query|Mapbox)\b/'];
     foreach (preg_split('/\R/', $source) as $n => $line) {
         foreach ($patterns as $pattern) if (preg_match($pattern, $line)) { $hits[] = $n + 1; break; }
     }
@@ -1488,13 +1494,123 @@ function name_listing (string $text, int $at): array {
     };
     $add(NAME_OPTION, fn ($name) => "'$name' names an option that moves to 'lattice_" . substr($name, 10) . "' in 1.0: read it through the framework (for a schema version, Schema::installed_version()), or keep the literal if it names 0.x state");
     $add('/(?<![\w-])digitalis_iterator(?![\w-])/', fn () => "'digitalis_iterator' pins 0.x's default iterator key, this iterator's own stored state: keep it");
-    $add(NAME_EVENT, fn ($name) => str_starts_with($name, 'Digitalis/Module/')
-        ? "'$name' is an event nothing fires: delete the listener"
-        : "the DOM event '$name' is 'lattice." . strtolower(str_replace('/', '.', substr($name, 10))) . "' in 1.0");
-    $add(NAME_CSS, fn ($name) => $name === 'digitalis-logs'
-        ? "'digitalis-logs' (the logs page's default slug and its class) is 'lattice-logs' in 1.0: use the new name, or pin \$slug to keep the old admin URL"
-        : "the framework class '$name' is 'lattice-" . substr($name, 10) . "' in 1.0");
+    $add(NAME_EVENT, 'event_note');
+    $add(NAME_CSS, 'class_note');
     return $found;
+}
+
+function event_note (string $name): string {
+    if (str_starts_with($name, 'Digitalis/Module/')) return "'$name' is an event nothing fires: delete the listener";
+    [$path, $tail] = explode('${', substr($name, 10), 2) + [1 => null];
+    return "the DOM event '$name' is 'lattice." . strtolower(str_replace('/', '.', $path)) . ($tail === null ? '' : '${' . $tail) . "' in 1.0";
+}
+
+function class_note (string $name): string {
+    return $name === 'digitalis-logs'
+        ? "'digitalis-logs' (the logs page's default slug and its class) is 'lattice-logs' in 1.0: use the new name, or pin \$slug to keep the old admin URL"
+        : "the framework class '$name' is 'lattice-" . substr($name, 10) . "' in 1.0";
+}
+
+// Lines, not rewrites: a safe rewrite would have to tell selectors, comments and strings apart.
+function style_lines (string $source, bool $scss): array {
+    $found = [];
+    $block = false;
+    $stack = [];
+    $open  = '';
+    foreach (preg_split('/(?<=\n)/', $source) as $n => $line) {
+        preg_match_all(NAME_CSS, $line, $m, PREG_OFFSET_CAPTURE);
+        foreach ($m[0] as [$name, $at]) {
+            $found[$n + 1][] = class_note($name);
+            if ($scss && substr($line, $at + strlen($name), 2) === '#{') $found[$n + 1][] = "'$name#{...}' builds a class of this plugin's own on the framework's: renaming it renames that class too, so write the built name out";
+        }
+        if (!$scss) continue;
+        [, $bare, $block] = scss_mask($line, $block);
+        $bare = preg_replace_callback('/#\{[^}]*\}/', fn ($m) => str_repeat('X', strlen($m[0])), $bare);
+        foreach (preg_split('/([{};])/', $bare, -1, PREG_SPLIT_DELIM_CAPTURE) as $piece) {
+            if ($piece === ';' || $piece === '}') { $open = ''; if ($piece === '}') array_pop($stack); continue; }
+            if ($piece !== '{') { $open .= $piece; continue; }
+            $parents = end($stack) ?: [];
+            $tails   = [];
+            preg_match_all('/&([-_][\w-]*)/', $open, $derived);
+            foreach ($parents as $parent) foreach ($derived[1] as $suffix) $found[$n + 1][] = "'&$suffix' under '.$parent' derives this plugin's own class '$parent$suffix': renaming the parent renames it, so write '.$parent$suffix' out in full";
+            // A derived `&-x` appends to the parent's last compound, so only a class ending it can be derived from.
+            foreach (str_starts_with(ltrim($open), '@') ? [] : explode(',', $open) as $selector) {
+                $parts = preg_split('/[\s>+~]+/', trim($selector), -1, PREG_SPLIT_NO_EMPTY);
+                $last  = end($parts) ?: '';
+                if ($last === '&') array_push($tails, ...$parents);
+                elseif (preg_match('/\.(digitalis-[\w-]+)$/', $last, $tail) && preg_match(NAME_CSS, $tail[1])) $tails[] = $tail[1];
+            }
+            $stack[] = str_starts_with(ltrim($open), '@') ? $parents : array_unique($tails);
+            $open = '';
+        }
+    }
+    return $found;
+}
+
+const JS_EVENT = '#(?<=[\'"`])Digitalis/(?:Query/(?:Control/Submit|Auto_Submit|Request_Items|Request|Update_Items|Response(?:/(?:\$\{[^}]*\}|\w+)?)?)|ACF_AJAX/(?:Success|Error)|Module/[\w/=]*)(?![\w/])#';
+
+function script_lines (string $source, string $relative, string $root): array {
+    $found = [];
+    $line  = fn (int $offset) => 1 + substr_count($source, "\n", 0, $offset);
+    $renamed = fn (string $name) => "$name, which is Lattice" . substr($name, 10) . ' in 1.0';
+    $source  = preg_replace_callback('#([\'"`])(?:\\\\.|(?!\1).)*\1|//[^\n]*|/\*.*?\*/#s', fn ($m) => str_contains('\'"`', $m[0][0]) ? $m[0] : preg_replace('/[^\n]/', ' ', $m[0]), $source);
+    preg_match_all(JS_EVENT, $source, $m, PREG_OFFSET_CAPTURE);
+    foreach ($m[0] as [$name, $at]) $found[$line($at)][] = event_note($name);
+    preg_match_all('/\bimport\s*(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*([\'"])(.*?)\2/s', $source, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+    foreach ($m as [, [$names, $from], , [$specifier, $at]]) {
+        if (!preg_match_all('/\bDigitalis_(?:Query|Mapbox)\b/', $names, $named, PREG_OFFSET_CAPTURE)) continue;
+        foreach ($named[0] as [$name, $offset]) $found[$line($from + $offset)][] = 'imports ' . $renamed($name);
+        $found[$line($at)][] = specifier_note($specifier, $relative, $root);
+    }
+    preg_match_all('/\bextends\s+(?:[\w$]+\.)?(Digitalis_(?:Query|Mapbox))\b/', $source, $m, PREG_OFFSET_CAPTURE);
+    foreach ($m[1] as [$name, $at]) $found[$line($at)][] = 'extends ' . $renamed($name);
+    ksort($found);
+    return $found;
+}
+
+// The module's URL is its identity: one framework file under two ?v= values loads, and dispatches events from, two copies.
+function specifier_note (string $specifier, string $relative, string $root): string {
+    [$path, $query] = explode('?', $specifier, 2) + [1 => null];
+    $say = "set ?v= on '$path' to the framework's version (LATTICE_VERSION) and keep it in step (" . ($query === null ? 'none now' : "now ?$query") . ')';
+    if (!str_starts_with($path, '.')) return $say;
+    $parts = [];
+    foreach (explode('/', dirname($relative) . "/$path") as $part) {
+        if ($part === '..' && $parts && end($parts) !== '..') array_pop($parts);
+        elseif ($part !== '' && $part !== '.') $parts[] = $part;
+    }
+    $copy   = preg_match('#^(.*)/modules/#', implode('/', $parts), $m) ? $m[1] : implode('/', array_slice($parts, 0, -1));
+    $plugin = dirname($copy);
+    $nested = submodule_paths($root);
+    $leaves = $parts[0] === '..';
+    for ($k = 1, $segments = explode('/', $plugin); !$leaves && $plugin !== '.' && $k <= count($segments); $k++) {
+        $dir    = "$root/" . implode('/', array_slice($segments, 0, $k));
+        $leaves = isset($nested[$dir]) || file_exists("$dir/.git");
+    }
+    $owner = basename(in_array(basename($plugin), ['.', '..'], true) ? $copy : $plugin);
+    return $leaves ? "$say; it loads $owner's framework copy ($copy), outside this plugin's own tree: the 1.0 names hold there only once $owner runs 1.0" : $say;
+}
+
+function asset_facts (array $files, string $root): array {
+    $entries  = [];
+    $versions = [];
+    foreach ($files as $file) {
+        if (!str_ends_with($file, '.php')) continue;
+        $relative = substr($file, strlen($root) + 1);
+        $t     = token_get_all(file_get_contents($file));
+        $lines = lines_of($t);
+        foreach ($t as $i => $tok) {
+            $value = literal_value($tok);
+            if ($value !== null && str_ends_with($value, '.scss')) $entries[$value] ??= [$relative, $lines[$i]];
+            $text = null;
+            if ($value === 'module_version' && tok_text($t[$j = sig($t, $i, 1)] ?? '') === '=>' && in_array(tok_text($t[sig($t, $k = sig($t, $j, 1), 1)] ?? ''), [',', ']', ')'], true)) $text = tok_text($t[$k]);
+            if (is_tok($tok, [T_STRING]) && in_array(strtolower($tok[1]), ['wp_enqueue_script', 'wp_register_script', 'wp_enqueue_script_module', 'wp_register_script_module'], true) && tok_text($t[$open = sig($t, $i, 1)] ?? '') === '(') {
+                $arg  = call_args($t, $open)[0][3] ?? null;
+                $text = $arg ? trim(tokens_text($t, $arg[0], $arg[1], [])) : null;
+            }
+            if ($text !== null && preg_match('/^\\\\?[A-Z][A-Z0-9_]*$/', $text) && !preg_match('/^\\\\?(TRUE|FALSE|NULL|DIGITALIS_FRAMEWORK_VERSION|LATTICE_VERSION)$/', $text)) $versions[ltrim($text, '\\')] ??= [$relative, $lines[$i]];
+        }
+    }
+    return [$entries, $versions];
 }
 
 function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrites, array &$hand, array $index, array $plan): void {
@@ -1590,6 +1706,7 @@ $total_rewrites = 0;
 $changed_files  = 0;
 $copied_files   = 0;
 $hand_edits     = [];
+$listed         = [];
 
 foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($copies))) as $file) {
     $relative = substr($file, strlen($root) + 1);
@@ -1600,13 +1717,17 @@ foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($
     unset($planned[$relative]);
 
     if (str_ends_with($file, '.md')) {
-        if ($hits = markdown_lines($source)) $hand_edits[] = [$relative, $hits[0], count($hits) . ' doc line(s) name forms the script rewrites in code (lines ' . implode(', ', $hits) . '): move them by hand'];
+        if ($hits = markdown_lines($source)) $hand_edits[] = [$relative, $hits[0], count($hits) . ' doc line(s) name forms the script rewrites or lists in code (lines ' . implode(', ', $hits) . '): move them by hand'];
         continue;
     }
 
     if (!str_ends_with($file, '.php')) {
         [$new, $more] = $stylesheets[$relative] ?? [$source, []];
         array_push($rewrites, ...$more);
+        $type  = pathinfo($file, PATHINFO_EXTENSION);
+        $lines = $type === 'js' ? script_lines($source, $relative, $root) : style_lines($new, $type === 'scss');
+        foreach ($lines as $line => $says) $hand[] = [$line, implode('; ', array_unique($says))];
+        if ($lines) $listed[$type] ??= [$relative, array_key_first($lines)];
         foreach ($hand as [$line, $reason]) $hand_edits[] = [$relative, $line, $reason];
         if (!$rewrites) continue;
         echo "$relative\n";
@@ -1664,6 +1785,12 @@ foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($
     }
 }
 foreach ($planned as $relative => $hand) foreach ($hand as [$line, $reason]) $hand_edits[] = [$relative, $line, $reason];
+if (isset($listed['scss']) || isset($listed['js'])) {
+    [$entries, $versions] = asset_facts($files, $root);
+    $step = fn (array $found, string $type, string $named, string $none) => [...($found ? reset($found) : $listed[$type]), $found ? sprintf($named, implode(', ', array_keys($found))) : $none];
+    if (isset($listed['scss'])) $hand_edits[] = $step($entries, 'scss', 'recompile each SCSS entry this plugin enqueues (%s): the listed lines change only the source', 'recompile each SCSS entry this plugin enqueues: no string in its PHP names a .scss file, so find them by hand');
+    if (isset($listed['js']))   $hand_edits[] = $step($versions, 'js', 'bump the version your modules are enqueued with (%s), so browsers fetch the edited modules', 'bump the version your modules are enqueued with: no module_version or enqueue call in its PHP names a constant, so find it by hand');
+}
 
 if ($hand_edits) {
     echo "\nHand edits\n";
