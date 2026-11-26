@@ -1422,6 +1422,159 @@ function plan_post_types (string $root, array $files, array $index): array {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Runtime names
+
+const NAME_CSS     = '/(?<![\w-])digitalis-(field-group|field|term-archive|archive|filters|loader|iterator-wrap|iterator|logs-nav|logs|log|counter)(?![\w-])/';
+const NAME_EVENT   = '#Digitalis/(Query|ACF_AJAX|Module)/[\w/]*#';
+const NAME_OPTION  = '/(?<![\w-])digitalis_(schema_|cron_|tasks\b|migrations_log\b)/';
+const HANDLE_FUNCS = ['wp_enqueue_script', 'wp_register_script', 'wp_dequeue_script', 'wp_deregister_script', 'wp_script_is', 'wp_enqueue_style', 'wp_register_style', 'wp_dequeue_style', 'wp_deregister_style', 'wp_style_is', 'wp_localize_script', 'wp_add_inline_script', 'wp_script_add_data', 'wp_set_script_translations', 'wp_add_inline_style'];
+
+// The class nearest $base in each consumer chain that reaches it with no class declaring one of $names: the one 1.0's default would reach.
+function chain_tops (array $files, array $index, string $base, array $names, bool $concrete): array {
+    $mine = array_flip($files);
+    $tops = [];
+    foreach ($index as $key => $entry) {
+        if (!isset($mine[$entry[4]]) || $concrete && (class_members($entry[4])[$key]['abstract'] ?? true)) continue;
+        $chain = [];
+        for ($class = $key; $class !== strtolower($base); $class = strtolower($index[$class][1] ?? '')) {
+            if (!isset($index[$class]) || count($chain) > 40 || declares_member($class, $index, $names)) continue 2;
+            $chain[] = $class;
+        }
+        if ($chain && isset($mine[$index[end($chain)][4]])) $tops[end($chain)] = true;
+    }
+    return $tops;
+}
+
+// Any depth-1 property (with or without a default) or method of a class or trait, and of the traits it uses: inserting beside one is fatal.
+function declares_member (string $key, array $index, array $names, array $seen = []): bool {
+    if (isset($seen[$key])) return false;
+    $seen[$key] = true;
+    $t = @token_get_all(file_get_contents($index[$key][4]));
+    $ns = '';
+    for ($i = 0, $n = count($t); $i < $n; $i++) {
+        if (is_tok($t[$i], [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) $ns = $t[sig($t, $i, 1)][1];
+        if (!is_tok($t[$i], [T_CLASS, T_TRAIT]) || is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW]) || !is_tok($t[$j = sig($t, $i, 1)] ?? null, [T_STRING])) continue;
+        if (strtolower(($ns ? "$ns\\" : '') . $t[$j][1]) !== $key) continue;
+        for (; $j < $n && $t[$j] !== '{'; $j++);
+        for ($k = $j, $depth = 0, $parens = 0; $k < $n; $k++) {
+            if ($t[$k] === '{' || is_tok($t[$k], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
+            if ($t[$k] === '}' && --$depth === 0) break;
+            if ($t[$k] === '(') $parens++;
+            if ($t[$k] === ')') $parens--;
+            if ($depth !== 1 || $parens !== 0) continue;
+            if (is_tok($t[$k], [T_VARIABLE]) && in_array(substr($t[$k][1], 1), $names, true)) return true;
+            if (is_tok($t[$k], [T_FUNCTION]) && in_array(strtolower(tok_text($t[sig($t, $k, 1)] ?? '')), $names, true)) return true;
+        }
+        break;
+    }
+    foreach ($index[$key][3] ?? [] as $trait) {
+        if (isset($index[strtolower($trait)]) && declares_member(strtolower($trait), $index, $names, $seen)) return true;
+    }
+    return false;
+}
+
+function plan_runtime_names (array $files, array $index): array {
+    return [
+        'key_prefix' => chain_tops($files, $index, 'Lattice\\ACF_Block', ['key_prefix'], false),
+        'namespace'  => chain_tops($files, $index, 'Lattice\\Route', ['namespace', 'get_namespace'], true),
+    ];
+}
+
+function name_listing (string $text, int $at): array {
+    $found = [];
+    $add   = function (string $pattern, callable $say) use ($text, $at, &$found): void {
+        if (!preg_match_all($pattern, $text, $m, PREG_OFFSET_CAPTURE)) return;
+        foreach ($m[0] as [$name, $offset]) $found[$at + substr_count($text, "\n", 0, $offset)][] = $say($name);
+    };
+    $add(NAME_OPTION, fn ($name) => "'$name' names an option that moves to 'lattice_" . substr($name, 10) . "' in 1.0: read it through the framework (for a schema version, Schema::installed_version()), or keep the literal if it names 0.x state");
+    $add('/(?<![\w-])digitalis_iterator(?![\w-])/', fn () => "'digitalis_iterator' pins 0.x's default iterator key, this iterator's own stored state: keep it");
+    $add(NAME_EVENT, fn ($name) => str_starts_with($name, 'Digitalis/Module/')
+        ? "'$name' is an event nothing fires: delete the listener"
+        : "the DOM event '$name' is 'lattice." . strtolower(str_replace('/', '.', substr($name, 10))) . "' in 1.0");
+    $add(NAME_CSS, fn ($name) => $name === 'digitalis-logs'
+        ? "'digitalis-logs' (the logs page's default slug and its class) is 'lattice-logs' in 1.0: use the new name, or pin \$slug to keep the old admin URL"
+        : "the framework class '$name' is 'lattice-" . substr($name, 10) . "' in 1.0");
+    return $found;
+}
+
+function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrites, array &$hand, array $index, array $plan): void {
+    $ns      = '';
+    $uses    = [];
+    $depth   = 0;
+    $classes = [];
+    $pending = null;
+    $skip    = [];
+    $listed  = [];
+    foreach (hook_sites($t) as [$i]) {
+        $skip[$i] = true;
+        if (literal_value($t[$i]) !== 'lattice/visitor/trusted_proxies') continue;
+        $out[$i] = "{$t[$i][1][0]}lattice.visitor.trusted_proxies{$t[$i][1][0]}";
+        $rewrites[] = [$lines[$i], 'proxies', 'lattice/visitor/trusted_proxies -> lattice.visitor.trusted_proxies'];
+    }
+    // A script or style handle is the consumer's own name, even when it spells a framework class (somm's 'digitalis-counter').
+    foreach ($t as $i => $tok) {
+        if (is_tok($tok, [T_STRING]) && in_array(strtolower($tok[1]), HANDLE_FUNCS, true) && tok_text($t[$open = sig($t, $i, 1)] ?? '') === '(') $skip[sig($t, $open, 1)] = true;
+    }
+    $is_block = fn (?string $class) => $class !== null && is_a_class($class, 'Lattice\\ACF_Block', $index);
+    for ($i = 0; $i < count($t); $i++) {
+        $tok  = $t[$i];
+        $text = tok_text($tok);
+        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) {
+            $depth++;
+            if ($pending !== null && $text === '{') {
+                $classes[] = [$pending, $depth];
+                foreach (['key_prefix' => "'digitalis_'", 'namespace' => "'digitalis/v1'"] as $prop => $value) {
+                    if (!isset($plan[$prop][strtolower($pending)])) continue;
+                    $next   = $t[$i + 1] ?? '';
+                    $indent = is_tok($next, [T_WHITESPACE]) && ($pad = substr(strrchr($next[1], "\n") ?: '', 1)) !== '' ? $pad : '    ';
+                    $out[$i] = ($out[$i] ?? '{') . "\n\n{$indent}protected \$$prop = $value;" . (tok_text($next) === '}' ? "\n\n" : '');
+                    $rewrites[] = [$lines[$i], str_replace('_', '', $prop), substr(strrchr("\\$pending", '\\'), 1) . ": protected \$$prop = $value"];
+                }
+                $pending = null;
+            }
+        }
+        if ($text === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
+        if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
+        if (is_tok($tok, [T_USE]) && !$classes && tok_text($t[sig($t, $i, 1)] ?? '') !== '(') {
+            for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
+                if (!is_tok($t[$j], [T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_STRING]) || is_tok($t[sig($t, $j, -1)], [T_AS])) continue;
+                $full  = ltrim($t[$j][1], '\\');
+                $alias = is_tok($t[sig($t, $j, 1)] ?? null, [T_AS]) ? tok_text($t[sig($t, sig($t, $j, 1), 1)]) : substr(strrchr("\\$full", '\\'), 1);
+                $uses[strtolower($alias)] = $full;
+            }
+        }
+        if (is_tok($tok, [T_CLASS]) && !is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING])) {
+            $pending = ($ns ? "$ns\\" : '') . $t[sig($t, $i, 1)][1];
+        }
+        $class = $classes ? end($classes)[0] : null;
+
+        if (is_tok($tok, [T_STRING]) && $text === 'is_digitalis_ajax' && is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR])) {
+            $out[$i] = 'is_lattice_ajax';
+            $rewrites[] = [$lines[$i], 'ajax', 'is_digitalis_ajax -> is_lattice_ajax'];
+            continue;
+        }
+
+        if (is_tok($tok, [T_DOUBLE_COLON]) && in_array($call = strtolower(tok_text($t[sig($t, $i, 1)] ?? '')), ['declare', 'configure', 'create'], true) && tok_text($t[sig($t, sig($t, $i, 1), 1)] ?? '') === '(') {
+            $callee = tok_text($t[sig($t, $i, -1)] ?? '');
+            $named  = in_array(strtolower($callee), ['self', 'static'], true) ? $class : (is_tok($t[sig($t, $i, -1)] ?? null, [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED]) ? canonical_class(qualify($callee, $ns, $uses)) : null);
+            if ($is_block($named)) $listed[$lines[$i]][] = "$callee::$call() configures a block, which takes 1.0's key prefix 'lattice_': pass 'key_prefix' => 'digitalis_' in its config so its stored field keys keep resolving";
+            continue;
+        }
+
+        if (isset($skip[$i]) || !is_tok($tok, [T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE, T_INLINE_HTML])) continue;
+        $prev = sig($t, $i, -1);
+        $declared = tok_text($t[$prev] ?? '') === '=' && tok_text($t[sig($t, $prev, -1)] ?? '') === '$key_prefix';
+        $built    = is_tok($tok, [T_CONSTANT_ENCAPSED_STRING]) ? str_starts_with((string) literal_value($tok), 'digitalis_') : tok_text($t[$i - 1] ?? '') === '"' && str_starts_with($text, 'digitalis_');
+        if ($built && !$declared && $is_block($class)) $listed[$lines[$i]][] = "a block field key built from 'digitalis_': read \$this->key_prefix";
+        if (stripos($text, 'digitalis') !== false) {
+            foreach (name_listing($text, $lines[$i]) as $line => $says) $listed[$line] = array_merge($listed[$line] ?? [], $says);
+        }
+    }
+    ksort($listed);
+    foreach ($listed as $line => $says) $hand[] = [$line, implode('; ', array_unique($says))];
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Run
 
 $files = consumer_files($root);
@@ -1431,6 +1584,7 @@ $swapped = swapped_classes(array_merge([$root], glob("$deps/*", GLOB_ONLYDIR)));
 [$copies, $stylesheets, $planned] = plan_copies($root, $files, $index, $framework);
 [$generated, $post_types] = plan_post_types($root, $files, $index);
 $copies += $generated;
+$names_plan = plan_runtime_names($files, $index);
 foreach ($post_types as $relative => $edits) $planned[$relative] = array_merge($planned[$relative] ?? [], $edits);
 $total_rewrites = 0;
 $changed_files  = 0;
@@ -1490,6 +1644,7 @@ foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($
         rule_tables($t, $lines, $out, $rewrites, $hand, $index);
         rule_fields($t, $lines, $out, $rewrites, $hand, $index);
         rule_render($t, $lines, $out, $rewrites, $hand, $index, $swapped);
+        rule_runtime_names($t, $lines, $out, $rewrites, $hand, $index, $names_plan);
     }
 
     foreach ($hand as [$line, $reason]) $hand_edits[] = [$relative, $line, $reason];
