@@ -46,16 +46,19 @@ final class Classmap {
 
     }
 
-    // The walk always uses the files on disk; the cache only supplies their declarations, and only when the two file sets match exactly. It can be ignored but never trusted wrongly.
+    // The walk always uses the files on disk; the cache only supplies their declarations, and only when the two file sets and every file's mtime match. It can be ignored but never trusted wrongly.
     public function read (string $key, array $files) : ?array {
 
         if (!self::enabled())                   return null;
         if (is_null($this->data))               $this->load();
         if (!isset($this->data['calls'][$key])) return null;
 
-        $cached = [];
+        if (is_null($cached = $this->read_current($this->data['calls'][$key]))) {
 
-        foreach ($this->data['calls'][$key] as $relative => $names) $cached[$this->absolute($relative)] = $names;
+            $this->stale("a file changed under {$key}");
+            return null;
+
+        }
 
         $disk = $files;             sort($disk);
         $kept = array_keys($cached); sort($kept);
@@ -73,7 +76,7 @@ final class Classmap {
 
     public function record (string $key, array $declarations) : void {
 
-        foreach ($declarations as $absolute => $names) $this->recorded[$key][$this->relative($absolute)] = $names;
+        foreach ($declarations as $absolute => $names) $this->recorded[$key][$this->relative($absolute)] = ['mtime' => filemtime($absolute), 'names' => $names];
 
     }
 
@@ -81,7 +84,8 @@ final class Classmap {
 
         if (is_null($this->data)) $this->load(false); // a stale map is what a write replaces: no notice, and no throw under WP_DEBUG
 
-        $calls = array_merge($this->data['calls'] ?? [], $this->recorded);
+        $carried = array_filter((array) ($this->data['calls'] ?? []), fn ($entries) => $this->read_current($entries) !== null); // a call this boot did not walk is kept only while its files are unchanged
+        $calls   = array_merge($carried, $this->recorded);
         ksort($calls);
 
         $export = "<?php\n\nreturn " . var_export(['version' => LATTICE_VERSION, 'calls' => $calls], true) . ";\n";
@@ -111,6 +115,29 @@ final class Classmap {
         }
 
         $this->data = $data;
+
+    }
+
+    // Null for an entry without its mtime (a map written before 0.17.0) or a file whose mtime differs.
+    private function read_current (mixed $entries) : ?array {
+
+        if (!is_array($entries)) return null;
+
+        $current = [];
+
+        foreach ($entries as $relative => $entry) {
+
+            if (!is_array($entry) || !is_int($entry['mtime'] ?? null) || !is_array($entry['names'] ?? null)) return null;
+
+            $absolute = $this->absolute((string) $relative);
+
+            if (!is_file($absolute) || (filemtime($absolute) !== $entry['mtime'])) return null;
+
+            $current[$absolute] = $entry['names'];
+
+        }
+
+        return $current;
 
     }
 
