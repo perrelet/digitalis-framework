@@ -21,11 +21,28 @@ final class Query_Vars_Test extends TestCase {
             'false is applied'                   => [['ignore_sticky_posts' => true], ['ignore_sticky_posts' => false], 'ignore_sticky_posts', false],
             'string zero is applied'             => [['author' => 7], ['author' => '0'], 'author', '0'],
             'meta clauses append'                => [['meta_query' => [['key' => 'a']]], ['meta_query' => [['key' => 'b']]], 'meta_query', [['key' => 'a'], ['key' => 'b']]],
+            'an OR group keeps its relation'     => [[], ['meta_query' => ['relation' => 'OR', ['key' => 'a'], 'sort' => ['key' => 'b']]], 'meta_query', ['relation' => 'OR', ['key' => 'a'], 'sort' => ['key' => 'b']]],
+            'an OR group onto an AND list nests' => [['meta_query' => [['key' => 'a']]], ['meta_query' => ['relation' => 'OR', ['key' => 'b'], ['key' => 'c']]], 'meta_query', ['relation' => 'AND', [['key' => 'a']], ['relation' => 'OR', ['key' => 'b'], ['key' => 'c']]]],
+            'AND lists keep clause names'        => [['meta_query' => ['first' => ['key' => 'a']]], ['meta_query' => [['key' => 'b'], 'first' => ['key' => 'a']]], 'meta_query', ['first' => ['key' => 'a'], ['key' => 'b']]],
+            'a taken name keeps its clause'      => [['meta_query' => ['sort' => ['key' => 'a']]], ['meta_query' => ['sort' => ['key' => 'b']]], 'meta_query', ['sort' => ['key' => 'a'], ['key' => 'b']]],
         ];
     }
     #[DataProvider('merges')]
     public function test_merge (array $start, array $merge, string $key, mixed $expected): void {
         $this->assertSame($expected, (new Query_Vars($start))->merge($merge)->get($key));
+    }
+    public function test_the_same_group_merged_twice_stays_one (): void {
+        $or = ['relation' => 'OR', ['key' => 'a'], ['key' => 'b']];
+        $this->assertSame($or, (new Query_Vars())->merge(['meta_query' => $or])->merge(['meta_query' => $or])->get('meta_query'));
+    }
+    public function test_an_add_after_an_OR_group_nests_it_under_AND (): void {
+        $or = ['relation' => 'OR', ['taxonomy' => 'a', 'terms' => [1]], ['taxonomy' => 'b', 'terms' => [2]]];
+        $qv = (new Query_Vars())->merge(['tax_query' => $or])->add_tax_query(['taxonomy' => 'c', 'terms' => [3]]);
+        $this->assertSame(['relation' => 'AND', $or, [['taxonomy' => 'c', 'terms' => [3]]]], $qv->get('tax_query'));
+    }
+    public function test_an_add_appends_to_an_AND_list_once (): void {
+        $qv = (new Query_Vars())->add_meta_query(['key' => 'a'])->add_meta_query(['key' => 'b'])->add_meta_query(['key' => 'a']);
+        $this->assertSame([['key' => 'a'], ['key' => 'b']], $qv->get('meta_query'));
     }
     public function test_allow_empty_lets_null_through (): void {
         $this->assertNull((new Query_Vars(['author' => 7]))->merge(['author' => null], true)->get('author'));

@@ -86,7 +86,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     public function add_meta_query (array $meta_query) {
 
-        $this->query['meta_query'][] = $meta_query;
+        $this->query['meta_query'] = self::merge_clauses($this->query['meta_query'] ?? [], [$meta_query]);
 
         return $this;
 
@@ -94,7 +94,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     public function add_tax_query (array $tax_query) {
 
-        $this->query['tax_query'][] = $tax_query;
+        $this->query['tax_query'] = self::merge_clauses($this->query['tax_query'] ?? [], [$tax_query]);
 
         return $this;
 
@@ -157,6 +157,12 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
             switch ($key) {
 
+                case 'meta_query':
+                case 'tax_query':
+
+                    if (is_array($value) && is_array($current)) $value = self::merge_clauses($current, $value);
+                    break;
+
                 case 'post_type':
 
                     // WP only honours 'any' as the plain string.
@@ -177,11 +183,6 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
                     // no break;
 
-                case 'tax_query':
-                case 'meta_query':
-
-                    // no break;
-
                 default:
 
                     if (is_array($value) && is_array($current)) $value = array_values(array_unique(array_merge($current, $value), SORT_REGULAR));
@@ -193,6 +194,33 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
         $this->query[$key] = $value;
 
         return $this;
+
+    }
+
+    // Groups whose relations differ nest under an AND: flattening an OR into the other group would widen or narrow it.
+    private static function merge_clauses (array $current, array $value): array {
+
+        if (!$current)           return $value;
+        if (!$value)             return $current;
+        if ($value === $current) return $current;
+
+        $or = fn (array $group) => strtoupper((string) ($group['relation'] ?? 'AND')) === 'OR';
+
+        if ($or($current) || $or($value)) return ['relation' => 'AND', $current, $value];
+
+        unset($value['relation']);
+
+        // A named clause keeps its name (orderby can point at one); a name already taken keeps its clause.
+        foreach ($value as $name => $clause) {
+
+            if (in_array($clause, $current, true)) continue;
+
+            if (is_string($name) && !array_key_exists($name, $current)) $current[$name] = $clause;
+            else                                                         $current[] = $clause;
+
+        }
+
+        return $current;
 
     }
 

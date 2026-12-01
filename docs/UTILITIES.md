@@ -270,7 +270,7 @@ The `write()` method creates the directory automatically via `wp_mkdir_p()` if i
 
 ## Query_Vars
 
-> **Non-obvious:** `merge()` does smart array-combining — use `overwrite()` for unconditional replacement. Always call `make_query()` before passing to `Query_Manager::execute()`. Paths returned by `find_*_path()` are invalidated if you structurally change the query array after retrieving them. Strict mode throws on `execute()` of an already-applied query, on `_profiles` / `_suppress` on the main query, and on `find_meta_query()` / `find_tax_query()`.
+> **Non-obvious:** `merge()` does smart array-combining — use `overwrite()` for unconditional replacement. Always call `make_query()` before passing to `Query_Manager::execute()`. Paths returned by `find_*_path()` are invalidated if you structurally change the query array after retrieving them, which includes an add or merge onto a top-level OR group. Strict mode throws on `execute()` of an already-applied query, on `_profiles` / `_suppress` on the main query, and on `find_meta_query()` / `find_tax_query()`.
 
 Fluent builder for WordPress query arguments with smart merging and WP quirk handling.
 
@@ -402,6 +402,19 @@ $qv->merge_var('post_type', 'any');  // Results in 'any'
 $qv->set('post_status', 'publish');
 $qv->merge_var('post_status', 'draft');  // Results in ['publish', 'draft']
 ```
+
+**Clause groups (`meta_query`, `tax_query`):** `merge()`, `merge_var()`, `add_meta_query()` and `add_tax_query()` share one rule, so a group reaches WordPress as written:
+- an empty side takes the other whole, `relation` and clause names included;
+- two AND lists union: a named clause keeps its name (an `orderby` can point at it), a name already taken keeps its clause (the newcomer is appended unnamed) and a clause already there is not added twice;
+- groups whose relations differ (either one an OR) nest under a new `'relation' => 'AND'`, so an added clause narrows an OR group instead of becoming another alternative.
+
+```php
+$qv = new Query_Vars(['meta_query' => ['relation' => 'OR', ['key' => 'a'], ['key' => 'b']]]);
+$qv->add_meta_query(['key' => 'c']);
+// ['relation' => 'AND', ['relation' => 'OR', ['key' => 'a'], ['key' => 'b']], [['key' => 'c']]]
+```
+
+An add onto a top-level OR restructures the tree, so a path from `find_*_path()` taken before it points at the wrong block.
 
 **Overwrite vs Merge:**
 ```php
