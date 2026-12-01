@@ -31,9 +31,16 @@ class Login_Woo_Reset_Email extends Feature {
 
         if (!$email || !$email->is_enabled()) return false;
 
-        $email->trigger($wp_user->user_login, $key);
+        $failed  = false;
+        $notice  = function () use (&$failed) { $failed = true; };
 
-        return true;
+        add_action('wp_mail_failed', $notice);
+        $email->trigger($wp_user->user_login, $key);
+        remove_action('wp_mail_failed', $notice);
+
+        if ($failed) error_log("Lattice login: WooCommerce's reset email to user {$wp_user->ID} failed; sending core's.");
+
+        return !$failed;
 
     }
 

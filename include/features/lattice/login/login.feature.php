@@ -134,13 +134,20 @@ class Lattice_Login extends Feature {
 
         if (!$this->sending) return $message;
 
-        $link = $this->get_reset_link((string) $key, (string) $user_login);
+        $core = network_site_url('wp-login.php?login=' . rawurlencode($user_login) . "&key={$key}&action=rp", 'login');
+
+        // wp-login.php fires no template_redirect, so land_reset() could never take our link there.
+        $link = $this->has_reset_page() ? $this->get_reset_link((string) $key, (string) $user_login) : $core;
 
         if (apply_filters('lattice.login.send_reset', false, $wp_user, $link, $key)) return '';
 
-        $core = network_site_url('wp-login.php?login=' . rawurlencode($user_login) . "&key={$key}&action=rp", 'login');
-
         return str_replace($core, $link, $message);
+
+    }
+
+    public function has_reset_page () : bool {
+
+        return !str_ends_with((string) wp_parse_url($this->get_reset_url(), PHP_URL_PATH), 'wp-login.php');
 
     }
 
@@ -191,6 +198,13 @@ class Lattice_Login extends Feature {
         if ($link = $this->find_reset_link()) {
 
             [$user_login, $key] = $link;
+
+            if (is_user_logged_in()) {
+
+                wp_safe_redirect(remove_query_arg(['reset-login', 'reset-key', 'reset-expired', 'wp_lang', 'key', 'id', 'login']));
+                $this->end_request();
+
+            }
 
             $wp_user = check_password_reset_key($key, $user_login);
             $url     = remove_query_arg(['reset-login', 'reset-key', 'reset-expired', 'wp_lang', 'key', 'id', 'login']);

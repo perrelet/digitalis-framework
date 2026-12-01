@@ -2,6 +2,7 @@
 
 namespace Digitalis;
 
+use WP_Error;
 use WP_REST_Request;
 
 class Reset_Password_Route extends Login_Route {
@@ -23,6 +24,13 @@ class Reset_Password_Route extends Login_Route {
         $login = Lattice_Login::inst();
 
         if (!$wp_user = $login->get_reset_user()) return $this->redirect(add_query_arg('reset-expired', '1', $login->get_reset_url()));
+
+        $errors = new WP_Error();
+
+        // Core's hook for password policies, fired by wp-login.php and WooCommerce before reset_password().
+        do_action('validate_password_reset', $errors, $wp_user);
+
+        if ($errors->has_errors()) return new WP_Error('lattice_reset_refused', $errors->get_error_message(), ['status' => 400, 'params' => ['pass1' => preg_replace('/^Error:\s*/i', '', wp_strip_all_tags($errors->get_error_message()))]]);
 
         reset_password($wp_user, (string) $request->get_param('pass1'));
         $login->clear_reset_cookie();
