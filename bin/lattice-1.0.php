@@ -1048,6 +1048,164 @@ function rule_tables (array $t, array $lines, array &$out, array &$rewrites, arr
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Injections
+
+// 0.x's own $skip_inject lists, which 1.0 deleted from the tree beside the script.
+const SKIPPED_0X = [
+    'Lattice\\Archive'                => ['item_model'],
+    'Lattice\\Component\\Menu'        => ['adapter', 'item_class', 'menu_class'],
+    'Lattice\\Component\\Menu_Item'   => ['menu_class'],
+    'Lattice\\Component\\Menu_Drawer' => ['menu'],
+];
+
+const INJECTIONS_FIX = 'declare each model key in protected static $injections (UPGRADING.md, View injection)';
+
+function injection_sites (array $t): array {
+    $ns      = '';
+    $uses    = [];
+    $depth   = 0;
+    $classes = [];
+    $pending = null;
+    $sites   = [];
+    for ($i = 0; $i < count($t); $i++) {
+        $tok  = $t[$i];
+        $text = tok_text($tok);
+        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $text === '{') { $classes[] = [$pending, $depth]; $pending = null; } }
+        if ($text === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
+        if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
+        if (is_tok($tok, [T_USE]) && !$classes && tok_text($t[sig($t, $i, 1)] ?? '') !== '(') {
+            for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
+                if (!is_tok($t[$j], [T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_STRING]) || is_tok($t[sig($t, $j, -1)], [T_AS])) continue;
+                $full  = ltrim($t[$j][1], '\\');
+                $alias = is_tok($t[sig($t, $j, 1)] ?? null, [T_AS]) ? tok_text($t[sig($t, sig($t, $j, 1), 1)]) : substr(strrchr("\\$full", '\\'), 1);
+                $uses[strtolower($alias)] = $full;
+            }
+        }
+        if (is_tok($tok, [T_CLASS, T_TRAIT]) && !is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING])) {
+            $pending = [($ns ? "$ns\\" : '') . $t[sig($t, $i, 1)][1], is_tok($tok, [T_TRAIT])];
+        }
+        $own = $classes && end($classes)[1] === $depth ? end($classes)[0] : null;
+        if ($own && is_tok($tok, [T_FUNCTION]) && strtolower(tok_text($t[sig($t, $i, 1)] ?? '')) === 'get_defaults') { $sites[] = ['override', $own, $i]; continue; }
+        if (!is_tok($tok, [T_VARIABLE]) || !in_array($tok[1], ['$defaults', '$skip_inject', '$injections'], true)) continue;
+        $next = tok_text($t[sig($t, $i, 1)] ?? '');
+        if (is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON])) {
+            for ($k = sig($t, $i, 1); tok_text($t[$k] ?? '') === '['; $k = sig($t, $k, 1)) for ($level = 0; $k < count($t); $k++) { $e = tok_text($t[$k]); if ($e === '[') $level++; elseif ($e === ']' && --$level === 0) break; }
+            $writes = tok_text($t[$k] ?? '') === '=' || is_tok($t[$k] ?? null, [T_PLUS_EQUAL, T_COALESCE_EQUAL, T_CONCAT_EQUAL, T_MINUS_EQUAL]);
+            if ($tok[1] === '$defaults' && $writes && $classes) $sites[] = ['assign', end($classes)[0], $i];
+            continue;
+        }
+        $modifier = sig($t, $i, -1);
+        if (is_tok($t[$modifier] ?? null, [T_STRING, T_ARRAY, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED])) $modifier = sig($t, $modifier, -1);
+        if (tok_text($t[$modifier] ?? '') === '?') $modifier = sig($t, $modifier, -1);
+        $shared = tok_text($t[sig($t, $i, -1)] ?? '') === ',';
+        if (!$own || ($next !== '=' && $next !== ';' && $next !== ',') || (!$shared && !is_tok($t[$modifier] ?? null, [T_PUBLIC, T_PROTECTED, T_PRIVATE, T_STATIC, T_VAR]))) continue;
+        $start = $i;
+        while (is_tok($t[$start - 1] ?? null, [T_WHITESPACE, T_PUBLIC, T_PROTECTED, T_PRIVATE, T_STATIC, T_VAR, T_ARRAY])) $start--;
+        $start = sig($t, $start - 1, 1);
+        for ($end = $i, $level = 0; $end < count($t); $end++) {
+            $e = tok_text($t[$end]);
+            if (in_array($e, ['(', '['], true)) $level++;
+            elseif (in_array($e, [')', ']'], true)) $level--;
+            elseif ($e === ',' && $level === 0) $shared = true;
+            elseif ($e === ';' && $level === 0) break;
+        }
+        if ($shared) { $sites[] = ['shared', $own, $i]; continue; }
+        $value = $next === '=' ? sig($t, sig($t, $i, 1), 1) : null;
+        $open  = $value === null ? null : (tok_text($t[$value]) === '[' ? $value : (is_tok($t[$value], [T_ARRAY]) ? sig($t, $value, 1) : null));
+        $sites[] = ['prop', $own, substr($tok[1], 1), $start, $end, $open, $ns, $uses];
+    }
+    return $sites;
+}
+
+function plan_injections (array $files): array {
+    $skips = [];
+    foreach ($files as $file) {
+        if (!str_ends_with($file, '.php') || !str_contains($source = file_get_contents($file), '$skip_inject')) continue;
+        $t = @token_get_all($source);
+        foreach (injection_sites($t) as $site) {
+            if ($site[0] !== 'prop' || $site[2] !== 'skip_inject' || $site[5] === null) continue;
+            foreach (array_entries($t, $site[5]) as $entry) if (($key = literal_value($t[$entry['value']])) !== null) $skips[strtolower($site[1][0])][] = $key;
+        }
+    }
+    return $skips;
+}
+
+// The framework's keys, then the consumer chain's: a consumer list goes with this run, so what it kept is written as a string literal.
+function drop_statement (array $t, int $start, int $end, array &$out): void {
+    if (is_tok($t[$start - 1] ?? null, [T_WHITESPACE]) && is_tok($t[$start - 2] ?? null, [T_DOC_COMMENT, T_COMMENT]) && substr_count($t[$start - 1][1], "\n") === 1) $start -= 2;
+    if (is_tok($t[$end + 1] ?? null, [T_WHITESPACE]) && !str_contains($t[$end + 1][1], "\n") && is_tok($t[$end + 2] ?? null, [T_COMMENT])) $end += 2;
+    $from = is_tok($t[$start - 1] ?? null, [T_WHITESPACE]) && str_contains($t[$start - 1][1], "\n") ? $start - 1 : $start;
+    for ($k = $from; $k <= $end; $k++) $out[$k] = '';
+}
+
+function skipped_keys (string $class, array $index, array $skips): array {
+    $framework = [];
+    $consumer  = [];
+    foreach (SKIPPED_0X as $base => $listed) if (is_a_class($class, $base, $index)) array_push($framework, ...$listed);
+    for ($hops = 0, $c = $class; $c !== null && $hops < 40; $hops++, $c = $index[strtolower($c)][1] ?? null) {
+        foreach ([$c, ...($index[strtolower($c)][3] ?? [])] as $owner) array_push($consumer, ...($skips[strtolower($owner)] ?? []));
+    }
+    return [$framework, $consumer];
+}
+
+function rule_injections (array $t, array $lines, array &$out, array &$rewrites, array &$hand, array $index, array $skips): void {
+    $by_class = [];
+    foreach (injection_sites($t) as $site) {
+        [$kind, [$class, $trait]] = $site;
+        $view = $trait ? null : is_a_class($class, 'Lattice\\View', $index);
+        if ($kind === 'override') { if ($trait || $view) $hand[] = [$lines[$site[2]], "$class overrides get_defaults(): a class string it adds is no longer injected; declare each model key in protected static \$injections, in " . ($trait ? 'the trait or each view using it' : 'the view') . ', and drop the override if it only merged them (UPGRADING.md, View injection)']; continue; }
+        if ($kind === 'shared') { if ($trait || $view) $hand[] = [$lines[$site[2]], "$class declares " . tok_text($t[$site[2]]) . ' in a statement with other properties: give it a statement of its own, then run the script again']; continue; }
+        if ($kind === 'prop' && $trait && $site[2] === 'skip_inject') { drop_statement($t, $site[3], $site[4], $out); $rewrites[] = [$lines[$site[3]], 'inject', "\$skip_inject dropped: 1.0 injects only what \$injections lists"]; continue; }
+        if ($kind === 'assign') { if ($trait || $view) $hand[] = [$lines[$site[2]], "$class writes \$defaults at run time: a class string it writes is no longer injected; " . INJECTIONS_FIX]; continue; }
+        if (!$trait && $view !== false) $by_class[$class][$site[2]] = $site;
+    }
+    foreach ($by_class as $class => $props) {
+        $view = is_a_class($class, 'Lattice\\View', $index);
+        if ($view && isset($props['skip_inject'])) {
+            drop_statement($t, $props['skip_inject'][3], $props['skip_inject'][4], $out);
+            $rewrites[] = [$lines[$props['skip_inject'][3]], 'inject', "\$skip_inject dropped: 1.0 injects only what \$injections lists"];
+        }
+        if (!isset($props['defaults']) || $props['defaults'][5] === null) continue;
+        [, , , , $end, $open, $ns, $uses] = $props['defaults'];
+        [$framework, $consumer] = skipped_keys($class, $index, $skips);
+        $moved   = [];
+        $unsure  = [];
+        foreach (array_entries($t, $open) as $entry) {
+            if (!is_string($entry['key']) || ($v = class_constant($t, $entry)) === null) continue;
+            $target = canonical_class(qualify(tok_text($t[$v]), $ns, $uses));
+            $model  = is_a_class($target, 'Lattice\\Model', $index);
+            if ($model === false || in_array($entry['key'], $framework, true)) continue;
+            if (in_array($entry['key'], $consumer, true)) {
+                $out[$v] = "'$target'";
+                for ($k = $v + 1; $k <= $entry['to']; $k++) $out[$k] = '';
+                $rewrites[] = [$lines[$entry['from']], 'inject', "'{$entry['key']}' stays the class name '$target', written as a string: its \$skip_inject goes"];
+                continue;
+            }
+            if ($model === null || $view === null) { $unsure[] = [$lines[$v], "$class defaults '{$entry['key']}' to $target::class, whose ancestry the script cannot finish: if it is a model, " . INJECTIONS_FIX]; continue; }
+            $moved[] = [$entry, $v];
+        }
+        array_push($hand, ...$unsure);
+        if (!$moved) continue;
+        if (isset($props['injections'])) {
+            foreach ($moved as [$entry, $v]) $hand[] = [$lines[$v], "$class defaults '{$entry['key']}' to a model class and declares \$injections already: move the key into it"];
+            continue;
+        }
+        $indent = is_tok($t[$props['defaults'][3] - 1] ?? null, [T_WHITESPACE]) ? substr(strrchr("\n" . $t[$props['defaults'][3] - 1][1], "\n"), 1) : '    ';
+        $pairs  = [];
+        foreach ($moved as [$entry, $v]) {
+            $spelling = '';
+            for ($k = $v; $k <= $entry['to']; $k++) $spelling .= $out[$k] ?? tok_text($t[$k]);
+            $pairs[] = tok_text($t[$entry['from']]) . ' => ' . $spelling;
+            $out[$v] = 'null';
+            for ($k = $v + 1; $k <= $entry['to']; $k++) $out[$k] = '';
+            $rewrites[] = [$lines[$entry['from']], 'inject', "'{$entry['key']}' => $spelling moves from \$defaults to \$injections"];
+        }
+        if (is_tok($t[$end + 1] ?? null, [T_WHITESPACE]) && !str_contains($t[$end + 1][1], "\n") && is_tok($t[$end + 2] ?? null, [T_COMMENT])) $end += 2;
+        $out[$end] = ($out[$end] ?? tok_text($t[$end])) . "\n\n{$indent}protected static \$injections = [" . implode(', ', $pairs) . '];';
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Copies
 
 // The stream's base, the same tree UPGRADING.md pastes from, whatever 0.x copy of the framework the consumer carries.
@@ -1715,6 +1873,7 @@ $swapped = swapped_classes(array_merge([$root], glob("$deps/*", GLOB_ONLYDIR)));
 [$generated, $post_types] = plan_post_types($root, $files, $index);
 $copies += $generated;
 $names_plan = plan_runtime_names($files, $index);
+$skips = plan_injections($files);
 foreach ($post_types as $relative => $edits) $planned[$relative] = array_merge($planned[$relative] ?? [], $edits);
 $total_rewrites = 0;
 $changed_files  = 0;
@@ -1778,6 +1937,7 @@ foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($
         // Before Fields and Render: both blank whole ranges and rebuild them from $out, which would drop or resurrect a later rename.
         rule_lifecycle($t, $lines, $out, $rewrites, $hand, $index);
         rule_tables($t, $lines, $out, $rewrites, $hand, $index);
+        rule_injections($t, $lines, $out, $rewrites, $hand, $index, $skips);
         rule_fields($t, $lines, $out, $rewrites, $hand, $index);
         rule_render($t, $lines, $out, $rewrites, $hand, $index, $swapped);
         rule_runtime_names($t, $lines, $out, $rewrites, $hand, $index, $names_plan);
