@@ -354,82 +354,37 @@ Context weights: `archive` 10, `single`/`home` 20, `author`/`taxonomy`/`page`/`s
 
 ## Request_Resolver
 
-A `Singleton`. Single routing authority for both Layout and Page_View resolution. Discovers candidates via `View::get_loaded_views()`, pre-filters by static context/post_type/taxonomy/term, sorts by specificity, instantiates and returns first match.
+A `Singleton`. Single routing authority for both Layout and Page_View resolution. Describes the request from the main query, discovers candidates via `View::get_loaded_views()`, pre-filters by static context/post_type/taxonomy/term against the description, sorts by specificity, instantiates and returns first match.
 
-Two public methods delegate to a shared `resolve()`:
+Three public methods:
 
-- **`resolve_layout()`** — returns a Layout subclass name (string), or `null` for the default `Layout`
-- **`resolve_page()`** — returns a Page_View instance, or `null`
+- **`resolve_layout()`**: returns a Layout subclass name (string), or `null` for the default `Layout`
+- **`resolve_page()`**: returns a Page_View instance, or `null`
+- **`describe_request()`**: returns the `Request_Description` a resolution matches against, so a `condition()`, a preview or a log reads what the resolver saw
 
 ```php
-class Request_Resolver extends Singleton {
-
-    public function resolve_layout () {
-        return $this->resolve(Layout::class, true);
-    }
-
-    public function resolve_page () {
-        return $this->resolve(Page_View::class);
-    }
-
-    protected function resolve (string $base_class, bool $return_class = false) {
-        $contexts   = $this->get_current_context();
-        $queried    = get_queried_object();
-        $is_tax     = is_tax() || is_category() || is_tag();
-        $taxonomy   = $is_tax && $queried ? $queried->taxonomy : null;
-        $term       = $is_tax && $queried ? $queried->slug     : null;
-        $post_types = $is_tax && $taxonomy
-            ? get_taxonomy($taxonomy)->object_type
-            : [(string) get_post_type(get_queried_object_id())];
-
-        $candidates = array_filter(
-            View::get_loaded_views(),
-            fn ($class) => is_subclass_of($class, $base_class) && ($class !== $base_class)
-                && (!$class::get_context()   || array_intersect((array) $class::get_context(), $contexts))
-                && (!$class::get_post_type() || array_intersect((array) $class::get_post_type(), $post_types))
-                && (!$class::get_taxonomy()  || in_array($taxonomy, (array) $class::get_taxonomy()))
-                && (!$class::get_term()      || in_array($term, (array) $class::get_term()))
-        );
-
-        usort($candidates, fn ($a, $b) => $b::get_specificity($contexts) <=> $a::get_specificity($contexts));
-
-        foreach ($candidates as $class) {
-            $view = new $class();
-            if ($view->condition()) return $return_class ? $class : $view;
-        }
-
-        return null;
-    }
-
-    protected function get_current_context () {
-        $contexts = [];
-
-        $is_tax = is_tax() || is_category() || is_tag();
-
-        if (is_404())        $contexts[] = '404';
-        if (is_search())     $contexts[] = 'search';
-        if (is_front_page()) $contexts[] = 'front_page';
-        if (is_home())       $contexts[] = 'home';
-        if (is_page())       $contexts[] = 'page';
-        if (is_singular())   $contexts[] = 'single';
-        if ($is_tax)         $contexts[] = 'taxonomy';
-        if (is_author())     $contexts[] = 'author';
-        if (is_archive())    $contexts[] = 'archive';
-
-        return $contexts;
-    }
+final class Request_Description {
+    public function __construct (
+        public readonly array   $contexts   = [],
+        public readonly ?string $taxonomy   = null,
+        public readonly ?string $term       = null,
+        public readonly array   $post_types = [],       // Empty matches only the views that declare no post type.
+        public readonly string  $kind       = 'none',   // 'post', 'term', 'user', 'post_type' or 'none'
+    ) {}
 }
 ```
 
+The description is built from `$wp_the_query` (never the global `$wp_query` or `$post`, which templates and plugins swap) on each call, since `set_404()` and theme compat move the query's flags after it has run. `resolve()` builds it once per resolution. Before the main query has run (early boot, `admin-ajax.php`) it is empty.
+
 ### Resolution flow
 
-1. `View::get_loaded_views()` returns all loaded View class names (populated via `static_init()` during autoload)
-2. `get_current_context()` returns all matching WordPress contexts as an array (e.g. `['front_page', 'home', 'archive']`)
-3. Filter to target subclass (Layout or Page_View) matching current contexts, post type, taxonomy, and term
-4. Sort by `get_specificity($contexts)` descending — uses best matched context weight
-5. Instantiate each candidate, call `condition()` — first truthy match wins
+1. `describe_request()` reads the main query: contexts from its flags (all that hold, e.g. `['front_page', 'home', 'archive']`), taxonomy and term from a queried `WP_Term`, post types by the rules below, and the queried object's kind
+2. `View::get_loaded_views()` returns all loaded View class names (populated via `static_init()` during autoload)
+3. Filter to target subclass (Layout or Page_View) matching the description's contexts, post types, taxonomy and term
+4. Sort by `get_specificity($contexts)` descending: uses best matched context weight
+5. Instantiate each candidate, call `condition()`: first truthy match wins
 6. `resolve_layout()`: no match → `null` (App falls back to base `Layout`)
-7. `resolve_page()`: no match → `null` (Layout renders with null body — fallback content)
+7. `resolve_page()`: no match → `null` (Layout renders with null body: fallback content)
 
 ### Base `condition()`
 
@@ -439,9 +394,17 @@ Both Layout and Page_View inherit `condition()` from View, which returns `true` 
 
 `is_preview()` is not a separate context. Preview requests pass through `is_singular()` → `'single'`, so they resolve to the same Page_View as the live page. This is intentional — previews should reflect live rendering.
 
-### Taxonomy archive post_type resolution
+### Post types of a request
 
-On taxonomy archives, `get_post_type()` is unreliable (the queried object is a term, not a post). The resolver uses `get_taxonomy($taxonomy)->object_type` to determine the post types associated with the taxonomy. This allows a Page_View with `$post_type = 'post'` to match `/category/fiction/` as a fallback.
+`$post_types` is what the request lists or shows, read from the main query's `post_type` var (`'any'`, which WordPress writes into every search without a type, counts as no var). The first rule that applies:
+
+1. A 404: none, even under a type's rewrite base, where the var keeps the type
+2. A singular request: the queried post's own type (an attachment is `attachment`; a draft preview or a password-protected post is the single it shows). A singular request with no queried `WP_Post` (a plugin's compat screen) falls to rule 5
+3. A taxonomy archive (`is_tax()`, `is_category()` or `is_tag()` with a `WP_Term` queried): the var, or the taxonomy's registered `object_type`. Unfiltered, this is wider than what WordPress lists, which leaves out `exclude_from_search` types and lists only `post` on a category or tag archive, so a Page_View with `$post_type = 'post'` matches `/category/fiction/` as a fallback
+4. A search: the var, or none (a search view is chosen by `$context`)
+5. Anything else (a post type archive, the blog index, an author or date archive): the var, or `post`. A post type archive widened by `pre_get_posts` lists every type in it
+
+A request with no post types matches only views that declare none.
 
 ---
 

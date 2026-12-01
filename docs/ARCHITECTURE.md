@@ -382,12 +382,13 @@ All properties accept strings or arrays: `$context = ['home', 'archive']`, `$pos
 
 ### Request_Resolver
 
-A `Singleton`. Discovers candidates via `View::get_loaded_views()`, pre-filters by context/post_type/taxonomy/term, sorts by specificity descending, instantiates each and calls `condition()` — first truthy match wins.
+A `Singleton`. Discovers candidates via `View::get_loaded_views()`, pre-filters by context/post_type/taxonomy/term, sorts by specificity descending, instantiates each and calls `condition()`: first truthy match wins.
 
-- `resolve_layout()` — returns Layout subclass name or `null` (falls back to base `Layout`)
-- `resolve_page()` — returns Page_View instance or `null`
+- `resolve_layout()`: returns Layout subclass name or `null` (falls back to base `Layout`)
+- `resolve_page()`: returns Page_View instance or `null`
+- `describe_request()`: returns the `Request_Description` both match against, built from the main query (`$wp_the_query`) on each call: `$contexts`, `$taxonomy`, `$term`, `$post_types` and `$kind` (`post`, `term`, `user`, `post_type` or `none`). Before the main query has run it is empty.
 
-`get_current_context()` returns an array of **all** matching WordPress contexts — a request can match multiple (e.g. `['front_page', 'home', 'archive']`). The `taxonomy` context covers `is_tax() || is_category() || is_tag()`. On taxonomy archives, post_type is resolved from the taxonomy's registered `object_type`.
+`$contexts` holds **all** matching WordPress contexts: a request can match several (e.g. `['front_page', 'home', 'archive']`). The `taxonomy` context covers `is_tax() || is_category() || is_tag()`. `$post_types` is what the request lists or shows, in this order: none on a 404; the queried post's own type on a singular request (with no queried `WP_Post`, the last rule); on a taxonomy archive the `post_type` var, or the taxonomy's registered `object_type`; on a search the var, or none; otherwise the var, or `post`. `'any'` counts as no var. A request with no post types matches only views that declare none.
 
 ### Layout
 

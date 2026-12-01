@@ -23,6 +23,7 @@ parameters:
     - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
   stubFiles:
     - stubs/wp-comment.stub.php
+    - stubs/wp-query.stub.php
   dynamicConstantNames:   # site-varying: typed as string/bool, not as the placeholder literal
     - WP_DEBUG
     - EMPTY_TRASH_DAYS

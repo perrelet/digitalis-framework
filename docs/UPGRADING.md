@@ -112,6 +112,27 @@ On a site where Mail has adopted (its `digitalis_schema_mail` is gone), also del
 
 **Lattice Mail and somm.** The Lattice Mail release that needs 1.0 drops its `Schema::is_current()` override, which spelled the 0.x option name out, and inherits the parent's; its `OLD_SCHEMA` names 0.x state and stays. somm's subscribers command guards its undo with `Schema::installed_version()` in place of a SQL read of `digitalis_schema_lattice_mail_people` and moves with 1.0.
 
+### Request resolution
+
+`Request_Resolver` describes the request once per resolution from the main query (`describe_request()`, a `Request_Description`) and reads its post types from the query's `post_type` var, where 0.x read the type of the post whose id was the queried object's. `'any'` counts as no var. The post types a `Page_View` or `Layout` matches change on these requests:
+
+| Request | Post types in 0.x | In 1.0 |
+|---|---|---|
+| Author archive | the type of the post whose id is the user's, or none | `post`, or the var |
+| Blog index with a posts page | `page` | `post` |
+| Blog index without one, date archive | the first post's type | `post`, or the var |
+| Search | the first result's type | the var, or none |
+| Archive widened by `pre_get_posts` | the first type | every type |
+| `?post_type[]=`, and a home whose var `pre_get_posts` set | none or the first post's type | the var |
+| Taxonomy archive with `?post_type=` | the taxonomy's object types | the var |
+| Search inside an author or date archive | the type of the post whose id is the user's, or the first result's | the var, or none |
+
+A 404 under a type's rewrite base and a search inside a taxonomy archive keep what they had (none, and the taxonomy's object types). A taxonomy archive without a var keeps the taxonomy's object types, wider than what WordPress lists there.
+
+Check each view that declares `$post_type` with an `archive`, `author`, `home`, `search` or `taxonomy` context against the table: a view declaring `archive` + `post` now matches author and date archives and outranks a bare `archive` view there. An `Archive` of a `post` model inside such a view, left to detect the main query (`use_main_query => null`), still asks `Query_Vars::compare_post_type()`, which says a date archive and a front-page blog index are not `post`, so it lists every post; set `use_main_query => true` there.
+
+A `Request_Resolver` subclass that overrides `get_current_context()` declares it `get_current_context(\WP_Query $query): array`, the query it reads its flags from.
+
 ### The copies
 
 The script writes these from the framework at 45b11fc (0.14.0), the last tree that held them, so every consumer owns the same code. Below, `My_Plugin` stands for the namespace of the consumer's App subclass, whose file sits in `include/`, and `my-plugin.php` for its plugin file; the script derives both and places the copies beside the App file. The navigation template and `woo-clean.js` are copied verbatim: `git -C framework show 45b11fc:templates/woocommerce-clean/myaccount/navigation.php` to `templates/lattice-copy/woocommerce-clean/myaccount/navigation.php`, and `git -C framework show 45b11fc:assets/js/woo-clean.js` to `assets/js/lattice-copy/woo-clean.js`.

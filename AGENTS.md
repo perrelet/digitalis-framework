@@ -391,6 +391,7 @@ abstract class Page_View extends View {
 ```php
 Request_Resolver::get_instance()->resolve_layout()   // returns Layout subclass name (string) or null
 Request_Resolver::get_instance()->resolve_page()     // returns Page_View instance or null
+Request_Resolver::get_instance()->describe_request() // Request_Description: contexts, taxonomy, term, post_types, kind, read from the main query
 ```
 
 ### App (Layout System)
