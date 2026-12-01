@@ -15,6 +15,9 @@ trait Autoloader {
     protected $autoloader_registered = false;
     protected $classmap              = null;
 
+    private array $autoload_walks = [];
+    private array $autoload_fired = [];
+
     public function autoload (string|array|null $path = null, bool $recursive = true, string $ext = 'php', ?array &$objs = [], mixed $instantiation = null) {
 
         if (is_null($path)) $path = $this->path;
@@ -30,6 +33,8 @@ trait Autoloader {
         Strict::begin_walk();
         $completed = false;
 
+        $this->autoload_walks[] = array_fill_keys($files, true);
+
         try {
 
             foreach ($files as $file) {
@@ -43,6 +48,7 @@ trait Autoloader {
 
         } finally {
 
+            array_pop($this->autoload_walks);
             Strict::end_walk($completed);
 
         }
@@ -88,7 +94,7 @@ trait Autoloader {
 
     }
 
-    // Prepended: answers before the compat shim probes sub-namespaces, and before every other autoloader on the site. One lookup, nothing else.
+    // Prepended: answers before every other autoloader on the site.
     protected function register_autoloader () {
 
         if ($this->autoloader_registered) return;
@@ -97,9 +103,46 @@ trait Autoloader {
 
         spl_autoload_register(function ($name) {
 
-            if (isset($this->autoload_map[$name])) include_once $this->autoload_map[$name];
+            if (!$path = $this->autoload_map[$name] ?? null) return;
+
+            include_once $path;
+
+            if ($this->is_walk_pending($path)) return; // a running walk fires it when it reaches the file, keeping walk order
+
+            $class_name = $this->autoload_declarations[$path][0] ?? '';
+            if ($class_name && class_exists($class_name, false)) $this->fire_lifecycle($path, $class_name);
 
         }, true, true);
+
+    }
+
+    private function is_walk_pending (string $path) : bool {
+
+        foreach ($this->autoload_walks as $walk) if (isset($walk[$path])) return true;
+
+        return false;
+
+    }
+
+    private function fire_lifecycle (string $path, string $class_name) : void {
+
+        if (isset($this->autoload_fired[$path])) return;
+
+        $this->autoload_fired[$path] = true;
+
+        try {
+
+            if (method_exists($class_name, 'hello'))       $class_name::hello();
+            if (method_exists($class_name, 'static_init')) $class_name::static_init();
+
+            Strict::audit($class_name); // After static_init, so audits can see what it registered.
+
+        } catch (\Throwable $e) {
+
+            unset($this->autoload_fired[$path]); // a lifecycle that threw fires again on the next reach
+            throw $e;
+
+        }
 
     }
 
@@ -154,10 +197,7 @@ trait Autoloader {
         if (!$class_name = $this->autoload_declarations[$path][0] ?? '') return false;
         if (!class_exists($class_name))                                  return false;
 
-        if (method_exists($class_name, 'hello'))       $class_name::hello();
-        if (method_exists($class_name, 'static_init')) $class_name::static_init();
-
-        Strict::audit($class_name); // After static_init, so audits can see what it registered.
+        $this->fire_lifecycle($path, $class_name);
 
         if (is_null($instantiation)) $instantiation = $this->resolve_auto_instantiation($class_name, $path);
 
