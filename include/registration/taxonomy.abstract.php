@@ -13,7 +13,7 @@ abstract class Taxonomy extends Singleton {
 
     protected $text_domain  = 'default';
     protected $singular     = 'Taxonomy';
-    protected $plural       = 'Taxonomies';
+    protected $plural       = null;
 
     protected $taxonomy;
 
@@ -94,7 +94,7 @@ abstract class Taxonomy extends Singleton {
 
         // The noun is the consumer's ($text_domain); the scaffolding around it is the framework's ('lattice').
         $singular = __($this->singular, $this->text_domain);
-        $plural   = __($this->plural,   $this->text_domain);
+        $plural   = __($this->plural ?: $this->singular . 's', $this->text_domain);
 
         return [
             'name'                          => $singular,
@@ -113,7 +113,7 @@ abstract class Taxonomy extends Singleton {
             'choose_from_most_used'         =>         __('Choose from the most used', 'lattice'),
             'popular_items'                 => sprintf(__('Popular %s',                'lattice'), $plural),
             'search_items'                  => sprintf(__('Search %s',                 'lattice'), $plural),
-            'not_found'                     =>         __('Not Found',                 'lattice'),
+            'not_found'                     => sprintf(__('No %s found',               'lattice'), $plural),
             'no_terms'                      => sprintf(__('No %s',                     'lattice'), $plural),
             'items_list'                    => sprintf(__('List of %s',                'lattice'), $plural),
             'items_list_navigation'         => sprintf(__('%s list navigation',        'lattice'), $plural),

@@ -386,7 +386,7 @@ abstract class Taxonomy extends Singleton
 |----------|------|---------|-------------|
 | `$slug` | `string` | `''` | Taxonomy slug |
 | `$singular` | `string` | `''` | Singular label |
-| `$plural` | `string` | `''` | Plural label |
+| `$plural` | `?string` | `null` | Plural label; `null` derives `$singular . 's'` |
 | `$text_domain` | `string` | `'default'` | Domain for `$singular` and `$plural`; the scaffolding around them uses `lattice` |
 | `$post_types` | `array` | `[]` | Associated post types |
 | `$hierarchical` | `bool` | `true` | Is hierarchical |
