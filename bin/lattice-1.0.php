@@ -974,6 +974,16 @@ function rule_field_hooks (array $t, array $lines, array &$hand): void {
     }
 }
 
+function rule_human_check_providers (array $t, array $lines, array &$hand, array $index): void {
+    $ns = '';
+    foreach ($t as $i => $tok) {
+        if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) $ns = $t[sig($t, $i, 1)][1];
+        if (!is_tok($tok, [T_CLASS]) || is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW]) || !is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING])) continue;
+        $class = ($ns ? "$ns\\" : '') . $t[sig($t, $i, 1)][1];
+        if (is_a_class($index[strtolower($class)][1] ?? null, 'Lattice\\Human_Check_Provider', $index)) $hand[] = [$lines[$i], "$class is a Human_Check_Provider: whatever its script looks like, " . HUMAN_CHECK_ADAPTER];
+    }
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Tables
 
@@ -1549,6 +1559,8 @@ function style_lines (string $source, bool $scss): array {
 
 const JS_EVENT = '#(?<=[\'"`])Digitalis/(?:Query/(?:Control/Submit|Auto_Submit|Request_Items|Request|Update_Items|Response(?:/(?:\$\{[^}]*\}|\w+)?)?)|ACF_AJAX/(?:Success|Error)|Module/[\w/=]*)(?![\w/])#';
 
+const HUMAN_CHECK_ADAPTER = 'an adapter is a module with a default export in 1.0: docs/FORMS.md, Proving a person';
+
 function script_lines (string $source, string $relative, string $root): array {
     $found = [];
     $line  = fn (int $offset) => 1 + substr_count($source, "\n", 0, $offset);
@@ -1564,6 +1576,8 @@ function script_lines (string $source, string $relative, string $root): array {
     }
     preg_match_all('/\bextends\s+(?:[\w$]+\.)?(Digitalis_(?:Query|Mapbox))\b/', $source, $m, PREG_OFFSET_CAPTURE);
     foreach ($m[1] as [$name, $at]) $found[$line($at)][] = 'extends ' . $renamed($name);
+    preg_match_all('/\bLatticeHumanCheck\b/', $source, $m, PREG_OFFSET_CAPTURE);
+    foreach ($m[0] as [, $at]) $found[$line($at)][] = 'names LatticeHumanCheck, which 1.0 removes: ' . HUMAN_CHECK_ADAPTER;
     ksort($found);
     return $found;
 }
@@ -1760,6 +1774,7 @@ foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($
         rule_constants($t, $lines, $out, $rewrites, $hand);
         rule_hooks($t, $lines, $out, $rewrites, $hand, $fired);
         rule_field_hooks($t, $lines, $hand);
+        rule_human_check_providers($t, $lines, $hand, $index);
         // Before Fields and Render: both blank whole ranges and rebuild them from $out, which would drop or resurrect a later rename.
         rule_lifecycle($t, $lines, $out, $rewrites, $hand, $index);
         rule_tables($t, $lines, $out, $rewrites, $hand, $index);
