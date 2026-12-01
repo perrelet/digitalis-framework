@@ -1,53 +1,61 @@
-(() => {
+// The Turnstile adapter; the contract is docs/FORMS.md, "Proving a person".
 
-    const adapter_url = document.currentScript.src;
+const LOAD_WAIT_MS = 15000;
 
-    // Reuses Turnstile if another plugin loaded it; its scan finds only `.cf-turnstile`.
-    const get_turnstile = (script_url) => new Promise((resolve, reject) => {
+const widgets = new WeakMap();
 
-        if (window.turnstile) return resolve(window.turnstile);
+let loading = null;
 
-        const wait = () => {
+// Reuses Turnstile if another plugin loaded it; its implicit scan finds only `.cf-turnstile`.
+const loadTurnstile = url => {
 
-            let waited = 0;
+    if (window.turnstile) return Promise.resolve(window.turnstile);
 
-            const timer = setInterval(() => {
+    loading ??= new Promise((resolve, reject) => {
 
-                if (window.turnstile) { clearInterval(timer); resolve(window.turnstile); }
-                else if ((waited += 100) > 15000) { clearInterval(timer); reject(); }
+        const found  = document.querySelector("script[src*='challenges.cloudflare.com/turnstile/']");
+        const script = found ?? Object.assign(document.createElement('script'), { src: url, async: true });
+        const timer  = setTimeout(() => reject(new Error('Turnstile did not load.')), LOAD_WAIT_MS);
 
-            }, 100);
+        script.addEventListener('load', () => { clearTimeout(timer); window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile is missing.')); });
+        script.addEventListener('error', () => { clearTimeout(timer); reject(new Error('Turnstile did not load.')); });
 
-        };
-
-        if (document.querySelector('script[src*="challenges.cloudflare.com/turnstile/"]')) return wait();
-
-        const script = document.createElement('script');
-        script.src = script_url; script.async = true; script.onload = wait; script.onerror = reject;
-        document.head.appendChild(script);
+        if (!found) document.head.append(script);
 
     });
 
-    window.LatticeHumanCheck.register(adapter_url, {
+    return loading;
 
-        async render (el, config, on) {
+};
 
-            const turnstile = await get_turnstile(config.script);
+export default {
 
-            el.dataset.widgetId = turnstile.render(el, Object.assign({}, config.params, {
-                'callback':                    on.token,
-                'expired-callback':            on.expired,
-                'error-callback':              on.error,
-                'unsupported-callback':        on.unsupported,
-                'before-interactive-callback': on.interactive,
-            }));
+    async render (el, config, on) {
 
-        },
+        const turnstile = await loadTurnstile(config.script);
 
-        reset (el) { if (window.turnstile && el.dataset.widgetId) window.turnstile.reset(el.dataset.widgetId); },
+        widgets.set(el, turnstile.render(el, {
+            ...config.params,
+            'callback':                    on.token,
+            'expired-callback':            on.expired,
+            'error-callback':              on.error,
+            'unsupported-callback':        on.unsupported,
+            'before-interactive-callback': on.interactive,
+        }));
 
-        remove (el) { if (window.turnstile && el.dataset.widgetId) window.turnstile.remove(el.dataset.widgetId); },
+    },
 
-    });
+    reset (el) {
 
-})();
+        if (widgets.has(el)) window.turnstile?.reset(widgets.get(el));
+
+    },
+
+    remove (el) {
+
+        if (widgets.has(el)) window.turnstile?.remove(widgets.get(el));
+        widgets.delete(el);
+
+    },
+
+};

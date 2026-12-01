@@ -110,6 +110,8 @@ In wp-admin that is true from WordPress 6.6: 6.5 has `wp_enqueue_script_module()
 
 The module id is `@lattice/{name}`, which is also the name another module would import it by.
 
+A component drawn on the front end, which an htmx swap can bring in from another URL, prints its module tag beside its root instead (`wp_get_script_tag(['type' => 'module', 'src' => …])`): an enqueued module prints only in a full page's footer, and the browser runs a module once per URL however many tags name it (`Field\Human_Check`).
+
 ## Configuration
 
 A script reads its configuration from `data-*` attributes on its root element. The root is marked `data-lattice="{name}"`.
@@ -242,7 +244,6 @@ The scripts that predate this document are classic scripts in several shapes. Ea
 | `assets/js/counter.js` | IIFE around an object literal |
 | `assets/js/fields.js`, `acf-ajax.class.js` | Global class (`acf-ajax` on jQuery) |
 | `assets/js/debugger.js` | Custom elements, global classes |
-| `assets/js/human-check.js`, `human-check-turnstile.js` | Arrow IIFE over a `window.LatticeHumanCheck` global; arrived with the fourth merge of main |
 | `_features/lattice/page-loader`, `scroll-classes` | Arrow IIFE over a localized global |
 | `_features/lattice/proposals` (two files) | Classic scripts in core's style, one on the block editor's `wp` global |
 | `modules/mapbox.js`, `modules/query.js` | Not yet read against this document |

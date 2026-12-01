@@ -88,6 +88,17 @@ class Lattice_Human_Check extends Feature {
 
     }
 
+    public function get_labels () : array {
+
+        return [
+            'interactive' => __('Please complete the check to send the form.', 'lattice'),
+            'error'       => __('The check could not run. You can still send the form.', 'lattice'),
+            'unsupported' => __('This browser cannot run the check. You can still send the form.', 'lattice'),
+            'unloaded'    => __('The check could not load. You can still send the form.', 'lattice'),
+        ];
+
+    }
+
     public function get_hostnames () : array {
 
         return array_map('strtolower', (array) apply_filters('lattice.human_check.hostnames', [wp_parse_url(home_url(), PHP_URL_HOST)]));

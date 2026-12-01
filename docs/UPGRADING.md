@@ -137,6 +137,14 @@ Specificity adds 1 per declared `$post_type`, `$taxonomy` and `$term`, where 0.x
 
 `Post_Type::is_main_query()` is now the private `is_own_main_query()`, so `Post::is_main_query()` is the one method of that name: a registrar subclass that calls the old name fails, and one that overrides it is no longer consulted by `instantiate_model()` or `main_query_wrap()`. No measured consumer does either.
 
+### Person checks
+
+The `lattice/human-check` scripts are modules ([FORMS.md](./FORMS.md#proving-a-person)). Nothing changes for a site that only uses `Turnstile_Provider` and styles `.human-check` and `.human-check-status`; a provider of its own rewrites its adapter.
+
+| Was | Now |
+|---|---|
+| A person check's adapter was a classic script calling `window.LatticeHumanCheck.register(url, adapter)`; the field carried `data-human-check`, and the script created the status element after it | The adapter is a module whose default export holds `render`, `reset` and `remove` ([FORMS.md](./FORMS.md#proving-a-person)); the field is the script's root (`data-lattice='human-check'` and its data attributes, the widget inside `[data-el='widget']`, the status printed inside the field with `role='status'`) and carries `is-checking`, `is-asking`, `is-passed` or `is-failed`; the copy is `Lattice_Human_Check::get_labels()` |
+
 ### The copies
 
 The script writes these from the framework at 45b11fc (0.14.0), the last tree that held them, so every consumer owns the same code. Below, `My_Plugin` stands for the namespace of the consumer's App subclass, whose file sits in `include/`, and `my-plugin.php` for its plugin file; the script derives both and places the copies beside the App file. The navigation template and `woo-clean.js` are copied verbatim: `git -C framework show 45b11fc:templates/woocommerce-clean/myaccount/navigation.php` to `templates/lattice-copy/woocommerce-clean/myaccount/navigation.php`, and `git -C framework show 45b11fc:assets/js/woo-clean.js` to `assets/js/lattice-copy/woo-clean.js`.

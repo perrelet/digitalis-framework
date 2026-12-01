@@ -31,8 +31,14 @@ class Human_Check extends \Lattice\Field {
 
         if (!$widget) return;
 
-        $p['element']['tabindex']                = '-1';
-        $p['element']['data-human-check']        = wp_json_encode($widget);
+        $p['element']['tabindex']     = '-1';
+        $p['element']['data-lattice'] = 'human-check';
+        $p['element']['data-script']  = $widget['script'];
+        $p['element']['data-adapter'] = $widget['adapter'];
+        $p['element']['data-params']  = wp_json_encode($widget['params']);
+        $p['element']['data-labels']  = wp_json_encode(Lattice_Human_Check::get_instance()->get_labels());
+
+        $p['element']->set_content("<div data-el='widget'></div><p class='human-check-status' role='status' data-el='status'></p>");
 
     }
 
@@ -45,7 +51,8 @@ class Human_Check extends \Lattice\Field {
     public function view () {
 
         echo $this['element'];
-        echo wp_get_script_tag(['src' => Lattice_Human_Check::get_instance()->get_loader_url(), 'async' => true]);
+        // Printed, not enqueued: a form an htmx swap brings in from another URL has no footer to print it (docs/SCRIPTS.md, Loading).
+        echo wp_get_script_tag(['type' => 'module', 'src' => Lattice_Human_Check::get_instance()->get_loader_url()]);
 
     }
 

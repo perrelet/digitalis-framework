@@ -11,8 +11,6 @@ $legacy = [
     'assets/js/counter.js',
     'assets/js/debugger.js',
     'assets/js/fields.js',
-    'assets/js/human-check-turnstile.js',
-    'assets/js/human-check.js',
     'assets/js/menu-drawer.js',
     'assets/js/menu.js',
     'include/_features/lattice/page-loader/page-loader.js',
