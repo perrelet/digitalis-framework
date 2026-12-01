@@ -97,7 +97,7 @@ abstract class Taxonomy extends Singleton {
         $plural   = __($this->plural ?: $this->singular . 's', $this->text_domain);
 
         return [
-            'name'                          => $singular,
+            'name'                          => $plural,
             'singular_name'                 => $singular,
             'menu_name'                     => $plural,
             'all_items'                     => sprintf(__('All %s',                    'lattice'), $plural),
