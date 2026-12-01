@@ -19,7 +19,7 @@ class Reset_Password_Form extends Form {
 
         $p['fields'] = [
             // Lets a password manager file the new password under the right account.
-            new Field\Input(['name' => 'user_login', 'label' => false, 'value' => $wp_user ? $wp_user->user_login : '', 'wrap' => false, 'attributes' => ['autocomplete' => 'username', 'readonly' => 'readonly', 'hidden' => 'hidden']]),
+            new Field\Input(['name' => 'user_login', 'label' => false, 'value' => $wp_user ? $wp_user->user_login : '', 'wrap' => false, 'attributes' => ['autocomplete' => 'username', 'readonly' => 'readonly', 'style' => 'display: none']]),
             new Field\Password(['name' => 'pass1', 'label' => 'New password', 'strength' => true, 'attributes' => ['autocomplete' => 'new-password']]),
             new Field\Submit(['text' => $p['submit']]),
         ];
