@@ -43,7 +43,7 @@ File naming conventions, lazy parent resolution, conditional loading, auto-insta
 - `~folder/` - Conditional (plugin-dependent)
 
 ### [DEPENDENCY_INJECTION.md](./DEPENDENCY_INJECTION.md)
-How class names in defaults resolve to model instances. Covers View injection, Route injection, Admin Table injection.
+How a View's `$injections` resolve params to model instances. Covers View injection, Route injection, Admin Table injection.
 
 ### [CLASS_RESOLUTION.md](./CLASS_RESOLUTION.md)
 Automatic model class resolution - how `Post::get_instance($id)` returns the correct subclass (Project, Document, etc.).

@@ -1178,8 +1178,8 @@ class Latest_Post_Block extends ACF_Block {
 }
 ```
 
-**Never assign `null` to a param whose view default is a model class string.**
-DI reads `null` as "resolve from context" (`get_global_id()`), so a block that
+**Never assign `null` to a param the view lists in `$injections`.**
+Injection reads `null` as "resolve from context" (`get_global_id()`), so a block that
 resolved nothing would render whatever post the page is currently showing. Use
 `0` — it fails `validate_id()`, the param lands `null` after injection, and
 `pre_validate()` suppresses the view cleanly.

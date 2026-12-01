@@ -544,7 +544,7 @@ class Projects_Table extends Posts_Table {
 
 // In a view
 class Project_Card extends View {
-    protected static $defaults = [
+    protected static $injections = [
         'project' => Project::class,
     ];
 

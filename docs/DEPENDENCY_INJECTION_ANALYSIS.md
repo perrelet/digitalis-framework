@@ -64,7 +64,7 @@ Type hints provide IDE autocompletion, static analysis, and runtime validation.
 Views become declarative about their data requirements:
 
 ```php
-protected static $defaults = [
+protected static $injections = [
     'order' => Order::class,
     'user'  => User::class,
 ];
@@ -161,11 +161,11 @@ protected function get_params() {
 }
 ```
 
-### Mismatched Type Hints and Defaults
+### Mismatched Type Hints and Injections
 
 ```php
-// View defaults
-protected static $defaults = [
+// View injections
+protected static $injections = [
     'order' => Order::class,
 ];
 
@@ -208,6 +208,8 @@ foreach ($models as $model) {
 ```
 
 ### Inheritance and skip_inject
+
+Resolved in 1.0: a child sees what its parent resolves in the inherited `$injections`, and `$skip_inject` is gone. The 0.x shape:
 
 ```php
 class Parent_View extends View {
@@ -281,6 +283,8 @@ protected static function resolve_class($type_name) {
 ```
 
 ### Add Explicit Injection Marker
+
+Built in 1.0 in another form: `protected static $injections = ['order' => Order::class];` beside `$defaults`. The proposal as written:
 
 ```php
 protected static $defaults = [
@@ -557,15 +561,16 @@ $args[$i] = $class::get_instance($args[$i] ?? null);
 ### View Injection Point
 
 ```php
-// In View::print()
-$this->inject_dependencies($this->params, static::get_defaults());
+// In View::output()
+$this->inject_dependencies($this->params);
 
 // inject_dependencies()
-protected function inject_dependencies(&$params, $defaults) {
-    foreach (static::get_skip_inject_keys() as $key) {
-        if (isset($defaults[$key])) unset($defaults[$key]);
+protected function inject_dependencies (array &$params) {
+    foreach (static::get_injections() as $key => $class) {
+        $value = $params[$key] ?? null;
+        static::value_inject($class, $value);
+        $params[$key] = $value;
     }
-    static::array_inject($params, $defaults);
 }
 ```
 

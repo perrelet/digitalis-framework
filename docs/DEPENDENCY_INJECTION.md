@@ -149,13 +149,13 @@ $service = static::constructor_inject(MyService::class, []);
 
 ## View Injection
 
-Views inject dependencies when default values are class names; a View with no `$defaults` injects nothing.
+A View resolves the params it lists in `$injections`, and only those; a `$defaults` value is never resolved.
 
 ### How It Works
 
-1. Define class names in `$defaults`
+1. List each param and its model class in `$injections`
 2. Pass scalar values (IDs) when creating view
-3. Framework calls `Class::get_instance($value)` automatically
+3. Framework calls `Class::get_instance($value)` automatically: an instance of the class is kept, and an absent value resolves from context
 
 ### Basic Example
 
@@ -164,9 +164,12 @@ namespace Digitalis_Co;
 
 class Invoice_View extends View {
     protected static $defaults = [
-        'order' => Order::class,  // Class name = injection target
+        'title' => 'Invoice',
+    ];
+
+    protected static $injections = [
+        'order' => Order::class,
         'user'  => User::class,
-        'title' => 'Invoice',     // Regular default (not injected)
     ];
 }
 
@@ -182,18 +185,14 @@ $view['user'];   // User::get_instance(1)
 $view['title'];  // 'Invoice' (unchanged)
 ```
 
-### Skipping Injection
+### Class Names as Values
 
-Some parameters shouldn't be injected even if they have class defaults:
+A class name the view uses as a name stays in `$defaults`, where it is never resolved:
 
 ```php
 class My_View extends View {
-    protected static $defaults = [
-        'order'    => Order::class,
-        'raw_data' => SomeClass::class,  // Don't inject this
-    ];
-
-    protected static $skip_inject = ['raw_data'];
+    protected static $defaults   = ['item_model' => Order::class];   // a class name
+    protected static $injections = ['order' => Order::class];        // a model
 }
 ```
 
@@ -203,7 +202,7 @@ Combine with `$required` to ensure instances exist:
 
 ```php
 class Invoice_View extends View {
-    protected static $defaults = [
+    protected static $injections = [
         'order' => Order::class,
         'user'  => User::class,
     ];
@@ -224,7 +223,7 @@ Use `condition()` for complex validation:
 
 ```php
 class Invoice_View extends View {
-    protected static $defaults = [
+    protected static $injections = [
         'order' => Order::class,
         'user'  => User::class,
     ];
@@ -245,7 +244,7 @@ Use `params()` to derive additional parameters from injected ones:
 
 ```php
 class Document_View extends View {
-    protected static $defaults = [
+    protected static $injections = [
         'document' => Document::class,
         'user'     => User::class,
     ];
@@ -538,7 +537,7 @@ public static function create(mixed $data = []) {
 **Causes:**
 1. Class doesn't have `get_instance()` method
 2. Type hint missing or incorrect
-3. For Views: class name not in `$defaults`
+3. For Views: key not listed in `$injections`
 4. For Routes: `'class'` not set in params
 
 **Solution:**
@@ -548,9 +547,9 @@ if (method_exists(Order::class, 'get_instance')) {
     // Should work
 }
 
-// Verify type hint matches defaults
-protected static $defaults = [
-    'order' => Order::class,  // Must match type hint exactly
+// For a View, list the key
+protected static $injections = [
+    'order' => Order::class,
 ];
 ```
 
@@ -586,15 +585,6 @@ public function process(Order|Product $item) {
 - `Some_Interface|Order $x` and `(A&B)|Order $x` inject nothing: the first member has no `get_instance()`, or no name.
 - On PHP 8.2+ `iterable` inside a union is reported as `Traversable|array`, so `iterable|Order` injects nothing while `Order|iterable` injects.
 
-### Skip Injection Issues
-
-**Symptom:** Value being injected when it shouldn't be
-
-**Solution:**
-```php
-protected static $skip_inject = ['raw_value'];
-```
-
 ### Performance Considerations
 
 Reflection has overhead. For hot paths:
@@ -609,10 +599,9 @@ Reflection has overhead. For hot paths:
 ### View Injection
 
 ```php
-protected static $defaults = [
+protected static $injections = [
     'model' => Model::class,  // Enable injection
 ];
-protected static $skip_inject = ['no_inject'];  // Disable for specific keys
 ```
 
 ### Route Injection

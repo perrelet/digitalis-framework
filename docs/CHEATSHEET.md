@@ -201,9 +201,9 @@ class Account_Role extends User_Role {
 
 ## Views
 
-> **Non-obvious:** `$merge` accumulates up the chain like `$defaults`. Class-name values in `$defaults` are DI-resolved automatically; add to `$skip_inject` to prevent it. Always call `parent::params($p)` when overriding `params()`; strict mode throws at boot if you don't.
+> **Non-obvious:** `$merge` accumulates up the chain like `$defaults`. A param resolves to a model only through `$injections`; a `$defaults` value is a value. Always call `parent::params($p)` when overriding `params()`; strict mode throws at boot if you don't.
 
-### Basic View with DI
+### Basic View with injection
 
 **File:** `include/views/invoice.view.php`
 
@@ -212,13 +212,9 @@ namespace Lattice;
 
 class Invoice_View extends View {
 
-    protected static $defaults = [
-        'order' => Order::class,
-        'user'  => User::class,
-        'title' => 'Invoice',
-    ];
-
-    protected static $required = ['order'];
+    protected static $defaults   = ['title' => 'Invoice'];
+    protected static $injections = ['order' => Order::class, 'user' => User::class];
+    protected static $required   = ['order'];
 
     public function condition() {
         return $this['order'] instanceof Order
@@ -257,7 +253,7 @@ class Project_Card extends View {
     protected static $template = 'cards/project';
     protected static $template_path = THEME_PATH . 'templates/';
 
-    protected static $defaults = [
+    protected static $injections = [
         'project' => Project::class,
     ];
 
@@ -327,8 +323,11 @@ class Card extends View {
 // Child - classes merge: ['card', 'project-card']
 class Project_Card extends Card {
     protected static $defaults = [
-        'project' => Project::class,
         'classes' => ['project-card'],
+    ];
+
+    protected static $injections = [
+        'project' => Project::class,
     ];
 }
 ```

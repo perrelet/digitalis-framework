@@ -189,13 +189,13 @@ public function params (&$p) {
 }
 ```
 
-### Don't guard a DI-backed required param with `instanceof`
+### Don't guard an injected required param with `instanceof`
 
-`$required` keys whose default is a class string are gated by `pre_validate()`, which runs *before* `params()`. If the model didn't resolve, `params()` never runs. The guard is dead code, and worse, it erases the signal a guard should carry: a reader can no longer tell "this may legitimately be absent" from "I'm defending against the framework".
+`$required` keys listed in `$injections` are gated by `pre_validate()`, which runs *before* `params()`. If the model didn't resolve, `params()` never runs. The guard is dead code, and worse, it erases the signal a guard should carry: a reader can no longer tell "this may legitimately be absent" from "I'm defending against the framework".
 
 ```php
-protected static $defaults = ['product' => Product::class];
-protected static $required = ['product'];
+protected static $injections = ['product' => Product::class];
+protected static $required   = ['product'];
 
 // ❌ pre_validate() already guaranteed this
 public function params (&$p) {
@@ -212,22 +212,7 @@ public function params (&$p) {
 }
 ```
 
-Keep the guard only when it narrows to a **subtype** of the declared default (`default => Product::class`, guard `instanceof Ion_Source`) — that is a real type test, not a framework defence.
-
-### Class-name defaults are injected — add to `$skip_inject` to prevent it
-
-String values mapping to classes with `get_instance()` are resolved as DI.
-
-```php
-// ❌
-protected static $defaults = [
-    'model_class' => Order::class,
-];
-
-// ✅
-protected static $defaults    = ['model_class' => Order::class];
-protected static $skip_inject = ['model_class'];
-```
+Keep the guard only when it narrows to a **subtype** of the declared class (`'product' => Product::class`, guard `instanceof Ion_Source`) — that is a real type test, not a framework defence.
 
 ### Only render markup from the render phase
 

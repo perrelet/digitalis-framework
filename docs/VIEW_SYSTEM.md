@@ -49,9 +49,9 @@ The View system provides declarative, self-documenting views:
 
 ```php
 class Invoice_View extends View {
-    protected static $defaults = [
-        'order' => Order::class,  // Auto-injected
-        'user'  => User::class,   // Auto-injected
+    protected static $injections = [
+        'order' => Order::class,
+        'user'  => User::class,
     ];
 
     protected static $required = ['order'];
@@ -70,7 +70,7 @@ echo new Invoice_View(['order' => 721, 'user' => 1]);
 - **Declarative** - Define requirements via static properties
 - **Self-documenting** - Defaults show what a view needs
 - **Inheritable** - Child views extend parent defaults
-- **Type-safe** - Dependency injection validates types
+- **Type-safe** - Declared injections resolve to models and are checked
 - **Lifecycle-aware** - Hooks for before/after rendering
 - **Flexible** - Use inline `view()` or external templates
 
@@ -83,7 +83,7 @@ The traps that bite new agents most often when reaching for the View system. Eac
 ### `$merge` accumulates like every other inherited static
 
 **Wrong assumption:** A child's `$merge` replaces the parent's, so parent keys must be re-listed.
-**Reality:** `Inherits_Props` merges `$defaults`, `$required`, `$merge` and `$skip_inject` up the chain alike. A child that lists `['styles']` keeps the parent's `'classes'` merging. `Component` adds element-prefixed keys (`link_class`, …) for its own merge keys only, not for keys a child adds.
+**Reality:** `Inherits_Props` merges `$defaults`, `$required`, `$merge` and `$injections` up the chain alike. A child that lists `['styles']` keeps the parent's `'classes'` merging. `Component` adds element-prefixed keys (`link_class`, …) for its own merge keys only, not for keys a child adds.
 
 ```php
 class Parent_View extends View {
@@ -114,14 +114,14 @@ public function params(&$p) {
 
 The same rule applies to `__construct()` (call `parent::__construct($params)` first) and `static_init()` (call `parent::static_init()` first). Strict mode throws `Strict_Violation` naming the class that skipped the call; see [Strict mode](#strict-mode). Full antipattern: [Call the parent in `params()`, `__construct()` and `static_init()` overrides](./ANTIPATTERNS.md#call-the-parent-in-params-__construct-and-static_init-overrides).
 
-### `params()` may assume its DI-backed required params are valid
+### `params()` may assume its injected required params are valid
 
 **Wrong assumption:** `$required` is checked after `params()`, so `params()` has to defend itself against a model that didn't resolve — hence an `instanceof` guard around every dereference.
-**Reality:** Required keys whose default is a class string are gated by `pre_validate()`, which runs *before* `params()`. If the model didn't resolve, `params()` never runs and the view renders empty. The guard is dead weight.
+**Reality:** Required keys listed in `$injections` are gated by `pre_validate()`, which runs *before* `params()`. If the model didn't resolve, `params()` never runs and the view renders empty. The guard is dead weight.
 
 ```php
-protected static $defaults = ['product' => Product::class];
-protected static $required = ['product'];
+protected static $injections = ['product' => Product::class];
+protected static $required   = ['product'];
 
 // ❌ Redundant — pre_validate() already guaranteed this
 public function params(&$p) {
@@ -139,39 +139,24 @@ public function params(&$p) {
 
 The guard is only meaningful when the key is **genuinely optional** — i.e. deliberately *not* in `$required`, because the view renders with or without it. Keeping guards on required keys erases that signal: a reader can no longer tell "this can legitimately be absent" from "I'm defending against the framework".
 
-Note the inverse still holds for required keys computed *inside* `params()` — those have no class-string default, so `pre_validate()` skips them and `validate()` checks them afterwards.
+Note the inverse still holds for required keys computed *inside* `params()`: they are not in `$injections`, so `pre_validate()` skips them and `validate()` checks them afterwards.
 
-### Class-string `$defaults` are auto-resolved as DI — there is no opt-in
+### A param resolves to a model only through `$injections`
 
-**Wrong assumption:** Setting a default to a class name (`Order::class`) is just a placeholder; the framework only resolves it if you explicitly opt in.
-**Reality:** Any value in `$defaults` that is a string naming a class with a `get_instance()` method is treated as a DI signal. When the caller passes an ID, the framework calls `Order::get_instance($id)` and replaces the param with the instance. This is invisible — there is no flag to flip; injection is the default for class-string defaults.
-
-```php
-// $defaults = ['order' => Order::class]
-new My_View(['order' => 721]);
-// ↓ Framework rewrites in inject_dependencies()
-// $params['order'] = Order::get_instance(721);
-```
-
-This is the feature, not a footgun — but it bites when you intended the class name to *stay* a string. See the next entry.
-
-### `$skip_inject` opts specific keys out of DI
-
-**Wrong assumption:** If a `$defaults` key holds a class name and you want it to remain a literal string (not be injected), there's no way to express that.
-**Reality:** Add the key to `$skip_inject`. Useful when the param is a class *name* the view will instantiate itself, not a model instance the view will read.
+**Wrong assumption:** A `$defaults` value naming a model class (`'order' => Order::class`) turns the param into that model.
+**Reality:** A `$defaults` value is only a value. A param resolves when the view lists it in `$injections`: the framework calls `Order::get_instance($value)` with what the caller passed (an id, or nothing for the current context) and keeps an instance it was handed.
 
 ```php
-// ❌ Framework calls Order::get_instance($value) — but you wanted a string
-protected static $defaults = [
-    'model_class' => Order::class,
-];
+// ❌ 0.x: the class name was read as a request to inject. In 1.0 the param stays the string 'App\Order' when no value is passed
+protected static $defaults = ['order' => Order::class];
 
-// ✅ Stay a string — the view uses it as a class name, not an instance
-protected static $defaults    = ['model_class' => Order::class];
-protected static $skip_inject = ['model_class'];
+// ✅
+protected static $injections = ['order' => Order::class];
+
+new My_View(['order' => 721]);   // $this['order'] is Order::get_instance(721)
 ```
 
-`$skip_inject` accumulates up the inheritance chain, so each subclass can add to it without re-listing parent entries. Full antipattern: [Class-name defaults are injected — add to `$skip_inject` to prevent it](./ANTIPATTERNS.md#class-name-defaults-are-injected--add-to-skip_inject-to-prevent-it).
+An `$injections` key is a declared param, so it need not appear in `$defaults`. A class name the view uses as a name (an `item_model`, an `item_view`) stays in `$defaults` and is never resolved. Strict reports a leftover `$skip_inject`, an `$injections` entry that names no class with `get_instance()` and a required key whose default is still a class string.
 
 ### A print leaves the view as configured
 
@@ -195,7 +180,9 @@ Under `LATTICE_STRICT` (default `WP_DEBUG`) the View lifecycle is audited. Boot 
 |---|---|---|
 | `params()` override with no `parent::params($p)` while an ancestor other than `View` declares `params()` | boot | Call the parent, or extend its parent if its work is unwanted |
 | `static_init()` override that never calls `parent::static_init()`, so the view is absent from `get_loaded_views()` | boot | Call `parent::static_init()` first, in the class that declares the override |
-| `$required` key whose default is neither `null` nor a class string | boot | Default it to `null`, or test emptiness in `condition()` |
+| `$required` key whose default is not `null` | boot | Default it to `null`, or test emptiness in `condition()`; a class string there is never injected, so declare the key in `$injections` |
+| `$skip_inject` declared | boot | Delete it; list the keys to resolve in `$injections` |
+| `$injections` entry that names no class with `get_instance()` | boot | Name a model class |
 | Static `$context`, `$post_type`, `$taxonomy`, `$term` or `$priority` outside `Layout` / `Page_View` | boot | Extend `Page_View`, or rename the property |
 | `__construct()` override that never reaches `View::__construct()` | first `print()` | Call `parent::__construct($params)` first |
 | Output emitted during `pre_validate()` / `params()` / `validate()` | `print()` | Move markup to `view()`, a template or `before()` / `after()` |
@@ -250,15 +237,14 @@ View (abstract, ArrayAccess)
 
 ### `$defaults`
 
-Default parameter values. Class names trigger dependency injection.
+Default parameter values. A value is only a value: a class name stays a string.
 
 ```php
 protected static $defaults = [
-    'title'   => 'Untitled',           // Simple default
-    'columns' => 3,                     // Numeric default
-    'order'   => Order::class,          // DI: resolves to Order instance
-    'user'    => User::class,           // DI: resolves to User instance
-    'items'   => [],                    // Array default
+    'title'      => 'Untitled',        // Simple default
+    'columns'    => 3,                  // Numeric default
+    'item_model' => Order::class,       // A class name, kept as a string
+    'items'      => [],                 // Array default
 ];
 ```
 
@@ -270,18 +256,18 @@ Parameters that must be present (not null) after injection.
 protected static $required = ['order', 'user'];
 ```
 
-For DI parameters, the check is `instanceof` against the expected class rather than a null check.
+For a key in `$injections`, the check is `instanceof` against its class rather than a null check.
 
 `$required` is enforced in **two places**, depending on the kind of key:
 
 | Key kind | Signal | Enforced by | When |
 |---|---|---|---|
-| DI-backed input | default is a class string (`Order::class`) | `pre_validate()` | **before** `params()` |
-| Anything else | default is a scalar, `null`, array… | `required()` inside `validate()` | after `params()` |
+| Injected input | listed in `$injections` (`'order' => Order::class`) | `pre_validate()` | **before** `params()` |
+| Anything else | not in `$injections` | `required()` inside `validate()` | after `params()` |
 
-The split exists because a DI-backed key's validity is fully known the moment injection completes, so it can gate `params()`. A key computed *inside* `params()` obviously cannot, so it stays on the post-params check.
+The split exists because an injected key's validity is fully known the moment injection completes, so it can gate `params()`. A key computed *inside* `params()` obviously cannot, so it stays on the post-params check.
 
-The practical consequence: **`params()` may assume its DI-backed required params are valid instances.** No defensive `instanceof` guard is needed — if the model didn't resolve, `params()` never runs. See [Common Confusions](#params-may-assume-its-di-backed-required-params-are-valid).
+The practical consequence: **`params()` may assume its injected required params are valid instances.** No defensive `instanceof` guard is needed — if the model didn't resolve, `params()` never runs. See [Common Confusions](#params-may-assume-its-injected-required-params-are-valid).
 
 **The non-DI check is `is_null()`, nothing more.** That is deliberate: it is the only test meaning "absent" for every type. `empty()` would reject legitimate values — `0` for a count, `false` for a flag, `'0'`, `[]`.
 
@@ -331,17 +317,15 @@ class Child_View extends Parent_View {
 // Child_View defaults: ['classes' => ['parent-class', 'child-class']]
 ```
 
-### `$skip_inject`
+### `$injections`
 
-Parameters that should not have dependency injection applied.
+Params resolved to a model: key => class. The param becomes `Class::get_instance($value)`; an instance of the class is kept.
 
 ```php
-protected static $defaults = [
-    'order'    => Order::class,     // Will be injected
-    'class_name' => Order::class,   // Just a string, not injected
+protected static $injections = [
+    'order' => Order::class,
+    'user'  => User::class,
 ];
-
-protected static $skip_inject = ['class_name'];
 ```
 
 ### `$template` and `$template_path`
@@ -362,7 +346,7 @@ protected static $inherited_props = [
     'defaults',
     'required',
     'merge',
-    'skip_inject',
+    'injections',
 ];
 ```
 
@@ -392,8 +376,11 @@ class Card_View extends Base_View {
 
 class Product_Card extends Card_View {
     protected static $defaults = [
-        'product' => Product::class,
         'classes' => ['product-card'],
+    ];
+
+    protected static $injections = [
+        'product' => Product::class,
     ];
 }
 
@@ -436,8 +423,8 @@ $required = static::get_required_keys();
 // Get merged merge keys
 $merge = static::get_merge_keys();
 
-// Get merged skip_inject keys
-$skip = static::get_skip_inject_keys();
+// Get the merged injections map
+$injections = static::get_injections();
 ```
 
 ---
@@ -619,7 +606,7 @@ print() called
 
 There are **two** gates, and the distinction matters:
 
-- `pre_validate()` validates *inputs*. It runs after injection but before `params()`, so `params()` can rely on its DI-backed required params being real instances.
+- `pre_validate()` validates *inputs*. It runs after injection but before `params()`, so `params()` can rely on its injected required params being real instances.
 - `validate()` validates *outputs*. It runs after `params()`, so `condition()` can read anything `params()` derived.
 
 Both bail by returning an empty string — nothing renders, no error.
@@ -710,20 +697,20 @@ The input gate. Runs after `inject_dependencies()` and before `params()`:
 
 ```php
 public function pre_validate() {
-    // For each required key whose default is a class string:
+    // For each required key listed in $injections:
     // - checks the injected value is an instance of that class
-    // Required keys with non-class defaults are skipped here —
+    // Required keys outside $injections are skipped here —
     // they may be computed in params(), so validate() checks them.
     return true;
 }
 ```
 
-Because it runs first, `params()` is entitled to assume its DI-backed required params resolved. Override and return `true` to opt a view out — e.g. a view that renders a placeholder when its model is absent:
+Because it runs first, `params()` is entitled to assume its injected required params resolved. Override and return `true` to opt a view out — e.g. a view that renders a placeholder when its model is absent:
 
 ```php
 class Optional_Order_Widget extends View {
-    protected static $defaults = ['order' => Order::class];
-    protected static $required = ['order'];
+    protected static $injections = ['order' => Order::class];
+    protected static $required   = ['order'];
 
     public function pre_validate() {
         return true;   // let params() run and handle the null itself
@@ -742,7 +729,7 @@ protected static $required = ['order', 'user'];
 
 public function required() {
     // For each required key:
-    // - If default is a class name, checks instanceof
+    // - If the key is listed in $injections, checks instanceof against its class
     // - Otherwise, checks not null
 
     // Override for custom logic:
@@ -782,7 +769,7 @@ public function condition() {
 
 ```php
 class Invoice_View extends View {
-    protected static $defaults = [
+    protected static $injections = [
         'order' => Order::class,
         'user'  => User::class,
     ];
@@ -807,10 +794,10 @@ class Invoice_View extends View {
 
 ### How It Works
 
-When a default value is a class name with a `get_instance()` method, the passed value is treated as an identifier:
+A param listed in `$injections` is resolved through its class's `get_instance()`:
 
 ```php
-protected static $defaults = [
+protected static $injections = [
     'order' => Order::class,
 ];
 
@@ -821,12 +808,14 @@ new My_View(['order' => 721]);
 $params['order'] = Order::get_instance(721);
 ```
 
+An instance of the class is kept as given; an absent or `null` value resolves from context (`Order::get_instance(null)`). A `$defaults` value is never resolved, so a class name the view uses as a name stays a string there.
+
 ### Integration with View Lifecycle
 
 ```
 new View(['order' => 721])
     │
-    ├── set_params(defaults)     // order = Order::class
+    ├── set_params(defaults)     // order = null ($injections keys are declared params)
     ├── merge_params(params)     // order = 721
     │
     └── print()
@@ -835,25 +824,12 @@ new View(['order' => 721])
         └── [render]
 ```
 
-### Skipping Injection
-
-Use `$skip_inject` for class names that should remain as strings:
-
-```php
-protected static $defaults = [
-    'model'      => Order::class,     // Injected
-    'model_class' => Order::class,    // Just a string
-];
-
-protected static $skip_inject = ['model_class'];
-```
-
-### Nullable Injection
+### Optional Injection
 
 For optional model parameters:
 
 ```php
-protected static $defaults = [
+protected static $injections = [
     'order' => Order::class,
     'user'  => User::class,
 ];
@@ -1356,7 +1332,7 @@ class Account_Switcher extends View {
 ```php
 // Base view with common defaults
 abstract class Document_View extends View {
-    protected static $defaults = [
+    protected static $injections = [
         'document' => Document::class,
         'user'     => User::class,
     ];
@@ -1402,9 +1378,12 @@ class Document_Renderer extends Document_View {
 ```php
 // Good - self-documenting
 protected static $defaults = [
-    'order'      => Order::class,
     'show_total' => true,
     'columns'    => 3,
+];
+
+protected static $injections = [
+    'order' => Order::class,
 ];
 
 // Avoid - unclear types
@@ -1510,7 +1489,7 @@ echo new My_View(['param' => 'value']);
 protected static $defaults = [];      // Default params
 protected static $required = [];      // Required keys
 protected static $merge = [];         // Keys to merge in inheritance
-protected static $skip_inject = [];   // Skip DI for these keys
+protected static $injections = [];    // Param key => model class
 protected static $template = null;    // Template filename
 protected static $template_path = ''; // Template directory
 ```

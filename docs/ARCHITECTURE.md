@@ -224,9 +224,9 @@ View (implements ArrayAccess)
 ```
 
 **Key Features:**
-- **Static Properties** - `$defaults`, `$required`, `$merge`, `$skip_inject` inherited up the chain
+- **Static Properties** - `$defaults`, `$required`, `$merge`, `$injections` inherited up the chain
 - **Inherited Props** - Parent defaults merge with child defaults automatically
-- **Dependency Injection** - Class names in defaults resolve to model instances
+- **Dependency Injection** - Keys listed in `$injections` resolve to model instances
 - **Dual Rendering** - Use `view()` method or separate template file
 - **Lifecycle Hooks** - `before_first()`, `before()`, `view()`, `after_first()`, `after()`
 - **Parameter Access** - ArrayAccess (`$view['param']`) and property overloading (`$view->param`)
@@ -235,9 +235,9 @@ View (implements ArrayAccess)
 **Quick Example:**
 ```php
 class Invoice_View extends View {
-    protected static $defaults = [
-        'order' => Order::class,  // DI: ID → Order instance
-        'user'  => User::class,   // DI: ID → User instance
+    protected static $injections = [
+        'order' => Order::class,
+        'user'  => User::class,
     ];
 
     protected static $required = ['order'];
@@ -548,7 +548,7 @@ When a method parameter is type-hinted with a class that has a `get_instance()` 
 
 | Context | Trigger | Example |
 |---------|---------|---------|
-| **View defaults** | Class name in `$defaults` array | `'order' => Order::class` |
+| **View injections** | Key listed in `$injections` | `'order' => Order::class` |
 | **Route methods** | Type-hinted `permission()` / `callback()` params | `function callback(Order $order)` |
 | **Admin columns** | Type-hinted `column_*()` params | `function column_account(Project $project)` |
 | **Constructor** | Type-hinted constructor params | `function __construct(Logger $logger)` |
@@ -557,8 +557,8 @@ When a method parameter is type-hinted with a class that has a `get_instance()` 
 
 ```php
 class Invoice_View extends View {
-    protected static $defaults = [
-        'order' => Order::class,  // Class name as default
+    protected static $injections = [
+        'order' => Order::class,
         'user'  => User::class,
     ];
 }
@@ -609,19 +609,14 @@ class Projects_Table extends Posts_Table {
 }
 ```
 
-### Skipping Injection
+### View Injection
 
-Views can skip injection for specific parameters:
+A View resolves only the params it lists in `$injections`; a `$defaults` value, a class name included, stays as given:
 
 ```php
 class My_View extends View {
-    protected static $defaults = [
-        'order'    => Order::class,
-        'raw_data' => SomeClass::class,
-    ];
-
-    // raw_data won't be injected
-    protected static $skip_inject = ['raw_data'];
+    protected static $defaults   = ['item_model' => Order::class];   // a class name, kept as a string
+    protected static $injections = ['order' => Order::class];        // resolved through Order::get_instance()
 }
 ```
 

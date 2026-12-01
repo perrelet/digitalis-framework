@@ -11,9 +11,9 @@ A detailed technical analysis of the Lattice framework's View rendering system.
 The Lattice View system is a **declarative, inheritance-aware rendering framework** that combines parameter management, dependency injection, and lifecycle hooks into a cohesive templating solution. Views define their data requirements through static properties, which are automatically inherited and merged up the class hierarchy.
 
 Key characteristics:
-- **Declarative** - Define requirements via `$defaults`, `$required`, `$merge`, `$skip_inject`
+- **Declarative** - Define requirements via `$defaults`, `$required`, `$merge`, `$injections`
 - **Inheritable** - Parent defaults automatically merge with child definitions
-- **DI-Integrated** - Class names in defaults resolve to model instances
+- **DI-Integrated** - Keys listed in `$injections` resolve to model instances
 - **Lifecycle-aware** - `before_first()`, `before()`, `view()`, `after_first()`, `after()` hooks
 - **Dual rendering** - Use inline `view()` method or external template files
 - **ArrayAccess** - Parameters accessible via `$view['key']` or `$view->key`
@@ -33,7 +33,7 @@ function render_invoice($order_id, $user_id) {
 Into this:
 ```php
 class Invoice_View extends View {
-    protected static $defaults = [
+    protected static $injections = [
         'order' => Order::class,
         'user'  => User::class,
     ];
@@ -51,14 +51,17 @@ echo new Invoice_View(['order' => 721, 'user' => 1]);
 ## 2. Pros
 
 ### Self-Documenting Views
-The `$defaults` property immediately reveals what data a view expects:
+The `$defaults` and `$injections` properties immediately reveal what data a view expects:
 
 ```php
 protected static $defaults = [
-    'order'      => Order::class,
-    'user'       => User::class,
     'show_total' => true,
     'columns'    => 3,
+];
+
+protected static $injections = [
+    'order' => Order::class,
+    'user'  => User::class,
 ];
 ```
 
@@ -71,8 +74,8 @@ class Base_Card extends View {
 }
 
 class Product_Card extends Base_Card {
-    protected static $defaults = ['product' => Product::class];
-    // Gets both: wrapper, classes, and product
+    protected static $injections = ['product' => Product::class];
+    // Gets wrapper and classes, and resolves product
 }
 ```
 
@@ -296,6 +299,8 @@ class Child extends Parent {
 ```
 
 ### Skip Inject Inconsistency
+
+Resolved in 1.0: a `$defaults` value is never injected, `$skip_inject` is gone and a param resolves only through `$injections`. The 0.x shape:
 
 ```php
 protected static $defaults = [
@@ -724,13 +729,11 @@ static::get_inherited_prop('defaults', $merge_keys)
 ### Dependency Injection Flow
 
 ```php
-inject_dependencies(&$params, $defaults)
+inject_dependencies(&$params)
     │
-    ├── Remove skip_inject keys from defaults
-    │
-    └── array_inject($params, $defaults)
+    └── for each key => class in get_injections()
         │
-        └── for each default where value is class name
+        └── value_inject($class, $params[key])
             │
             ├── Check class_exists
             ├── Check method_exists('get_instance')

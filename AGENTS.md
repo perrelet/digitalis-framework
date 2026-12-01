@@ -31,7 +31,7 @@ This primer is a map, not the territory. Before adding files or editing framewor
 | [docs/AUTOLOADER.md](./docs/AUTOLOADER.md) | Every `*.php` under `include/` is loaded and its class read from source. Two names change behaviour: `.abstract.` suppresses instantiation, `_dir/` skips the directory. Get those wrong and something you did not mean to run runs on every request, silently. |
 | [docs/ANTIPATTERNS.md](./docs/ANTIPATTERNS.md) | Catalogue of code that looks right but isn't (static-vs-instance properties on `Route`/`ACF_Block`, `query()` chaining that doesn't exist, markup emitted from `params()`, etc.). |
 | [docs/CONVENTIONS.md](./docs/CONVENTIONS.md) | Preferred syntax where multiple forms are valid (e.g. a `$layout` override over a `Layout` subclass). |
-| [docs/VIEW_SYSTEM.md](./docs/VIEW_SYSTEM.md) | Most application code is Views. Read its **Common Confusions** — `parent::params($p)` is mandatory, class-string `$defaults` are auto-injected, `$merge` accumulates like every other inherited static. |
+| [docs/VIEW_SYSTEM.md](./docs/VIEW_SYSTEM.md) | Most application code is Views. Read its **Common Confusions** — `parent::params($p)` is mandatory, a param resolves to a model only through `$injections`, `$merge` accumulates like every other inherited static. |
 | [docs/MODELS.md](./docs/MODELS.md) | Read its **Common Confusions** — `query()` returns a plain array and `where()` opens the chain, `$model->save()` over `wp_update_*`, wrap named keys in model methods. |
 
 Skimming the primer alone produces wrongly-named files, broken subclasses, and silent no-ops. The docs above are where the framework's failure modes live.
@@ -326,10 +326,10 @@ echo new My_View(mixed $params = []);   // pass an array; __toString() renders, 
 
 ```php
 // Inheritable static properties
-protected static $defaults    = ['key' => 'default'];  // class strings are DI-resolved automatically; no $defaults, no injection
-protected static $required    = ['key'];                // fails silently if missing; DI-backed keys gated before params(), others after
+protected static $defaults    = ['key' => 'default'];  // values only: a class name stays a string
+protected static $injections  = ['key' => Model::class]; // param key => model class, resolved through get_instance()
+protected static $required    = ['key'];                // fails silently if missing; injected keys gated before params(), others after
 protected static $merge       = ['classes'];            // these keys are array-merged, not overwritten
-protected static $skip_inject = ['key'];                // prevent DI resolution for specific keys
 protected static $template    = 'path/to/file.php';    // relative to templates/; alternative to view()
 protected static $name        = null;                   // display name; defaults to the class name
 
@@ -532,11 +532,11 @@ Strict mode throws at boot for a `$method` or `$version` property, `permission_c
 **Call the parent in `params()`, `__construct()` and `static_init()` overrides.**
 Strict mode throws when a `params()` or `static_init()` override skips its parent at boot, and when a `__construct()` skip reaches `print()`. See [VIEW_SYSTEM.md#strict-mode](./docs/VIEW_SYSTEM.md#strict-mode).
 
-**Class-string `$defaults` are auto-resolved as DI — opt out with `$skip_inject`.**
-Any `$defaults` value naming a class with `get_instance()` (e.g. `'order' => Order::class`) is treated as a DI signal: the framework calls `Order::get_instance($value)` and replaces the param with the instance. Want the class name to *stay* a literal string? Add the key to `$skip_inject`. See [VIEW_SYSTEM.md#common-confusions](./docs/VIEW_SYSTEM.md#common-confusions).
+**A param resolves to a model only through `$injections`; a `$defaults` value is a value.**
+`protected static $injections = ['order' => Order::class];` makes the framework call `Order::get_instance($value)` and replace the param with the instance; a class name in `$defaults` stays a string. Strict reports a leftover `$skip_inject` and a required key whose default is still a class string. See [VIEW_SYSTEM.md#common-confusions](./docs/VIEW_SYSTEM.md#common-confusions).
 
-**`params()` may assume its DI-backed required params are valid — don't guard them.**
-`$required` keys whose default is a class string are gated by `pre_validate()`, which runs *before* `params()`; if the model didn't resolve, `params()` never runs. An `instanceof` guard on such a key is dead weight and erases the signal that a guard should carry — reserve guards for keys deliberately left *out* of `$required`. See [VIEW_SYSTEM.md#common-confusions](./docs/VIEW_SYSTEM.md#common-confusions).
+**`params()` may assume its injected required params are valid — don't guard them.**
+`$required` keys listed in `$injections` are gated by `pre_validate()`, which runs *before* `params()`; if the model didn't resolve, `params()` never runs. An `instanceof` guard on such a key is dead weight and erases the signal that a guard should carry — reserve guards for keys deliberately left *out* of `$required`. See [VIEW_SYSTEM.md#common-confusions](./docs/VIEW_SYSTEM.md#common-confusions).
 
 **`Query_Vars::merge()` combines arrays; `overwrite()` replaces unconditionally.**
 `merge(['post_status' => 'draft'])` on an existing `'publish'` produces `['publish', 'draft']`.
@@ -582,7 +582,7 @@ The cached instance state may still hold pre-change values, and a full `save()` 
 **Content and label params are HTML by contract; attribute values, names and tags are escaped by the framework.**
 Escape user data before it becomes a `content`, `label` or cell param (`esc_html($term->name)`); `Attributes` escapes values and rejects unrenderable names, `Element` rejects non-element tags (strict throws for both). See [VIEW_SYSTEM.md#what-the-framework-escapes](./docs/VIEW_SYSTEM.md#what-the-framework-escapes).
 
-**Quick reference for the three view-system traps** (`parent::params($p)` is mandatory, class-string `$defaults` are auto-injected, `$skip_inject` is the DI opt-out) at [VIEW_SYSTEM.md#common-confusions](./docs/VIEW_SYSTEM.md#common-confusions).
+**Quick reference for the three view-system traps** (`parent::params($p)` is mandatory, a param resolves to a model only through `$injections`, injected required params need no guard) at [VIEW_SYSTEM.md#common-confusions](./docs/VIEW_SYSTEM.md#common-confusions).
 
 **`App::$path` is the App-subclass file's directory, not the plugin root.**
 `App::__construct()` reflects `static::class` to derive `$this->path`. Move `my-plugin.app.php` from `<plugin>/` to `<plugin>/include/` and the autoload root shifts with it. See [AUTOLOADER.md#common-confusions](./docs/AUTOLOADER.md#common-confusions).
