@@ -1008,7 +1008,7 @@ class Not_Found extends Page_View {
 
 ## Queries
 
-> **Non-obvious:** `Post::query()` / `User::query()` / `Term::query()` return a plain `array` — there is no fluent builder, no `->where_meta()`, no `->limit()`, no `->get()`. Pass `&$wp_query` as the second argument to access `found_posts` for pagination.
+> **Non-obvious:** two forms, both current. `Post::query()` / `User::query()` / `Term::query()` take the args and return a plain `array`; pass `&$wp_query` as the second argument to access `found_posts`. `Post::where()` / `User::where()` / `Term::where()` open a chain (`where_meta()`, `where_tax()` on posts, `limit()`, `order_by()`) whose `get()` runs the same `query()` and returns the same array; `get_total()` reads the count after `get()`. A second `where()` replaces a key where `query()`'s defaults merge ([MODELS.md](./MODELS.md#the-chain-where)).
 
 ### Post Queries
 
@@ -1044,6 +1044,15 @@ $projects = Project::query([
     'posts_per_page' => 20,
     'offset'         => 0,
 ]);
+
+// The chain
+$builder  = Project::where(['post_status' => 'publish'])
+    ->where_meta('project_account', $account_id)
+    ->where_tax('project_category', $term_id)
+    ->order_by('date', 'DESC')
+    ->limit(10);
+$projects = $builder->get();
+$total    = $builder->get_total();
 ```
 
 ### User Queries
@@ -1053,6 +1062,9 @@ $projects = Project::query([
 $accounts = Account::query([
     'meta_query' => [['key' => 'company_name', 'value' => 'Acme', 'compare' => 'LIKE']],
 ]);
+
+// The chain
+$accounts = Account::where()->where_meta('company_name', 'Acme', 'LIKE')->get();
 ```
 
 ### Direct Query_Vars

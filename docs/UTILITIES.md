@@ -272,7 +272,7 @@ The `write()` method creates the directory automatically via `wp_mkdir_p()` if i
 
 > **Non-obvious:** `merge()` does smart array-combining — use `overwrite()` for unconditional replacement. Always call `make_query()` before passing to `Query_Manager::execute()`. Paths returned by `find_*_path()` are invalidated if you structurally change the query array after retrieving them, which includes an add or merge onto a top-level OR group. Strict mode throws on `execute()` of an already-applied query, on `_profiles` / `_suppress` on the main query, and on `find_meta_query()` / `find_tax_query()`.
 
-Fluent builder for WordPress query arguments with smart merging and WP quirk handling.
+Argument bag for `WP_Query`, with smart merging and WP quirk handling. The chain that opens with `Post::where()` holds one of these ([MODELS.md](./MODELS.md#the-chain-where)).
 
 **Location:** `framework/include/query/query-vars.class.php`
 
@@ -897,7 +897,7 @@ The list is WordPress's own: `wp_get_active_and_valid_plugins()` plus `wp_get_ac
 | `Call` | Static method calls with class filtering |
 | `List_Utility` | Static lookup lists / enums |
 | `Log` | File-based logger with paginated reading |
-| `Query_Vars` | Fluent WP_Query args builder |
+| `Query_Vars` | Argument bag for `WP_Query` |
 | `Plugins` | Which plugins are loading on this request, by basename or directory, once per request |
 
 

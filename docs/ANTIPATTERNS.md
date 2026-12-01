@@ -25,18 +25,22 @@ public function permission (\WP_REST_Request $request) { return current_user_can
 
 ## Post / User / Term — `query()`
 
-### `query()` returns an array, not a fluent builder
+### `query()` is the array form; `where()` opens the chain
 
 ```php
-// ❌
+// ❌ query() returns an array, so there is nothing to chain
 Post::query()->where_meta('status', 'active')->get();
 Post::query()->where_tax('category', 5)->limit(10)->get();
-User::query()->where_role('customer')->get();
+User::where()->where_role('customer')->get();   // no where_role(): User::query() sets role__in from $role
 
-// ✅
+// ✅ The array form
 Post::query(['meta_query' => [['key' => 'status', 'value' => 'active']], 'posts_per_page' => 10]);
-Post::query(['tax_query' => [['taxonomy' => 'category', 'terms' => [5]]]]);
 User::query(['role' => 'customer']);
+
+// ✅ The chain
+Post::where()->where_meta('status', 'active')->get();
+Post::where()->where_tax('category', 5)->limit(10)->get();
+User::where(['role' => 'customer'])->get();
 ```
 
 ### The return value is an array — WP_Query properties don't apply to it
@@ -50,6 +54,9 @@ $total = Order::query(['posts_per_page' => -1])->total;
 $count = count(Project::query(['posts_per_page' => -1]));
 $posts = Project::query(['posts_per_page' => 10], $wp_query);
 $found = $wp_query->found_posts;
+$builder = Project::where()->limit(10);
+$posts   = $builder->get();
+$found   = $builder->get_total();   // null until get() has run
 ```
 ---
 

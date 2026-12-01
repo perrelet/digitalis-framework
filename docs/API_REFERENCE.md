@@ -5,6 +5,7 @@
 - [Design Patterns](#design-patterns)
 - [Core Objects](#core-objects)
   - [Query_Vars](#latticequery_vars)
+  - [Query_Builder](#latticequery_builder)
   - [Query_Manager](#latticequery_manager)
   - [Query_Profile](#latticequery_profile)
 - [WordPress Models](#wordpress-models)
@@ -266,6 +267,7 @@ class Post extends WP_Model
 | `get_wp_post()` | `public get_wp_post(): ?WP_Post` | Returns WP_Post object |
 | `get_by_slug()` | `static get_by_slug(string $slug): ?static` | Gets post by slug (path) |
 | `query()` | `static query(array $args = [], &$query = null): array` | Queries posts; `$query` receives the WP_Query |
+| `where()` | `static where(array $args = []): Post_Query_Builder` | Opens the chain over the same args ([Query_Builder](#latticequery_builder)) |
 | `save()` | `public save(array $post_array = [], bool $fire_after_hooks = true): static\|WP_Error` | Saves post to database |
 | `delete()` | `public delete(bool $force_delete = false): WP_Post\|false\|null` | Deletes post |
 | `get_meta()` | `public get_meta(int\|string $key = '', bool $single = true): mixed` | Gets post meta |
@@ -305,6 +307,7 @@ class User extends WP_Model
 | `get_email()` | `public get_email(): string` | Returns email |
 | `has_role()` | `public has_role(string\|array $role): bool` | Checks if user has any of the roles |
 | `query()` | `static query(array $args = [], &$query = null): array` | Queries users via `WP_User_Query`. Applies `$role` filter automatically. |
+| `where()` | `static where(array $args = []): User_Query_Builder` | Opens the chain over the same args ([Query_Builder](#latticequery_builder)) |
 | `get_query_vars()` | `static get_query_vars(array $args = []): array` | Override to modify front-end query args. |
 | `get_admin_query_vars()` | `static get_admin_query_vars(array $args = []): array` | Override to modify admin query args. |
 
@@ -328,6 +331,8 @@ class Term extends WP_Model
 | `get_by()` | `static get_by(string $field, $value): ?static` | Gets term by field (the value stays untyped: request input reaches it) |
 | `get_by_slug()` | `static get_by_slug($slug): ?static` | Gets term by slug |
 | `query_post()` | `static query_post($post): array` | Terms of this taxonomy on a post (id, WP_Post or model) |
+| `query()` | `static query(array $args = [], &$query = null): array` | Queries terms via `WP_Term_Query`; `$taxonomy` applied automatically; a nested tree under `'hierarchy' => true` |
+| `where()` | `static where(array $args = []): Term_Query_Builder` | Opens the chain over the same args ([Query_Builder](#latticequery_builder)) |
 | `get_name()` | `public get_name(): string` | Returns term name |
 | `get_slug()` | `public get_slug(): string` | Returns term slug |
 | `get_url()` | `public get_url(): string\|WP_Error` | Returns term archive URL |
@@ -396,7 +401,7 @@ abstract class Taxonomy extends Singleton
 
 ### `Lattice\Query_Vars`
 
-Fluent builder for `WP_Query` arguments. Implements `ArrayAccess`, `IteratorAggregate`, `JsonSerializable`, `Countable`. Supports property overloading.
+Argument bag for `WP_Query`. Implements `ArrayAccess`, `IteratorAggregate`, `JsonSerializable`, `Countable`. Supports property overloading.
 
 ```php
 class Query_Vars implements ArrayAccess, IteratorAggregate, JsonSerializable, Countable
@@ -445,6 +450,22 @@ $posts = Query_Manager::get_instance()->execute($qv->make_query());
 | `is_multiple()` | `static is_multiple(?WP_Query $wp_query = null): bool` | True if query is a listing (archive, search, posts page, or Lattice ajax). Falls back to global `$wp_query`; `false` when there is none. |
 
 ---
+
+### `Lattice\Query_Builder`
+
+The chain `Post::where()`, `User::where()` and `Term::where()` open: `Post_Query_Builder`, `User_Query_Builder` and `Term_Query_Builder` over an abstract `Query_Builder`. Every verb but the getters answers the builder; `get()` runs the model's own `query()`. See [MODELS.md](./MODELS.md#the-chain-where).
+
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `where()` | `public where(array $args): static` | More args: a key already set is replaced, a `meta_query` / `tax_query` group is joined by AND |
+| `where_meta()` | `public where_meta(string $key, mixed $value = null, string $compare = '='): static` | Adds a meta clause |
+| `where_tax()` | `public where_tax(string $taxonomy, int\|string\|array $terms, ?string $field = null): static` | Post builder only. Adds a tax clause; with no `$field`, an int is a `term_id` and a string a slug |
+| `limit()` | `public limit(int $limit): static` | `posts_per_page` on posts, `number` on users and terms |
+| `order_by()` | `public order_by(string\|array $orderby, ?string $order = null): static` | `orderby`, and `order` when given |
+| `get()` | `public get(): array` | What the model's `query()` returns |
+| `get_total()` | `public get_total(): ?int` | Post and user builders. The found count after `get()`; `null` before it, when counting is off and when no query object came back |
+| `get_query()` | `public get_query(): mixed` | The query object `query()` handed back, after `get()` |
+| `get_args()` | `public get_args(): array` | The args `get()` will send |
 
 ### `Lattice\Query_Manager`
 

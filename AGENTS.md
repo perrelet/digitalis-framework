@@ -32,7 +32,7 @@ This primer is a map, not the territory. Before adding files or editing framewor
 | [docs/ANTIPATTERNS.md](./docs/ANTIPATTERNS.md) | Catalogue of code that looks right but isn't (static-vs-instance properties on `Route`/`ACF_Block`, `query()` chaining that doesn't exist, markup emitted from `params()`, etc.). |
 | [docs/CONVENTIONS.md](./docs/CONVENTIONS.md) | Preferred syntax where multiple forms are valid (e.g. a `$layout` override over a `Layout` subclass). |
 | [docs/VIEW_SYSTEM.md](./docs/VIEW_SYSTEM.md) | Most application code is Views. Read its **Common Confusions** — `parent::params($p)` is mandatory, class-string `$defaults` are auto-injected, `$merge` accumulates like every other inherited static. |
-| [docs/MODELS.md](./docs/MODELS.md) | Read its **Common Confusions** — `query()` returns a plain array not a builder, `$model->save()` over `wp_update_*`, wrap named keys in model methods. |
+| [docs/MODELS.md](./docs/MODELS.md) | Read its **Common Confusions** — `query()` returns a plain array and `where()` opens the chain, `$model->save()` over `wp_update_*`, wrap named keys in model methods. |
 
 Skimming the primer alone produces wrongly-named files, broken subclasses, and silent no-ops. The docs above are where the framework's failure modes live.
 
@@ -223,7 +223,8 @@ The run record (status, total, stalled), the stall rule and `$halt_on_fail` are 
 
 | Class | Extends | Purpose | Auto |
 |-------|---------|---------|:----:|
-| `Query_Vars` | — | Fluent builder for `WP_Query` args | |
+| `Query_Vars` | — | Argument bag for `WP_Query` | |
+| `Query_Builder` | — | The chain `Post::where()`, `User::where()` and `Term::where()` open | |
 | `Query_Profile` | `Factory` | Modify queries at dispatch time | yes |
 | `Query_Manager` | `Singleton` | Execute queries and apply profiles | yes |
 
@@ -302,6 +303,7 @@ Post::create(mixed $data = []): static                                        //
 Thing::create(mixed $data = []): ?static                                      // a registrant or service: inert, never kept or switched on; a scalar is refused
 Thing::declare(string|array $name = [], array $config = []): ?static          // a registrant live under its name; refused on a live name
 Post::query(array $args = [], &$query = null): static[]   // returns plain array; $query receives the WP_Query
+Post::where(array $args = []): Post_Query_Builder        // the chain: where_meta(), where_tax(), limit(), order_by(), then get() runs query(); also User::where(), Term::where()
 
 $post->get_id(): int
 $post->get_post_type(): string
@@ -524,8 +526,8 @@ Full context and code examples for all of these are in [ANTIPATTERNS.md](./docs/
 **Route: `$definition = ['methods' => 'POST']`, `$args` for the argument map, `$namespace` with the version (`'my-plugin/v1'`), which every concrete route declares (there is no default: one without it is a strict report and is never registered), override `permission()` not `permission_callback()`, read params from `$request`, and declare methods plus a real `permission()` on anything that changes state: the defaults are `['GET', 'POST']` and an open `permission()`, and 1.0 makes the default `GET` only.**
 Strict mode throws at boot for a `$method` or `$version` property, `permission_callback()` and the old `get_params()` API, and at the call for `$this->get_param()`. Redeclaring a config property as static is a PHP compile error.
 
-**`query()` returns a plain `static[]` array — no fluent builder.**
-`Post::query()->where_meta()` does not exist. Pass `&$wp_query` as the second argument to access `found_posts`.
+**`query()` is the array form; `where()` opens the chain.**
+`Post::query()` returns a plain `static[]` array, so `Post::query()->where_meta()` does not exist; `Post::where()->where_meta('k', 'v')->get()` does, and returns the same array. Pass `&$wp_query` to `query()`, or read the builder's `get_total()` after `get()`, for `found_posts`. A second `where()` replaces a key where `query()` unions its defaults. See [MODELS.md](./docs/MODELS.md#the-chain-where).
 
 **Call the parent in `params()`, `__construct()` and `static_init()` overrides.**
 Strict mode throws when a `params()` or `static_init()` override skips its parent at boot, and when a `__construct()` skip reaches `print()`. See [VIEW_SYSTEM.md#strict-mode](./docs/VIEW_SYSTEM.md#strict-mode).
@@ -572,7 +574,7 @@ A clean model reloads after another object saves its id; a dirty one keeps its c
 **Inside a `wp_after_insert_post` callback, never call `save()` on an existing post.**
 The cached instance state may still hold pre-change values, and a full `save()` will silently overwrite the field the caller just changed; strict throws there. Write the targeted field only (`update_meta`, `update_field`, or `wp_update_post` with one specific field). See [MODELS.md#common-confusions](./docs/MODELS.md#common-confusions).
 
-**Quick reference for the four core model-method traps** — `query()` returns array not builder, `$model->save()` not `wp_update_*`, wrapped accessors not raw keys, vendor-prefixed variable naming — at [MODELS.md#common-confusions](./docs/MODELS.md#common-confusions).
+**Quick reference for the four core model-method traps** — `query()` returns an array and `where()` opens the chain, `$model->save()` not `wp_update_*`, wrapped accessors not raw keys, vendor-prefixed variable naming — at [MODELS.md#common-confusions](./docs/MODELS.md#common-confusions).
 
 **A print leaves the view as configured.**
 `params()` derives for one render and the params are restored when it ends: read derived values, `get_index()` and `is_first()` inside the render, and capture by value into any closure that runs later. A `Field_Group` draws copies of the field views it is given. See [VIEW_SYSTEM.md#common-confusions](./docs/VIEW_SYSTEM.md#common-confusions).

@@ -28,21 +28,20 @@ Quick reference for model classes and their available methods.
 
 The traps that bite new agents most often when reaching for model methods. Each entry is a one-line "wrong assumption → reality" with a sketch — full code and rationale live in [ANTIPATTERNS.md](./ANTIPATTERNS.md).
 
-### `query()` returns a plain `static[]` — not a fluent builder
+### `query()` is the array form; `where()` opens the chain
 
 **Wrong assumption:** `Post::query()` returns a chainable builder (`->where_meta()`, `->limit()`, `->get()`).
-**Reality:** It returns an array of model instances. Pass `WP_Query` args directly. Need `found_posts` after a paged query? Pass `&$wp_query` as the second argument.
+**Reality:** Both forms are current. `query($args)` returns an array of model instances; `where($args)` on `Post`, `User` and `Term` opens a builder whose `get()` returns the same array. Need `found_posts`? Pass `&$wp_query` to `query()`, or read `get_total()` from the builder after `get()`.
 
 ```php
-// ❌ Methods don't exist
+// ❌ query() has no methods to chain
 Post::query()->where_meta('status', 'active')->limit(10)->get();
 
-// ✅
+// ✅ The array form
 $posts = Post::query(['meta_query' => [['key' => 'status', 'value' => 'active']], 'posts_per_page' => 10]);
 
-// ✅ Capture the underlying WP_Query for found_posts
-$posts = Post::query(['posts_per_page' => 10], $wp_query);
-$total = $wp_query->found_posts;
+// ✅ The chain
+$posts = Post::where()->where_meta('status', 'active')->limit(10)->get();
 ```
 
 ### `query()` is for fresh queries — use `get_from_main_query()` for the main loop's posts
@@ -431,6 +430,33 @@ $total = $wp_query->found_posts;
 
 `Post::query()` builds args via `Query_Vars` and dispatches through `Query_Manager::execute()`, so registered `Query_Profile` instances will apply automatically.
 
+### The chain: `where()`
+
+`Post::where()`, `User::where()` and `Term::where()` open a builder over the same arguments; `get()` hands them to the model's own `query()`, so a subclass's type, `$role`, `$taxonomy` and any `query()` override apply, and the result is what `query()` returns: an array of model instances (a nested tree for terms under `'hierarchy' => true`), empty and falsy when nothing matches.
+
+```php
+$projects = Project::where(['post_status' => 'publish'])
+    ->where_meta('priority', 'high')
+    ->where_tax('project_category', 5)
+    ->order_by('date', 'DESC')
+    ->limit(10)
+    ->get();
+```
+
+| Method | Builders | Does |
+|--------|----------|------|
+| `where(array $args)` | all | More WordPress args. A key already set is replaced; a `meta_query` or `tax_query` group is joined to the one there by AND |
+| `where_meta(string $key, mixed $value = null, string $compare = '=')` | all | Adds a meta clause (no `value` when `$value` is null) |
+| `where_tax(string $taxonomy, int\|string\|array $terms, ?string $field = null)` | post | Adds a tax clause; with no `$field`, an int is a `term_id` and a string a slug, as `$term` on a model |
+| `limit(int $limit)` | all | `posts_per_page` on posts, `number` on users and terms |
+| `order_by(string\|array $orderby, ?string $order = null)` | all | `orderby`, and `order` when given |
+| `get(): array` | all | Runs the model's `query()` |
+| `get_total(): ?int` | post, user | `found_posts` or `WP_User_Query::get_total()` after `get()`; `null` before it, when counting is off (`no_found_rows`, `count_total => false`) and when an overriding `query()` hands back no query object |
+| `get_query()` | all | The query object `query()` handed back through `&$query`, after `get()` |
+| `get_args(): array` | all | The args `get()` will send |
+
+The builder's `where()` replaces where `query()` unions: the model's `get_query_vars()` defaults merge with the args (`post_status` strings combine), while a second `where(['post_status' => 'draft'])` replaces `'publish'`. Replacing is not always narrowing: a second `post__not_in` drops the first exclusion. There is no `where_role()`: `User::query()` sets `role__in` from a model's `$role`, so pass `where(['role' => ...])`.
+
 ### Main-Query Reuse
 
 When the calling context is a post-type archive page and you want the *currently-displayed* posts (the main loop's slice, with pagination/orderby state intact), use `get_from_main_query()` instead of `query()`:
@@ -570,6 +596,11 @@ $users = User::query([
 // Pass a reference to get the underlying WP_User_Query
 $users = Account::query([], $query);
 $total = $query->get_total();
+
+// The chain (see "The chain: where()" above)
+$builder = Account::where()->order_by('registered', 'DESC')->limit(20);
+$users   = $builder->get();
+$total   = $builder->get_total();
 ```
 
 Override `get_query_vars()` or `get_admin_query_vars()` to inject default args:
@@ -587,6 +618,7 @@ class Account extends User {
 | Method | Description |
 |--------|-------------|
 | `query($args, &$query)` | Run a `WP_User_Query`; returns model instances |
+| `where($args)` | Open a `User_Query_Builder` over the same args |
 | `get_query_vars($args)` | Override to add default front-end query args |
 | `get_admin_query_vars($args)` | Override to add default admin query args |
 
@@ -714,6 +746,9 @@ $terms = Project_Category::query([
 
 // Get terms for a post
 $terms = Project_Category::query_post($post);
+
+// The chain (see "The chain: where()" above); WP_Term_Query has no found count, so there is no get_total()
+$terms = Project_Category::where(['hide_empty' => false])->order_by('name')->limit(5)->get();
 ```
 
 ---

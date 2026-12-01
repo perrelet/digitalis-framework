@@ -18,7 +18,7 @@ Quick navigation to all framework documentation.
 | [BUILTIN_VIEWS.md](./BUILTIN_VIEWS.md) | Finding the right component/field |
 | [HOOKS.md](./HOOKS.md) | WordPress hooks - actions, filters, Features |
 | [ADMIN.md](./ADMIN.md) | Admin pages, tables, meta boxes, ACF |
-| [UTILITIES.md](./UTILITIES.md) | Query builders, DI, caching, helpers |
+| [UTILITIES.md](./UTILITIES.md) | Query arguments, DI, caching, helpers |
 | [AUTOLOADER.md](./AUTOLOADER.md) | Creating new files - naming rules |
 | [RESOURCES.md](./RESOURCES.md) | Exposing a model through REST and WP-CLI |
 | [PROPOSALS.md](./PROPOSALS.md) | Changes to published records held for review |

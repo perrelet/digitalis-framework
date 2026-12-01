@@ -58,7 +58,7 @@ your-plugin/
 | `Admin_Page` | `Factory` | Admin menu page |
 | `Posts_Table`, `Users_Table` | `Screen_Table` | Admin list table columns |
 | `Post_Iterator`, `User_Iterator` | `Iterator` | Batch processing with admin UI |
-| `Query_Vars` | — | Composable `WP_Query` argument builder |
+| `Query_Vars` | — | Argument bag for `WP_Query` |
 | `Query_Profile` | `Factory` | Modify queries at dispatch time |
 | `Schema`, `Migration` | — | Custom database tables |
 
