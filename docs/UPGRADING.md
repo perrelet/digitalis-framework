@@ -135,6 +135,8 @@ A `Request_Resolver` subclass that overrides `get_current_context()` declares it
 
 Specificity adds 1 per declared `$post_type`, `$taxonomy` and `$term`, where 0.x added 10, so a view's best matched context always outranks its declarations: a `page` + `page` view scores 31 and loses to a bare `front_page` view (40), where 0.x tied them at 40 and load order decided. An integer `$priority` stays an absolute score on the same scale. A `$priority` between a view's new and old scores now lands on the other side of it: 25 sat below `single` + a type (30) and sits above it (21). Check each `$priority` against the views it competes with.
 
+`Post_Type::is_main_query()` is now the private `is_own_main_query()`, so `Post::is_main_query()` is the one method of that name: a registrar subclass that calls the old name fails, and one that overrides it is no longer consulted by `instantiate_model()` or `main_query_wrap()`. No measured consumer does either.
+
 ### The copies
 
 The script writes these from the framework at 45b11fc (0.14.0), the last tree that held them, so every consumer owns the same code. Below, `My_Plugin` stands for the namespace of the consumer's App subclass, whose file sits in `include/`, and `my-plugin.php` for its plugin file; the script derives both and places the copies beside the App file. The navigation template and `woo-clean.js` are copied verbatim: `git -C framework show 45b11fc:templates/woocommerce-clean/myaccount/navigation.php` to `templates/lattice-copy/woocommerce-clean/myaccount/navigation.php`, and `git -C framework show 45b11fc:assets/js/woo-clean.js` to `assets/js/lattice-copy/woo-clean.js`.

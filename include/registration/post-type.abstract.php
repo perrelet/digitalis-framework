@@ -111,7 +111,7 @@ abstract class Post_Type extends Singleton {
 
         global $wp_query;
 
-        if ($this->model_class && $wp_query && $wp_query->is_singular && $this->is_main_query($wp_query)) {
+        if ($this->model_class && $wp_query && $wp_query->is_singular && $this->is_own_main_query($wp_query)) {
 
             $call = "{$this->model_class}::get_instance";
 
@@ -272,7 +272,7 @@ abstract class Post_Type extends Singleton {
 
     public function main_query_wrap (WP_Query $query) {
 
-        if ($this->is_main_query($query) && Query_Vars::is_multiple($query)) {
+        if ($this->is_own_main_query($query) && Query_Vars::is_multiple($query)) {
 
             $this->main_query($query);
 
@@ -407,7 +407,7 @@ abstract class Post_Type extends Singleton {
 
     }
 
-    protected function is_main_query (WP_Query $query) {
+    private function is_own_main_query (WP_Query $query) {
 
         return ((!is_admin() || wp_doing_ajax()) && $query->is_main_query() && Query_Vars::compare_post_type($query, $this->slug));
 
