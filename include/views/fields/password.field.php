@@ -21,7 +21,10 @@ class Password extends Input {
     protected static $elements = ['show'];
 
     public function params (&$p) {
-    
+
+        // Before the parent, which copies it into the element: a password is never drawn back.
+        $p['value'] = '';
+
         if ($p['button']) {
 
             $p['show_attr']['data-show'] = $p['show_label'];
