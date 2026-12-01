@@ -161,6 +161,7 @@ A View param resolves to a model only when the view declares it in `$injections`
 |---|---|
 | A `Taxonomy`'s `name` label was its singular, which WordPress reads as the plural: the terms screen heading, the posts list column header, the block editor's panel and `labels->name` all showed "Path" | `name` is the plural, as `Post_Type` already set it; a template that prints `labels->name` and means the singular reads `labels->singular_name` (somm's `templates/term-details.php`) |
 | A `Post_Type` that declared no `$archive` registered the archive and rewrite slug `post-types`, so two such types shared it and the later one took the other's singles | `$archive` defaults to `null`, which uses the type's `$slug` for both; `false` still means no archive. Flush the rewrite rules once a type that relied on the default deploys |
+| `Post_Type` read ACF's `_acf_form` request key and waited on `acf/submit_form` itself before `after_insert()` | It asks the field provider: `Field_Provider` gains `defer_until_saved(callable $callback): bool`, which `ACF_Field_Provider` answers as before. A provider of your own implements it, returning `false` when it has no form saving fields after the insert |
 
 ### The copies
 

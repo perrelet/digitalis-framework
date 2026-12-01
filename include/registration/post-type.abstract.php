@@ -369,19 +369,11 @@ abstract class Post_Type extends Singleton {
 
         } */
 
-        if (isset($_POST['_acf_form'])) {
+        $callback = fn () => $this->after_insert($post_id, $post, $update, $post_before);
 
-            add_action('acf/submit_form', function () use (&$post_id, &$post, &$update, &$post_before) {
+        if (Custom_Fields::available() && Custom_Fields::provider()->defer_until_saved($callback)) return;
 
-                $this->after_insert($post_id, $post, $update, $post_before);
-
-            }, 20);
-
-        } else {
-
-            $this->after_insert($post_id, $post, $update, $post_before);
-
-        }
+        $callback();
 
     }
 

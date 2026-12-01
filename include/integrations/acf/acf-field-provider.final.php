@@ -19,6 +19,17 @@ final class ACF_Field_Provider implements Field_Provider {
 
     }
 
+    // An ACF front-end form inserts its post before it saves the fields.
+    public function defer_until_saved (callable $callback) : bool {
+
+        if (!isset($_POST['_acf_form'])) return false;
+
+        add_action('acf/submit_form', function () use ($callback) { $callback(); }, 20);
+
+        return true;
+
+    }
+
     // ACF's own id scheme: the post id as an int, 'term_N', 'user_N', 'comment_N', 'option'. No meta type (the Has_WP_Meta stub) is no id.
     public function id (Model $model) {
 

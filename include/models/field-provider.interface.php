@@ -11,6 +11,9 @@ interface Field_Provider {
 
     public function available ();
 
+    // True when it took the callback, to run once a form of its own has saved the fields of a post just inserted.
+    public function defer_until_saved (callable $callback) : bool;
+
     // The provider's own id for a model, or null when the model has none (unsaved, or no meta type).
     public function id (Model $model);
 

@@ -130,7 +130,7 @@ For full details: [docs/AUTOLOADER.md](./docs/AUTOLOADER.md)
 | `Service` | `Factory` | Instantiable service/value object; auto-instantiation off by default | |
 | `Options` | `Model` | WordPress options proxy with field support; `Options::get()`, `add()`, `update()`; `protected static $prefix`/`$acf_prefix` for namespacing. Singleton-shaped (extract_id → 0); also serves as the parent for option-page repeater `ACF_Row` subclasses (uses `Has_Fields`, `get_wp_meta_type='option'`, provider id `'option'`) | yes |
 | `Custom_Fields` | — | Registry for the one `Field_Provider` behind the model field accessors (`Has_Fields` on Post, User, Term, Comment, Options): `register()`, `provider()` (null until the provider is available), `available()` | |
-| `Field_Provider` | interface | What a field store implements: `available()`, `id(Model)`, and the value/row operations the accessors delegate to; the id comes first, then ACF's parameter order | |
+| `Field_Provider` | interface | What a field store implements: `available()`, `id(Model)`, the value/row operations the accessors delegate to (the id first, then ACF's parameter order) and `defer_until_saved()`, which holds `Post_Type::after_insert()` until a form of its own has saved the fields | |
 | `ACF_Field_Provider` | — | The shipped `Field_Provider`: ACF's functions and id scheme (post id, `term_N`, `user_N`, `comment_N`, `option`); registers itself from `static_init()` when the sweep walks it, available while ACF is active, so a site without ACF reads `null` instead of fataling | |
 
 ### Layout System
