@@ -60,20 +60,20 @@ abstract class Iterator extends Singleton {
     ];
 
     protected $default_store = [
-        'index'     => 0,
-        'processed' => [],
-        'skip'      => [],
-        'skipped'   => [],
-        'failed'    => [],
-        'retry'     => [],
-        'log'       => [],
-        'errors'    => [],
-        'status'    => 'idle',
-        'stalled'   => false,
-        'started_at'  => null,
-        'updated_at'  => null,
-        'finished_at' => null,
-        'elapsed'     => 0.0,
+        'index'           => 0,
+        'processed_count' => 0,
+        'skipped_count'   => 0,
+        'skip'            => [],
+        'failed'          => [],
+        'retry'           => [],
+        'log'             => [],
+        'errors'          => [],
+        'status'          => 'idle',
+        'stalled'         => false,
+        'started_at'      => null,
+        'updated_at'      => null,
+        'finished_at'     => null,
+        'elapsed'         => 0.0,
     ];
 
     const FAILED_LIST = 50; // ids the page lists; the rest is a count
@@ -597,7 +597,9 @@ abstract class Iterator extends Singleton {
 
         } else {
 
-            foreach ($results as $key => $result) $this->store[$key] = array_merge(is_array($this->store[$key] ?? null) ? $this->store[$key] : [], $result);
+            $this->store['failed']          = array_merge(is_array($this->store['failed'] ?? null) ? $this->store['failed'] : [], $results['failed']);
+            $this->store['processed_count'] = (int) ($this->store['processed_count'] ?? 0) + count($results['processed']);
+            $this->store['skipped_count']   = (int) ($this->store['skipped_count'] ?? 0)   + count($results['skipped']);
 
         }
 
@@ -690,21 +692,15 @@ abstract class Iterator extends Singleton {
 
     }
 
-    // A retry tick moves ids instead of merging them: a success leaves the failed list for processed once, a failure stays
-    // once, an id on the skip list leaves the failed list and is reported skipped.
+    // An id the run met before counts again when its retry succeeds; failed stays a set.
     protected function move_retried (array $results) {
 
         $gone = array_merge($results['processed'], $results['skipped']);
+        $have = array_diff(is_array($this->store['failed'] ?? null) ? $this->store['failed'] : [], $gone);
 
-        foreach (['failed', 'processed', 'skipped'] as $key) {
-
-            $have = is_array($this->store[$key] ?? null) ? $this->store[$key] : [];
-            if ($key === 'failed') $have = array_diff($have, $gone);
-
-            // Only the incoming ids are deduplicated: a run that met an id twice keeps its own record.
-            $this->store[$key] = array_values(array_merge($have, array_diff(array_unique($results[$key]), $have)));
-
-        }
+        $this->store['failed']          = array_values(array_merge($have, array_diff(array_unique($results['failed']), $have)));
+        $this->store['processed_count'] = (int) ($this->store['processed_count'] ?? 0) + count(array_unique($results['processed']));
+        $this->store['skipped_count']   = (int) ($this->store['skipped_count'] ?? 0)   + count(array_unique($results['skipped']));
 
     }
 
@@ -934,15 +930,15 @@ abstract class Iterator extends Singleton {
     
     }
 
-    // The run's figures: counts derive from the id arrays, the times are the record's or null for a run that predates them.
+    // The times are the record's or null for a run that predates them.
     public function get_counts () {
 
         $store = $this->get_store();
 
         return [
-            'processed' => is_array($store['processed'] ?? null) ? count($store['processed']) : 0,
-            'skipped'   => is_array($store['skipped'] ?? null)   ? count($store['skipped'])   : 0,
-            'failed'    => is_array($store['failed'] ?? null)    ? count($store['failed'])    : 0,
+            'processed' => (int) ($store['processed_count'] ?? 0),
+            'skipped'   => (int) ($store['skipped_count'] ?? 0),
+            'failed'    => is_array($store['failed'] ?? null) ? count($store['failed']) : 0,
         ];
 
     }
@@ -1201,6 +1197,15 @@ abstract class Iterator extends Singleton {
         // The cron flag (to 0.5) and the fire row (0.6) were the loop's; a background run is a job now, so both go unread.
         if (get_option($this->get_option_key('cron'), null) !== null) delete_option($this->get_option_key('cron'));
         if (get_option($this->get_option_key('fire'), null) !== null) $this->row_delete($this->get_option_key('fire'));
+
+        // The processed and skipped id lists became counts; added, not guarded, since older code writes a list beside a count.
+        if (array_key_exists('processed', $store) || array_key_exists('skipped', $store)) {
+
+            $store['processed_count'] = (int) ($store['processed_count'] ?? 0) + (is_array($store['processed'] ?? null) ? count($store['processed']) : 0);
+            $store['skipped_count']   = (int) ($store['skipped_count'] ?? 0)   + (is_array($store['skipped'] ?? null)   ? count($store['skipped'])   : 0);
+            unset($store['processed'], $store['skipped']);
+
+        }
 
         if (array_key_exists('status', $store)) return;
 

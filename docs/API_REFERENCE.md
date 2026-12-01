@@ -935,7 +935,7 @@ Override points:
 | `get_items()` | `public get_items(): array` | The next batch: from `$this->index`, at most `$batch_size` items |
 | `process_item()` | `public process_item(mixed $item): bool` | `false` marks the item failed |
 | `get_total_items()` | `public get_total_items(): int\|null` | The count behind the progress bar; `null` is unknown (the base default) |
-| `get_item_id()` | `public get_item_id(mixed $item): mixed` | Recorded in the store's id arrays; `null` falls back to the index |
+| `get_item_id()` | `public get_item_id(mixed $item): mixed` | The id the store's `skip`, `failed` and `retry` lists hold; `null` falls back to the index |
 | `get_items_by_id()` | `public get_items_by_id(array $ids): ?array` | Opt in: the items behind failed ids for a retry tick; the base answers `null`. `Post_Iterator` and `User_Iterator` query by id |
 | `get_item_url()` | `public get_item_url(mixed $id): ?string` | A link for a failed id on the page; the base answers `null`, `Post_Iterator` and `User_Iterator` the edit link |
 | `cron_condition()` | `public cron_condition(): bool` | Whether the start event is scheduled (base: `$cron`); the start hands the run to the runner, so a `$cron` iterator needs `lattice/jobs` |
@@ -958,7 +958,7 @@ The run:
 | `reset_progress()` | `public reset_progress(): array` | The cron start: restores the keys `get_default_store()` declares and drops the total; every other key survives |
 | `get_store()`, `update_store()` | `public get_store(): array` | The option; `update_store()` writes the index and merges this request's log lines |
 | `skip_item()`, `skip_items()` | `public skip_item(mixed $item = null): void` | Ids the loop skips |
-| `get_counts()` | `public get_counts(): array` | `processed`, `skipped` and `failed`, counted from the id arrays |
+| `get_counts()` | `public get_counts(): array` | `processed` and `skipped` from the store's counts, `failed` counted from its ids |
 | `get_elapsed()` | `public get_elapsed(): float` | Seconds of server time the run has spent in batches (`elapsed`) |
 | `get_started_at()`, `get_updated_at()`, `get_finished_at()` | `public get_started_at(): ?int` | The record's timestamps; `null` for a run that predates them; a retry tick on a complete or halted run moves `finished_at` to its own time |
 | `get_eta()` | `public get_eta(bool $wall = false): ?int` | Seconds remaining at the run's pace: server time per item, or with `$wall` (a background run) the wall time from the job's dispatch over the items since its `from`, to the last tick; `null` until a batch has run against a known total, and without an open job |
@@ -969,8 +969,8 @@ The run:
 | `format_elapsed()`, `format_eta()` | `public format_elapsed(float $seconds): string` | The clock (`01:02:05`) and the estimate (`about 3m left`, from `get_eta()`'s seconds) as the screen and the answers print them |
 | `enqueue_script()` | `public enqueue_script(): bool` | Enqueues the module `@lattice/iterator` and answers whether it will print (false in wp-admin before WordPress 6.6) |
 | `supports_retry()` | `public supports_retry(): bool` | Whether the subclass declares both `get_items_by_id()` and `get_item_id()`; the page shows Retry failed when it does |
-| `retry()`, `dismiss()` | `public retry(): array` | The `retry` task queues the failed ids in `retry` (`retry_remaining`, `failed`, `counts`); `dismiss` empties `failed` and `retry`. A queued id `get_items_by_id()` does not return (a deleted post, or any id the subclass leaves out) leaves `failed` for `skipped` with a log line |
-| `is_retry()` | `public is_retry(): bool` | Inside a retry tick: the queued ids are served by id, the index and the status stay, a success moves the id from `failed` to `processed` |
+| `retry()`, `dismiss()` | `public retry(): array` | The `retry` task queues the failed ids in `retry` (`retry_remaining`, `failed`, `counts`); `dismiss` empties `failed` and `retry`. A queued id `get_items_by_id()` does not return (a deleted post, or any id the subclass leaves out) leaves `failed` and is counted skipped, with a log line |
+| `is_retry()` | `public is_retry(): bool` | Inside a retry tick: the queued ids are served by id, the index and the status stay, a success takes the id off `failed` and counts it processed |
 | `get_batch_size()`, `set_batch_size()` | `public get_batch_size(): int` | The batch size: the class value, or the page's for this request |
 | `read_request()` | `public read_request(array $request): void` | The `iterate` task's run options: `batch_size` (1 to `MAX_BATCH_SIZE`, this request only) and `dry_run` (`'1'` or `'0'`, written to the store; absent leaves it alone) |
 | `is_dry_run()` | `public is_dry_run(): bool` | The store's `dry_run` flag: log lines carry `[dry run]` and nothing else changes; `process_item()` asks before it writes |
@@ -986,7 +986,7 @@ The run:
 | `find()`, `declared()`, `all()` | `public static find(string $key_or_class): ?Iterator` | The shell's lookup: a key through the registry every constructor fills, or a class name matched case-exactly (`nightly_sync` never constructs `Nightly_Sync`), to the singleton, else `null`; `declared()` names the loaded class behind a key no constructor registered (one that opts out of auto-instantiation), `all()` is every constructed iterator by key |
 | `get_key()`, `get_title()`, `get_description()` | `public get_key(): string` | The declared `$key`, `$title` and `$description` |
 
-Store keys: `index`, the id arrays `processed`, `skip`, `skipped`, `failed` and `retry`, `log` and `errors` (the last `LOG_TAIL` lines each), `status`, `stalled`, `started_at`, `updated_at`, `finished_at`, `elapsed` are per run (`$default_store`); `total` is absent until computed and `null` when unknown; `dry_run` is the page's checkbox, written by `read_request()`, and survives a cron reset like any other setting.
+Store keys: `index`, the counts `processed_count` and `skipped_count`, the id lists `skip`, `failed` and `retry`, `log` and `errors` (the last `LOG_TAIL` lines each), `status`, `stalled`, `started_at`, `updated_at`, `finished_at`, `elapsed` are per run (`$default_store`); `total` is absent until computed and `null` when unknown; `dry_run` is the page's checkbox, written by `read_request()`, and survives a cron reset like any other setting.
 
 ### `Lattice\Iterator_Runner`
 
