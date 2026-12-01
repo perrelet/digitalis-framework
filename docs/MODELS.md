@@ -447,7 +447,7 @@ $projects = Project::where(['post_status' => 'publish'])
 |--------|----------|------|
 | `where(array $args)` | all | More WordPress args. A key already set is replaced; a `meta_query` or `tax_query` group is joined to the one there by AND |
 | `where_meta(string $key, mixed $value = null, string $compare = '=')` | all | Adds a meta clause (no `value` when `$value` is null) |
-| `where_tax(string $taxonomy, int\|string\|array $terms, ?string $field = null)` | post | Adds a tax clause; with no `$field`, an int is a `term_id` and a string a slug, as `$term` on a model |
+| `where_tax(string $taxonomy, int\|string\|array $terms, ?string $field = null)` | post | Adds a tax clause; with no `$field`, an int is a `term_id` and a string a slug, as `$term` on a model; an array is read by its first entry, and a numeric string from a request is a slug: cast it or pass `'term_id'` |
 | `limit(int $limit)` | all | `posts_per_page` on posts, `number` on users and terms |
 | `order_by(string\|array $orderby, ?string $order = null)` | all | `orderby`, and `order` when given |
 | `get(): array` | all | Runs the model's `query()` |

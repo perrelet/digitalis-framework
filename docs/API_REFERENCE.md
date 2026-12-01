@@ -459,7 +459,7 @@ The chain `Post::where()`, `User::where()` and `Term::where()` open: `Post_Query
 |--------|-----------|-------------|
 | `where()` | `public where(array $args): static` | More args: a key already set is replaced, a `meta_query` / `tax_query` group is joined by AND |
 | `where_meta()` | `public where_meta(string $key, mixed $value = null, string $compare = '='): static` | Adds a meta clause |
-| `where_tax()` | `public where_tax(string $taxonomy, int\|string\|array $terms, ?string $field = null): static` | Post builder only. Adds a tax clause; with no `$field`, an int is a `term_id` and a string a slug |
+| `where_tax()` | `public where_tax(string $taxonomy, int\|string\|array $terms, ?string $field = null): static` | Post builder only. Adds a tax clause; with no `$field`, an int is a `term_id` and a string a slug; an array is read by its first entry, and a numeric string from a request is a slug: cast it or pass `'term_id'` |
 | `limit()` | `public limit(int $limit): static` | `posts_per_page` on posts, `number` on users and terms |
 | `order_by()` | `public order_by(string\|array $orderby, ?string $order = null): static` | `orderby`, and `order` when given |
 | `get()` | `public get(): array` | What the model's `query()` returns |
