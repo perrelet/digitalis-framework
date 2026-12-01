@@ -22,7 +22,7 @@ class Select_Nice extends Select {
  
         $p['nice-select'] = wp_parse_args($p['nice-select'], [
             'searchable'    => true,
-            'placeholder'   => 'Select',
+            'placeholder'   => __('Select', 'lattice'),
         ]);
 
         parent::params($p);

@@ -8,7 +8,15 @@ class Submit extends Button {
 
     protected static $defaults = [
         'type' => 'submit',
-        'text' => 'Submit',
+        'text' => null,
     ];
+
+    public function params (array &$p) {
+
+        $p['text'] ??= __('Submit', 'lattice');
+
+        parent::params($p);
+
+    }
 
 }

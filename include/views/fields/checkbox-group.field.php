@@ -24,7 +24,7 @@ class Checkbox_Group extends Input {
 
         if ($p['select_all']) {
 
-            $select_all_label = is_string($p['select_all']) ? $p['select_all'] : 'Select All';
+            $select_all_label = is_string($p['select_all']) ? $p['select_all'] : __('Select All', 'lattice');
 
             $p['options'] = [$p['select_all_key'] => $select_all_label] + $p['options'];
 
