@@ -43,7 +43,7 @@ class User_Taxonomy extends Taxonomy {
 
         unset($columns['posts']);
 
-        $columns['users'] = 'Users';
+        $columns['users'] = __('Users', 'lattice');
 
         return $columns;
 
