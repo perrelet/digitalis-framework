@@ -191,6 +191,12 @@ class Post extends WP_Model {
     
     }
 
+    public static function where (array $args = []): Post_Query_Builder {
+
+        return new Post_Query_Builder(static::class, $args);
+
+    }
+
     public static function query (array $args = [], &$query = null) {
 
         global $wp_query;

@@ -106,6 +106,12 @@ class User extends WP_Model {
 
     //
 
+    public static function where (array $args = []): User_Query_Builder {
+
+        return new User_Query_Builder(static::class, $args);
+
+    }
+
     public static function query (array $args = [], &$query = null) {
 
         $args = (is_admin() && !wp_doing_ajax()) ? static::get_admin_query_vars($args) : static::get_query_vars($args);

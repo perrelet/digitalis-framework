@@ -111,6 +111,12 @@ class Term extends WP_Model {
     
     }
 
+    public static function where (array $args = []): Term_Query_Builder {
+
+        return new Term_Query_Builder(static::class, $args);
+
+    }
+
     public static function query (array $args = [], &$query = null) {
 
         $args = wp_parse_args($args, [
