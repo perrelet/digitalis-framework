@@ -131,7 +131,7 @@ URL options take a URL or a callable: `load()` runs before `$wp_rewrite` exists,
 - **No htmx**: Two Factor answers a sign-in with its own page and exits, which htmx would swap into nothing. Two Factor reads `redirect_to` and `rememberme` from `$_REQUEST`, so the route puts them back for the call.
 - **Plain REST is refused**: a `Form_Route` is reachable as REST too, where `REST_REQUEST` is defined and a sign-in route would be a password endpoint; these answer only the forms handler's dispatch.
 - **The reset link** lands on `reset_url`; the key moves into core's `wp-resetpass-` cookie as `id:key` and leaves the address before anything draws. A key that no longer checks clears the cookie and adds `reset-expired=1`. On the reset page WooCommerce's link shape (`key` with `id` or `login`) is taken too, ahead of WooCommerce's handler.
-- **The email** is core's, its link swapped for the feature's (`Lattice_Login::get_reset_link()`). A callback on `lattice.login.send_reset` (`$sent`, `$wp_user`, `$link`, `$key`) returning `true` has sent its own, and core's is not sent.
+- **The email** is core's, its link swapped for the feature's (`Lattice_Login::get_reset_link()`). A callback on `lattice.login.send_reset` (`$sent`, `$wp_user`, `$link`, `$key`) returning `true` has sent its own, and core's is not sent. `load_feature('lattice/login/woo-reset-email')` sends WooCommerce's reset email instead, while it is enabled.
 - `Login_Form` takes `redirect_to` (else `?redirect_to`, else the page) and `notices` (draw the password-changed line); give a second copy its own `id`. `Reset_Password_Form` uses `Field\Password`'s `strength`.
 
 ## Limits
