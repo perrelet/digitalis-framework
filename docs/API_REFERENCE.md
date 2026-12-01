@@ -350,7 +350,7 @@ abstract class Post_Type extends Singleton
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `$slug` | `string` | `'post-type'` | Post type slug |
-| `$archive` | `string\|false` | `'post-types'` | Archive slug: `has_archive` and the rewrite slug; `false` for no archive |
+| `$archive` | `string\|false\|null` | `null` | Archive slug: `has_archive` and the rewrite slug; `null` uses `$slug`, `false` for no archive |
 | `$icon` | `string` | `'dashicons-format-aside'` | Menu icon |
 | `$text_domain` | `string` | `'default'` | Domain for `$singular` and `$plural`; the scaffolding around them uses `lattice` |
 | `$singular` | `string` | `'Post Type'` | Singular label |

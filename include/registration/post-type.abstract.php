@@ -21,7 +21,7 @@ abstract class Post_Type extends Singleton {
     const AJAX_Flag = 'lattice_ajax_query';
 
     protected $slug         = 'post-type';
-    protected $archive      = 'post-types';
+    protected $archive      = null;
     protected $icon         = 'dashicons-format-aside';
 
     protected $text_domain  = 'default';
@@ -185,7 +185,7 @@ abstract class Post_Type extends Singleton {
             'can_export'            => true, 
             'delete_with_user'      => false,
             'hierarchical'          => false,
-            'has_archive'           => $this->archive,
+            'has_archive'           => $this->archive ?? $this->slug,
             'map_meta_cap'          => true,
             'show_in_rest'          => true
         ];
@@ -196,7 +196,7 @@ abstract class Post_Type extends Singleton {
 
         return Hook::filter(['lattice', 'post_type', static::class, 'rewrite'],
         [
-            'slug'          => $this->archive,
+            'slug'          => $this->archive ?? $this->slug,
             'with_front'    => false,
             'pages'         => true,
             'feeds'         => true
