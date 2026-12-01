@@ -51,8 +51,7 @@ class Menu extends \Lattice\Component {
 
     ];
 
-    protected static $skip_inject = ['adapter', 'item_class', 'menu_class'];
-    protected static $elements    = ['list'];
+    protected static $elements = ['list'];
 
     const PROPAGATING_PARAMS = [
         'pattern', 'trigger', 'multi_open', 'expand_ancestor',

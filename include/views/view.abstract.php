@@ -11,7 +11,7 @@ abstract class View implements \ArrayAccess {
     protected static $defaults      = [];      // Default params. Inherited by all derivative classes. 
     protected static $required      = [];      // Param keys that are required.
     protected static $merge         = [];      // Param keys to be merged (rather than overridden) in derivative classes.
-    protected static $skip_inject   = [];      // Param keys that should skip dependency injection.
+    protected static $injections    = [];      // Param key => model class: the param resolves through its get_instance().
     protected static $name          = null;
 
     protected static $template      = null;    // The name of the template file to load (omit .php extension).
@@ -26,7 +26,7 @@ abstract class View implements \ArrayAccess {
         'defaults',
         'required',
         'merge',
-        'skip_inject',
+        'injections',
     ];
 
     public static function static_init () {
@@ -66,7 +66,7 @@ abstract class View implements \ArrayAccess {
 
     public static function get_defaults () {
 
-        return static::get_inherited_prop('defaults', static::get_merge_keys());
+        return static::get_inherited_prop('defaults', static::get_merge_keys()) + array_fill_keys(array_keys(static::get_injections()), null);
 
     }
 
@@ -82,10 +82,10 @@ abstract class View implements \ArrayAccess {
     
     }
 
-    public static function get_skip_inject_keys () {
+    public static function get_injections () {
 
-        return static::get_inherited_prop('skip_inject');
-    
+        return (array) static::get_inherited_prop('injections');
+
     }
 
     //
@@ -156,7 +156,7 @@ abstract class View implements \ArrayAccess {
         if (!isset(self::$indexes[static::class])) self::$indexes[static::class] = 0;
 
         $this->set_param('view_index', self::$indexes[static::class]);
-        $this->inject_dependencies($this->params, static::get_defaults());
+        $this->inject_dependencies($this->params);
 
         if (!(Strict::enabled() ? $this->strict_prepare() : $this->prepare())) return '';
 
@@ -208,31 +208,33 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    protected function inject_dependencies (array &$params, array $defaults) {
+    protected function inject_dependencies (array &$params) {
 
-        foreach (static::get_skip_inject_keys() as $key) if (isset($defaults[$key])) unset($defaults[$key]);
-    
-        static::array_inject($params, $defaults);
-    
+        foreach (static::get_injections() as $key => $class) {
+
+            $value = $params[$key] ?? null;
+            static::value_inject($class, $value);
+            $params[$key] = $value;
+
+        }
+
     }
 
     public function params (array &$p) {}
 
-    protected static function get_injected_class (int|string $key, array $defaults) {
+    protected static function get_injected_class (int|string $key) {
 
-        $class_name = $defaults[$key] ?? null;
+        $class = static::get_injections()[$key] ?? null;
 
-        return (is_string($class_name) && class_exists($class_name)) ? $class_name : null;
+        return is_string($class) ? $class : null;
 
     }
 
     public function pre_validate () {
 
-        $defaults = static::get_defaults();
-
         foreach (static::get_required_keys() as $key) {
 
-            if (!($class_name = static::get_injected_class($key, $defaults))) continue;
+            if (!($class_name = static::get_injected_class($key))) continue;
             if (!(($this[$key] ?? null) instanceof $class_name))             return false;
 
         }
@@ -252,14 +254,12 @@ abstract class View implements \ArrayAccess {
     }
 
     public function required () {
-    
-        $defaults = static::get_defaults();
 
         foreach (static::get_required_keys() as $key) {
 
             $value = $this[$key] ?? null;
 
-            if ($class_name = static::get_injected_class($key, $defaults)) {
+            if ($class_name = static::get_injected_class($key)) {
 
                 if (!($value instanceof $class_name)) return false;
 
@@ -466,6 +466,8 @@ abstract class View implements \ArrayAccess {
 
         if (!$abstract) self::strict_audit_required($class);
 
+        self::strict_audit_injections($class, $reflection);
+
         if (!is_a($class, Layout::class, true) && !is_a($class, Page_View::class, true)) self::strict_audit_resolvable($class, $reflection);
 
     }
@@ -495,13 +497,40 @@ abstract class View implements \ArrayAccess {
 
             $default = $defaults[$key] ?? null;
 
-            if (is_null($default))                                                                     continue;
-            if (is_string($default) && (str_contains($default, '\\') || class_exists($default))) continue; // A class string, even from a plugin that loads later.
+            if (is_null($default) || isset($class::get_injections()[$key])) continue;
+
+            if (is_string($default) && (str_contains($default, '\\') || class_exists($default))) {
+
+                Strict::violation($class, "\$required lists '{$key}' but \$defaults gives it the class string '{$default}', which is never injected, so required() can never fail.", "To receive a model, declare protected static \$injections = ['{$key}' => \\{$default}::class]; and drop the key from \$defaults (or default it to null).");
+                continue;
+
+            }
 
             $shown = json_encode($default) ?: var_export($default, true);
             if (strlen($shown) > 40) $shown = substr($shown, 0, 37) . '...';
 
             Strict::violation($class, "\$required lists '{$key}' but \$defaults gives it {$shown}, so required() can never fail.", "Default it to null in the class that requires it, or test emptiness in condition() and drop it from \$required.");
+
+        }
+
+    }
+
+    protected static function strict_audit_injections (string $class, \ReflectionClass $reflection) {
+
+        if ($reflection->hasProperty('skip_inject') && $reflection->getProperty('skip_inject')->getDeclaringClass()->name === $class) {
+
+            Strict::violation($class, "declares \$skip_inject, which 1.0 removed: a \$defaults value is never injected.", "Delete \$skip_inject; list the keys to resolve in protected static \$injections = ['key' => Model::class];.");
+
+        }
+
+        if ($reflection->getProperty('injections')->getDeclaringClass()->name !== $class) return;
+
+        foreach ((array) $reflection->getStaticPropertyValue('injections') as $key => $target) {
+
+            if (is_string($target) && (class_exists($target) ? method_exists($target, 'get_instance') : str_contains($target, '\\'))) continue; // A model class may come from a plugin that loads later.
+
+            $shown = is_string($target) ? "'{$target}'" : get_debug_type($target);
+            Strict::violation($class, "\$injections maps '{$key}' to {$shown}, which is not a class with get_instance(), so the param is never resolved.", "Name a model class: Post::class, User::class or your own model.");
 
         }
 

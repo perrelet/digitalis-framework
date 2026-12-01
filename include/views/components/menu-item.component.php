@@ -50,8 +50,6 @@ class Menu_Item extends \Lattice\Component {
 
     ];
 
-    protected static $skip_inject = ['menu_class'];
-
     public function params (array &$p) {
 
         // Defensive coercion: only fires if this Menu_Item was instantiated standalone,

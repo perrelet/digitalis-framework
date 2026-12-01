@@ -146,6 +146,15 @@ The `lattice/human-check` scripts are modules ([FORMS.md](./FORMS.md#proving-a-p
 |---|---|
 | A person check's adapter was a classic script calling `window.LatticeHumanCheck.register(url, adapter)`; the field carried `data-human-check`, and the script created the status element after it | The adapter is a module whose default export holds `render`, `reset` and `remove` ([FORMS.md](./FORMS.md#proving-a-person)); the field is the script's root (`data-lattice='human-check'` and its data attributes, the widget inside `[data-el='widget']`, the status printed inside the field with `role='status'`) and carries `is-checking`, `is-asking`, `is-passed` or `is-failed`; the copy is `Lattice_Human_Check::get_labels()` |
 
+### View injection
+
+A View param resolves to a model only when the view declares it in `$injections`.
+
+| Was | Now |
+|---|---|
+| A `$defaults` value that named a class with `get_instance()` turned the param into that model (`'order' => Order::class` and a caller's `721` gave `Order::get_instance(721)`), unless `$skip_inject` listed the key | A param resolves only through `protected static $injections = ['order' => Order::class];`: an id goes to `get_instance()`, an instance of the class is kept and an absent value resolves from context, as before. A `$defaults` value is only a value and `$skip_inject` is gone. An `$injections` key is a declared param, so it need not be repeated in `$defaults`. Strict reports a `$skip_inject` left behind, an `$injections` entry that names no class with `get_instance()` and a required key whose default is still a class string; outside strict such a view runs on the class name |
+| `View::get_skip_inject_keys()`; the protected `inject_dependencies(array &$params, array $defaults)` and `get_injected_class($key, array $defaults)` | `get_skip_inject_keys()` is gone and `View::get_injections()` answers the inherited map; `inject_dependencies(array &$params)` and `get_injected_class($key)` read it and take no `$defaults` |
+
 ### The copies
 
 The script writes these from the framework at 45b11fc (0.14.0), the last tree that held them, so every consumer owns the same code. Below, `My_Plugin` stands for the namespace of the consumer's App subclass, whose file sits in `include/`, and `my-plugin.php` for its plugin file; the script derives both and places the copies beside the App file. The navigation template and `woo-clean.js` are copied verbatim: `git -C framework show 45b11fc:templates/woocommerce-clean/myaccount/navigation.php` to `templates/lattice-copy/woocommerce-clean/myaccount/navigation.php`, and `git -C framework show 45b11fc:assets/js/woo-clean.js` to `assets/js/lattice-copy/woo-clean.js`.

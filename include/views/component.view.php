@@ -28,7 +28,7 @@ class Component extends View {
         'defaults',
         'required',
         'merge',
-        'skip_inject',
+        'injections',
         'elements',
     ];
 

@@ -6,11 +6,11 @@ class Fx_Base_View extends Lattice\View {
     protected static $merge    = ['classes', 'attr'];
     public function view () { echo implode(' ', $this['classes']); }
 }
-class Fx_Card_View extends Fx_Base_View { protected static $defaults = ['title' => '', 'classes' => ['card'], 'attr' => ['id' => 'c']]; protected static $skip_inject = ['source']; }
-class Fx_Product_Card extends Fx_Card_View { protected static $defaults = ['classes' => ['product-card']]; protected static $merge = ['styles']; protected static $skip_inject = ['kind']; }
+class Fx_Card_View extends Fx_Base_View { protected static $defaults = ['title' => '', 'classes' => ['card'], 'attr' => ['id' => 'c']]; protected static $injections = ['source' => Fx_Service::class]; }
+class Fx_Product_Card extends Fx_Card_View { protected static $defaults = ['classes' => ['product-card']]; protected static $merge = ['styles']; protected static $injections = ['owner' => Fx_Service::class]; }
 class Fx_Service_View extends Lattice\View {
-    protected static $defaults    = ['service' => Fx_Service::class, 'kind' => Fx_Service::class, 'label' => ''];
-    protected static $skip_inject = ['kind'];
+    protected static $defaults    = ['kind' => Fx_Service::class, 'label' => ''];
+    protected static $injections  = ['service' => Fx_Service::class];
     protected static $required    = ['service'];
     public function params (array &$p) { parent::params($p); $p['label'] = $p['service']->id; }
     public function view () { echo get_class($this['service']), '#', var_export($this['service']->id, true), '|', $this['kind']; }
@@ -23,11 +23,11 @@ class Fx_Deriving_View extends Lattice\View {
 }
 final class View_Params_Test extends TestCase {
     public function test_defaults_accumulate_up_the_chain_and_merge_keys_combine (): void {
-        $this->assertSame(['wrapper' => true, 'classes' => ['base', 'card', 'product-card'], 'attr' => ['role' => 'none', 'id' => 'c'], 'title' => ''], Fx_Product_Card::get_defaults());
+        $this->assertSame(['wrapper' => true, 'classes' => ['base', 'card', 'product-card'], 'attr' => ['role' => 'none', 'id' => 'c'], 'title' => '', 'source' => null, 'owner' => null], Fx_Product_Card::get_defaults());
     }
-    public function test_merge_and_skip_inject_lists_accumulate (): void {
+    public function test_merge_lists_and_inject_maps_accumulate (): void {
         $this->assertSame(['classes', 'attr', 'styles'], Fx_Product_Card::get_merge_keys());
-        $this->assertSame(['source', 'kind'], Fx_Product_Card::get_skip_inject_keys());
+        $this->assertSame(['source' => Fx_Service::class, 'owner' => Fx_Service::class], Fx_Product_Card::get_injections());
     }
     public function test_construction_merges_merge_keys_and_replaces_the_rest (): void {
         $view = new Fx_Product_Card(['classes' => ['extra', 'card'], 'attr' => ['id' => 'x'], 'title' => 'T']);
@@ -36,7 +36,7 @@ final class View_Params_Test extends TestCase {
         $this->assertSame('T', $view['title']);
         $this->assertSame('base card product-card extra', (string) $view);
     }
-    public function test_a_class_string_default_is_injected_and_skip_inject_keeps_the_string (): void {
+    public function test_an_inject_entry_is_resolved_and_a_class_string_default_stays_a_string (): void {
         $this->assertSame('Fx_Service#7|Fx_Service', (string) new Fx_Service_View(['service' => 7]));
         $this->assertSame('Fx_Service#NULL|Fx_Service', (string) new Fx_Service_View());
     }

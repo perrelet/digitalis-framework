@@ -38,10 +38,6 @@ abstract class Archive extends Component {
         'query_vars',
     ];
 
-    protected static $skip_inject = [
-        'item_model',
-    ];
-
     public function get_content () {
 
         ob_start();

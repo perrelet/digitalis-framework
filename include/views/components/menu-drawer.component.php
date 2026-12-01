@@ -34,8 +34,7 @@ class Menu_Drawer extends \Lattice\Component {
 
     ];
 
-    protected static $required    = ['menu'];
-    protected static $skip_inject = ['menu'];
+    protected static $required = ['menu'];
 
     public function params (array &$p) {
 
