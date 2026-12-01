@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lattice;
 
+use WP_Taxonomy;
 use WP_Term;
 
 class User_Taxonomy extends Taxonomy {
@@ -26,6 +27,8 @@ class User_Taxonomy extends Taxonomy {
     }
 
     public function taxonomy_page() {
+
+        if (!($this->taxonomy instanceof WP_Taxonomy)) return;
 
         add_users_page(
             esc_attr($this->taxonomy->labels->menu_name),
