@@ -22,9 +22,10 @@ final class Query_Vars_Test extends TestCase {
             'string zero is applied'             => [['author' => 7], ['author' => '0'], 'author', '0'],
             'meta clauses append'                => [['meta_query' => [['key' => 'a']]], ['meta_query' => [['key' => 'b']]], 'meta_query', [['key' => 'a'], ['key' => 'b']]],
             'an OR group keeps its relation'     => [[], ['meta_query' => ['relation' => 'OR', ['key' => 'a'], 'sort' => ['key' => 'b']]], 'meta_query', ['relation' => 'OR', ['key' => 'a'], 'sort' => ['key' => 'b']]],
-            'an OR group onto an AND list nests' => [['meta_query' => [['key' => 'a']]], ['meta_query' => ['relation' => 'OR', ['key' => 'b'], ['key' => 'c']]], 'meta_query', ['relation' => 'AND', [['key' => 'a']], ['relation' => 'OR', ['key' => 'b'], ['key' => 'c']]]],
+            'an OR group joins an AND list'      => [['meta_query' => [['key' => 'a']]], ['meta_query' => ['relation' => 'OR', ['key' => 'b'], ['key' => 'c']]], 'meta_query', ['relation' => 'AND', ['key' => 'a'], ['relation' => 'OR', ['key' => 'b'], ['key' => 'c']]]],
             'AND lists keep clause names'        => [['meta_query' => ['first' => ['key' => 'a']]], ['meta_query' => [['key' => 'b'], 'first' => ['key' => 'a']]], 'meta_query', ['first' => ['key' => 'a'], ['key' => 'b']]],
             'a taken name keeps its clause'      => [['meta_query' => ['sort' => ['key' => 'a']]], ['meta_query' => ['sort' => ['key' => 'b']]], 'meta_query', ['sort' => ['key' => 'a'], ['key' => 'b']]],
+            'a name comes with its twin'         => [['meta_query' => [['key' => 'a']]], ['meta_query' => ['sort' => ['key' => 'a']]], 'meta_query', [['key' => 'a'], 'sort' => ['key' => 'a']]],
         ];
     }
     #[DataProvider('merges')]
@@ -35,10 +36,15 @@ final class Query_Vars_Test extends TestCase {
         $or = ['relation' => 'OR', ['key' => 'a'], ['key' => 'b']];
         $this->assertSame($or, (new Query_Vars())->merge(['meta_query' => $or])->merge(['meta_query' => $or])->get('meta_query'));
     }
-    public function test_an_add_after_an_OR_group_nests_it_under_AND (): void {
+    public function test_an_add_after_an_OR_group_joins_it_under_AND (): void {
         $or = ['relation' => 'OR', ['taxonomy' => 'a', 'terms' => [1]], ['taxonomy' => 'b', 'terms' => [2]]];
         $qv = (new Query_Vars())->merge(['tax_query' => $or])->add_tax_query(['taxonomy' => 'c', 'terms' => [3]]);
-        $this->assertSame(['relation' => 'AND', $or, [['taxonomy' => 'c', 'terms' => [3]]]], $qv->get('tax_query'));
+        $this->assertSame(['relation' => 'AND', $or, ['taxonomy' => 'c', 'terms' => [3]]], $qv->get('tax_query'));
+    }
+    public function test_an_add_after_an_OR_group_lands_once (): void {
+        $or = ['relation' => 'OR', ['key' => 'a'], ['key' => 'b']];
+        $qv = (new Query_Vars())->merge(['meta_query' => $or])->add_meta_query(['key' => 'c'])->add_meta_query(['key' => 'c'])->merge(['meta_query' => $or]);
+        $this->assertSame(['relation' => 'AND', $or, ['key' => 'c']], $qv->get('meta_query'));
     }
     public function test_an_add_appends_to_an_AND_list_once (): void {
         $qv = (new Query_Vars())->add_meta_query(['key' => 'a'])->add_meta_query(['key' => 'b'])->add_meta_query(['key' => 'a']);

@@ -405,13 +405,13 @@ $qv->merge_var('post_status', 'draft');  // Results in ['publish', 'draft']
 
 **Clause groups (`meta_query`, `tax_query`):** `merge()`, `merge_var()`, `add_meta_query()` and `add_tax_query()` share one rule, so a group reaches WordPress as written:
 - an empty side takes the other whole, `relation` and clause names included;
-- two AND lists union: a named clause keeps its name (an `orderby` can point at it), a name already taken keeps its clause (the newcomer is appended unnamed) and a clause already there is not added twice;
-- groups whose relations differ (either one an OR) nest under a new `'relation' => 'AND'`, so an added clause narrows an OR group instead of becoming another alternative.
+- two AND lists union: a named clause keeps its name (an `orderby` can point at it), even when the same clause is already there; a name already taken keeps its clause (the newcomer is appended unnamed) and a clause already there is not added twice;
+- when either side is an OR group, the result is an AND list holding that group as one clause beside the other side's clauses, so an added clause narrows an OR group instead of becoming another alternative, and adding it again changes nothing.
 
 ```php
 $qv = new Query_Vars(['meta_query' => ['relation' => 'OR', ['key' => 'a'], ['key' => 'b']]]);
 $qv->add_meta_query(['key' => 'c']);
-// ['relation' => 'AND', ['relation' => 'OR', ['key' => 'a'], ['key' => 'b']], [['key' => 'c']]]
+// ['relation' => 'AND', ['relation' => 'OR', ['key' => 'a'], ['key' => 'b']], ['key' => 'c']]
 ```
 
 An add onto a top-level OR restructures the tree, so a path from `find_*_path()` taken before it points at the wrong block.

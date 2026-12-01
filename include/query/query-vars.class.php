@@ -197,7 +197,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    // Groups whose relations differ nest under an AND: flattening an OR into the other group would widen or narrow it.
+    // An OR group joins an AND list as one clause: flattening it into the list would widen or narrow it.
     private static function merge_clauses (array $current, array $value): array {
 
         if (!$current)           return $value;
@@ -206,17 +206,16 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
         $or = fn (array $group) => strtoupper((string) ($group['relation'] ?? 'AND')) === 'OR';
 
-        if ($or($current) || $or($value)) return ['relation' => 'AND', $current, $value];
+        if ($or($current) || $or($value)) $current = ['relation' => 'AND'] + ($or($current) ? [$current] : $current);
+        if ($or($value))                  $value   = [$value];
 
         unset($value['relation']);
 
-        // A named clause keeps its name (orderby can point at one); a name already taken keeps its clause.
+        // A named clause keeps its name (orderby can point at one) even when the clause is already there; a taken name keeps its clause.
         foreach ($value as $name => $clause) {
 
-            if (in_array($clause, $current, true)) continue;
-
             if (is_string($name) && !array_key_exists($name, $current)) $current[$name] = $clause;
-            else                                                         $current[] = $clause;
+            elseif (!in_array($clause, $current, true))                  $current[]      = $clause;
 
         }
 
