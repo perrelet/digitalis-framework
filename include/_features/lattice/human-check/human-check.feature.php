@@ -147,7 +147,7 @@ class Lattice_Human_Check extends Feature {
 
     protected function refuse_failed () : WP_Error {
 
-        return new WP_Error('human_check_failed', 'Please confirm you are a person, then send the form again.', ['status' => 400]);
+        return new WP_Error('human_check_failed', __('Please confirm you are a person, then send the form again.', 'lattice'), ['status' => 400]);
 
     }
 
@@ -155,7 +155,7 @@ class Lattice_Human_Check extends Feature {
 
         if ($why) error_log("Lattice human check unavailable: {$why}");
 
-        return new WP_Error('human_check_unavailable', 'This form cannot be checked just now. Please try again in a minute.', ['status' => 503]);
+        return new WP_Error('human_check_unavailable', __('This form cannot be checked just now. Please try again in a minute.', 'lattice'), ['status' => 503]);
 
     }
 

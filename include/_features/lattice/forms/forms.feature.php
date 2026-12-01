@@ -407,7 +407,7 @@ class Lattice_Forms extends Feature {
         foreach (array_keys($problems) as $name) if (isset($rules[$name])) $links[$name] = "{$id}-{$name}";
 
         return new Form_Summary([
-            'message'  => $problems ? 'Please check the answers marked below.' : $result['message'],
+            'message'  => $problems ? __('Please check the answers marked below.', 'lattice') : $result['message'],
             'problems' => $problems,
             'links'    => $links,
         ]);

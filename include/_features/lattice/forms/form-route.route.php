@@ -252,7 +252,7 @@ class Form_Route extends Route {
 
     public static function refuse_unavailable () : WP_Error {
 
-        return new WP_Error(static::UNAVAILABLE, 'This form isn\'t available.', ['status' => 503]);
+        return new WP_Error(static::UNAVAILABLE, __("This form isn't available.", 'lattice'), ['status' => 503]);
 
     }
 

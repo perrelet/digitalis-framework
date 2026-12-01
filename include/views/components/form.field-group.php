@@ -27,7 +27,7 @@ class Form extends Field_Group {
         if ($p['unavailable']) {
 
             $p['classes'][] = 'form-preview';
-            $p['fields']    = [new \Lattice\Component(['tag' => 'p', 'classes' => ['form-unavailable'], 'content' => esc_html("Visitors can't see this form: {$p['unavailable']}")]), ...$this->disarm_fields((array) $p['fields'])];
+            $p['fields']    = [new \Lattice\Component(['tag' => 'p', 'classes' => ['form-unavailable'], 'content' => esc_html(sprintf(__("Visitors can't see this form: %s", 'lattice'), $p['unavailable']))]), ...$this->disarm_fields((array) $p['fields'])];
 
         }
 
