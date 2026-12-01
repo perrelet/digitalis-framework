@@ -69,7 +69,7 @@ new \Lattice\Field\Input([
 
 ### Let auto-specificity handle resolution order — don't set `$priority` unless breaking a tie
 
-`$priority` defaults to `null`, which means specificity is auto-calculated from `$context` and `$post_type` (+10 each). Only set `$priority` when two candidates share the same config and you need one to win (e.g. a condition-narrowed variant).
+`$priority` defaults to `null`, which means specificity is auto-calculated from `$context`'s weight and +1 per declared `$post_type`, `$taxonomy` and `$term`. Only set `$priority` when two candidates share the same config and you need one to win (e.g. a condition-narrowed variant).
 
 ### Use `$layout` overrides to control shell parts — don't subclass Layout for minor changes
 

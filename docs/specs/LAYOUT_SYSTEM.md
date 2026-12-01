@@ -162,9 +162,9 @@ trait Resolvable {
             $s += $matched ? max(array_map(fn ($c) => static::$context_weights[$c] ?? 5, $matched)) : 0;
         }
 
-        if (static::$post_type) $s += 10;
-        if (static::$taxonomy)  $s += 10;
-        if (static::$term)      $s += 10;
+        if (static::$post_type) $s += 1;
+        if (static::$taxonomy)  $s += 1;
+        if (static::$term)      $s += 1;
 
         return $s;
 
@@ -173,8 +173,8 @@ trait Resolvable {
 }
 ```
 
-- `$priority = null` (default) — specificity is auto-calculated from context weight + filters
-- `$priority = <int>` — absolute override, bypasses auto-specificity
+- `$priority = null` (default): specificity is auto-calculated as the best matched context's weight + 1 per declared `$post_type`, `$taxonomy` and `$term`
+- `$priority = <int>`: absolute override, bypasses auto-specificity
 - All properties accept strings or arrays: `$context = ['home', 'archive']`, `$taxonomy = ['category', 'post_tag']`
 - Specificity uses the best *matched* context weight, not all declared contexts
 
@@ -342,11 +342,13 @@ Resolution order is determined by `Resolvable::get_specificity($request_contexts
 | Component | Value |
 |-----------|-------|
 | Context weight (from `$context_weights`) | 10–40 depending on matched context |
-| `$post_type` set | +10 |
-| `$taxonomy` set | +10 |
-| `$term` set | +10 |
+| `$post_type` set | +1 |
+| `$taxonomy` set | +1 |
+| `$term` set | +1 |
 
 Context weights: `archive` 10, `single`/`home` 20, `author`/`taxonomy`/`page`/`search` 30, `front_page`/`404` 40. When a view declares multiple contexts (e.g. `['home', 'archive']`), specificity uses the weight of the best *matched* context on the current request.
+
+Tiers are 10 apart and declarations add at most 3, so a view's matched context always outranks what it declares: a `page` + `page` view (31) loses to a bare `front_page` view (40), and a view declaring four post types scores the same as one declaring one. Within a tier, declarations break the tie. On a request that is both a search and an archive, a `search` view (30) beats every view whose best context is `archive` (at most 13); a `taxonomy` or `author` view ties a `search` view at 30, and a declaration breaks that tie. Equal scores keep load order (`usort` is stable).
 
 `$priority` defaults to `null` (auto-specificity). Setting `$priority` to any integer overrides auto-specificity entirely, acting as an absolute value. Use it for tiebreaking or deliberate overrides (e.g. condition-narrowed views that share the same config as another candidate).
 

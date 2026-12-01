@@ -354,7 +354,7 @@ Resolvable::get_post_type()
 Resolvable::get_taxonomy()
 Resolvable::get_term()
 Resolvable::get_priority()
-Resolvable::get_specificity($request_contexts)  // context weight (10–40) + 10 per post_type/taxonomy/term; or $priority if non-null
+Resolvable::get_specificity($request_contexts)  // context weight (10 to 40) + 1 per post_type/taxonomy/term; or $priority if non-null
 ```
 
 Context weights (from `$context_weights`): `archive` 10, `single`/`home` 20, `author`/`taxonomy`/`page`/`search` 30, `front_page`/`404` 40. Specificity uses the best matched context weight, not all declared contexts.
@@ -540,7 +540,7 @@ Any `$defaults` value naming a class with `get_instance()` (e.g. `'order' => Ord
 `merge(['post_status' => 'draft'])` on an existing `'publish'` produces `['publish', 'draft']`.
 
 **`Resolvable::$priority = null` means auto-specificity; an integer is an absolute override.**
-Auto-specificity sums: context weight (10–40 from `$context_weights`, using the best matched context) + 10 per set `$post_type`/`$taxonomy`/`$term`. Setting `$priority` to any integer (including `0`) bypasses auto-specificity entirely.
+Auto-specificity sums: context weight (10 to 40 from `$context_weights`, using the best matched context) + 1 per set `$post_type`/`$taxonomy`/`$term`, so a context tier always outranks declarations. Setting `$priority` to any integer (including `0`) bypasses auto-specificity entirely.
 
 **`Query_Profile` subclasses register themselves when walked.**
 A concrete subclass in a directory the app walks is instantiated by the autoloader and registers; strict throws at `wp_loaded` for any declared subclass that has not (an `.abstract.`-named or `_dir/` file, a manual `require`). Strict also throws on `execute()` of an already-applied query and on `_profiles` / `_suppress` set on the main query.

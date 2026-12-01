@@ -358,14 +358,14 @@ class My_Page extends Page_View {
 
 ### Don't set `$priority` when auto-specificity is sufficient
 
-Auto-specificity calculates from context weight + properties. Only set `$priority` to break ties.
+Auto-specificity calculates from context weight + 1 per declared property. Only set `$priority` to break ties.
 
 ```php
 // ❌
 class Product_Page extends Page_View {
     protected static $context   = 'single';
     protected static $post_type = 'product';
-    protected static $priority  = 30;
+    protected static $priority  = 21;
 }
 
 // ✅

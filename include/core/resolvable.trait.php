@@ -41,9 +41,10 @@ trait Resolvable {
             $s += $matched ? max(array_map(fn ($c) => static::$context_weights[$c] ?? 5, $matched)) : 0;
         }
 
-        if (static::$post_type) $s += 10;
-        if (static::$taxonomy)  $s += 10;
-        if (static::$term)      $s += 10;
+        // Tiers are 10 apart and a view declares at most three of these, so a declaration never lifts a view over a tier.
+        if (static::$post_type) $s += 1;
+        if (static::$taxonomy)  $s += 1;
+        if (static::$term)      $s += 1;
 
         return $s;
 

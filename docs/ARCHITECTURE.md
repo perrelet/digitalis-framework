@@ -367,7 +367,7 @@ public static function render () {
 
 Used by both `Layout` and `Page_View`. Declares static routing properties (`$context`, `$post_type`, `$taxonomy`, `$term`, `$priority`) and provides auto-specificity calculation.
 
-Auto-specificity sums: context weight + 10 per set `$post_type`/`$taxonomy`/`$term`. Context weights from `$context_weights`:
+Auto-specificity sums: context weight + 1 per set `$post_type`/`$taxonomy`/`$term`, so a context tier always outranks declarations. Context weights from `$context_weights`:
 
 | Context | Weight | Tier |
 |---------|--------|------|
