@@ -1,6 +1,6 @@
 {
     "name": "digitalis/lattice",
-    "description": "Lattice: a WordPress plugin framework",
+    "description": "Lattice: a WordPress framework for building sites in code",
     "type": "library",
     "license": "GPL-2.0-or-later",
     "require": {
