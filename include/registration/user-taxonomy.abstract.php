@@ -6,6 +6,7 @@ namespace Lattice;
 
 use WP_Taxonomy;
 use WP_Term;
+use WP_User_Query;
 
 class User_Taxonomy extends Taxonomy {
 
@@ -23,6 +24,7 @@ class User_Taxonomy extends Taxonomy {
         $this->add_filter("manage_edit-{$this->slug}_columns", [$this, 'taxonomy_columns'], 10, 1);
         $this->add_filter("manage_{$this->slug}_custom_column", [$this, 'taxonomy_column'], 10, 3);
         $this->add_filter('parent_file', [$this, 'highlight_menu_item'], 10, 1);
+        $this->add_action('pre_get_users', [$this, 'filter_users_by_term'], 10, 1);
 
     }
 
@@ -65,6 +67,26 @@ class User_Taxonomy extends Taxonomy {
         }
 
         return $output;
+
+    }
+
+    public function filter_users_by_term (WP_User_Query $query) {
+
+        global $pagenow;
+        if (!is_admin() || 'users.php' !== $pagenow) return;
+
+        $term_id = wp_unslash($_GET[$this->slug] ?? '');
+        if (!is_string($term_id) || !ctype_digit($term_id) || !(int) $term_id) return;
+        if (!get_term((int) $term_id, $this->slug) instanceof WP_Term) return;
+
+        $users = get_objects_in_term((int) $term_id, $this->slug);
+        if (is_wp_error($users)) $users = [];
+
+        $users = wp_parse_id_list($users);
+        if ($include = $query->get('include')) $users = array_values(array_intersect($users, wp_parse_id_list($include)));
+
+        // WP_User_Query ignores an empty include and would list everyone.
+        $query->set('include', $users ?: [0]);
 
     }
 

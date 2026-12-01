@@ -79,7 +79,13 @@ abstract class Users_Table extends Screen_Table {
                     if ($this->null_filter_value($value, $filter)) break;
 
                     $users = get_objects_in_term($value, $filter['name']);
-                    $query->set('include', $users);
+                    if (is_wp_error($users)) $users = [];
+
+                    $users = wp_parse_id_list($users);
+                    if ($include = $qv->get('include')) $users = array_values(array_intersect($users, wp_parse_id_list($include)));
+
+                    // WP_User_Query ignores an empty include and would list everyone.
+                    $qv->set('include', $users ?: [0]);
 
                     break;
 
