@@ -11,9 +11,16 @@
         "php-stubs/woocommerce-stubs": "^11.1",
         "php-stubs/wordpress-stubs": "^6.9",
         "php-stubs/wp-cli-stubs": "^2.12",
-        "phpstan/phpstan": "^2.2"
+        "phpstan/phpstan": "^2.2",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload-dev": {
+        "classmap": ["include/"]
     },
     "config": {
+        "platform": {
+            "php": "8.2.0"
+        },
         "sort-packages": true
     }
 }
