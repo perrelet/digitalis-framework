@@ -33,6 +33,7 @@ Complete documentation of all views, components, and fields shipped with the Dig
 - [Fields](#fields)
   - [Field (Base)](#field-base)
   - [Input](#input)
+  - [Password](#password)
   - [Textarea](#textarea)
   - [Select](#select)
   - [Select_Nice](#select_nice)
@@ -1027,6 +1028,35 @@ Input::render([
     'label'     => 'Password',
     'type'      => 'password',
     'minlength' => 8,
+]);
+```
+
+---
+
+### Password
+
+**Namespace:** `Digitalis\Field\Password`
+**File:** `include/views/fields/password.field.php`
+
+A password input with a Show/Hide toggle. It never draws a value, so a refused form never prints a password back.
+
+#### Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `button` | `bool` | `true` | Draw the Show/Hide toggle |
+| `show_label` / `hide_label` | `string` | `'Show'` / `'Hide'` | The toggle's text |
+| `strength` | `bool` | `false` | WordPress's strength meter (`password-strength-meter`, zxcvbn) under the field; a weak score shows a confirm tick and holds the form's submit until it is ticked. Browser only: without JS nothing is held, so a server rule must stand on its own |
+| `weak_label` | `string` | `'Confirm use of weak password'` | The confirm tick's label |
+
+#### Usage
+
+```php
+new \Digitalis\Field\Password([
+    'name'       => 'pass1',
+    'label'      => 'New password',
+    'strength'   => true,
+    'attributes' => ['autocomplete' => 'new-password'],
 ]);
 ```
 

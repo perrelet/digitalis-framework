@@ -12,6 +12,8 @@ class Password extends Input {
         'show_label'  => 'Show',
         'hide_label'  => 'Hide',
         'show_tag'    => 'button',
+        'strength'    => false,
+        'weak_label'  => 'Confirm use of weak password',
         'show_attr'   => [
             'onclick' => 'let pw = this.previousElementSibling; pw.type = (pw.type==`password` ? `text` : `password`); this.innerHTML = (pw.type==`password` ? this.dataset.show : this.dataset.hide);',
             'type'    => 'button',
@@ -34,6 +36,15 @@ class Password extends Input {
         }
 
         parent::params($p);
+
+        if ($p['strength']) {
+
+            $p['element']['data-strength'] = $p['id'];
+            $p['element']['aria-describedby'] = trim(($p['element']['aria-describedby'] ?? '') . " {$p['id']}-strength");
+
+            wp_enqueue_script('lattice-password-strength', DIGITALIS_FRAMEWORK_URI . 'assets/js/password-strength.js', ['password-strength-meter'], DIGITALIS_FRAMEWORK_VERSION, ['in_footer' => true]);
+
+        }
 
     }
 
