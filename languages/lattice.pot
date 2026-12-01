@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T22:35:20+00:00\n"
+"POT-Creation-Date: 2026-12-01T23:02:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: lattice\n"
@@ -118,6 +118,78 @@ msgstr ""
 #: include/registration/taxonomy.abstract.php:119
 #, php-format
 msgid "%s list navigation"
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:80
+msgid "Please choose at least one."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:81
+msgid "Please tick this box."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:85
+msgid "Please fill this in."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:92
+msgid "Please check this answer."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:93
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:94
+msgid "Please enter a valid date."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:95
+msgid "Please enter a valid IP address."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:96
+msgid "Please enter a valid colour."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:97
+msgid "Please choose one of the options."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:98
+msgid "This is too short."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:99
+msgid "This is too long."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:100
+msgid "Please enter a number in the allowed range."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:101
+msgid "Please choose more."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:102
+msgid "Please choose fewer."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:103
+msgid "Please choose each option only once."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:104
+msgid "Please enter a number in the allowed steps."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:105
+msgid "Please check the format of this answer."
+msgstr ""
+
+#: include/_features/lattice/forms/form-rules.utility.php:106
+msgid "Please complete this answer."
 msgstr ""
 
 #: include/_features/lattice/human-check/human-check.feature.php:94

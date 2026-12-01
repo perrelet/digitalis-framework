@@ -786,6 +786,7 @@ class ACF_Customizations extends Feature {
 | `lattice.taxonomy.{class}.args` | Filter | Taxonomy args |
 | `lattice.field_group.field` | Filter | Field_Group fields (`$field, $params, $class`) |
 | `lattice.form.params` | Filter | A `Form`'s params before it reads them (`$params, $form`); the `lattice/forms` feature binds a form to its route here |
+| `lattice.form.message` | Filter | A rule's message for a field at fault (`$message, $code, $name, $rule`): the route's `messages` entry as given, else the framework's default for the code (in the `lattice` domain), else the validator's own error message, else the framework's `invalid` default |
 | `lattice.db.wpdb` | Filter | The `wpdb` the framework's DB layer uses |
 | `lattice.feature.paths` | Filter | Directories `App::load_feature()` searches (`$paths`) |
 | `lattice.post.duplicate.exclude_meta` | Filter | Meta keys `Post::duplicate()` never copies (`$keys, $post`) |

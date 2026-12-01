@@ -27,7 +27,7 @@ class Signup_Route extends \Lattice\Form_Route {
 
     protected $args = [
         'email'    => ['type' => 'string', 'format' => 'email', 'required' => true],
-        'topics'   => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['news', 'events']], 'required' => true, 'messages' => ['missing' => 'Please choose at least one.']],
+        'topics'   => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['news', 'events']], 'required' => true],
         'workshop' => ['type' => 'string', 'required' => true, 'when' => ['source', '=', 'stay-connected']],
     ];
 
@@ -46,8 +46,10 @@ class Signup_Route extends \Lattice\Form_Route {
 | WordPress's schema | `type`, `format`, `enum`, `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `items`, `validate_callback`, `sanitize_callback`, `default` |
 | `required` | Empty is missing: `''`, an empty list or absent, judged before any default |
 | `when` | `[name, operator, value]`: asked for only while it holds; otherwise not checked, and the handler gets it as if not sent. Operators `=`, `!=` (as strings; a list matches when any item does), `<`, `<=`, `>`, `>=` (as numbers) |
-| `messages` | `code => text`, for `missing` or any of WordPress's codes |
+| `messages` | `code => text`, for `missing` or any of WordPress's codes: the route's own words, returned as given; to translate them, build the rules in `get_rules()` (`$args` is a property) and pass each through `__()` in your domain |
 | `costly` | Runs only after every other rule, the permission and the nonce; needs a `validate_callback` (or a feature that supplies one through `lattice.forms.rule`), else the route cannot serve (below), whatever its `when` |
+
+The framework's own messages are in the `lattice` domain; the filter `lattice.form.message` (`$message, $code, $name, $rule`) rewords any rule message, a route's own included.
 
 A `Form_Route` answers GET and POST unless `$definition['methods']` says otherwise, and its `permission()` allows everyone: the rules, the nonce and a human check are its gates. Override `permission()` to narrow it.
 

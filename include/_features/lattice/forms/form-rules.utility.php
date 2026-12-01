@@ -9,28 +9,6 @@ use WP_REST_Request;
 
 class Form_Rules extends Utility {
 
-    const MESSAGES = [
-        'invalid'                     => 'Please check this answer.',
-        'rest_invalid_type'           => 'Please check this answer.',
-        'rest_invalid_email'          => 'Please enter a valid email address.',
-        'rest_invalid_date'           => 'Please enter a valid date.',
-        'rest_invalid_ip'             => 'Please enter a valid IP address.',
-        'rest_invalid_uuid'           => 'Please check this answer.',
-        'rest_invalid_hex_color'      => 'Please enter a valid colour.',
-        'rest_not_in_enum'            => 'Please choose one of the options.',
-        'rest_too_short'              => 'This is too short.',
-        'rest_too_long'               => 'This is too long.',
-        'rest_out_of_bounds'          => 'Please enter a number in the allowed range.',
-        'rest_too_few_items'          => 'Please choose more.',
-        'rest_too_many_items'         => 'Please choose fewer.',
-        'rest_duplicate_items'        => 'Please choose each option only once.',
-        'rest_invalid_multiple'       => 'Please enter a number in the allowed steps.',
-        'rest_invalid_pattern'        => 'Please check the format of this answer.',
-        'rest_property_required'      => 'Please complete this answer.',
-        'rest_no_matching_schema'     => 'Please check this answer.',
-        'rest_one_of_multiple_matches'=> 'Please check this answer.',
-    ];
-
     // WordPress's precedence, lowest first; defaults excluded.
     public static function get_submitted (WP_REST_Request $request) : array {
 
@@ -89,10 +67,7 @@ class Form_Rules extends Utility {
 
     public static function get_message (string $code, string $name, array $rule, string $fallback = '') : string {
 
-        if ($code === 'missing') $default = static::get_missing_message($rule);
-        else                     $default = static::MESSAGES[$code] ?? ($fallback ?: static::MESSAGES['invalid']);
-
-        $message = $rule['messages'][$code] ?? $default;
+        $message = $rule['messages'][$code] ?? ($code === 'missing' ? static::get_missing_message($rule) : (self::get_default_message($code) ?? ($fallback ?: self::get_default_message('invalid'))));
 
         return (string) apply_filters('lattice.form.message', $message, $code, $name, $rule);
 
@@ -102,18 +77,41 @@ class Form_Rules extends Utility {
 
         switch ($rule['type'] ?? '') {
 
-            case 'array':   return 'Please choose at least one.';
-            case 'boolean': return 'Please tick this box.';
+            case 'array':   return __('Please choose at least one.', 'lattice');
+            case 'boolean': return __('Please tick this box.', 'lattice');
 
         }
 
-        return 'Please fill this in.';
+        return __('Please fill this in.', 'lattice');
+
+    }
+
+    private static function get_default_message (string $code) : ?string {
+
+        return match ($code) {
+            'invalid', 'rest_invalid_type', 'rest_invalid_uuid', 'rest_no_matching_schema', 'rest_one_of_multiple_matches' => __('Please check this answer.', 'lattice'),
+            'rest_invalid_email'     => __('Please enter a valid email address.', 'lattice'),
+            'rest_invalid_date'      => __('Please enter a valid date.', 'lattice'),
+            'rest_invalid_ip'        => __('Please enter a valid IP address.', 'lattice'),
+            'rest_invalid_hex_color' => __('Please enter a valid colour.', 'lattice'),
+            'rest_not_in_enum'       => __('Please choose one of the options.', 'lattice'),
+            'rest_too_short'         => __('This is too short.', 'lattice'),
+            'rest_too_long'          => __('This is too long.', 'lattice'),
+            'rest_out_of_bounds'     => __('Please enter a number in the allowed range.', 'lattice'),
+            'rest_too_few_items'     => __('Please choose more.', 'lattice'),
+            'rest_too_many_items'    => __('Please choose fewer.', 'lattice'),
+            'rest_duplicate_items'   => __('Please choose each option only once.', 'lattice'),
+            'rest_invalid_multiple'  => __('Please enter a number in the allowed steps.', 'lattice'),
+            'rest_invalid_pattern'   => __('Please check the format of this answer.', 'lattice'),
+            'rest_property_required' => __('Please complete this answer.', 'lattice'),
+            default                  => null,
+        };
 
     }
 
     public static function refuse (array $problems) : WP_Error {
 
-        return new WP_Error('rest_invalid_param', sprintf('Invalid parameter(s): %s', implode(', ', array_keys($problems))), ['status' => 400, 'params' => $problems]);
+        return new WP_Error('rest_invalid_param', sprintf(__('Invalid parameter(s): %s', 'default'), implode(', ', array_keys($problems))), ['status' => 400, 'params' => $problems]);
 
     }
 
