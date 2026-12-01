@@ -42,7 +42,8 @@ class Password extends Input {
             $p['element']['data-strength'] = $p['id'];
             $p['element']['aria-describedby'] = trim(($p['element']['aria-describedby'] ?? '') . " {$p['id']}-strength");
 
-            wp_enqueue_script('lattice-password-strength', DIGITALIS_FRAMEWORK_URI . 'assets/js/password-strength.js', ['password-strength-meter'], DIGITALIS_FRAMEWORK_VERSION, ['in_footer' => true]);
+            // The file's time in the version: the framework's own version rarely moves, and Cloudflare caches assets for months.
+            wp_enqueue_script('lattice-password-strength', DIGITALIS_FRAMEWORK_URI . 'assets/js/password-strength.js', ['password-strength-meter'], DIGITALIS_FRAMEWORK_VERSION . '.' . filemtime(DIGITALIS_FRAMEWORK_PATH . 'assets/js/password-strength.js'), ['in_footer' => true]);
 
         }
 

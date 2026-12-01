@@ -2,23 +2,30 @@
 
     const labels = () => window.pwsL10n || {};
 
+    const field_of = (input) => input.closest('.field-wrap') || input.parentNode;
+
+    const can_score = () => typeof window.zxcvbn === 'function';
+
     const rate = (input) => {
 
-        const field   = input.closest('.field-wrap') || input.parentNode;
+        const field   = field_of(input);
         const meter   = field.querySelector('.password-strength');
         const weak    = field.querySelector('.password-weak');
         const value   = input.value;
-        const score   = value ? wp.passwordStrength.meter(value, wp.passwordStrength.userInputDisallowedList(), value) : null;
+        const score   = !value ? null : (can_score() ? wp.passwordStrength.meter(value, wp.passwordStrength.userInputDisallowedList(), value) : -1);
         const names   = {'-1': 'unknown', 0: 'short', 1: 'short', 2: 'bad', 3: 'good', 4: 'strong', 5: 'mismatch'};
         const name    = (score === null) ? '' : names[score];
 
         meter.className   = 'password-strength' + (name ? ` strength-${name}` : '');
         meter.textContent = name ? (labels()[name] || '') : '';
 
-        input.dataset.weak = (value && score !== null && score < 3) ? '1' : '';
+        input.dataset.weak = (value && score !== null && score >= 0 && score < 3) ? '1' : '';
         weak.hidden = !input.dataset.weak;
 
         if (!input.dataset.weak) weak.querySelector('input').checked = false;
+
+        // zxcvbn-async injects zxcvbn after the page loads: rate again once it can, for a few seconds.
+        if (score === -1 && !can_score() && (input.dataset.strengthTries = (+input.dataset.strengthTries || 0) + 1) <= 20) setTimeout(() => rate(input), 300);
 
     };
 
@@ -26,7 +33,7 @@
 
         for (const input of event.target.querySelectorAll('input[data-strength]')) {
 
-            const confirm = input.closest('.field-wrap').querySelector('.password-weak-confirm');
+            const confirm = field_of(input).querySelector('.password-weak-confirm');
 
             if (!input.dataset.weak || confirm.checked) continue;
 
