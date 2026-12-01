@@ -628,7 +628,7 @@ Field_Group::render([
 **Namespace:** `Digitalis\Form`
 **File:** `include/views/components/form.field-group.php`
 
-Field group with `<form>` tag and form attributes.
+Field group with a `<form>` tag. Given a `route` (a `Form_Route`) and a stable `id`, it posts to its own page and draws its route's result: see [FORMS.md](./FORMS.md#the-form).
 
 #### Parameters
 
@@ -637,24 +637,26 @@ Inherits from Field_Group, plus:
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `tag` | `string` | `'form'` | Always form |
-| `method` | `string\|null` | `null` | Form method |
-| `action` | `string\|null` | `null` | Form action URL |
+| `method` | `string\|null` | `null` | Form method (set to `post` by a route) |
+| `action` | `string\|null` | `null` | Form action URL (set to the page by a route) |
+| `route` | `string\|Form_Route\|null` | `null` | The route that judges it (`lattice/forms`) |
+| `id` | `string` | | Stable id; needed with `route` |
+| `route_params` | `array` | `[]` | Values for the route's URL pattern |
+| `preview` | `bool` | `false` | Draw the disarmed form when its route cannot serve |
+
+`Login_Form`, `Lost_Password_Form` and `Reset_Password_Form` come with `lattice/login` ([FORMS.md](./FORMS.md#signing-in)).
 
 #### Usage
 
 ```php
-Form::render([
-    'id'     => 'contact-form',
-    'method' => 'post',
-    'action' => admin_url('admin-post.php'),
+<?= new Form([
+    'route'  => Signup_Route::class,
+    'id'     => 'signup',
     'fields' => [
-        ['name' => 'action', 'field' => Hidden::class, 'value' => 'submit_contact'],
-        ['name' => 'name', 'label' => 'Name'],
-        ['name' => 'email', 'label' => 'Email', 'type' => 'email'],
-        ['name' => 'message', 'field' => Textarea::class, 'label' => 'Message'],
-        ['field' => Submit::class, 'text' => 'Send Message'],
+        new Field\Input(['name' => 'email', 'label' => 'Email']),
+        new Field\Submit(['text' => 'Sign up']),
     ],
-]);
+]) ?>
 ```
 
 ---

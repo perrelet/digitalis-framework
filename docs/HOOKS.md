@@ -499,6 +499,15 @@ Fired with WordPress's own `apply_filters()` and `do_action()`, so the names are
 | `lattice.change_set.awaiting_review` | Action | `$set` | A walk of a submitted set stopped for a fresh look |
 | `lattice.change_set.applied_in_part` | Action | `$set` | A walk stopped with a step applied |
 | `lattice.change_set.broken` | Action | `$set` | A record the set names was deleted |
+| `lattice.forms.rule` | Filter | `$rule`, `$name`, `$route` | A form route's rule as it is judged; how a feature completes a keyword such as `human_check` |
+| `lattice.forms.htmx` | Filter | `$enabled`, `$form` | Whether a form posts through htmx (default: htmx is enqueued) |
+| `lattice.forms.unfocusable` | Filter | `$classes` | Field classes whose native control the browser cannot focus, never marked `required` |
+| `lattice.human_check.keys` | Filter | `$keys`, `$provider_class` | `['site_key', 'secret']` for the person check |
+| `lattice.human_check.provider` | Filter | `$class`, `$action` | The person check's provider class |
+| `lattice.human_check.hostnames` | Filter | `$hosts` | The hosts a person-check token may come from |
+| `lattice.human_check.timeout` | Filter | `$seconds`, `$provider` | Seconds to wait for the provider |
+| `lattice.human_check.widget` | Filter | `$options`, `$action`, `$provider_class` | Display options for every widget |
+| `lattice.login.send_reset` | Filter | `$sent`, `$wp_user`, `$link`, `$key` | `true` when a callback has sent the reset email itself; core's is then not sent |
 
 The resources hooks are described in [RESOURCES.md](./RESOURCES.md#policy).
 
