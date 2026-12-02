@@ -370,7 +370,16 @@ Supports, visibility and hierarchy are not properties: `get_supports()` and `get
 | `get_labels()` | `protected get_labels(array $labels): array` | Override to change the default labels |
 | `filter_args()` | `protected filter_args(array &$args): void` | Last look at the assembled args before `register_post_type()` |
 | `call_model()` | `public call_model(string $method, mixed $default = [], array $args = []): mixed` | Calls static `$method` on `$model_class`, then static on the post type's class, then on the instance; `$default` when none has it |
-| `get_query_vars()` | `public get_query_vars(): array` | Returns custom query vars |
+| `get_query_vars()` | `public static get_query_vars(): array` | Vars `main_query()` merges into the type's main query; a `$model_class` declaring it answers instead |
+
+Optional hooks: `switch_on()` wires each only when the subclass defines it.
+
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `filter_post_data()` | `filter_post_data(array &$data, array $postarr, array\|object $unsanitized_postarr, bool $update): void` | On `wp_insert_post_data` for this type; edit `$data` in place |
+| `after_insert()` | `after_insert(int $post_id, WP_Post $post, bool $update, ?WP_Post $post_before): void` | On `wp_after_insert_post` for this type, skipping revisions and autosaves; inside a form whose fields the provider saves after the insert, once they are saved (`Field_Provider::defer_until_saved()`) |
+| `after_delete()` | `after_delete(int $post_id, WP_Post $post): void` | On `after_delete_post` for this type |
+| `ajax_query()` | `ajax_query(): mixed` | On the `query_{slug}` AJAX action, after the request is parsed into the main query with `main_query()` applied and `AJAX_FLAG` set; end it with `wp_send_json_*()` |
 
 ---
 
@@ -384,18 +393,45 @@ abstract class Taxonomy extends Singleton
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `$slug` | `string` | `''` | Taxonomy slug |
-| `$singular` | `string` | `''` | Singular label |
+| `$slug` | `string` | `'taxonomy'` | Taxonomy slug |
+| `$singular` | `string` | `'Taxonomy'` | Singular label |
 | `$plural` | `?string` | `null` | Plural label; `null` derives `$singular . 's'` |
 | `$text_domain` | `string` | `'default'` | Domain for `$singular` and `$plural`; the scaffolding around them uses `lattice` |
-| `$post_types` | `array` | `[]` | Associated post types |
-| `$hierarchical` | `bool` | `true` | Is hierarchical |
+| `$post_types` | `array\|string` | `[]` | Object types, as `register_taxonomy()` takes them (`'user'` on `User_Taxonomy`) |
+
+Hierarchy, visibility and the admin column are not properties: `get_args()` returns them (hierarchical by default).
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
 | `get_args()` | `protected get_args(array $args): array` | Override to change the default registration args |
 | `get_rewrite()` | `protected get_rewrite(array\|false $rewrite): array\|false` | Override to change the default rewrite args; `false` disables rewrites |
 | `get_labels()` | `protected get_labels(array $labels): array` | Override to change the default labels |
+| `get_taxonomy()` | `public get_taxonomy(): WP_Taxonomy\|WP_Error\|null` | What `register_taxonomy()` returned; `null` before `init` |
+
+---
+
+### `Lattice\User_Taxonomy`
+
+A taxonomy applied to users, managed under the Users menu.
+
+```php
+class User_Taxonomy extends Taxonomy
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `$slug` | `string` | `'user-tag'` | Taxonomy slug, and the query var of its users screen filter |
+| `$post_types` | `string` | `'user'` | The object type |
+| `$singular` | `string` | `'User Tag'` | Singular label |
+| `$plural` | `string` | `'User Tags'` | Plural label |
+
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `taxonomy_page()` | `public taxonomy_page()` | On `admin_menu`, adds the terms screen under Users; nothing when WordPress refused the registration |
+| `taxonomy_columns()` | `public taxonomy_columns(array $columns): array` | Swaps the terms screen's Count for a Users column |
+| `taxonomy_column()` | `public taxonomy_column(?string $output, string $column, int $term_id): ?string` | The Users column: the term's count, linked to the users screen filtered by the term |
+| `highlight_menu_item()` | `public highlight_menu_item(?string $parent_file): ?string` | Keeps Users open on the terms screen |
+| `filter_users_by_term()` | `public filter_users_by_term(WP_User_Query $query): void` | On `pre_get_users` on `users.php`, lists only the users of the term id in `?{slug}=`; a term with none lists none |
 
 ---
 
@@ -1112,6 +1148,14 @@ Registry for the field provider. `ACF_Field_Provider` registers itself when walk
 | `register()` | `static register(Field_Provider $provider): void` | Replaces the provider |
 | `provider()` | `static provider(): ?Field_Provider` | The provider while it is available, else null |
 | `available()` | `static available(): bool` | Whether a provider answers right now |
+
+### `Field_Provider`
+
+What a field store implements (`ACF_Field_Provider` ships): `available()`, `id(Model $model)`, the value and row operations `Has_Fields` forwards, and:
+
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `defer_until_saved()` | `public defer_until_saved(callable $callback): bool` | `true` when it took the callback, to run once a form of its own has saved the fields of a post just inserted; `Post_Type` runs `after_insert()` at once on `false` |
 
 ### `Dependency_Injection`
 

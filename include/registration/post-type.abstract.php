@@ -8,7 +8,7 @@ use WP_Query;
 use WP_Post;
 
 /**
- * Optional subclass hooks; run() wires each only when the subclass defines it.
+ * Optional subclass hooks; switch_on() wires each only when the subclass defines it.
  * @method mixed ajax_query()
  * @method void  filter_post_data(array &$data, array $postarr, array|object $unsanitized_postarr, bool $update)
  * @method void  after_insert(int $post_id, WP_Post $post, bool $update, ?WP_Post $post_before)

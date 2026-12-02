@@ -408,16 +408,15 @@ An abstract `View` using `Resolvable`. Owns the body content. Declares request c
 namespace Lattice;
 
 abstract class Post_Type extends Singleton {
-    protected static $slug = '';        // Post type slug
-    protected static $singular = '';    // Singular label
-    protected static $plural = '';      // Plural label
-    protected static $icon = '';        // Dashicon or URL
-    protected static $archive = true;   // Has archive
-    protected static $position = 25;    // Menu position
+    protected $slug     = 'post-type';  // Post type slug
+    protected $singular = 'Post Type';  // Singular label
+    protected $plural   = null;         // Plural label; null derives $singular . 's'
+    protected $icon     = 'dashicons-format-aside';
+    protected $archive  = null;         // Archive and rewrite slug; null uses $slug, false for none
+    protected $position = 5;            // Menu position
 
-    // Auto-hooks for insert, update, delete
-    // Admin column customization
-    // Query modification support
+    // Optional hooks wired when defined: filter_post_data(), after_insert(), after_delete(), ajax_query()
+    // Query modification: get_query_vars(), get_admin_query_vars(), main_query()
 }
 ```
 
@@ -434,7 +433,7 @@ $wp_query = $qv->make_query();         // produce a WP_Query
 $posts    = Query_Manager::get_instance()->execute($wp_query);
 ```
 
-> **Full documentation:** See [QUERY_SYSTEM_ANALYSIS.md](./QUERY_SYSTEM_ANALYSIS.md).
+> **Full documentation:** See [QUERY_SYSTEM_ANALYSIS.md](./analysis/QUERY_SYSTEM_ANALYSIS.md).
 
 ---
 
