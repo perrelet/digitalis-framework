@@ -50,7 +50,7 @@ Files in `include/` and subdirectories (recursive), every `*.php` file. Parents 
 
 ### What fires on include
 
-Static methods `hello()` then `static_init()` fire once per loader, where the walk reaches the file or, for a class included on demand, at its include; always before any instantiation. Use these for static-time registration (`register_post_type()`, hooks bound to `[static::class, '...']`) that doesn't need an instance.
+Static methods `hello()` then `static_init()` fire once per loader, where the walk reaches the file or, for a class included on demand, at its include; always before any instantiation. Use these for static-time registration (`register_post_type()`, hooks bound to `[static::class, '...']`) that doesn't need an instance. A class declaring `protected static $replaces = true` itself records there as its parent's replacement, which `Call::get_class_name()`, the finds and the `$view` seams answer ([CLASS_RESOLUTION.md](./docs/CLASS_RESOLUTION.md#declared-replacement)).
 
 ### What gets auto-instantiated
 

@@ -27,17 +27,11 @@ Static utility for calling methods with class name filtering.
 ```php
 use Lattice\Call;
 
-// Get class name (passes through filter)
+// The class that answers for Project: its declared replacement, or Project itself
 $class = Call::get_class_name('Lattice\Project');
-
-// Filter allows runtime class swapping
-add_filter('lattice.class.lattice.project', function($class, $data) {
-    if (($data['context'] ?? null) === 'admin') {
-        return 'Lattice\Admin_Project';
-    }
-    return $class;
-}, 10, 2);
 ```
+
+A class replaces its parent by declaring `protected static $replaces = true` itself ([CLASS_RESOLUTION.md](./CLASS_RESOLUTION.md#declared-replacement)).
 
 ### Static Method Calls
 
@@ -920,7 +914,7 @@ The list is WordPress's own: `wp_get_active_and_valid_plugins()` plus `wp_get_ac
 ### Call Utility
 
 ```php
-Call::get_class_name($class);              // Get filtered class name
+Call::get_class_name($class);              // Its declared replacement, or $class
 Call::static($class, $method, ...$args);   // Call static method
 Call::static_array($class, $method, $args); // Call with array args
 ```

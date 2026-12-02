@@ -692,7 +692,7 @@ Invoice_Route::get_instance();
 | `check_nonce()` | `public check_nonce(WP_REST_Request $request): true\|WP_Error` | Validates the first valid nonce among the candidates `collect_nonce_candidates()` gathers (headers, query string, body, request param); 401 with none, 403 with none valid. |
 | `respond()` | `protected respond(mixed $response): WP_REST_Response` | Wraps response in `rest_ensure_response()`. |
 | `is_this_route()` | `public is_this_route(WP_REST_Request $request): bool` | True if the request's path matches this route's pattern, as the REST server matched it; `false` for a route with no `$route`. |
-| `render_view()` | `public render_view(string $view, array $params)` | Resolves `$view` through `lattice.class` and returns `(string) new $class($params)`. |
+| `render_view()` | `public render_view(string $view, array $params)` | Resolves `$view` to its declared replacement and returns `(string) new $class($params)`. |
 | `add_query_params()` | `public add_query_params(string $url, array $query_params = []): string` | Appends query params via `add_query_arg()`. |
 
 **Dependency injection in args:**
@@ -1179,12 +1179,13 @@ Property inheritance from parent classes.
 
 ### `Lattice\Call`
 
-Dynamic call utilities.
+Class resolution and static calls through it.
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
-| `method()` | `static method(object $obj, string $method, array $args = []): mixed` | Calls method dynamically |
-| `static_method()` | `static static_method(string $class, string $method, array $args = []): mixed` | Calls static method |
+| `get_class_name()` | `static get_class_name(string $class_name)` | The class's declared replacement, or the class itself ([CLASS_RESOLUTION.md](./CLASS_RESOLUTION.md#declared-replacement)) |
+| `static()` | `static static(string $class_name, string $method, mixed ...$args)` | Calls `$method` statically on the resolved class |
+| `static_array()` | `static static_array(string $class_name, string $method, array $args = [])` | The same with the arguments as an array (passes references through) |
 
 ### `Lattice\List_Utility`
 

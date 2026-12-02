@@ -828,7 +828,7 @@ class Project_Card_Shortcode extends Shortcode {
 }
 ```
 
-**Usage:** `[project-card project="42"]` → renders `new Project_Card(['project' => 42])` (through the `lattice.class.lattice.project_card` filter; a swapped class's `$defaults` gate the atts).
+**Usage:** `[project-card project="42"]` → renders `new Project_Card(['project' => 42])` (or its declared replacement, whose `$defaults` then gate the atts).
 
 ---
 

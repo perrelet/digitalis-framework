@@ -413,19 +413,6 @@ add_filter('lattice.instantiate.my_plugin.my_class', function($instantiation, $p
 }, 10, 2);
 ```
 
-### Class Resolution Hook
-
-```php
-// Modify the class name Call::get_class_name() resolves (My_Plugin\My_Class)
-add_filter('lattice.class.my_plugin.my_class', function($class_name, $data) {
-    // Return different class name
-    if (($data['context'] ?? null) === 'admin') {
-        return 'My_Plugin\Admin_My_Class';
-    }
-    return $class_name;
-}, 10, 2);
-```
-
 ### Post Type Hooks
 
 For `My_Plugin\Project`:
@@ -539,7 +526,7 @@ The resources hooks are described in [RESOURCES.md](./RESOURCES.md#policy).
 
 ### Legacy names
 
-Through 0.x these fired as `Digitalis/Post_Type/{Class}/Args` and the like. From 1.0 a callback on a legacy name never runs: at `wp_loaded` strict throws once, listing every subscription to a legacy name with its dotted name, and outside strict each is logged once per request. `bin/lattice-1.0.php` rewrites the subscriptions ([UPGRADING.md](./UPGRADING.md#0x-to-10)).
+Through 0.x these fired as `Digitalis/Post_Type/{Class}/Args` and the like. From 1.0 a callback on a legacy name never runs: at `wp_loaded` strict throws once, listing every subscription to a legacy name with its dotted name, and outside strict each is logged once per request. `bin/lattice-1.0.php` rewrites the subscriptions ([UPGRADING.md](./UPGRADING.md#0x-to-10)). The class swap filter (`Digitalis/Class/...`, `lattice.class....`) is gone in 1.0: a callback on it is reported the same way, with the fix to declare `protected static $replaces = true` on the class it answers ([CLASS_RESOLUTION.md](./CLASS_RESOLUTION.md#declared-replacement)).
 
 ---
 
@@ -787,7 +774,6 @@ class ACF_Customizations extends Feature {
 |------|------|-------------|
 | `lattice.instantiate` | Filter | All class instantiation (`$instantiation, $class_name, $path`) |
 | `lattice.instantiate.{class}` | Filter | Specific class instantiation (`$instantiation, $path`) |
-| `lattice.class.{class}` | Filter | Class name resolution (`$class_name, $data`); honoured by the finds (`get_instance()` on a `Factory` or a `Singleton`) and `create()`, a `Route`'s `$view`, `ACF_Block`, `Woo_Account_Page`, `Shortcode` and an admin table's default filter `Input`. `new X` gives X |
 | `lattice.post_type.{class}.args` | Filter | Post type args |
 | `lattice.post_type.{class}.rewrite` | Filter | Post type rewrite (array, or `false`) |
 | `lattice.post_type.{class}.supports` | Filter | Post type supports (array; `[]` or `false` for none) |

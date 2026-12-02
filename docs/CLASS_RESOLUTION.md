@@ -12,6 +12,7 @@ Lattice includes an automatic class resolution system that determines the most s
 - [Class Map Registration](#class-map-registration)
 - [Validation Methods](#validation-methods)
 - [Controlling Resolution](#controlling-resolution)
+- [Declared Replacement](#declared-replacement)
 - [Real-World Examples](#real-world-examples)
 - [Integration with Factory Pattern](#integration-with-factory-pattern)
 - [Troubleshooting](#troubleshooting)
@@ -81,12 +82,15 @@ Post::get_instance(123)
     │      │      └─ Active_Project::class → specificity: 11
     │      │          └─ Active_Project::validate_id(123) → true/false
     │      │
-    │      └─ 5. Keep the classes that validate at the highest specificity;
-    │            drop ancestors of other survivors and, when a consumer class
-    │            remains, framework (Lattice\) classes; more than one left is a
-    │            tie (strict throws), the last registered of them wins
+    │      ├─ 5. Keep the classes that validate at the highest specificity;
+    │      │     drop ancestors of other survivors and, when a consumer class
+    │      │     remains, framework (Lattice\) classes; more than one left is a
+    │      │     tie (strict throws), the last registered of them wins
+    │      │
+    │      └─ 6. Answer the winner's declared replacement, if it has one
     │
-    └─ 6. Call resolved_class::create(['id' => 123])
+    └─ 7. Call resolved_class::get_instance(123, false), which validates the id
+          and builds new resolved_class(123)
 ```
 
 ### Core Method: `get_class_name()`
@@ -116,7 +120,7 @@ public static function get_class_name(mixed $id, ?bool $auto_resolve = null) {
         }
     }
 
-    return Call::get_class_name($class_name, ['id' => $id]);
+    return Call::get_class_name($class_name); // the winner's declared replacement, or the winner
 }
 ```
 
@@ -450,6 +454,34 @@ Post::get_instance(123);
 // Called on Project (specificity 1) → only checks subclasses with specificity >= 1
 Project::get_instance(123);  // Won't "downgrade" to Document
 ```
+
+---
+
+## Declared Replacement
+
+A class that declares `protected static $replaces = true` itself replaces its parent: wherever the framework resolves the parent, it answers the declaring class.
+
+```php
+namespace SOMM;
+
+class Event extends \Eventropy\Event {
+
+    protected static $replaces = true;
+
+}
+
+\Eventropy\Event::get_instance($id);          // a SOMM\Event
+Lattice\Call::get_class_name(\Eventropy\Event::class); // 'SOMM\Event'
+```
+
+- **Its own declaration only.** A subclass of `SOMM\Event` inherits the property but replaces nothing unless it declares `$replaces` too. No framework base declares it.
+- **Parent only, then the chain.** A declaration links its class to its parent. If a child of `SOMM\Event` declares as well, it answers for both; an undeclared class in between ends the chain, so a declaration never answers for a grandparent.
+- **Where it answers.** `Call::get_class_name()` and through it `Call::static()`, the finds (`get_instance()` on a model, a `Factory` or a `Singleton`, and `declare()`), and the seams that build a `$view` class: a `Route`, `ACF_Block`, `Woo_Account_Page`, `Shortcode`, `Meta_Box`, `Profile_Section` and an admin table's default filter `Input`. A model answers its resolution winner's replacement, so `get_instance($id, false)` answers it too. `create()` and `new X` build the class named.
+- **The declared `$view` is judged.** A seam checks the class it declares (not abstract, a `View`); an abstract declared `$view` stays an error even when its replacement is concrete.
+- **Recorded where its lifecycle fires.** The autoloader records a declaration after `static_init()`, where its walk reaches the file or at its include ([AUTOLOADER.md](./AUTOLOADER.md#lifecycle-hooks)). A declaration it never reaches (a bare `require`, a `_dir/` file, another autoloader, a second class in one file) replaces nothing; at `wp_loaded` strict throws for it.
+- **Refused declarations.** A declaration on a class with no parent, or on a class that cannot be built where its parent can (abstract, or no public constructor), records nothing: strict reports it, and outside strict it is logged once per request.
+- **Ties.** Two declared replacements of one parent tie: strict reports the second; outside strict the last recorded answers, with one log line.
+- **Not on `User`.** Class resolution already answers a user lookup with the most specific registered subclass; `bin/lattice-1.0.php` deletes a 0.x class swap on `User` (or a class extending it) that answers a constant `User` subclass, instead of converting it, and lists any other.
 
 ---
 
@@ -789,7 +821,7 @@ class Project_Category extends Term {
 | Call | Result |
 |------|--------|
 | `Post::get_instance(123)` | Most specific Post subclass |
-| `Post::get_instance(123, false)` | Always `Post` |
+| `Post::get_instance(123, false)` | `Post` (or its declared replacement) |
 | `Project::get_instance(123)` | `Project` or more specific |
 | `User::get_instance(5)` | Most specific User subclass |
 | `Term::get_instance(10)` | Most specific Term subclass |

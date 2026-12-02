@@ -176,7 +176,7 @@ Walked alphabetically, `antique-book.book.php` comes first. Including it needs `
 
 `load.php` loads the framework's own `include/` through `Framework_Loader`, once per request. It loads lazily when the classmap is enabled (`LATTICE_CLASSMAP`, else `WP_DEBUG` off), strict mode is off and the map is current for the framework's tree: it registers the map's declarations and includes only its eager list, and every other framework class is included the first time something names it. Otherwise it walks the whole tree, as a consumer's tree is always walked. The default shapes never mix: a dev site (`WP_DEBUG` on) runs strict without a map and walks eagerly; production runs a map without strict and loads lazily. A stale map falls back to the eager walk with the notice above, a missing one silently.
 
-The eager list is the files whose effect something reads before naming their class: `functions.php` and `services/task-handler.singleton.php` (code at file scope), every concrete framework model (`Model::static_init()` fills the resolution map, so `Post::get_instance()` answers `Page` for a page) and `ACF_Field_Provider` (it registers itself). Strict mode checks the rule at boot: a file that declares nothing, or whose first class is concrete (no `.abstract.` in the file name) with a `hello()` or a `static_init()` declared anywhere but `Creational` or `View` (so every concrete model, through `Model`'s), must be listed, and every listed path must exist and, for a model or the provider, still have that effect.
+The eager list is the files whose effect something reads before naming their class: `functions.php` and `services/task-handler.singleton.php` (code at file scope), every concrete framework model (`Model::static_init()` fills the resolution map, so `Post::get_instance()` answers `Page` for a page) and `ACF_Field_Provider` (it registers itself). Strict mode checks the rule at boot: a file that declares nothing, or whose first class declares its own `$replaces` (abstract or not), or whose first class is concrete (no `.abstract.` in the file name) with a `hello()` or a `static_init()` declared anywhere but `Creational` or `View` (so every concrete model, through `Model`'s), must be listed, and every listed path must exist and, for a model or the provider, still have that effect.
 
 What a reader sees in production:
 
@@ -386,9 +386,12 @@ class My_Feature extends Feature {
 1. include_once $path
 2. $class_name::hello()       (if method exists)
 3. $class_name::static_init() (if method exists)
-4. Strict::audit()            (under strict mode)
-5. Instantiation              (if configured; walks only)
+4. Replacements::record()     (a declared $replaces)
+5. Strict::audit()            (under strict mode)
+6. Instantiation              (if configured; walks only)
 ```
+
+Step 4 records a class that declares `protected static $replaces = true` as its parent's replacement ([CLASS_RESOLUTION.md](./CLASS_RESOLUTION.md#declared-replacement)). A class no lifecycle reaches records nothing: a bare `require`, a file under a `_` directory no walk collects, a class from another autoloader and a second class in one file. Under strict, `wp_loaded` scans the declared classes once and throws for each such declaration on a class descended from a `Lattice\` class (a class outside the framework's families may mean something else by `$replaces`).
 
 ---
 
