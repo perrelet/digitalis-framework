@@ -35,7 +35,9 @@ class ACF_AJAX_Form extends View {
         if ($p['extra_fields_after'])  $p['acf_form']['html_after_fields']  .= $this->get_fields_html($p['extra_fields_after']);
 
         $p['acf_ajax_options'] = wp_parse_args($p['acf_ajax_options'], [
-            'form_selector' => '#' . $p['id'],
+            'form_selector'   => '#' . $p['id'],
+            'invalid_message' => __('Please fix invalid entries and resubmit the form', 'lattice'),
+            'success_message' => __('Submission Successful!', 'lattice'),
         ]);
     
     }

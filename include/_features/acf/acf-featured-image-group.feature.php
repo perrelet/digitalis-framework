@@ -15,7 +15,7 @@ class Featured_Image_Group extends Feature {
         add_action('acf/include_fields', function() {
 
             $field = wp_parse_args($this->field, [
-                'label' => 'Image',
+                'label' => __('Image', 'lattice'),
                 'type'  => 'image',
                 'name'  => '_thumbnail_id',
                 'key'   => '_thumbnail_id',

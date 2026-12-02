@@ -293,7 +293,7 @@ class Woo_Account_Page extends Registrant {
 
         if (!$this->is_current()) return;
 
-        if (!$this->can_access()) wc_add_notice('You do not have permission to access this page.', 'error');
+        if (!$this->can_access()) wc_add_notice(__('You do not have permission to access this page.', 'lattice'), 'error');
 
     }
 
