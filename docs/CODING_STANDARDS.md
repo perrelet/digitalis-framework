@@ -57,6 +57,17 @@ What the declare governs: the calls made FROM the declaring file (the arguments 
 
 The fix policy per crossing the declare turns into a `TypeError`: (a) a value from outside the framework's control (a view param, an option, a meta, a request value) that can arrive as another scalar: a cast at the call site, or the framework method widens its parameter where its contract already admits both; never narrower. (b) a `false`/`null` result of an internal function (`realpath`, `strpos`, `file_get_contents`, `preg_replace`) into a string or int parameter: a guard or a `?:` fallback that keeps today's value where it was meaningful. (c) a value the framework builds itself from literals, reflection, `scandir` or a typed parameter is a string at runtime: no edit, the record says so. (d) a value from an untyped framework parameter, property or static property a consumer fills, into a framework method whose type already admits what the contract accepts: no edit; a cast at a return is never written, since it would turn today's `TypeError` for a null or an array into a silent `0`. A cast is never written to silence PHPStan where (c) or (d) holds.
 
+### Return types
+
+- Every non-private method declares its return type: after 1.0 a type on a non-final method breaks every untyped override, so it waits for the next major.
+- The type is the narrowest that admits every value the body returns: a method that returns nothing is `void`, `$this` is `static`, an id that may be missing is `?int`.
+- An override point's type is its contract, the narrowest the framework's own callers rely on (`condition(): bool`, `get_hooks(): array`, `view(): void`). Where the framework reads a hook's result the base leaves empty, the type admits the empty answer and the base returns it (`process_post(): ?bool` and `return null;`).
+- A value passed through from WordPress, WooCommerce or ACF takes the union that library documents, never narrower (`get_permalink()`: `string|false`); a permission callback answers `bool|WP_Error`, a REST callback `mixed`.
+- `mixed` means the contract is "anything" (`extract_id()`, `get_field()`), never a placeholder.
+- The body is fixed to its type, never the type to a slip in the body: a void hook that returns a call's result becomes the call; a getter that can end without a return gains its closing `return`.
+- No cast at a return (fix policy (d) above): a foreign value that can arrive as another type widens the type or keeps `mixed`.
+- A framework class in a type keeps its short name. A WordPress or WooCommerce class follows its file: the short name where the file imports it (`use WP_Error;`), fully qualified (`\WP_Error`) where it does not, never an unimported short name, which resolves into `Lattice\`.
+
 ### Parameter types
 
 - Native types wherever the body proves them: a value that reaches a string function is `string`, one that is iterated or indexed is `array`, one whose `::class` or properties are read is `object`.

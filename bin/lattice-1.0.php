@@ -460,7 +460,7 @@ function markdown_lines (string $source): array {
 // ---------------------------------------------------------------------------------------------------------------------
 // Render
 
-function class_index (string $root, string $deps, string $framework): array {
+function class_index (string $root, string $deps, string $framework, array $more = []): array {
     $index = [];
     $seen  = [];
     $files = [];
@@ -481,6 +481,7 @@ function class_index (string $root, string $deps, string $framework): array {
     };
     $walk($root);
     $walk("$framework/include");
+    foreach ($more as $dir) $walk($dir);
     foreach ($files as $file) {
         $t       = @token_get_all(file_get_contents($file));
         $ns      = '';
@@ -494,18 +495,16 @@ function class_index (string $root, string $deps, string $framework): array {
             if ($text === '}') { if ($stack && end($stack)[1] === $depth) array_pop($stack); $depth--; }
             if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
             $body = $stack && end($stack)[1] === $depth ? end($stack)[0] : null;
+            if ($body !== null && is_tok($tok, [T_FUNCTION]) && ($signature = method_signature($t, $i))) {
+                $index[$body][5][strtolower($signature['name'])] ??= [$signature['name'], $signature['type'] === null ? null : resolve_type($signature['type'], $ns, $uses, $index[$body][7] ? '' : $index[$body][0]), $signature['private'], $signature['abstract']];
+            }
             if ($body !== null && is_tok($tok, [T_FUNCTION]) && strtolower(tok_text($t[sig($t, $i, 1)] ?? '')) === 'inst' && !preg_match('/^(lattice|digitalis)\\\\/', $body)) $index[$body][2] = true;
             if (is_tok($tok, [T_USE]) && $body !== null) {
                 for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
                     if (is_tok($t[$j], [T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_STRING])) $index[$body][3][] = canonical_class(qualify($t[$j][1], $ns, $uses));
                 }
             } elseif (is_tok($tok, [T_USE]) && !$stack && tok_text($t[sig($t, $i, 1)] ?? '') !== '(') {
-                for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
-                    if (!is_tok($t[$j], [T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_STRING]) || is_tok($t[sig($t, $j, -1)], [T_AS])) continue;
-                    $full  = ltrim($t[$j][1], '\\');
-                    $alias = is_tok($t[sig($t, $j, 1)] ?? null, [T_AS]) ? tok_text($t[sig($t, sig($t, $j, 1), 1)]) : substr(strrchr("\\$full", '\\'), 1);
-                    $uses[strtolower($alias)] = $full;
-                }
+                foreach (use_aliases($t, $i) as $alias => $full) $uses[$alias] = $full;
             }
             if (!is_tok($tok, [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM]) || is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW])) continue;
             $j = sig($t, $i, 1);
@@ -515,6 +514,8 @@ function class_index (string $root, string $deps, string $framework): array {
             $k = sig($t, $j, 1);
             if (is_tok($t[$k] ?? null, [T_EXTENDS])) $parent = canonical_class(qualify(tok_text($t[sig($t, $k, 1)]), $ns, $uses));
             $index[strtolower($name)] ??= [$name, $parent, false, [], $file];
+            $index[strtolower($name)][6] ??= declared_parents_of($t, $j, $ns, $uses, is_tok($tok, [T_INTERFACE]))[1];
+            $index[strtolower($name)][7] ??= is_tok($tok, [T_TRAIT]);
             $pending = strtolower($name);
         }
     }
@@ -2142,9 +2143,386 @@ function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrit
 // ---------------------------------------------------------------------------------------------------------------------
 // Run
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Return types
+
+const NO_RETURN_TYPE  = ['__construct', '__destruct', '__clone'];
+const BUILTIN_TYPES   = ['int', 'float', 'string', 'bool', 'array', 'callable', 'iterable', 'object', 'mixed', 'void', 'null', 'never', 'false', 'true', 'static'];
+
+// The aliases a file-level `use` declares, a group `use A\{B, C as D}` included.
+function use_aliases (array $t, int $i): array {
+    $first = sig($t, $i, 1);
+    if (is_tok($t[$first] ?? null, [T_FUNCTION, T_CONST])) return [];
+    $aliases = []; $prefix = '';
+    for ($j = $first; $j > 0 && tok_text($t[$j]) !== ';'; $j = sig($t, $j, 1)) {
+        if (!is_tok($t[$j], [T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_STRING]) || is_tok($t[sig($t, $j, -1)], [T_AS])) continue;
+        if (is_tok($t[sig($t, $j, 1)] ?? null, [T_NS_SEPARATOR])) { $prefix = ltrim($t[$j][1], '\\') . '\\'; continue; }
+        $full  = $prefix . ltrim($t[$j][1], '\\');
+        $alias = is_tok($t[sig($t, $j, 1)] ?? null, [T_AS]) ? tok_text($t[sig($t, sig($t, $j, 1), 1)]) : substr(strrchr("\\$full", '\\'), 1);
+        $aliases[strtolower($alias)] = $full;
+    }
+    return $aliases;
+}
+
+function match_close (array $t, int $i): int {
+    $depth = 0;
+    for ($k = $i; $k < count($t); $k++) {
+        if (in_array($t[$k], ['(', '[', '{'], true) || is_tok($t[$k], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES, T_ATTRIBUTE])) $depth++;
+        elseif (in_array($t[$k], [')', ']', '}'], true) && --$depth === 0) return $k;
+    }
+    return count($t) - 1;
+}
+
+function method_signature (array $t, int $f): ?array {
+    $n = sig($t, $f, 1);
+    if (tok_text($t[$n] ?? '') === '&') $n = sig($t, $n, 1);
+    if (!is_tok($t[$n] ?? null, [T_STRING]) && !is_array($t[$n] ?? null)) return null;
+    $open = sig($t, $n, 1);
+    if (tok_text($t[$open] ?? '') !== '(') return null;
+    $close = match_close($t, $open);
+    $type  = null;
+    $k     = sig($t, $close, 1);
+    if (tok_text($t[$k] ?? '') === ':') {
+        $type = '';
+        for ($k = sig($t, $k, 1); $k > 0 && !in_array(tok_text($t[$k]), ['{', ';'], true); $k = sig($t, $k, 1)) $type .= tok_text($t[$k]);
+    }
+    $private = $abstract = false;
+    for ($b = sig($t, $f, -1); $b >= 0 && is_tok($t[$b], [T_PUBLIC, T_PROTECTED, T_PRIVATE, T_STATIC, T_ABSTRACT, T_FINAL]); $b = sig($t, $b, -1)) {
+        $private  = $private || is_tok($t[$b], [T_PRIVATE]);
+        $abstract = $abstract || is_tok($t[$b], [T_ABSTRACT]);
+    }
+    $body = tok_text($t[$k] ?? '') === '{' ? $k : null;
+    return ['name' => tok_text($t[$n]), 'line_at' => $f, 'close' => $close, 'type' => $type, 'private' => $private, 'abstract' => $abstract, 'open' => $body, 'end' => $body === null ? null : match_close($t, $body)];
+}
+
+// self becomes the declaring class, since in the consumer's file it would name the consumer; a trait's self waits for its using class.
+function resolve_type (string $type, string $ns, array $uses, string $self): string {
+    if (str_contains($type, '(')) return $type;
+    $nullable = str_starts_with($type, '?');
+    $parts    = preg_split('/([|&])/', ltrim($type, '?'), -1, PREG_SPLIT_DELIM_CAPTURE);
+    foreach ($parts as &$part) {
+        if ($part === '|' || $part === '&') continue;
+        $lower = strtolower($part);
+        $part  = match (true) {
+            in_array($lower, BUILTIN_TYPES, true) => $lower,
+            $lower === 'self'                     => $self === '' ? 'self' : '\\' . $self,
+            default                               => '\\' . canonical_class(qualify($part, $ns, $uses)),
+        };
+    }
+    return ($nullable ? '?' : '') . implode('', $parts);
+}
+
+function type_parts (string $type): array {
+    $parts = array_map(fn ($part) => strtolower(ltrim($part, '\\')), explode('|', ltrim($type, '?')));
+    if (str_starts_with($type, '?')) $parts[] = 'null';
+    return $parts;
+}
+
+function admits_null (string $type): bool { return (bool) array_intersect(type_parts($type), ['null', 'mixed']); }
+
+function return_fits (string $own, string $inherited, array $index): bool {
+    $mine   = type_parts($own);
+    $theirs = type_parts($inherited);
+    if (!array_diff($mine, $theirs) && !array_diff($theirs, $mine)) return true;
+    if (in_array('void', $mine, true) || in_array('void', $theirs, true)) return false;
+    if (in_array('mixed', $theirs, true)) return true;
+    foreach ($mine as $part) {
+        $fits = in_array($part, $theirs, true)
+            || (in_array($part, ['true', 'false'], true) && in_array('bool', $theirs, true))
+            || ($part === 'array' && in_array('iterable', $theirs, true))
+            || (!in_array($part, BUILTIN_TYPES, true) && (in_array('object', $theirs, true) || array_filter($theirs, fn ($class) => !in_array($class, BUILTIN_TYPES, true) && is_a_class($part, $class, $index) === true)));
+        if (!$fits) return false;
+    }
+    return true;
+}
+
+// A private declaration is not overridden, so it ends the walk with no type.
+function inherited_return (?string $parent, array $implements, string $method, array $index, array $own_traits = [], string $class_name = ''): ?string {
+    $interfaces = $implements;
+    $closure    = function (array $traits) use ($index): array {
+        for ($i = 0; $i < count($traits) && $i < 100; $i++) array_push($traits, ...($index[strtolower($traits[$i])][3] ?? []));
+        return $traits;
+    };
+    $in_traits  = function (array $traits, string $using, bool $abstract_only = false) use ($closure, $index, $method): ?string {
+        foreach ($closure($traits) as $trait) if (($found = $index[strtolower($trait)][5][$method] ?? null) && $found[1] !== null && (!$abstract_only || $found[3])) return implode('|', array_map(fn ($part) => ltrim($part, '?') === 'self' ? str_replace('self', '\\' . $using, $part) : $part, explode('|', $found[1])));
+        return null;
+    };
+    // PHP checks a method against an abstract trait method of its own class, not against a concrete one.
+    if ($own_traits && ($found = $in_traits($own_traits, $class_name, true)) !== null) return $found;
+    for ($class = $parent, $hops = 0; $class !== null && $hops < 40; $hops++) {
+        $entry = $index[strtolower($class)] ?? null;
+        if (!$entry) break;
+        $own = $entry[5][$method] ?? null;
+        if ($own && $own[2]) return null;
+        if ($own && $own[1] !== null) return $own[1];
+        if (!$own && ($found = $in_traits($entry[3], $entry[0])) !== null) return $found;
+        array_push($interfaces, ...($entry[6] ?? []));
+        $class = $entry[1];
+    }
+    for ($i = 0; $i < count($interfaces) && $i < 200; $i++) {
+        $entry = $index[strtolower($interfaces[$i])] ?? null;
+        if (!$entry) continue;
+        if (($found = $entry[5][$method] ?? null) && $found[1] !== null) return $found[1];
+        array_push($interfaces, ...array_filter([$entry[1], ...($entry[6] ?? [])]));
+    }
+    return null;
+}
+
+// [type, []] when the classes using the trait agree, [null, their types] when they disagree.
+function trait_return (string $trait, string $method, array $index, array $seen = []): array {
+    $types = [];
+    foreach ($index as $entry) {
+        if (!in_array(strtolower($trait), array_map('strtolower', $entry[3]), true) || isset($entry[5][$method]) || isset($seen[strtolower($entry[0])])) continue;
+        if ($entry[7] ?? false) {
+            [$type, $disagree] = trait_return($entry[0], $method, $index, $seen + [strtolower($trait) => true]);
+            foreach ($type === null ? $disagree : [$type] as $found) $types[$found] = true;
+        } elseif (($type = inherited_return($entry[1], $entry[6] ?? [], $method, $index)) !== null) {
+            $types[$type] = true;
+        }
+    }
+    return count($types) === 1 ? [array_key_first($types), []] : [null, array_keys($types)];
+}
+
+// [bare return indexes, a value returned, a generator]; closures and anonymous classes keep their own returns.
+function body_returns (array $t, int $open, int $end): array {
+    $bare  = [];
+    $value = false;
+    $yield = false;
+    for ($k = $open + 1; $k < $end; $k++) {
+        if (is_tok($t[$k], [T_FUNCTION]) || (is_tok($t[$k], [T_CLASS]) && is_tok($t[sig($t, $k, -1)] ?? null, [T_NEW]))) {
+            for ($b = $k; $b < $end && tok_text($t[$b]) !== '{'; $b++);
+            $k = match_close($t, $b);
+            continue;
+        }
+        if (is_tok($t[$k], [T_YIELD, T_YIELD_FROM])) $yield = true;
+        if (!is_tok($t[$k], [T_RETURN])) continue;
+        if (tok_text($t[sig($t, $k, 1)]) === ';') $bare[] = $k; else $value = true;
+    }
+    return [$bare, $value, $yield];
+}
+
+// The last statement decides: an if chain needs an else, a switch a default and no break.
+function ends_on_return (array $t): bool {
+    $t = array_values(array_filter($t, fn ($tok) => !is_tok($tok, [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_INLINE_HTML, T_OPEN_TAG, T_CLOSE_TAG])));
+    return rt_list($t);
+}
+
+function rt_word (mixed $tok): string { return strtolower(tok_text($tok)); }
+function rt_opens (mixed $tok): bool { return $tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES]); }
+
+function rt_past (array $t, int $i): int {
+    for ($depth = 0, $k = $i; $k < count($t); $k++) {
+        if ($t[$k] === '(' || $t[$k] === '[' || rt_opens($t[$k]) || is_tok($t[$k], [T_ATTRIBUTE])) $depth++;
+        elseif (($t[$k] === ')' || $t[$k] === ']' || $t[$k] === '}') && --$depth === 0) return $k + 1;
+    }
+    return count($t);
+}
+
+function rt_statements (array $t): array {
+    $out = [];
+    $n   = count($t);
+    for ($i = 0; $i < $n;) {
+        $start = $i;
+        $word  = rt_word($t[$i]);
+        if (in_array($word, ['if', 'while', 'for', 'foreach', 'switch', 'try', 'do'], true) || $t[$i] === '{') {
+            $k = $i;
+            while (true) {
+                if ($k < $n && $t[$k] === '(') { $k = rt_past($t, $k); continue; }
+                if ($k < $n && rt_opens($t[$k])) $k = rt_past($t, $k);
+                elseif ($k < $n && !in_array(rt_word($t[$k]), ['if', 'while', 'for', 'foreach', 'switch', 'try', 'do', 'else', 'elseif', 'catch', 'finally'], true)) {
+                    while ($k < $n && $t[$k] !== ';') { if ($t[$k] === '(' || $t[$k] === '[' || rt_opens($t[$k])) { $k = rt_past($t, $k); continue; } $k++; }
+                    $k++;
+                } else { $k++; continue; }
+                if ($k < $n && in_array(rt_word($t[$k]), ['else', 'elseif', 'catch', 'finally'], true)) { $k++; continue; }
+                if ($word === 'do' && $k < $n && rt_word($t[$k]) === 'while') { while ($k < $n && $t[$k] !== ';') $k++; $k++; }
+                break;
+            }
+            $out[] = [$start, min($k, $n)];
+            $i = $k;
+            continue;
+        }
+        while ($i < $n && $t[$i] !== ';') { if ($t[$i] === '(' || $t[$i] === '[' || rt_opens($t[$i])) { $i = rt_past($t, $i); continue; } $i++; }
+        $out[] = [$start, min($i + 1, $n)];
+        $i++;
+    }
+    return $out;
+}
+
+function rt_list (array $t): bool {
+    $statements = rt_statements($t);
+    if (!$statements) return false;
+    [$from, $to] = end($statements);
+    return rt_statement(array_slice($t, $from, $to - $from));
+}
+
+function rt_branch (array $t, int &$k): bool {
+    if (rt_opens($t[$k] ?? null)) { $end = rt_past($t, $k); $ends = rt_list(array_slice($t, $k + 1, $end - $k - 2)); $k = $end; return $ends; }
+    $start = $k;
+    while ($k < count($t) && $t[$k] !== ';') { if ($t[$k] === '(' || $t[$k] === '[' || rt_opens($t[$k])) { $k = rt_past($t, $k); continue; } $k++; }
+    $k++;
+    return rt_statement(array_slice($t, $start, $k - $start));
+}
+
+function rt_statement (array $t): bool {
+    if (!$t) return false;
+    $word = rt_word($t[0]);
+    if (in_array($word, ['return', 'throw', 'exit', 'die'], true)) return true;
+    if (rt_opens($t[0])) return rt_list(array_slice($t, 1, rt_past($t, 0) - 2));
+    if ($word === 'if') {
+        $k = 1; $all = true; $else = false;
+        while (true) {
+            if (($t[$k] ?? null) === '(') $k = rt_past($t, $k);
+            $all = rt_branch($t, $k) && $all;
+            $next = rt_word($t[$k] ?? '');
+            if ($next === 'elseif') { $k++; continue; }
+            if ($next === 'else') {
+                $k++;
+                if (rt_word($t[$k] ?? '') === 'if') { $k++; continue; }
+                $all  = rt_branch($t, $k) && $all;
+                $else = true;
+            }
+            break;
+        }
+        return $else && $all;
+    }
+    if ($word === 'try') {
+        $k = 1; $all = rt_branch($t, $k);
+        while (in_array(rt_word($t[$k] ?? ''), ['catch', 'finally'], true)) {
+            $keyword = rt_word($t[$k]); $k++;
+            if (($t[$k] ?? null) === '(') $k = rt_past($t, $k);
+            $ends = rt_branch($t, $k);
+            if ($keyword === 'catch') $all = $all && $ends; elseif ($ends) return true;
+        }
+        return $all;
+    }
+    if ($word === 'switch') {
+        $words = array_map('rt_word', $t);
+        if (!in_array('default', $words, true) || in_array('break', $words, true)) return false;
+        $k = 1; if (($t[$k] ?? null) === '(') $k = rt_past($t, $k);
+        if (!rt_opens($t[$k] ?? null)) return false;
+        $inner = array_slice($t, $k + 1, rt_past($t, $k) - $k - 2);
+        $last  = 0;
+        $depth = 0;
+        foreach ($inner as $i => $tok) {
+            if ($tok === '(' || $tok === '[' || rt_opens($tok) || is_tok($tok, [T_ATTRIBUTE])) $depth++;
+            if ($tok === ')' || $tok === ']' || $tok === '}') $depth--;
+            if ($depth === 0 && in_array(rt_word($tok), ['case', 'default'], true)) { for ($j = $i; $j < count($inner) && $inner[$j] !== ':' && $inner[$j] !== ';'; $j++); $last = $j + 1; }
+        }
+        return rt_list(array_slice($inner, $last));
+    }
+    return false;
+}
+
+function declared_types (array $t): array {
+    $ns = ''; $uses = []; $depth = 0; $stack = []; $pending = null; $types = [];
+    foreach ($t as $i => $tok) {
+        $text = tok_text($tok);
+        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $text === '{') { $stack[] = [$pending, $depth]; $pending = null; } }
+        if ($text === '}') { if ($stack && end($stack)[1] === $depth) array_pop($stack); $depth--; }
+        if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
+        $body = $stack && end($stack)[1] === $depth ? end($stack)[0] : null;
+        if ($body !== null && is_tok($tok, [T_FUNCTION]) && ($signature = method_signature($t, $i))) $types[$body]['methods'][] = $signature;
+        if ($body !== null && is_tok($tok, [T_USE])) {
+            for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
+                if (is_tok($t[$j], [T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_STRING])) $types[$body]['traits'][] = canonical_class(qualify($t[$j][1], $ns, $uses));
+            }
+        }
+        if (is_tok($tok, [T_USE]) && !$stack && tok_text($t[sig($t, $i, 1)] ?? '') !== '(') {
+            foreach (use_aliases($t, $i) as $alias => $full) $uses[$alias] = $full;
+        }
+        if (is_tok($tok, [T_CLASS]) && is_tok($t[anonymous_new($t, $i)] ?? null, [T_NEW])) {
+            [$parent, $implements] = declared_parents_of($t, $i, $ns, $uses, false);
+            $pending = count($types);
+            $types[] = ['name' => 'class@anonymous', 'kind' => 'anonymous', 'parent' => $parent, 'implements' => $implements, 'methods' => [], 'traits' => [], 'ns' => $ns, 'uses' => $uses];
+            continue;
+        }
+        if (!is_tok($tok, [T_CLASS, T_INTERFACE, T_TRAIT]) || is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW])) continue;
+        $j = sig($t, $i, 1);
+        if (!is_tok($t[$j] ?? null, [T_STRING])) continue;
+        [$parent, $implements] = declared_parents_of($t, $j, $ns, $uses, is_tok($tok, [T_INTERFACE]));
+        $name    = ($ns ? "$ns\\" : '') . $t[$j][1];
+        $pending = count($types);
+        $types[] = ['name' => $name, 'kind' => strtolower($text), 'parent' => $parent, 'implements' => $implements, 'methods' => [], 'traits' => [], 'ns' => $ns, 'uses' => $uses];
+    }
+    return $types;
+}
+
+// The token before an anonymous `class`, past its attributes and `readonly`: `new #[A] readonly class`.
+function anonymous_new (array $t, int $i): int {
+    $k = sig($t, $i, -1);
+    while ($k > 0) {
+        if (is_tok($t[$k], [T_READONLY])) { $k = sig($t, $k, -1); continue; }
+        if ($t[$k] !== ']') break;
+        for ($depth = 0; $k > 0; $k--) {
+            if ($t[$k] === ']') $depth++;
+            elseif ($t[$k] === '[' || is_tok($t[$k], [T_ATTRIBUTE])) { $depth--; if ($depth === 0 && is_tok($t[$k], [T_ATTRIBUTE])) break; }
+        }
+        $k = sig($t, $k, -1);
+    }
+    return $k;
+}
+
+// An interface's extends list is its implements.
+function declared_parents_of (array $t, int $j, string $ns, array $uses, bool $interface): array {
+    $parent = null; $implements = []; $after = null;
+    for ($k = sig($t, $j, 1); $k > 0 && tok_text($t[$k]) !== '{'; $k = sig($t, $k, 1)) {
+        if (is_tok($t[$k], [T_EXTENDS, T_IMPLEMENTS])) { $after = $interface || is_tok($t[$k], [T_IMPLEMENTS]) ? 'implements' : 'extends'; continue; }
+        if (!is_tok($t[$k], [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED])) continue;
+        $class = canonical_class(qualify($t[$k][1], $ns, $uses));
+        if ($after === 'extends') $parent = $class; elseif ($after === 'implements') $implements[] = $class;
+    }
+    return [$parent, $implements];
+}
+
+function rule_return_types (array $t, array $lines, array &$out, array &$rewrites, array &$hand, array $index): void {
+    foreach (declared_types($t) as $type) {
+        if ($type['kind'] === 'interface') continue;
+        foreach ($type['methods'] as $m) {
+            $method = strtolower($m['name']);
+            if (in_array($method, NO_RETURN_TYPE, true) || $m['private']) continue;
+            $line = $lines[$m['line_at']];
+            if ($type['kind'] === 'trait') {
+                [$inherited, $disagree] = trait_return($type['name'], $method, $index);
+                if ($disagree) { $hand[] = [$line, "{$type['name']}::{$m['name']}() is used where the framework declares " . implode(' and ', $disagree) . ': give it the return type of every class that uses it by hand']; continue; }
+            } else {
+                $inherited = inherited_return($type['parent'], $type['implements'], $method, $index, $type['traits'], $type['name']);
+            }
+            if ($inherited === null) continue;
+            $shown = ltrim($inherited, '\\');
+            if ($type['kind'] === 'anonymous') {
+                if ($m['type'] === null) $hand[] = [$line, "an anonymous class's {$m['name']}() has no return type where the framework declares $shown: type it by hand"];
+                continue;
+            }
+            if ($m['type'] !== null) {
+                $own = resolve_type($m['type'], $type['ns'], $type['uses'], $type['name']);
+                if (!return_fits($own, $inherited, $index)) $hand[] = [$line, "{$type['name']}::{$m['name']}() declares {$m['type']} where the framework declares $shown: narrow it to $shown or a type within it"];
+                continue;
+            }
+            [$bare, $value, $yield] = $m['open'] === null ? [[], false, false] : body_returns($t, $m['open'], $m['end']);
+            if ($yield) { $hand[] = [$line, "{$type['name']}::{$m['name']}() is a generator where the framework declares $shown: type it by hand"]; continue; }
+            if ($inherited === 'void') {
+                if ($value) { $hand[] = [$line, "{$type['name']}::{$m['name']}() returns a value where the framework declares void: drop the value, the framework never reads it"]; continue; }
+            } elseif ($m['open'] !== null) {
+                $ends = ends_on_return(array_slice($t, $m['open'] + 1, $m['end'] - $m['open'] - 1));
+                if (($bare || !$ends) && !admits_null($inherited)) { $hand[] = [$line, "{$type['name']}::{$m['name']}() can end without a value where the framework declares $shown: return a value on every path"]; continue; }
+                foreach ($bare as $k) { $out[$k] = 'return null'; $rewrites[] = [$lines[$k], 'returns', "{$m['name']}(): return; -> return null;"]; }
+                if (!$ends) {
+                    $before = tok_text($t[$m['end'] - 1]);
+                    $out[$m['end']] = str_contains($before, "\n") ? "    return null;\n" . substr($before, strrpos($before, "\n") + 1) . '}' : (ctype_space($before) ? '' : ' ') . 'return null; }';
+                    $rewrites[] = [$lines[$m['end']], 'returns', "{$m['name']}(): closing return null;"];
+                }
+            }
+            $out[$m['close']] = ($out[$m['close']] ?? ')') . ": $inherited";
+            $rewrites[] = [$line, 'returns', "{$m['name']}(): $shown"];
+        }
+    }
+}
+
 $files = consumer_files($root);
 $fired = fired_families($files);
 $index = class_index($root, $deps, $framework);
+// Return types follow a parent into another plugin (courses' models extend lattice-mail's), so their ancestry also reads every tree in DIR.
+$return_index = class_index($root, $deps, $framework, glob("$deps/*", GLOB_ONLYDIR));
 $declared_parents = [];
 $swapped = swapped_classes(array_merge([$root], glob("$deps/*", GLOB_ONLYDIR)), $declared_parents);
 [$copies, $stylesheets, $planned] = plan_copies($root, $files, $index, $framework);
@@ -2221,6 +2599,7 @@ foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($
         rule_fields($t, $lines, $out, $rewrites, $hand, $index);
         rule_render($t, $lines, $out, $rewrites, $hand, $index, $swapped);
         rule_runtime_names($t, $lines, $out, $rewrites, $hand, $index, $names_plan);
+        rule_return_types($t, $lines, $out, $rewrites, $hand, $return_index);
     }
 
     foreach ($hand as [$line, $reason]) $hand_edits[] = [$relative, $line, $reason];
