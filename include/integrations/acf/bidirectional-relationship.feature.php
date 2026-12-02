@@ -184,7 +184,9 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
             if (empty($sync_ids))     $sync_ids = [];
             if (!is_array($sync_ids)) $sync_ids = [$sync_ids];
 
-            if (!in_array($updated_id, $sync_ids)) $sync_ids[] = $updated_id;
+            if (in_array($updated_id, $sync_ids)) continue;
+
+            $sync_ids[] = $updated_id;
 
             if ($this->log) $this->log(">>> Adding '{$updated_id}' to {$selector}.{$sync_field_key} (#{$id} '" . $partner_type->title($selector) . "').");
 
@@ -201,7 +203,9 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
             if (empty($sync_ids))     $sync_ids = [];
             if (!is_array($sync_ids)) $sync_ids = [$sync_ids];
 
-            if (in_array($updated_id, $sync_ids)) unset($sync_ids[array_search($updated_id, $sync_ids)]);
+            if (!in_array($updated_id, $sync_ids)) continue;
+
+            unset($sync_ids[array_search($updated_id, $sync_ids)]);
 
             if ($this->log) $this->log(">>> Removing '{$updated_id}' from {$selector}.{$sync_field_key} (#{$id} '" . $partner_type->title($selector) . "').");
 
@@ -317,13 +321,21 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
             if (is_array($value)) {
 
                 $cleaned = array_values(array_filter($value, fn($v) => (int) $v !== $deleted_id));
-                if (count($cleaned) !== count($value)) $update((int) $partner_id, $key, $cleaned);
+                if (count($cleaned) === count($value)) continue;
+
+                $update((int) $partner_id, $key, $cleaned);
 
             } else if ((string) $value === $eq) {
 
                 $update((int) $partner_id, $key, '');
 
+            } else {
+
+                continue;
+
             }
+
+            do_action('lattice.relationship.partner_updated', $partner_type, (int) $partner_id, $key, $this);
 
         }
 
