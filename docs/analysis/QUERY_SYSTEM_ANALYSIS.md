@@ -159,7 +159,7 @@ $stamp = $qv->get_stamp(); // ['id' => '1', 'role' => 'programmatic', 'context' 
 // True if the wp_query is for the given post type (handles taxonomy archives, 'any', arrays)
 Query_Vars::compare_post_type($wp_query, 'project');
 
-// True if the query is a "listing" context (archive, search, posts page, or Lattice ajax)
+// True if the query is a "listing" context (archive, search, any blog index or Lattice ajax)
 Query_Vars::is_multiple($wp_query);
 Query_Vars::is_multiple(); // null falls back to global $wp_query
 ```
@@ -200,7 +200,7 @@ Every query that passes through `Query_Manager` gets a `lattice` query var stamp
     'id'                  => '1',           // auto-incrementing per-request ID
     'role'                => 'front_main',  // front_main | admin_main | programmatic
     'context'             => 'front',       // cli | cron | rest | ajax | admin | front
-    'multiple'            => true,          // is_archive || is_search || is_posts_page || ajax flag
+    'multiple'            => true,          // is_archive || is_search || is_home || ajax flag
     'selection_mode'      => 'implicit',    // implicit | explicit
     'allow_profile_select'=> true,          // whether _profiles / _suppress are honoured
     'applied'             => ['My_Profile::class', ...], // profiles that ran

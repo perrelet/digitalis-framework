@@ -482,8 +482,8 @@ $posts = Query_Manager::get_instance()->execute($qv->make_query());
 | `count()` | `public count(): int` | Number of vars set. |
 | `getIterator()` | `public getIterator(): Traversable` | For `foreach`. |
 | `jsonSerialize()` | `public jsonSerialize(): mixed` | For `json_encode()`. |
-| `compare_post_type()` | `static compare_post_type(WP_Query $wp_query, string\|array\|false $post_type): bool` | True if the query targets the post type (handles taxonomy archives, `'any'`, and a list on either side: an array `$post_type` matches when any of its types does). |
-| `is_multiple()` | `static is_multiple(?WP_Query $wp_query = null): bool` | True if query is a listing (archive, search, posts page, or Lattice ajax). Falls back to global `$wp_query`; `false` when there is none. |
+| `compare_post_type()` | `static compare_post_type(WP_Query $wp_query, string\|array\|false $post_type): bool` | True if the query lists the post type: its `post_type` var, else the type WordPress reads from the request (an attachment, a page, `post` on a single post, blog index, date or author archive), else none; a taxonomy archive without a var lists its object types; `'any'` lists every type, and an untyped search lists none at `pre_get_posts` and `'any'` after the query. An array `$post_type` matches when any of its types does; `false` only `'any'`. [UTILITIES.md](./UTILITIES.md#post-types-a-query-lists) has the rule. |
+| `is_multiple()` | `static is_multiple(?WP_Query $wp_query = null): bool` | True if query is a listing (archive, search, any blog index or Lattice ajax). Falls back to global `$wp_query`; `false` when there is none. |
 
 ---
 

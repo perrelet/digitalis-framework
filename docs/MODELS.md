@@ -61,7 +61,7 @@ $posts = Project::get_from_main_query($wp_query);
 $pages = $wp_query->max_num_pages;
 ```
 
-The `Archive` view auto-dispatches between the two via `item_model::is_main_query($wp_query)`, so most archive consumers don't choose explicitly — set `'use_main_query' => true|false` on the Archive subclass only to override the auto-detect.
+The `Archive` view auto-dispatches between the two via `item_model::main_query_is_archive($wp_query)`, so most archive consumers don't choose explicitly — set `'use_main_query' => true|false` on the Archive subclass only to override the auto-detect.
 
 ### `$model->save()` — not `wp_update_post()` / `wp_update_user()` / `wp_update_term()`
 
@@ -469,13 +469,14 @@ $pages    = $wp_query->max_num_pages;
 
 Note the split: `query()` is always a fresh DB query that honors your args; `get_from_main_query()` always returns `$GLOBALS['wp_query']->posts` as model instances regardless of context. Don't ask `query()` for "the archive's posts" — it doesn't know about the page's loop and won't reflect its pagination.
 
-The `Archive` view auto-detects which to use based on `item_model::is_main_query($wp_query)` — most consumers should not need to choose explicitly.
+The `Archive` view auto-detects which to use based on `item_model::main_query_is_archive($wp_query)` — most consumers should not need to choose explicitly.
 
 ### Static Query Helpers
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `is_main_query(WP_Query $wp_query)` | `bool` | True if this is WordPress's main query |
+| `is_main_query(WP_Query $wp_query)` | `bool` | True if this is WordPress's main query, outside AJAX, and it lists the model's type (`Query_Vars::compare_post_type()`): a single post of the type included |
+| `main_query_is_archive(WP_Query $wp_query)` | `bool` | `is_main_query()` on a listing, never a singular page: the `Archive` auto-detect |
 | `is_lattice_ajax(WP_Query $wp_query)` | `bool` | True if this is a Lattice AJAX request |
 | `query_is_post_type(WP_Query $wp_query)` | `bool` | True if the query is for this post type |
 | `get_from_main_query(&$wp_query)` | `static[]` | Wraps `$GLOBALS['wp_query']->posts` as model instances |

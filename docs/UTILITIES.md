@@ -571,6 +571,10 @@ if ($path !== null) {
 }
 ```
 
+### Post types a query lists
+
+`compare_post_type()` reads which types the query lists, then whether the needle is among them (a list needle matches when any of its types does; `false`, a model with no type, matches only `'any'`). In a taxonomy archive the query lists its `post_type` var without `'any'`, or else the taxonomy's object types. Anywhere else it lists the var, `'any'` included, and where the var is silent it reads the request as WordPress does: an attachment is `attachment`, a page (the static front page included) is `page`, and a single post, a blog index, a date archive and an author archive are `post`. Anything else lists nothing: a feed, a 404 and a query not yet run, so `make_query()` and `Query_Manager::execute()` answer by the var alone; a run query with no var answers by its flags, and WordPress flags an untyped secondary query `is_home`, so it lists `post`. A search with no `post_type` lists nothing at `pre_get_posts` and every type after the query, when WordPress has written `'any'` into the var: a query profile naming a type never narrows an untyped search, and a view asking after the query sees its results as its own. A search inside an archive answers as that archive at `pre_get_posts`. `is_multiple()` answers yes for an archive, a search, any blog index and a Lattice AJAX query.
+
 ---
 
 ## Dependency Injection
@@ -971,6 +975,8 @@ $qv->to_array();                       // Export to array
 Query_Vars::compare_post_type($wp_query, $slug);
 Query_Vars::is_multiple($wp_query);    // Listing query? No argument reads the global; false when there is none
 ```
+
+Which post types a query lists: [Post types a query lists](#post-types-a-query-lists).
 
 ### Dependency Injection
 

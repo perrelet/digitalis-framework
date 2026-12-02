@@ -139,7 +139,7 @@ Follow-up to the same main-query-reuse decision. Ships in the same coordinated b
 
 ### Why
 
-`is_main_query()` returns `true` on a **singular page** of the matching post type — the page's one post *is* of that type (see the `Product::get_accessories()` note above for the same fact). The `null` auto-detect used that predicate directly, so an `Archive` with the default `use_main_query => null`, rendered on a singular page of its `item_model`'s post type, reused the main loop and returned **the page's single post** instead of running its intended `query_vars`.
+`is_main_query()` returns `true` on a **singular page** of the matching post type — the page's one post *is* of that type (see the `Product::get_accessories()` note above for the same fact). (2026-12-02: until the Main-query type checks, this held only for a type whose single URL sets the `post_type` var; a plain post or page answered `false`.) The `null` auto-detect used that predicate directly, so an `Archive` with the default `use_main_query => null`, rendered on a singular page of its `item_model`'s post type, reused the main loop and returned **the page's single post** instead of running its intended `query_vars`.
 
 The fix is a new, intention-named predicate for the reuse decision. `is_main_query()` is deliberately **not** redefined — it keeps its WP-parity meaning so direct callers across other sites are untouched.
 
