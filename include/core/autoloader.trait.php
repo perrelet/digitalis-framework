@@ -30,6 +30,12 @@ trait Autoloader {
         $this->map_files($files, $this->classmap?->key($path, $recursive, $ext));
         $this->register_autoloader();
 
+        return $this->walk_files($files, $instantiation, $objs);
+
+    }
+
+    private function walk_files (array $files, mixed $instantiation, ?array &$objs) : ?array {
+
         $this->autoload_walks[] = array_fill_keys($files, true);
 
         try {

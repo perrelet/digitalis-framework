@@ -54,11 +54,10 @@ require LATTICE_PATH . 'include/core/autoloader.trait.php';
 require LATTICE_PATH . 'include/core/classmap.final.php';
 require LATTICE_PATH . 'include/core/strict.final.php';
 require LATTICE_PATH . 'include/core/strict-violation.logic-exception.php';
+require LATTICE_PATH . 'include/core/framework-loader.final.php';
 
 // Declared, not instantiated: the framework is a library of base classes, unlike a consuming plugin.
-(new class { use Lattice\Autoloader; })
-    ->use_classmap(LATTICE_PATH . '.classmap.php')
-    ->autoload(LATTICE_PATH . 'include', true, 'php', instantiation: false);
+(new Lattice\Framework_Loader)->use_classmap(LATTICE_PATH . '.classmap.php')->load();
 
 Lattice\Framework::get_instance();
 
