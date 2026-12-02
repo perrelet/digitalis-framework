@@ -80,6 +80,10 @@ $lattice_woocommerce = function () {
     require_once LATTICE_PATH . 'include/integrations/_woocommerce/product-type.abstract.php';
     require_once LATTICE_PATH . 'include/integrations/_woocommerce/woo-account-page.factory.php';
 
+    add_action('woocommerce_delete_order', fn ($id) => Lattice\Model_Record::mark_deleted('wc_order', (int) $id), PHP_INT_MAX, 1);
+    add_action('woocommerce_delete_subscription', fn ($id) => Lattice\Model_Record::mark_deleted('wc_order', (int) $id), PHP_INT_MAX, 1);
+    add_action('woocommerce_delete_order_item', fn ($id) => Lattice\Model_Record::mark_deleted('wc_order_item', (int) $id), PHP_INT_MAX, 1);
+
 };
 
 if (did_action('woocommerce_loaded')) $lattice_woocommerce(); else add_action('woocommerce_loaded', $lattice_woocommerce);

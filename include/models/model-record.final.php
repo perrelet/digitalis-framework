@@ -132,9 +132,6 @@ final class Model_Record {
         add_action('deleted_user',    fn ($id) => self::mark_deleted('user', (int) $id), PHP_INT_MAX, 1);
         add_action('delete_term',     fn ($id) => self::mark_deleted('term', (int) $id), PHP_INT_MAX, 1);
         add_action('deleted_comment', fn ($id) => self::mark_deleted('comment', (int) $id), PHP_INT_MAX, 1);
-        add_action('woocommerce_delete_order', fn ($id) => self::mark_deleted('wc_order', (int) $id), PHP_INT_MAX, 1);
-        add_action('woocommerce_delete_subscription', fn ($id) => self::mark_deleted('wc_order', (int) $id), PHP_INT_MAX, 1);
-        add_action('woocommerce_delete_order_item', fn ($id) => self::mark_deleted('wc_order_item', (int) $id), PHP_INT_MAX, 1);
 
     }
 

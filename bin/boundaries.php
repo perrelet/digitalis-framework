@@ -1,6 +1,6 @@
 <?php
 // The boundary rule: include/{core,models,views,routing,query,registration} never name an ACF, WooCommerce or page-builder
-// symbol. Tokenizer-based, so strings and comments never match. `php bin/boundaries.php [framework-root]`; exit 1 on a hit.
+// symbol, nor a string opening with one's hook or request prefix. Tokenizer-based, so comments never match. `php bin/boundaries.php [framework-root]`; exit 1 on a hit.
 PHP_SAPI === 'cli' || exit;
 if (PHP_VERSION_ID < 80200) { fwrite(STDERR, "PHP 8.2+ required\n"); exit(2); }
 
@@ -11,6 +11,8 @@ $dirs = ['core', 'models', 'views', 'routing', 'query', 'registration'];
 $functions = '/^(acf|acf_[a-z_]+|get_field|get_fields|get_field_object|get_field_objects|have_rows|the_row|get_sub_field|get_sub_field_object|get_row|get_row_index|get_row_layout|the_field|the_sub_field|update_field|update_sub_field|delete_field|delete_sub_field|add_row|add_sub_row|update_row|update_sub_row|delete_row|delete_sub_row|wc_[a-z_]+|WC|woocommerce_[a-z_]+|is_woocommerce|is_shop|is_cart|is_checkout|is_account_page|is_product|is_product_[a-z_]+|is_wc_[a-z_]+|is_order_received_page|is_add_payment_method_page|bricks_[a-z_]+|oxygen_[a-z_]+|ct_[a-z_]+)$/i';
 $classes   = '/^\\\\?(WC_[A-Za-z_]+|WooCommerce|ACF|acf_[a-z_]+|Automattic\\\\WooCommerce(\\\\.*)?|Bricks(\\\\.*)?|Oxygen[A-Za-z_]*|CT_[A-Za-z_]+)$/';
 $constants = '/^(SHOW_CT_BUILDER|OXYGEN_IFRAME|BRICKS_[A-Z_]+|ACF_[A-Z_]+|WC_[A-Z_]+)$/';
+// wc_ is left out: 'wc_order' and 'wc_order_item' are Lattice's own record kinds.
+$strings   = '/^(acf\/|_acf|woocommerce_|woocommerce\/|bricks\/|oxygen_)/i';
 $skip      = [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT];
 $names     = [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE];
 $hits      = [];
@@ -33,6 +35,10 @@ foreach ($dirs as $dir) {
         for ($i = 0; $i < $n; $i++) {
 
             $t = $tokens[$i];
+
+            $literal = $is($t, [T_CONSTANT_ENCAPSED_STRING]) ? substr(ltrim($t[1], 'bB'), 1, -1) : (($is($t, [T_ENCAPSED_AND_WHITESPACE]) && (($tokens[$i - 1] ?? null) === '"' || $is($tokens[$i - 1] ?? null, [T_START_HEREDOC]))) ? trim($t[1]) : null);
+            if (!is_null($literal) && preg_match($strings, $literal)) { $hits[] = "$rel:$t[2] spells '{$literal}'"; continue; }
+
             if (!is_array($t) || !in_array($t[0], $names, true)) continue;
 
             for ($p = $i - 1; $p >= 0 && is_array($tokens[$p]) && in_array($tokens[$p][0], $skip, true); $p--);
