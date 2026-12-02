@@ -18,7 +18,7 @@ abstract class Post_Type extends Singleton {
 
     protected static $cache_group = self::class;
 
-    const AJAX_Flag = 'lattice_ajax_query';
+    const AJAX_FLAG = 'lattice_ajax_query';
 
     protected $slug         = 'post-type';
     protected $archive      = null;
@@ -329,7 +329,7 @@ abstract class Post_Type extends Singleton {
         $wp->parse_request();
         $wp_query->query_vars = $wp->query_vars;
         $wp_query->set('post_type', $this->slug);
-        $wp_query->set(self::AJAX_Flag, true);
+        $wp_query->set(self::AJAX_FLAG, true);
         $this->main_query($wp_query);
 
         return $this->ajax_query();

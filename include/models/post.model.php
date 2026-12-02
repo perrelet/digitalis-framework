@@ -261,7 +261,7 @@ class Post extends WP_Model {
 
     public static function is_lattice_ajax (?WP_Query $wp_query) {
     
-        return ($wp_query && $wp_query->get(Post_Type::AJAX_Flag) && static::query_is_post_type($wp_query));
+        return ($wp_query && $wp_query->get(Post_Type::AJAX_FLAG) && static::query_is_post_type($wp_query));
     
     }
 

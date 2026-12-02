@@ -345,7 +345,7 @@ Profiles are sorted descending by `$priority` before application. Higher number 
 - `merge(['posts_per_page' => 0])` is still merged (0 is not "empty"), but `merge(['post__in' => []])` is skipped. Understanding the `should_merge()` table is necessary for predictable behaviour.
 
 ### `is_multiple()` depends on stamp for ajax detection
-- `Query_Vars::is_multiple()` checks `Post_Type::AJAX_Flag` rather than the old action-prefix heuristic. If a query reaches `is_multiple()` before being stamped, the ajax check may not fire correctly.
+- `Query_Vars::is_multiple()` checks `Post_Type::AJAX_FLAG` rather than the old action-prefix heuristic. If a query reaches `is_multiple()` before being stamped, the ajax check may not fire correctly.
 
 ### No down migrations
 - Inherited from the DB system. Profiles themselves have no rollback. If a profile is removed, queries that relied on it silently revert to unmodified behaviour.

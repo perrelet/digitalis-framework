@@ -86,7 +86,7 @@ The request-only names live for one request or in markup and assets; they are re
 | Was | Now |
 |---|---|
 | The query stamp var `digitalis`; `$qv->remove('digitalis')` | `Query_Manager::STAMP_KEY`, public, value `'lattice'`: `$qv->remove(Query_Manager::STAMP_KEY)`. A stale `remove('digitalis')` leaves the stamp, so the next `execute()` throws under strict and skips every profile silently in production |
-| `Post_Type::AJAX_Flag` `'digitalis_ajax_query'`; `Post::is_digitalis_ajax()` | `'lattice_ajax_query'`; `Post::is_lattice_ajax()` (the script renames calls) |
+| `Post_Type::AJAX_Flag` `'digitalis_ajax_query'`; `Post::is_digitalis_ajax()` | `Post_Type::AJAX_FLAG` `'lattice_ajax_query'` ([Registrars](#registrars)); `Post::is_lattice_ajax()` (the script renames calls) |
 | The defaults iterator `$key` `'digitalis_iterator'`, `Table::$base_name` `'digitalis_custom_table'` and `Logs_Page::$slug` `'digitalis-logs'` | `'lattice_iterator'`, `'lattice_custom_table'` and `'lattice-logs'`. An iterator that pins `'digitalis_iterator'` keeps its stored state (the script says "keep"). A logs page on the default slug gets a new admin URL and the AJAX action and nonce derived from it, so a tab open across the deploy answers "expired" once; pin `$slug = 'digitalis-logs'` to keep the URL |
 | CSS classes and ids `digitalis-field`, `-field-group`, `-archive`, `-term-archive`, `-filters`, `-loader`, `-iterator`, `-iterator-wrap`, `-log`, `-logs`, `-logs-nav` and `-counter` | `lattice-` the same, `is-*` modifiers unchanged; `Archive`'s id and `Query_Filters`' `archive_id` move together |
 | Script handles `digitalis-fields`, `digitalis-page-loader` and `digitalis-scroll-classes`; globals `digitalis_page_loader` and `digitalis_scroll_style` | `lattice-fields`, `lattice-page-loader` and `lattice-scroll-classes`; `latticePageLoader` and `latticeScrollStyle` |
@@ -162,6 +162,7 @@ A View param resolves to a model only when the view declares it in `$injections`
 | A `Taxonomy`'s `name` label was its singular, which WordPress reads as the plural: the terms screen heading, the posts list column header, the block editor's panel and `labels->name` all showed "Path" | `name` is the plural, as `Post_Type` already set it; a template that prints `labels->name` and means the singular reads `labels->singular_name` (somm's `templates/term-details.php`) |
 | A `Post_Type` that declared no `$archive` registered the archive and rewrite slug `post-types`, so two such types shared it and the later one took the other's singles | `$archive` defaults to `null`, which uses the type's `$slug` for both; `false` still means no archive. Flush the rewrite rules once a type that relied on the default deploys |
 | `Post_Type` read ACF's `_acf_form` request key and waited on `acf/submit_form` itself before `after_insert()` | It asks the field provider: `Field_Provider` gains `defer_until_saved(callable $callback): bool`, which `ACF_Field_Provider` answers as before. A provider of your own implements it, returning `false` when it has no form saving fields after the insert |
+| `Post_Type::AJAX_Flag` | `Post_Type::AJAX_FLAG`, the house style for constants; its value is under [Runtime names](#runtime-names) |
 
 ### The copies
 
