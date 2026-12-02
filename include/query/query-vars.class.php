@@ -463,7 +463,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
         $var = array_values(array_filter((array) $wp_query->get('post_type'), fn ($type) => is_string($type) && $type !== ''));
 
         if (($wp_query->is_tax() || $wp_query->is_category() || $wp_query->is_tag()) && ($taxonomy = get_taxonomy($wp_query->get_queried_object()->taxonomy ?? ''))) {
-            return $taxonomy->object_type;
+            return array_values(array_diff($var, ['any'])) ?: $taxonomy->object_type;
         }
 
         if ($var)                         return $var;
