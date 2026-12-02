@@ -18,7 +18,7 @@ class Menu extends \Lattice\Component {
         'adapter' => null,  // stage 5 — callable
 
         // Landmark + label
-        'aria_label' => 'Menu',
+        'aria_label' => null,
         'landmark'   => true,
 
         // Pattern + layout
@@ -36,7 +36,7 @@ class Menu extends \Lattice\Component {
         'match_ancestor'      => true,
 
         // i18n
-        'toggle_label_format' => 'Toggle %s submenu',
+        'toggle_label_format' => null,
 
         // Internal / coercion-time
         'id'           => null,
@@ -60,6 +60,9 @@ class Menu extends \Lattice\Component {
     ];
 
     public function params (array &$p) {
+
+        $p['aria_label']          ??= __('Menu', 'lattice');
+        $p['toggle_label_format'] ??= __('Toggle %s submenu', 'lattice');
 
         // Step 1: source loading — load via Nav_Menu when 'source' is set and items is empty.
         if ($p['source'] !== null && empty($p['items'])) {

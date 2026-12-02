@@ -690,7 +690,7 @@ The adapter is responsible for shape conformance. Adapter return values flow thr
 
 ## 10. i18n strategy
 
-Menu defaults are params, not framework-translated strings (framework-authored strings elsewhere use the `lattice` domain). Every user-facing default string is a `Menu`, `Menu_Item`, or `Menu_Drawer` param. Consumers wrap their override at the call site:
+Every user-facing string is a `Menu`, `Menu_Item` or `Menu_Drawer` param. Its default is `null`, filled in `params()` with `__()` in the `lattice` domain (CODING_STANDARDS "i18n"); a caller's own value is drawn as given, so consumers translate theirs in their own domain at the call site:
 
 ```php
 new Menu([
@@ -705,7 +705,7 @@ new Menu_Drawer([
 ]);
 ```
 
-Defaults:
+Defaults, as drawn in English:
 
 | Param | Default |
 |---|---|
@@ -715,8 +715,6 @@ Defaults:
 | `Menu_Drawer::aria_label_close` | `'Close menu'` |
 
 The "opens in new tab" SR-hint format for `target='_blank'` links is also a `Menu_Item` param: `external_label_format` (default `'%s (opens in new tab)'`, `%s` receives the original label).
-
-This keeps the menu components free of the `lattice` domain and avoids coupling them to any consumer's `.po`/`.mo` files.
 
 ---
 

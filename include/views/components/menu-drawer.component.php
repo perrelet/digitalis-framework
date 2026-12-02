@@ -14,8 +14,8 @@ class Menu_Drawer extends \Lattice\Component {
         'menu' => null,
 
         // Toggle button labels (swapped on open/close).
-        'aria_label_open'  => 'Open menu',
-        'aria_label_close' => 'Close menu',
+        'aria_label_open'  => null,
+        'aria_label_close' => null,
 
         // Drawer position. Logical values — RTL-safe.
         'position' => 'inline-end',
@@ -37,6 +37,9 @@ class Menu_Drawer extends \Lattice\Component {
     protected static $required = ['menu'];
 
     public function params (array &$p) {
+
+        $p['aria_label_open']  ??= __('Open menu', 'lattice');
+        $p['aria_label_close'] ??= __('Close menu', 'lattice');
 
         if ($p['id'] === null) $p['id'] = 'drawer-' . $this->get_index();
 

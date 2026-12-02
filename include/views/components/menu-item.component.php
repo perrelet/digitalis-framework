@@ -30,8 +30,8 @@ class Menu_Item extends \Lattice\Component {
         'object_type' => null,
 
         // i18n
-        'toggle_label_format'   => 'Toggle %s submenu',  // set by parent Menu; default for standalone use
-        'external_label_format' => '%s (opens in new tab)',
+        'toggle_label_format'   => null,  // set by parent Menu
+        'external_label_format' => null,
 
         // Behaviour (set by parent Menu)
         'expand_ancestor' => false,
@@ -51,6 +51,9 @@ class Menu_Item extends \Lattice\Component {
     ];
 
     public function params (array &$p) {
+
+        $p['toggle_label_format']   ??= __('Toggle %s submenu', 'lattice');
+        $p['external_label_format'] ??= __('%s (opens in new tab)', 'lattice');
 
         // Defensive coercion: only fires if this Menu_Item was instantiated standalone,
         // outside a parent Menu's eager coercion. In normal nested usage this is a no-op.
