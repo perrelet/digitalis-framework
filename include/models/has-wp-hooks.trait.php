@@ -268,17 +268,9 @@ trait Has_WP_Hooks {
 
         $this->build_hook_name($hook_name);
 
-        if (!$wp_hook = $this->get_wp_hook($hook_name)) return $args[0] ?? null;
+        if ($type != 'filter') { do_action($hook_name, ...$args); return null; }
 
-        foreach ($wp_hook->callbacks as $priority) foreach ($priority as $callback) {
-
-            $args = static::get_inject_args($callback['function'], $args);
-
-        }
-
-        $call = ($type == 'filter') ? 'apply_filters' : 'do_action';
-
-        return static::inject($call, [$hook_name, ...$args]);
+        return $args ? apply_filters($hook_name, ...$args) : null;
 
     }
 
@@ -308,13 +300,17 @@ trait Has_WP_Hooks {
 
     public function apply_filters_ref_array (string|array $hook_name, array $args) {
 
-        return $this->do_hook($hook_name, 'filter', ...$args);
+        $this->build_hook_name($hook_name);
+
+        return apply_filters_ref_array($hook_name, $args);
 
     }
 
     public function do_action_ref_array (string|array $hook_name, array $args) {
 
-        $this->do_hook($hook_name, 'action', ...$args);
+        $this->build_hook_name($hook_name);
+
+        do_action_ref_array($hook_name, $args);
 
     }
 

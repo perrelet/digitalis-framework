@@ -28,7 +28,6 @@ Lattice provides a trait-based hook system that wraps WordPress's `add_action`, 
 - **Loud refusals** - Under strict (`LATTICE_STRICT`, default `WP_DEBUG`) a callback WordPress could not call (not callable here, a non-public method, an instance method in a static shape, a stray hook type) is a `Strict_Violation` at registration that names the hook, the callback and the fix; production answers `false` and logs once. A callback another plugin provides belongs in a `~plugin/` directory or a `Plugin_Integration`
 - **Hook names**: a string is WordPress's own name, used verbatim (`'acf/init'`); an array of parts is joined with dots and sanitized into a framework name
 - **Switch-off**: every hook added through the trait is recorded, and a registrant's `switch_off()` removes them
-- **Dependency injection** - Hook callbacks can receive injected dependencies
 - **Batch registration** - Register multiple hooks via `get_hooks()` array
 
 ---

@@ -13,7 +13,6 @@ Lattice provides lightweight dependency injection through the `Dependency_Inject
 - [Route Injection](#route-injection)
 - [Admin Table Injection](#admin-table-injection)
 - [Meta Box Injection](#meta-box-injection)
-- [Hook Injection](#hook-injection)
 - [Factory/Constructor Injection](#factoryconstructor-injection)
 - [Basic Example](#basic-example)
 - [Troubleshooting](#troubleshooting)
@@ -83,7 +82,6 @@ framework/include/core/dependency-injection.trait.php
 | `Screen_Table` | Object ID → model in column methods |
 | `Meta_Box` | Render callback parameters |
 | `Factory` | Constructor parameters |
-| `Has_WP_Hooks` | Hook callback parameters |
 
 ---
 
@@ -442,49 +440,6 @@ public function render_wrap($object, $args) {
     if (is_callable($this->callback)) {
         static::inject($this->callback, [$object, $args]);
     }
-}
-```
-
----
-
-## Hook Injection
-
-The `Has_WP_Hooks` trait supports injection in hook execution.
-
-### Custom Hook Execution
-
-```php
-class My_Feature extends Feature {
-    use Has_WP_Hooks;
-
-    public function run() {
-        // Register hook that will receive injected params
-        $this->add_filter('my_custom_hook', 'process_order');
-    }
-
-    // When hook fires, Order is injected from ID
-    public function process_order(Order $order, $extra_data) {
-        return $order->get_total() + $extra_data;
-    }
-}
-
-// Firing the hook with injection
-$result = $this->apply_filters('my_custom_hook', $order_id, $extra);
-```
-
-### How It Works
-
-```php
-// In Has_WP_Hooks
-public function do_hook(string|array $hook_name, string $type = 'filter', mixed ...$args) {
-    // Prepare injection args for each callback
-    foreach ($wp_hook->callbacks as $priority) {
-        foreach ($priority as $callback) {
-            $args = static::get_inject_args($callback['function'], $args);
-        }
-    }
-
-    return static::inject($call, [$hook_name, ...$args]);
 }
 ```
 
