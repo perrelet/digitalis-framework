@@ -218,6 +218,8 @@ include/
 └── _cli/            # ✗ Skipped (load conditionally)
 ```
 
+The App's own context directories (`_admin`, `_cli`, `_cron`, `_ajax`, `_rest`) are optional: `load_admin()` to `load_rest()` walk each only when it exists. An explicit `autoload()` path that is not a directory is a mistake and reports ([Strict Reports from the Autoloader](#strict-reports-from-the-autoloader)).
+
 **Loading skipped directories:**
 
 ```php
@@ -637,6 +639,20 @@ Plugin (loaded in order):
 - `get_auto_instantiation()` returning `true`, which builds with `new`: an inert instance whose `get_hooks()` and `run()` never run
 
 **Solution:** add hooks in `get_hooks()` or `run()`, and leave `get_auto_instantiation()` at `'get_instance'`.
+
+#### Strict Reports from the Autoloader
+
+**Symptom:** a `Strict_Violation` from the autoloader under strict mode, or a `Lattice: ...` line in the error log outside it. Return values are those of the silent return the report replaced, with one edge: `load_class()` of a file whose class another autoloader supplies used to build that class and now returns `false`.
+
+| Report | Fix |
+|---|---|
+| `{App}: autoload() was given {path}, which is not a directory, so nothing under it loaded.` | `autoload()` takes an absolute path: build it from `$this->path`, the App file's directory, as `$this->path . 'dir'`; check out the submodule it points into; or pass a file to `load_class()` |
+| `{loader}: load_class() was given {path}, which is not a file.` | Pass the absolute path of an existing file, or load a library feature with `load_feature()` |
+| `{loader}: {file} declares {Class}, but including it declared nothing: a condition or a return at file scope stopped it.` | Declare the class unconditionally and gate its work in `instance_condition()`, a `~plugin/` directory or a `_dir/` the App loads where the condition holds |
+| `{Class}: get_auto_instantiation() or the lattice.instantiate filter answered {value}, which {Class} cannot call, so nothing was built.` | Answer `'get_instance'`, `false`, `true` (an inert `new`) or an array of config for `declare()` |
+| `Lattice: the copy of Lattice {version} in {dir} did not load: Lattice {version} from {path} loaded first, and every plugin on this site runs on that copy.` | Keep one framework copy on the site and have every plugin require it. The report comes from the second copy's `load.php`, so a second copy older than 0.28.0 stays silent; the same directory required twice is silent |
+
+Silent by design: a file that declares nothing (functions, a bootstrap) is included and builds nothing; a file whose first declaration is a trait or an interface builds nothing; only a file's first declaration gets the lifecycle and an instance, so a second class in one file gets neither. `load_class()` never asks the autoloaders for the file's class, so it never adopts a class another loader supplies; a polyfill-style file whose guard found its class already declared still adopts it.
 
 ### Debugging
 
