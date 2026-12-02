@@ -384,6 +384,8 @@ $qv->merge([
 ]);
 ```
 
+`meta_query` and `tax_query` keep a group's `relation` and its clause names. Two AND lists union: a named clause keeps its name (an `orderby` can point at it) even when the same clause is already there, a name already taken keeps its clause while the newcomer is appended unnamed, and a clause already there is not added twice. When either side is an OR group, the result is an AND list holding that group as one clause beside the other side's clauses, so an OR is never flattened into the other group and adding the same clause again changes nothing. `add_meta_query()` and `add_tax_query()` follow the same rule.
+
 **Special handling for `post_type` and `post_status`:**
 ```php
 // 'any' takes precedence
@@ -926,8 +928,8 @@ $qv->set($key, $value);                // Set variable
 $qv->get($key, $default);              // Get variable
 $qv->has($key);                        // Check existence
 $qv->remove($key);                     // Remove variable
-$qv->add_meta_query($clause);          // Append meta query
-$qv->add_tax_query($clause);           // Append tax query
+$qv->add_meta_query($clause);          // Add a meta clause (merge rule)
+$qv->add_tax_query($clause);           // Add a tax clause (merge rule)
 $qv->clear_meta_query();               // Clear all meta queries
 $qv->clear_tax_query();                // Clear all tax queries
 $qv->get_meta_query();                 // Get meta query array

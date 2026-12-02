@@ -84,7 +84,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     public function add_meta_query ($meta_query) {
 
-        $this->query['meta_query'][] = $meta_query;
+        $this->query['meta_query'] = self::merge_clauses($this->query['meta_query'] ?? [], [$meta_query]);
 
         return $this;
 
@@ -92,7 +92,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     public function add_tax_query ($tax_query) {
 
-        $this->query['tax_query'][] = $tax_query;
+        $this->query['tax_query'] = self::merge_clauses($this->query['tax_query'] ?? [], [$tax_query]);
 
         return $this;
 
@@ -178,6 +178,14 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
                 case 'tax_query':
                 case 'meta_query':
 
+                    // post_type and post_status fall through to here.
+                    if (in_array($key, ['tax_query', 'meta_query'], true) && is_array($value) && is_array($current)) {
+
+                        $value = self::merge_clauses($current, $value);
+                        break;
+
+                    }
+
                     // no break;
 
                 default:
@@ -191,6 +199,32 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
         $this->query[$key] = $value;
 
         return $this;
+
+    }
+
+    // An OR group joins an AND list as one clause: flattening it into the list would widen or narrow it.
+    private static function merge_clauses (array $current, array $value): array {
+
+        if (!$current)           return $value;
+        if (!$value)             return $current;
+        if ($value === $current) return $current;
+
+        $or = fn (array $group) => strtoupper((string) ($group['relation'] ?? 'AND')) === 'OR';
+
+        if ($or($current) || $or($value)) $current = ['relation' => 'AND'] + ($or($current) ? [$current] : $current);
+        if ($or($value))                  $value   = [$value];
+
+        unset($value['relation']);
+
+        // A named clause keeps its name (orderby can point at one) even when the clause is already there; a taken name keeps its clause.
+        foreach ($value as $name => $clause) {
+
+            if (is_string($name) && !array_key_exists($name, $current)) $current[$name] = $clause;
+            elseif (!in_array($clause, $current, true))                  $current[]      = $clause;
+
+        }
+
+        return $current;
 
     }
 
