@@ -449,36 +449,29 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     //
 
-    public static function compare_post_type (WP_Query $wp_query, string|array|false $post_type) {
+    public static function compare_post_type (WP_Query $wp_query, string|array|false $post_type) : bool {
 
-        $needles = ($post_type === false) ? [] : (array) $post_type; // an array needle matches when any of its types does; false carries no type and matches only a query for 'any'
+        $types = self::get_listed_post_types($wp_query);
 
-        if (
-            ($wp_query->is_tax() || $wp_query->is_tag() || $wp_query->is_category()) &&
-            ($queried_object = $wp_query->get_queried_object()) &&
-            ($taxonomy = $queried_object->taxonomy ?? false) &&
-            ($taxonomy = get_taxonomy($taxonomy))
-        ) {
+        // false carries no type, so it matches only a query for 'any'
+        return in_array('any', $types, true) || (bool) array_intersect(($post_type === false) ? [] : (array) $post_type, $types);
 
-            return (bool) array_intersect($needles, $taxonomy->object_type);
+    }
 
-        } else {
+    private static function get_listed_post_types (WP_Query $wp_query) : array {
 
-            if ($queried_post_type = $wp_query->get('post_type')) {
+        $var = array_values(array_filter((array) $wp_query->get('post_type'), fn ($type) => is_string($type) && $type !== ''));
 
-                $queried_post_type = (array) $queried_post_type;
-
-                if (in_array('any', $queried_post_type) || array_intersect($needles, $queried_post_type)) return true;
-
-            } elseif (in_array('post', $needles, true)) {
-
-                return $wp_query->is_posts_page || $wp_query->is_author;
-
-            }
-
-            return false;
-
+        if (($wp_query->is_tax() || $wp_query->is_category() || $wp_query->is_tag()) && ($taxonomy = get_taxonomy($wp_query->get_queried_object()->taxonomy ?? ''))) {
+            return $taxonomy->object_type;
         }
+
+        if ($var)                         return $var;
+        if ($wp_query->is_attachment())   return ['attachment'];
+        if ($wp_query->is_page())         return ['page'];
+        if ($wp_query->is_single() || $wp_query->is_home() || $wp_query->is_date() || $wp_query->is_author()) return ['post'];
+
+        return [];
 
     }
 

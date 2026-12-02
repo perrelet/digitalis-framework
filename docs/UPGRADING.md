@@ -130,13 +130,22 @@ On a site where Mail has adopted (its `digitalis_schema_mail` is gone), also del
 
 A 404 under a type's rewrite base and a search inside a taxonomy archive keep what they had (none, and the taxonomy's object types). A taxonomy archive without a var keeps the taxonomy's object types, wider than what WordPress lists there.
 
-Check each view that declares `$post_type` with an `archive`, `author`, `home`, `search` or `taxonomy` context against the table: a view declaring `archive` + `post` now matches author and date archives and outranks a bare `archive` view there. An `Archive` of a `post` model inside such a view, left to detect the main query (`use_main_query => null`), still asks `Query_Vars::compare_post_type()`, which says a date archive and a front-page blog index are not `post`, so it lists every post; set `use_main_query => true` there.
+Check each view that declares `$post_type` with an `archive`, `author`, `home`, `search` or `taxonomy` context against the table: a view declaring `archive` + `post` now matches author and date archives and outranks a bare `archive` view there.
 
 A `Request_Resolver` subclass that overrides `get_current_context()` declares it `get_current_context(\WP_Query $query): array`, the query it reads its flags from.
 
 Specificity adds 1 per declared `$post_type`, `$taxonomy` and `$term`, where 0.x added 10, so a view's best matched context always outranks its declarations: a `page` + `page` view scores 31 and loses to a bare `front_page` view (40), where 0.x tied them at 40 and load order decided. An integer `$priority` stays an absolute score on the same scale. A `$priority` between a view's new and old scores now lands on the other side of it: 25 sat below `single` + a type (30) and sits above it (21). Check each `$priority` against the views it competes with.
 
 `Post_Type::is_main_query()` is now the private `is_own_main_query()`, so `Post::is_main_query()` is the one method of that name: a registrar subclass that calls the old name fails, and one that overrides it is no longer consulted by `instantiate_model()` or `main_query_wrap()`. No measured consumer does either.
+
+### Main-query type checks
+
+`Query_Vars::compare_post_type()` answers whether a post type's policy applies to a query: a `Query_Profile`'s `$post_type`, a `Post_Type`'s `main_query()` vars, `Post::is_main_query()` and the `Archive` auto-detect (`use_main_query => null`) all ask it. It reads the query's `post_type` var as before, and where the var is silent it now reads the request's flags as WordPress does, so a programmatic query answers as it did.
+
+| Was | Now |
+|---|---|
+| A single post, a page (the static front page and a page whose request carries `s` included) and an attachment answered no for every type | Each answers its own type: `post`, `page` or `attachment` |
+| The front-page blog index and a date archive answered no for `post`; the posts page and an author archive answered yes | All four answer `post`, so an `Archive` of a `post` model left to detect the main query reuses the main loop on a date archive and the front-page blog index |
 
 ### Person checks
 
