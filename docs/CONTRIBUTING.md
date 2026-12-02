@@ -6,89 +6,179 @@ Welcome, brave soul. You've decided to contribute to the framework. Before you d
 
 ## The Sacred Art of the Commit Message
 
-Every commit in this repository follows a precise format, passed down through generations of developers who understood that code is temporary, but emoji puns are forever.
+Every commit in this repository follows one format, passed down through generations of developers who understood that code is temporary, but emoji puns are forever. It is easy to meet in letter and miss in spirit, so this section names the shortcuts too. Read it before you write a batch's matrix, and write the matrix before the batch's first commit.
 
 ### The Format
 
 ```
-type(scope): Brief description in imperative mood 🎭🎪🎠
+type: noun phrase of three content words 1️⃣2️⃣3️⃣
 ```
 
-Or without scope:
+- **The subject** is a noun phrase of three content words, the thing, the action and the outcome, in that order: `map freshness checked`, `hook injection dropped`. Never a clause (`check the map's freshness`, `the map is checked when stale`) and never a list. A class name in backticks counts as one word; drop its namespace.
+- **Three emojis** follow the subject: not two, not four. They spell it (The Rebus).
+- **No scope and no body,** unless a body carries a gotcha the subject cannot. A body never restates the subject.
+- **A version bump** is always `chore: version bump 0.N.0` with 🏷️🐫 and the minor as a clock hour: 🕐 for 0.25.0, 🕛 for 0.24.0, 🕚 for 0.23.0.
 
-```
-type: Brief description in imperative mood 🎭🎪🎠
-```
-
-### Commit Types
-
-| Type | When to Use | Emoji Vibe |
-|------|-------------|------------|
-| `feat` | New features, methods, classes | Celebration, creation |
-| `fix` | Bug fixes, corrections | Tools, repair |
-| `break` | Breaking changes (use sparingly!) | Explosions, transformation |
-| `refactor` | Code restructuring, no behavior change | Movement, reorganization |
-| `style` | Formatting, whitespace, CSS | Aesthetics, cleaning |
-| `docs` | Documentation only | Writing, books |
-| `tidy` | Minor cleanup, removing old code | Brooms, trash |
-| `chore` | Housekeeping: tooling, config, analysis plumbing, dead guards; nothing a consumer notices | Gears, ladders, brooms |
-| `tweak` | Small adjustments | Tiny hands, precision |
-| `a11y` | Accessibility improvements | Wheelchairs, inclusion |
-| `wip` | Work in progress (avoid on main) | Construction |
-| `version` | Version bumps | Numbers, celebration |
-| `delete` | Removing features/code | Death, farewell |
-| `rename` | Renaming things | Arrows, transformation |
-| `load` | Autoloader changes | Trucks, delivery |
-
-### The Three Emoji Rule
-
-**Every commit ends with exactly three emojis.** Not two. Not four. Three.
-
-These emojis must tell a story. They are not decoration—they are *documentation*.
+| Type | When |
+|------|------|
+| `feat` | Something a consumer can use that it could not before |
+| `fix` | Wrong behaviour made right |
+| `break` | A change a consumer must act on; UPGRADING says how |
+| `refactor` | Structure changed, behaviour the same |
+| `docs` | Documentation only |
+| `chore` | Housekeeping: tooling, config, tests, analysis plumbing, version bumps; nothing a consumer notices |
 
 ### The Rebus
 
-The three emojis spell the subject. Two ways to do it, and the picture wins:
+The three emojis spell the subject. Two ways to do it, and the picture wins when it works:
 
-1. **Word by word, in the subject's order.** Take the three content words (the thing, the action, the outcome; drop the type and the class path) and give each one emoji. `fix: `Has_WP_Hooks::add_hook` takes any callable and counts variadics 🪝🧮♾️` is hook, counts, every. Order matters here: `1️⃣🪵🩳` is "one log reader, short log"; `1️⃣🩳🪵` is not.
-2. **A picture of the phrase.** The three together depict the sentence rather than one word each: `fix: `Iterator::iterate` you cannot fall through the floor 🧱👣🧱` (footsteps held between two floors), `fix: `Posts_Table::sort_columns` order by 📶🛎️👋` (a bell to order, a wave for bye), `fix: `CSV_Iterator` multiple issues 🐛🐜🪲`.
+1. **Word by word, in the subject's order.** One emoji per content word: `break: hook injection dropped 🪝💉💧` is hook, injection, a drop. Order matters here: `1️⃣🪵🩳` is "one log reader, short log"; `1️⃣🩳🪵` is not.
+2. **A picture of the phrase.** The three together depict the subject rather than one word each: ``fix: `CSV_Iterator` multiple issues 🐛🐜🪲`` is three different bugs. A picture is judged by reading it back, never by word order.
 
-Extra points when the emoji is the *other* sense of the word, and anchor at least one literal when two are puns. Read the three back as the sentence before you commit. A word keeps the same emoji across a batch, so the glossary below is the house dialect; pick from it first and add to it when you coin one.
+Points come from the *other* sense of a word: 🪵 a log, 💑 a date, 🧛 a count, 🏰 keeps, 🎅 a clause. When two of the three are puns, anchor the third as a literal, so a reader has somewhere to start. A word keeps its emoji across a batch, and the glossary below keeps it across the house. Read the three back as the sentence before you commit; if they read back flat, search again.
+
+### The Matrix
+
+Before the first commit of a batch, write the matrix where the work keeps its notes (the plan, or the session's notes): one row per commit. Each content word gets its literal emoji, the second senses you searched and the pick; the row gives the three read back as the sentence and the pick's rubric score.
+
+Searching for second senses is the work, and it starts with the word, not the change. Say it aloud and list what else it means: the noun and the verb (a log, to log), a homophone (AJAX and Ajax the club, cache and cash), an idiom (raise the bar), a name (the Count, Santa Claus), the thing the word names elsewhere (a coffee filter, a wheat field, a garden shed). Every class name has one too: a `Table` is furniture or tennis, a `Field` is farmland, a `Post` is mail, a `Route` is a road, a `Hook` is fishing. Look in the glossary first; when you coin a word, add it there in the same commit.
+
+A worked row, from Lazy class inclusion's matrix:
+
+| Commit | map | freshness | checked | Reads | Score |
+|--------|-----|-----------|---------|-------|-------|
+| `fix: map freshness checked 🗺️🥬🏁` | 🗺️ literal, the pick | 🌱 / 🥬 fresh greens, the pick | ☑️ / 🏁 the chequered flag, the pick | a map, fresh greens, the flag that ends the race | 11 (originality 1, humour 1, wit 2, creativity 1, rhythm 2, style 2, directness 2) |
+
+A word the batch already used is written as kept: `injection 💉 (kept)`.
+
+### The Rubric
+
+Score the pick on seven criteria before you commit, each 0 (absent), 1 (present) or 2 (strong), for 0 to 14 in all, and put the score in the matrix. If another candidate in your row would score higher, it is the pick.
+
+| Criterion | Strong when |
+|-----------|-------------|
+| Originality | It is not the first emoji anyone would reach for |
+| Humour | It earns a smile |
+| Wit | The second sense fits this change, not only the word |
+| Creativity | The three were found, not looked up |
+| Rhythm | The three read back as one phrase, in order |
+| Style | Clean: no filler, the house glossary honoured |
+| Directness | A reader of `git log` decodes it without the matrix |
+
+### The Shortcuts
+
+Each of these has been taken, and each has its fix.
+
+| Shortcut | Fix |
+|----------|-----|
+| A clause: `retry ids it cannot serve are skipped` | Three content words as a noun phrase: `unserved ids skipped` |
+| An emoji that decorates: 🧹 ✅ 🔧 🔢 🌙 on their own say nothing about this commit (the moon is not "background") | Every emoji spells a word or the picture; read it back and cut the one that spells nothing |
+| Three literals, no second sense tried | The matrix lists second senses for every word; a literal is picked only when it beats them on the rubric |
+| Two puns stacked with no literal (📮💰🗝️) | Anchor one word as a literal |
+| Words out of order in word-by-word mode | The emojis follow the subject's order |
+| A word's emoji changes inside a batch | Keep the first one: write it as kept |
+| The matrix skipped, or written after the commit | Write it before the first commit; a subject with no matrix row is not ready |
+| A menu of candidates offered where one pick is asked for | One pick per commit; the candidates stay in the matrix |
+| Two words, four words, two emojis or four | Three and three: the type and the class's namespace don't count |
+
+### The Glossary
+
+The house dialect: pick from it first, and add a word when you coin one.
 
 | Word | Emoji | Why |
 |------|-------|-----|
-| hook | 🪝 | literal |
-| log | 🪵 | the other log |
-| order (item) | 🧾 | a receipt |
-| iterator | 🔁 | literal |
-| file | 📄 | literal |
-| route | 🛣️ | literal |
-| level | 🪜 | a ladder, one rung at a time |
-| class | 🎓 | the other class |
-| date | 💑 | the other date |
-| content | 😌 | content, as in satisfied |
+| alias | 🥸 | a disguise |
 | arguments | 🥊 | the other argument |
-| reflection | 🪞 | literal, and the API |
-| map | 🗺️ | a map value |
-| BOM | 💣 | the other bomb |
-| keeps | 🏰 | the castle keep |
-| short | 🩳 | shorts |
-| locals | 🍻 | the local |
 | blank | 🕳️ | a hole, never a white square |
-| get | 🫳 | a grabbing hand, not a page |
-| counts | 🧮 | an abacus |
-| every / variadic | ♾️ | all of them |
+| BOM | 💣 | the other bomb |
+| boundary | 🚧 | literal |
+| bump | 🐫 | a hump |
+| cache | 💰 | cash |
 | calls | 📞 | the other call |
+| capability | 💪 | literal |
 | clamps | 🗜️ | literal |
-| refuses / none | 🚫 | literal |
+| class | 🎓 | the other class |
+| clause | 🎅 | Santa Claus |
+| content | 😌 | content, as in satisfied |
+| cookie | 🍪 | literal |
+| count | 🧛 | the Count |
+| date | 💑 | the other date |
+| deferred | ⏳ | literal |
+| dirty | 🧦 | a dirty sock |
+| ETA | 🛬 | arrivals |
+| every / variadic | ♾️ | all of them |
+| factory | 🏭 | literal |
+| fallback | 🪂 | a parachute |
+| file | 📄 | literal |
+| floor | 💃 | a dance floor |
+| get | 🫳 | a grabbing hand, not a page |
+| guard | 💂 | a guardsman |
+| guide | 🧭 | literal |
+| hook | 🪝 | literal |
+| injection | 💉 | literal |
+| iterator | 🔁 | literal |
+| keeps / kept | 🏰 | the castle keep |
+| key | 🔑 | literal |
+| level | 🪜 | a ladder, one rung at a time |
+| lifecycle | 🦋 | a butterfly's life cycle |
+| lines | 🎣 | fishing lines |
+| locals | 🍻 | the local |
+| log | 🪵 | the other log |
+| map | 🗺️ | literal |
+| module | 🛰️ | a space module |
+| moved / moves | 🚚 | a removal van |
+| nailed | 🐌 | s-nailed |
+| noted | 🎵 | a musical note |
+| order (WooCommerce) | 🧾 | a receipt |
+| pace | 🐎 | a horse's pace |
+| pinned | 🤼 | a wrestler's pin |
+| precedence | 🥇 | first place |
+| prefix | ⏮️ | what comes before |
+| proposals | 💍 | the other proposal |
+| record | 💿 | the other record |
+| reflection | 🪞 | literal, and the API |
+| refused | 🙅 | literal |
+| render | 🖼️ | a rendering |
+| request | 🙏 | literal |
+| retired | 🪦 | laid to rest |
+| rewritten / written | ✍️ | literal |
+| route | 🛣️ | literal |
+| save | 🛟 | a lifesaver |
+| script | 📜 | literal |
+| serve | 🎾 | a tennis serve |
+| shared | 🤝 | literal |
+| short / shortened | 🩳 | shorts |
+| skipped | 🪢 | a skipping rope |
+| split | 🍌 | a banana split |
+| stale | 🍞 | stale bread |
+| table | 🏓 | table tennis |
+| theme | 🎨 | literal |
+| tick | 🪳 | the other tick |
+| timing | 🥁 | a drummer's timing |
+| trio | 🔱 | three prongs |
+| upgrade | ⬆️ | literal |
+| vended | 🏪 | a shop |
+| version | 🏷️ | a label |
+| view | 🏞️ | a view |
+| Woo | 🛒 | the shop |
 
-Never a filler that merely decorates: 🧹 ✅ 🔧 🔢 on their own say nothing about *this* commit.
+### Examples
+
+Each meets the rule: three content words in a noun phrase, the rebus in order or as one picture, at least one literal.
+
+- `break: hook injection dropped 🪝💉💧`: two literals and a drop
+- `fix: relation key kept 👪🔑🏰`: a family relation, a key, the keep
+- `feat: where chain forged 📍⛓️⚒️`: a place, a chain, the smith
+- `fix: strict walk stacked 👮🚶🥞`: a strict officer, a walk, a stack of pancakes
+- `feat: record memo cache 💿📝💰`: a record, a memo, cash
+- `chore: version bump 0.25.0 🏷️🐫🕐`: the house form for every bump
+- ``fix: `CSV_Iterator` multiple issues 🐛🐜🪲``: one picture, three kinds of bug
 
 ---
 
 ## The Emoji Pun Hall of Fame
 
-Study these. Learn from them. Let them guide your spirit.
+These predate the rule above: many are clauses, and some miss the count. Keep them for the puns, not the form.
 
 ### Wordplay Legends
 
@@ -134,130 +224,6 @@ Study these. Learn from them. Let them guide your spirit.
 | `fix: radios arn't arrays 📻🚫☀️` | Radio, forbidden, ray (array sounds like...) |
 | `feat: A rather abstract user 👤` | Sometimes the commit IS the joke |
 
----
-
-## Choosing Your Emojis
-
-### Step 1: Find the Pun
-
-Every change has a hidden pun. Your job is to find it.
-
-- Is it a `Table`? Consider furniture: 🪑🏓
-- Is it a `Field`? Consider agriculture: 🚜🌾👨‍🌾
-- Is it a `View`? Consider seeing: 👁️🏞️🖼️
-- Is it a `Post`? Consider mail: 📬📫✉️
-- Is it a `Model`? Consider fashion: 💃👗🎭
-- Is it a `Term`? Consider school: 📚🎓
-- Is it a `Route`? Consider roads: 🛣️🚦
-- Is it a `Hook`? Consider fishing: 🎣🐟
-- Is it `abstract`? Consider art: 🎭🖼️👩‍🎨
-
-### Step 2: Tell the Story
-
-Your three emojis should have narrative flow:
-
-```
-Beginning → Middle → End
-Subject → Action → Result
-Object → Transformation → Outcome
-```
-
-**Good:** `feat: User authentication 🙍🏻‍♂️🔐✅` (user + lock + success)
-
-**Bad:** `feat: User authentication 🎉🌈🦋` (random party vibes)
-
-### Step 3: Consider the Vibe
-
-| Vibe | Emojis |
-|------|--------|
-| Creation | ✨ 🐣 🌱 🎨 🏗️ |
-| Destruction | 💥 🗑️ ☠️ ⚰️ 🔥 |
-| Movement | 🚚 ➡️ 🏃 🚀 |
-| Connection | 🔗 🤝 👫 🔌 |
-| Data | 📊 🗃️ 💾 📦 |
-| Success | ✅ 👍 🎉 💪 |
-| Failure/Fix | 🔧 🛠️ 🩹 🔨 |
-| Magic | 🧙‍♂️ 🔮 ✨ 🪄 |
-
----
-
-## The Imperative Mood
-
-Commit messages must be written as commands, not descriptions.
-
-| Wrong | Right |
-|-------|-------|
-| `Added new feature` | `Add new feature` |
-| `Fixed the bug` | `Fix the bug` |
-| `Updating styles` | `Update styles` |
-| `Changes to model` | `Change model` |
-
-Think: "This commit will..." then write what comes after.
-
----
-
-## Scope Guidelines
-
-Scope is optional but helpful for larger changes:
-
-```
-feat(view): Add merge_param method 🏞️🔗⚙️
-fix(query): Handle empty meta_query 🔍🕳️✅
-break(model): Change validate signature ✅❌📊
-```
-
-Common scopes:
-- `view`, `model`, `query`, `admin`, `field`
-- `woo`, `acf`, `route`, `auth`
-- Class names: `Post`, `User`, `Table`
-
----
-
-## Examples from the Wild
-
-```bash
-# A feature for getting first and last names
-feat: `Is_Woo_Customer::get_first_name` and `Is_Woo_Customer::get_last_name` 🙋🏻‍♂️💬💬
-
-# Fixing order status positioning
-fix: `Order_Status` position with `$priority` property 🛒📌🚩
-
-# A meta box feature (box + vision goggles + package)
-feat: `Meta_Box` 🥽📦
-
-# Auto-resolving model class names (robot + sparkle + teacher)
-feat: Auto resolve model class names by specificity 🤖✨👨‍🏫
-
-# The debugger (bug + hammer + detective)
-feat: Digitalis Debugger 👾🔨🕵🏻‍♂️
-
-# When things get deprecated
-delete: Retire `Deprecated_Component` and `Base` entirely ☠️⚰️🕊️
-
-# Magic method implementation (phone + wizard + witch)
-feat: `__call` magic method fallback 📞🔮🧙🏻‍♀️
-
-# The creational pattern (egg + art + gem)
-feat: `Creational` pattern 🐣🎨💠
-```
-
----
-
-## Commit Message Length
-
-- **Body:** Optional, for complex changes
-- **Emojis:** Always exactly 3
-
-If you need more context, add a body:
-
-```
-feat: Overhaul View instantiation 💥🤯👀
-
-Complete rewrite of View class to support full instantiation.
-- Static properties now properly inherited
-- ArrayAccess implemented for param access
-- Lifecycle hooks added (before/after)
-```
 
 ---
 
