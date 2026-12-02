@@ -156,7 +156,7 @@ protected static $injections = ['order' => Order::class];
 new My_View(['order' => 721]);   // $this['order'] is Order::get_instance(721)
 ```
 
-An `$injections` key is a declared param, so it need not appear in `$defaults`. A class name the view uses as a name (an `item_model`, an `item_view`) stays in `$defaults` and is never resolved. Strict reports a leftover `$skip_inject`, an `$injections` entry that names no class with `get_instance()` and a required key whose default is still a class string.
+An `$injections` key is a declared param, so it need not appear in `$defaults`. A subclass inherits its ancestors' entries and may name a narrower model for a key, but cannot cancel one: its own `$defaults` value for the key is resolved like a caller's. A class name the view uses as a name (an `item_model`, an `item_view`) stays in `$defaults` and is never resolved. Strict reports a leftover `$skip_inject`, an `$injections` entry that names no class with `get_instance()` and a required key whose default is still a class string.
 
 ### A print leaves the view as configured
 

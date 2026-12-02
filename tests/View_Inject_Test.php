@@ -8,6 +8,7 @@ class Fi_Show_View extends Lattice\View {
     public function view () { $s = $this['service']; echo is_object($s) ? get_class($s) . '#' . var_export($s->id, true) : 'raw:' . var_export($s, true); }
 }
 class Fi_Narrow_View extends Fi_Show_View { protected static $injections = ['service' => Fi_Sub_Service::class]; }
+class Fi_Valued_View extends Fi_Show_View { protected static $defaults = ['service' => 'kept']; }
 class Fi_Required_View extends Fi_Show_View { protected static $required = ['service']; }
 class Fi_String_View extends Lattice\View {
     protected static $defaults = ['kind' => Fi_Service::class];
@@ -45,6 +46,9 @@ final class View_Inject_Test extends TestCase {
     }
     public function test_a_child_narrows_an_inherited_entry (): void {
         $this->assertSame('Fi_Sub_Service#3', (string) new Fi_Narrow_View(['service' => 3]));
+    }
+    public function test_a_child_default_does_not_cancel_an_inherited_entry (): void {
+        $this->assertSame("Fi_Service#'kept'", (string) new Fi_Valued_View());
     }
     public function test_a_required_injected_key_that_does_not_resolve_renders_nothing (): void {
         $this->assertSame('', (string) new Fi_Required_View(['service' => 'missing']));

@@ -1118,16 +1118,23 @@ function injection_sites (array $t): array {
 }
 
 function plan_injections (array $files): array {
-    $skips = [];
+    $skips    = [];
+    $declared = [];
     foreach ($files as $file) {
-        if (!str_ends_with($file, '.php') || !str_contains($source = file_get_contents($file), '$skip_inject')) continue;
+        if (!str_ends_with($file, '.php') || !preg_match('/\$(defaults|skip_inject|injections)\b/', $source = file_get_contents($file))) continue;
         $t = @token_get_all($source);
         foreach (injection_sites($t) as $site) {
-            if ($site[0] !== 'prop' || $site[2] !== 'skip_inject' || $site[5] === null) continue;
-            foreach (array_entries($t, $site[5]) as $entry) if (($key = literal_value($t[$entry['value']])) !== null) $skips[strtolower($site[1][0])][] = $key;
+            if ($site[0] !== 'prop' || $site[5] === null) continue;
+            $owner = strtolower($site[1][0]);
+            foreach (array_entries($t, $site[5]) as $entry) {
+                if ($site[2] === 'skip_inject') { if (($key = literal_value($t[$entry['value']])) !== null) $skips[$owner][] = $key; continue; }
+                if ($site[1][1] || !is_string($entry['key']) || ($site[2] === 'defaults' && ($declared[$owner][$entry['key']][0] ?? null) === 'injections')) continue;
+                $v = class_constant($t, $entry);
+                $declared[$owner][$entry['key']] = [$site[2], $v === null ? null : canonical_class(qualify(tok_text($t[$v]), $site[6], $site[7]))];
+            }
         }
     }
-    return $skips;
+    return [$skips, $declared];
 }
 
 // The framework's keys, then the consumer chain's: a consumer list goes with this run, so what it kept is written as a string literal.
@@ -1148,7 +1155,17 @@ function skipped_keys (string $class, array $index, array $skips): array {
     return [$framework, $consumer];
 }
 
-function rule_injections (array $t, array $lines, array &$out, array &$rewrites, array &$hand, array $index, array $skips): void {
+// In 1.0 any ancestor's entry reaches $class, past a value an ancestor between them gives the key.
+function injecting_ancestor (string $class, string $key, array $index, array $skips, array $declared): ?string {
+    for ($hops = 0, $c = $index[strtolower($class)][1] ?? null; $c !== null && $hops < 40; $hops++, $c = $index[strtolower($c)][1] ?? null) {
+        [$kind, $target] = $declared[strtolower($c)][$key] ?? [null, null];
+        if ($kind === 'injections') return $c;
+        if ($kind === 'defaults' && $target !== null && is_a_class($target, 'Lattice\\Model', $index) && !in_array($key, array_merge(...skipped_keys($c, $index, $skips)), true)) return $c;
+    }
+    return null;
+}
+
+function rule_injections (array $t, array $lines, array &$out, array &$rewrites, array &$hand, array $index, array $skips, array $declared): void {
     $by_class = [];
     foreach (injection_sites($t) as $site) {
         [$kind, [$class, $trait]] = $site;
@@ -1164,6 +1181,19 @@ function rule_injections (array $t, array $lines, array &$out, array &$rewrites,
         if ($view && isset($props['skip_inject'])) {
             drop_statement($t, $props['skip_inject'][3], $props['skip_inject'][4], $out);
             $rewrites[] = [$lines[$props['skip_inject'][3]], 'inject', "\$skip_inject dropped: 1.0 injects only what \$injections lists"];
+        }
+        if ($view) {
+            $kept = [];
+            if (($props['skip_inject'][5] ?? null) !== null) foreach (array_entries($t, $props['skip_inject'][5]) as $entry) if (($key = literal_value($t[$entry['value']])) !== null) $kept[$key] = $lines[$entry['from']];
+            if (($props['defaults'][5] ?? null) !== null) foreach (array_entries($t, $props['defaults'][5]) as $entry) {
+                if (!is_string($entry['key']) || isset($kept[$entry['key']])) continue;
+                $v = class_constant($t, $entry);
+                if ($v === null || is_a_class(canonical_class(qualify(tok_text($t[$v]), $props['defaults'][6], $props['defaults'][7])), 'Lattice\\Model', $index) === false || in_array($entry['key'], skipped_keys($class, $index, $skips)[1], true)) $kept[$entry['key']] = $lines[$entry['from']];
+            }
+            foreach ($kept as $key => $line) {
+                if (($declared[strtolower($class)][$key][0] ?? null) === 'injections' || !($by = injecting_ancestor($class, $key, $index, $skips, $declared))) continue;
+                $hand[] = [$line, "$class overrides '$key', which $by injects: 1.0 cannot cancel an inherited injection, so the param resolves through $by's \$injections; rename the key here or declare the injection only in the views that want it (UPGRADING.md, View injection)"];
+            }
         }
         if (!isset($props['defaults']) || $props['defaults'][5] === null) continue;
         [, , , , $end, $open, $ns, $uses] = $props['defaults'];
@@ -1873,7 +1903,7 @@ $swapped = swapped_classes(array_merge([$root], glob("$deps/*", GLOB_ONLYDIR)));
 [$generated, $post_types] = plan_post_types($root, $files, $index);
 $copies += $generated;
 $names_plan = plan_runtime_names($files, $index);
-$skips = plan_injections($files);
+[$skips, $declared] = plan_injections($files);
 foreach ($post_types as $relative => $edits) $planned[$relative] = array_merge($planned[$relative] ?? [], $edits);
 $total_rewrites = 0;
 $changed_files  = 0;
@@ -1937,7 +1967,7 @@ foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($
         // Before Fields and Render: both blank whole ranges and rebuild them from $out, which would drop or resurrect a later rename.
         rule_lifecycle($t, $lines, $out, $rewrites, $hand, $index);
         rule_tables($t, $lines, $out, $rewrites, $hand, $index);
-        rule_injections($t, $lines, $out, $rewrites, $hand, $index, $skips);
+        rule_injections($t, $lines, $out, $rewrites, $hand, $index, $skips, $declared);
         rule_fields($t, $lines, $out, $rewrites, $hand, $index);
         rule_render($t, $lines, $out, $rewrites, $hand, $index, $swapped);
         rule_runtime_names($t, $lines, $out, $rewrites, $hand, $index, $names_plan);
