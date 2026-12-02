@@ -374,7 +374,7 @@ abstract class Post_Type extends Singleton {
 
     private function is_own_main_query (WP_Query $query) {
 
-        return ((!is_admin() || wp_doing_ajax()) && $query->is_main_query() && Query_Vars::compare_post_type($query, $this->slug));
+        return (!is_admin() && $query->is_main_query() && Query_Vars::compare_post_type($query, $this->slug));
 
     }
 
