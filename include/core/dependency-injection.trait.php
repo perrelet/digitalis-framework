@@ -27,18 +27,29 @@ trait Dependency_Injection {
 
         if (!is_callable($call)) return $args;
 
-        // ReflectionMethod sees a non-public method that __call forwards to, as getMethod() did; Closure::fromCallable() takes the shapes
-        // reflection cannot name: an invokable injects through __invoke's parameters, a name only __call answers gives a parameterless
-        // closure, so nothing injects and PHP's call goes where it would. ReflectionFunction took closures and function names alone and
-        // getMethod() threw for a name without a method.
+        $reflection = self::reflect_callable($call);
+
+        if ($reflection instanceof ReflectionMethod) return static::method_inject($reflection, $args, $values);
+        if ($reflection)                             return static::function_inject($reflection, $args, $values);
+
+        return $args;
+
+    }
+
+    // Null for a name only __call or __callStatic answers, or an array naming 'Class::m' (deprecated in 8.2): nothing to read, so nothing injects and every argument passes.
+    private static function reflect_callable (mixed $call) : ReflectionMethod|ReflectionFunction|null {
+
+        if ($call instanceof Closure) return new ReflectionFunction($call);
+        if (is_object($call))         return method_exists($call, '__invoke') ? new ReflectionMethod($call, '__invoke') : null;
+
         [$class, $method] = is_array($call) ? $call : ((is_string($call) && str_contains($call, '::')) ? explode('::', $call, 2) : [null, null]);
 
-        // PHP resolves a 'self::m' / 'parent::m' / 'static::m' callable against the injector (this trait's class, or its called class for static), not the registrant's, and deprecates the form (8.2): no injection.
-        if ($method && is_string($class) && in_array(strtolower($class), ['self', 'parent', 'static'], true)) return $args;
+        if (!$method) return (is_string($call) && function_exists($call)) ? new ReflectionFunction($call) : null;
 
-        return ($method && method_exists($class, $method))
-            ? static::method_inject(new ReflectionMethod($class, $method), $args, $values)
-            : static::function_inject(new ReflectionFunction(Closure::fromCallable($call)), $args, $values);
+        // PHP resolves a 'self::m' / 'parent::m' / 'static::m' callable against the caller, not the registrant, and deprecates the form (8.2).
+        if (is_string($class) && in_array(strtolower($class), ['self', 'parent', 'static'], true)) return null;
+
+        return (is_string($method) && (is_object($class) || is_string($class)) && method_exists($class, $method)) ? new ReflectionMethod($class, $method) : null;
 
     }
 

@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Lattice;
 
-use Closure;
 use ReflectionMethod;
-use ReflectionFunction;
-use ReflectionException;
 
 trait Has_WP_Hooks {
 
@@ -83,21 +80,7 @@ trait Has_WP_Hooks {
 
         if (!in_array($type, ['filter', 'action'], true)) return $this->refuse_hook($hook_name, "has type '{$type}', which is not a hook type.", "Pass 'filter' or 'action'."); // a stray type would name an undefined add_* function
 
-        try {
-
-            $reflection = match (true) {
-                $callback instanceof Closure  => new ReflectionFunction($callback),
-                is_object($callback)          => new ReflectionMethod($callback, '__invoke'),
-                is_array($callback)           => new ReflectionMethod($callback[0], $callback[1]),
-                str_contains($callback, '::') => new ReflectionMethod(...explode('::', $callback, 2)),
-                default                       => new ReflectionFunction($callback),
-            };
-
-        } catch (ReflectionException) {
-
-            $reflection = null; // a name reflection cannot see (__call, __callStatic, the deprecated 'parent::m' form): callable, so it registers and takes every argument
-
-        }
+        $reflection = self::reflect_callable($callback); // null for a name reflection cannot see (__call, __callStatic, the deprecated 'parent::m' form): callable, so it registers and takes every argument
 
         if ($reflection instanceof ReflectionMethod) {
 
