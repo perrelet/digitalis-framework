@@ -15,7 +15,7 @@ class Password extends Input {
         'hide_label'  => null,
         'show_tag'    => 'button',
         'strength'    => false,
-        'weak_label'  => 'Confirm use of weak password',
+        'weak_label'  => null,
         'show_attr'   => [
             'onclick' => 'let pw = this.previousElementSibling; pw.type = (pw.type==`password` ? `text` : `password`); this.innerHTML = (pw.type==`password` ? this.dataset.show : this.dataset.hide);',
             'type'    => 'button',
@@ -28,6 +28,7 @@ class Password extends Input {
     
         $p['show_label'] ??= __('Show', 'lattice');
         $p['hide_label'] ??= __('Hide', 'lattice');
+        $p['weak_label'] ??= __('Confirm use of weak password', 'lattice');
 
         // Before the parent, which copies it into the element: a password is never drawn back.
         $p['value'] = '';
