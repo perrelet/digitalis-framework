@@ -16,7 +16,7 @@ class Reset_Password_Route extends Login_Route {
         $min = Lattice_Login::get_instance()->get_min_password_length();
 
         return [
-            'pass1' => ['type' => 'string', 'required' => true, 'minLength' => $min, 'messages' => ['missing' => 'Please choose a new password.', 'rest_too_short' => sprintf('Please use at least %d characters.', $min)]],
+            'pass1' => ['type' => 'string', 'required' => true, 'minLength' => $min, 'messages' => ['missing' => __('Please choose a new password.', 'lattice'), 'rest_too_short' => sprintf(_n('Please use at least %d character.', 'Please use at least %d characters.', $min, 'lattice'), $min)]],
         ];
 
     }

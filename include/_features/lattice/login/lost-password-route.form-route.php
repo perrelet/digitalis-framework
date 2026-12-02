@@ -13,7 +13,7 @@ class Lost_Password_Route extends Login_Route {
     public function get_args () {
 
         return $this->add_human_check([
-            'user_login' => ['type' => 'string', 'required' => true, 'messages' => ['missing' => 'Please enter your email.']],
+            'user_login' => ['type' => 'string', 'required' => true, 'messages' => ['missing' => __('Please enter your email.', 'lattice')]],
         ]);
 
     }
@@ -26,7 +26,7 @@ class Lost_Password_Route extends Login_Route {
 
         if ($wp_user && is_wp_error($sent = Lattice_Login::get_instance()->send_reset_link($wp_user))) error_log("Lattice login: reset link for user {$wp_user->ID} not sent: " . $sent->get_error_code());
 
-        return "<p class='form-status' role='status'>If that email has an account, a link to reset its password is on its way. It works for 24 hours.</p>";
+        return "<p class='form-status' role='status'>" . esc_html__('If that email has an account, a link to reset its password is on its way. It works for 24 hours.', 'lattice') . '</p>';
 
     }
 

@@ -12,24 +12,26 @@ class Login_Form extends Form {
         'id'          => 'login',
         'route'       => Sign_In_Route::class,
         'redirect_to' => null,
-        'submit'      => 'Log in',
+        'submit'      => null,
         'notices'     => false,
         'classes'     => ['lattice-login'],
     ];
 
     public function params (&$p) {
 
+        $p['submit'] ??= __('Log in', 'lattice');
+
         $login = Lattice_Login::get_instance();
 
         $p['fields'] = array_values(array_filter([
-            ($p['notices'] && isset($_GET['lattice-password-reset'])) ? new Component(['tag' => 'p', 'classes' => ['form-status'], 'attributes' => ['role' => 'status'], 'content' => 'Your password is changed. Log in with it.']) : null,
-            new Field\Input(['name' => 'log', 'label' => 'Email', 'attributes' => ['autocomplete' => 'username']]),
-            new Field\Password(['name' => 'pwd', 'label' => 'Password', 'attributes' => ['autocomplete' => 'current-password']]),
-            new Field\Checkbox(['name' => 'rememberme', 'label' => 'Remember me']),
+            ($p['notices'] && isset($_GET['lattice-password-reset'])) ? new Component(['tag' => 'p', 'classes' => ['form-status'], 'attributes' => ['role' => 'status'], 'content' => __('Your password is changed. Log in with it.', 'lattice')]) : null,
+            new Field\Input(['name' => 'log', 'label' => __('Email', 'lattice'), 'attributes' => ['autocomplete' => 'username']]),
+            new Field\Password(['name' => 'pwd', 'label' => __('Password', 'lattice'), 'attributes' => ['autocomplete' => 'current-password']]),
+            new Field\Checkbox(['name' => 'rememberme', 'label' => __('Remember me', 'lattice')]),
             new Field\Hidden(['name' => 'redirect_to', 'value' => $this->find_redirect_to(isset($p['redirect_to']) ? (string) $p['redirect_to'] : null)]),
             $login->get_human_check() ? new Field\Human_Check(['name' => 'human', 'widget' => ['appearance' => 'interaction-only']]) : null,
             new Field\Submit(['text' => $p['submit']]),
-            ($url = $login->get_lost_password_url()) ? new Component(['tag' => 'a', 'classes' => ['form-link'], 'attributes' => ['href' => esc_url($url)], 'content' => 'Forgot your password?']) : null,
+            ($url = $login->get_lost_password_url()) ? new Component(['tag' => 'a', 'classes' => ['form-link'], 'attributes' => ['href' => esc_url($url)], 'content' => __('Forgot your password?', 'lattice')]) : null,
         ]));
 
         parent::params($p);

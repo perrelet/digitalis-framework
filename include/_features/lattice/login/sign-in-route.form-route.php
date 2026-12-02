@@ -14,8 +14,8 @@ class Sign_In_Route extends Login_Route {
     public function get_args () {
 
         return $this->add_human_check([
-            'log'         => ['type' => 'string', 'required' => true, 'messages' => ['missing' => 'Please enter your email.']],
-            'pwd'         => ['type' => 'string', 'required' => true, 'messages' => ['missing' => 'Please enter your password.']],
+            'log'         => ['type' => 'string', 'required' => true, 'messages' => ['missing' => __('Please enter your email.', 'lattice')]],
+            'pwd'         => ['type' => 'string', 'required' => true, 'messages' => ['missing' => __('Please enter your password.', 'lattice')]],
             'rememberme'  => ['type' => 'boolean'],
             'redirect_to' => ['type' => 'string'],
         ]);
@@ -46,7 +46,7 @@ class Sign_In_Route extends Login_Route {
 
         }
 
-        if (is_wp_error($wp_user)) return new WP_Error('lattice_login_failed', 'That email and password don\'t match.', ['status' => 400]);
+        if (is_wp_error($wp_user)) return new WP_Error('lattice_login_failed', __('That email and password don\'t match.', 'lattice'), ['status' => 400]);
 
         return $this->redirect($target);
 

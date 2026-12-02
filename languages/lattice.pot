@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T06:51:09+00:00\n"
+"POT-Creation-Date: 2026-12-02T06:53:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: lattice\n"
@@ -311,4 +311,77 @@ msgstr ""
 
 #: include/_features/lattice/human-check/human-check.feature.php:158
 msgid "This form cannot be checked just now. Please try again in a minute."
+msgstr ""
+
+#: include/_features/lattice/login/login-form.form.php:22
+msgid "Log in"
+msgstr ""
+
+#: include/_features/lattice/login/login-form.form.php:27
+msgid "Your password is changed. Log in with it."
+msgstr ""
+
+#: include/_features/lattice/login/login-form.form.php:28
+#: include/_features/lattice/login/lost-password-form.form.php:26
+msgid "Email"
+msgstr ""
+
+#: include/_features/lattice/login/login-form.form.php:29
+msgid "Password"
+msgstr ""
+
+#: include/_features/lattice/login/login-form.form.php:30
+msgid "Remember me"
+msgstr ""
+
+#: include/_features/lattice/login/login-form.form.php:34
+msgid "Forgot your password?"
+msgstr ""
+
+#: include/_features/lattice/login/lost-password-form.form.php:20
+msgid "Send reset link"
+msgstr ""
+
+#: include/_features/lattice/login/lost-password-form.form.php:25
+msgid "That link has expired. Ask for a new one below."
+msgstr ""
+
+#: include/_features/lattice/login/lost-password-form.form.php:29
+msgid "Back to log in"
+msgstr ""
+
+#: include/_features/lattice/login/lost-password-route.form-route.php:16
+#: include/_features/lattice/login/sign-in-route.form-route.php:17
+msgid "Please enter your email."
+msgstr ""
+
+#: include/_features/lattice/login/lost-password-route.form-route.php:29
+msgid "If that email has an account, a link to reset its password is on its way. It works for 24 hours."
+msgstr ""
+
+#: include/_features/lattice/login/reset-password-form.form.php:20
+msgid "Save password"
+msgstr ""
+
+#: include/_features/lattice/login/reset-password-form.form.php:27
+msgid "New password"
+msgstr ""
+
+#: include/_features/lattice/login/reset-password-route.form-route.php:19
+msgid "Please choose a new password."
+msgstr ""
+
+#: include/_features/lattice/login/reset-password-route.form-route.php:19
+#, php-format
+msgid "Please use at least %d character."
+msgid_plural "Please use at least %d characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: include/_features/lattice/login/sign-in-route.form-route.php:18
+msgid "Please enter your password."
+msgstr ""
+
+#: include/_features/lattice/login/sign-in-route.form-route.php:49
+msgid "That email and password don't match."
 msgstr ""
