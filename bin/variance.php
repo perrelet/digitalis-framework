@@ -5,6 +5,9 @@
 // 2 on usage. CHECK lines are relations to classes outside every scanned tree (WordPress, WooCommerce, ACF) and never fail.
 // Blind spots: class_alias beyond the 0.x Digitalis shim, eval and generated classes, `__call` methods, parameter renames
 // (named-argument callers only), and everything else PHP reports at compile time, such as two traits colliding.
+// Its own namespace: PHPStan reads every bin/ script in one pass, and lattice-1.0.php declares functions of the same names.
+namespace Lattice\Bin\Variance;
+
 PHP_SAPI === 'cli' || exit;
 if (PHP_VERSION_ID < 80200) { fwrite(STDERR, "PHP 8.2+ required\n"); exit(2); }
 
