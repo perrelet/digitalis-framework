@@ -92,13 +92,15 @@ final class Framework_Loader {
 
     }
 
-    // Concrete as the autoloader reads it: an `.abstract.` file name counts as abstract (Model's static_init() registers nothing for Model itself).
+    // A declared $replaces counts whatever the class; otherwise concrete as the autoloader reads it: an `.abstract.` file name counts as abstract (Model's static_init() registers nothing for Model itself).
     private function has_effect_at_include (string $class, string $file) : bool {
 
-        if (!class_exists($class, false) || (new ReflectionClass($class))->isAbstract()) return false;
-        if (str_contains(basename($file), '.abstract.'))                                 return false;
-        if (method_exists($class, 'hello'))                                              return true;
-        if (!method_exists($class, 'static_init'))                                       return false;
+        if (!class_exists($class, false))                    return false;
+        if (Replacements::declares($class))                  return true;
+        if ((new ReflectionClass($class))->isAbstract())     return false;
+        if (str_contains(basename($file), '.abstract.'))     return false;
+        if (method_exists($class, 'hello'))                  return true;
+        if (!method_exists($class, 'static_init'))           return false;
 
         return !in_array((new ReflectionMethod($class, 'static_init'))->getDeclaringClass()->name, [Creational::class, View::class], true);
 

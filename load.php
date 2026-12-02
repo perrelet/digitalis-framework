@@ -54,6 +54,7 @@ require LATTICE_PATH . 'include/core/autoloader.trait.php';
 require LATTICE_PATH . 'include/core/classmap.final.php';
 require LATTICE_PATH . 'include/core/strict.final.php';
 require LATTICE_PATH . 'include/core/strict-violation.logic-exception.php';
+require LATTICE_PATH . 'include/core/replacements.final.php';
 require LATTICE_PATH . 'include/core/framework-loader.final.php';
 
 // Declared, not instantiated: the framework is a library of base classes, unlike a consuming plugin.
@@ -64,6 +65,7 @@ Lattice\Framework::get_instance();
 if (Lattice\Strict::enabled()) Lattice\Query_Manager::strict_hooks();
 
 add_action('wp_loaded', [Lattice\Hook::class, 'audit_legacy_names']);
+add_action('wp_loaded', [Lattice\Replacements::class, 'audit']);
 
 // WooCommerce fires woocommerce_loaded at plugins_loaded:-1; the did_action branch covers a framework included after that.
 // Bare requires on purpose: a sweep would fire static_init, Customer would tie every User resolution and Order::validate_id calls wc_get_order.

@@ -139,6 +139,8 @@ trait Autoloader {
             if (method_exists($class_name, 'hello'))       $class_name::hello();
             if (method_exists($class_name, 'static_init')) $class_name::static_init();
 
+            Replacements::record($class_name);
+
             Strict::audit($class_name); // After static_init, so audits can see what it registered.
 
         } catch (\Throwable $e) {
