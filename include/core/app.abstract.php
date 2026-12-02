@@ -123,23 +123,30 @@ abstract class App extends Registrant {
     }
 
     public function load_admin () {
-        $this->autoload($this->path . '_admin');
+        $this->autoload_context('_admin');
     }
 
     public function load_cli(): void {
-        $this->autoload($this->path . '_cli');
+        $this->autoload_context('_cli');
     }
 
     public function load_cron(): void {
-        $this->autoload($this->path . '_cron');
+        $this->autoload_context('_cron');
     }
 
     public function load_ajax(): void {
-        $this->autoload($this->path . '_ajax');
+        $this->autoload_context('_ajax');
     }
 
     public function load_rest(): void {
-        $this->autoload($this->path . '_rest');
+        $this->autoload_context('_rest');
+    }
+
+    // The context directories are optional: a missing one is no mistake, unlike an explicit autoload() path.
+    private function autoload_context (string $dir) : void {
+
+        if (is_dir($this->path . $dir)) $this->autoload($this->path . $dir);
+
     }
 
     public function boot_shared () {}

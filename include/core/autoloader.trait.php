@@ -23,7 +23,15 @@ trait Autoloader {
         if (is_null($path)) $path = $this->path;
 
         if (is_array($path))                  return $this->autoload_multiple($path, $objs);
-        if ((($path = realpath($path)) === false) || !is_dir($path)) return $objs;
+
+        if ((($real = realpath($path)) === false) || !is_dir($real)) {
+
+            Strict::report(static::class, "autoload() was given {$path}, which is not a directory, so nothing under it loaded.", "Correct the path (autoload() takes an absolute path; build it from \$this->path, the App file's directory, as \$this->path . 'dir'), check out the submodule it points into, or pass a file to load_class() instead.");
+            return $objs;
+
+        }
+
+        $path = $real;
 
         $files = $this->collect_files($path, $recursive, $ext);
 
@@ -194,14 +202,29 @@ trait Autoloader {
 
     public function load_class (string $path, mixed $instantiation = null) {
 
-        if (!is_file($path)) return false;
+        if (!is_file($path)) {
+
+            Strict::report(static::class, "load_class() was given {$path}, which is not a file.", 'Pass the absolute path of an existing file, or load a library feature with load_feature().');
+            return false;
+
+        }
 
         $this->map_files([$path]);
 
         include_once $path;
 
         if (!$class_name = $this->autoload_declarations[$path][0] ?? '') return false;
-        if (!class_exists($class_name))                                  return false;
+
+        // Never asks the autoloaders: load_class() must not adopt a class another loader supplies.
+        if (!class_exists($class_name, false)) {
+
+            if (!interface_exists($class_name, false) && !trait_exists($class_name, false)) {
+                Strict::report(static::class, "{$path} declares {$class_name}, but including it declared nothing: a condition or a return at file scope stopped it.", 'Declare the class unconditionally and gate its work in instance_condition(), a ~plugin/ directory or a _dir/ the App loads where the condition holds.');
+            }
+
+            return false;
+
+        }
 
         $this->fire_lifecycle($path, $class_name);
 
@@ -240,14 +263,20 @@ trait Autoloader {
         } elseif (!is_scalar($instantiation)) {
 
             $call = [$class_name, 'declare'];
-            return is_callable($call) ? call_user_func($call, $instantiation) : false;
+            if (is_callable($call)) return call_user_func($call, $instantiation);
 
         } else {
 
             $call = [$class_name, $instantiation];
-            return is_callable($call) ? call_user_func($call) : false;
+            if (is_callable($call)) return call_user_func($call);
 
         }
+
+        $answer = is_array($instantiation) ? 'an array' : (is_object($instantiation) ? get_class($instantiation) : var_export($instantiation, true));
+
+        Strict::report($class_name, "get_auto_instantiation() or the lattice.instantiate filter answered {$answer}, which {$class_name} cannot call, so nothing was built.", "Answer 'get_instance', false, true (an inert new) or an array of config for declare().");
+
+        return false;
 
     }
 
