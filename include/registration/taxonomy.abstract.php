@@ -23,9 +23,6 @@ abstract class Taxonomy extends Singleton {
 
         $this->add_action('init', [$this, 'register'], 0, 1);
 
-        if (method_exists($this, 'columns'))    $this->add_filter("manage_edit-{$this->slug}_columns", [$this, 'columns'], 10, 1);
-        if (method_exists($this, 'column'))     $this->add_filter("manage_{$this->slug}_custom_column", [$this, 'column'], 10, 3);
-
         parent::switch_on();
 
     }
@@ -126,27 +123,5 @@ abstract class Taxonomy extends Singleton {
         return $this->taxonomy;
     
     }
-
-    //
-
-    /* public function columns ($columns) {
-
-        return $columns;
-
-    }
-    
-    public function column ($output, $column, $term_id) {
-
-        switch ($column) {
-
-            case '':
-                return;
-
-        }
-
-
-        return $output;
-
-    } */
 
 }
