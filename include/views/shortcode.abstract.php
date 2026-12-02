@@ -24,8 +24,7 @@ abstract class Shortcode extends Registrant {
 
         if ($error = View::class_error($this->view)) {
 
-            Strict::fail(static::class, $error, 'Set $view to the View class name, or override render().');
-            Strict::log_once(static::class, $error);
+            Strict::fail_or_log(static::class, $error, 'Set $view to the View class name, or override render().');
 
             return '';
 

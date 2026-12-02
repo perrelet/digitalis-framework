@@ -332,8 +332,7 @@ abstract class Admin_Table extends Feature {
             $class   = is_string($field) && $field !== '' ? ltrim($field, '\\') : 'Input';
             $problem = "filter " . var_export($filter['name'], true) . " args 'field' is " . get_debug_type($field) . ', not a View, so the filter is skipped.';
 
-            Strict::fail(static::class, $problem, "Build the field with new: 'field' => new {$class}([...]).");
-            Strict::log_once(static::class, $problem);
+            Strict::fail_or_log(static::class, $problem, "Build the field with new: 'field' => new {$class}([...]).");
 
             return;
 

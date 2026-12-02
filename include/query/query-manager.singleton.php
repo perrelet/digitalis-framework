@@ -290,10 +290,7 @@ class Query_Manager extends Singleton {
 
         $registered = array_map(fn ($profile) => $profile::class, $this->profiles);
 
-        Strict::begin_walk();
-        $completed = false;
-
-        try {
+        Strict::walk(function () use ($registered) {
 
             foreach (get_declared_classes() as $class) {
 
@@ -305,13 +302,7 @@ class Query_Manager extends Singleton {
 
             }
 
-            $completed = true;
-
-        } finally {
-
-            Strict::end_walk($completed); // as the autoloader: an aborted audit's queue is dropped, the Error is the finding
-
-        }
+        });
 
     }
 

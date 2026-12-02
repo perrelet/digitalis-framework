@@ -93,8 +93,7 @@ class Field_Group extends \Lattice\Component {
         $class   = is_array($field) && is_string($field['field'] ?? null) ? ltrim($field['field'], '\\') : 'Input';
         $problem = "fields entry " . var_export($index, true) . ' is ' . get_debug_type($field) . "{$source}, not a View, so it is skipped.";
 
-        Strict::fail(static::class, $problem, "Build each field with new: new {$class}([...]).");
-        Strict::log_once(static::class, $problem);
+        Strict::fail_or_log(static::class, $problem, "Build each field with new: new {$class}([...]).");
 
     }
 

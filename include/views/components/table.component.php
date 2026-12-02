@@ -35,8 +35,7 @@ class Table extends \Lattice\Component {
 
             $problem = "was given 'data_titles' => " . var_export($p['data_titles'], true) . ", which Table no longer reads.";
 
-            Strict::fail(static::class, $problem, "Table takes 'data_labels': pass 'data_labels' => " . var_export($p['data_titles'], true) . '.');
-            Strict::log_once(static::class, $problem);
+            Strict::fail_or_log(static::class, $problem, "Table takes 'data_labels': pass 'data_labels' => " . var_export($p['data_titles'], true) . '.');
 
         }
 

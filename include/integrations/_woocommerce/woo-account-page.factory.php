@@ -380,8 +380,7 @@ class Woo_Account_Page extends Registrant {
 
         if ($view && ($error = View::class_error($view))) {
 
-            Strict::fail(static::class, $error, 'Set $view to the View class name, or leave it unset and override render().');
-            Strict::log_once(static::class, $error);
+            Strict::fail_or_log(static::class, $error, 'Set $view to the View class name, or leave it unset and override render().');
             $view = false;
 
         }

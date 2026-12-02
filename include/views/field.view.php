@@ -54,8 +54,7 @@ class Field extends Component {
 
             $problem = "was given 'key' => " . var_export($p['key'], true) . ", which Field no longer reads.";
 
-            Strict::fail(static::class, $problem, "Field takes 'name': pass 'name' => " . var_export($p['key'], true) . '.');
-            Strict::log_once(static::class, $problem);
+            Strict::fail_or_log(static::class, $problem, "Field takes 'name': pass 'name' => " . var_export($p['key'], true) . '.');
 
         }
 

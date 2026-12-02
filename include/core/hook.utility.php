@@ -60,17 +60,17 @@ class Hook extends Utility {
 
     public static function audit_legacy_names () : void {
 
-        Strict::begin_walk();
+        Strict::walk(function () {
 
-        foreach (array_keys($GLOBALS['wp_filter'] ?? []) as $legacy) {
+            foreach (array_keys($GLOBALS['wp_filter'] ?? []) as $legacy) {
 
-            if (!$name = self::find_lattice_name((string) $legacy)) continue;
+                if (!$name = self::find_lattice_name((string) $legacy)) continue;
 
-            Strict::report(self::class, "a callback is hooked to '{$legacy}', a 0.x hook name that never fires; its name is '{$name}'.", 'Rename the subscription (bin/lattice-1.0.php rewrites it).');
+                Strict::report(self::class, "a callback is hooked to '{$legacy}', a 0.x hook name that never fires; its name is '{$name}'.", 'Rename the subscription (bin/lattice-1.0.php rewrites it).');
 
-        }
+            }
 
-        Strict::end_walk(true);
+        });
 
     }
 

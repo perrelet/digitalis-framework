@@ -30,26 +30,24 @@ trait Autoloader {
         $this->map_files($files, $this->classmap?->key($path, $recursive, $ext));
         $this->register_autoloader();
 
-        Strict::begin_walk();
-        $completed = false;
-
         $this->autoload_walks[] = array_fill_keys($files, true);
 
         try {
 
-            foreach ($files as $file) {
+            Strict::walk(function () use ($files, $instantiation, &$objs) {
 
-                $obj = $this->load_class($file, $instantiation);
-                if (is_object($obj)) $objs[] = $obj;
+                foreach ($files as $file) {
 
-            }
+                    $obj = $this->load_class($file, $instantiation);
+                    if (is_object($obj)) $objs[] = $obj;
 
-            $completed = true;
+                }
+
+            });
 
         } finally {
 
             array_pop($this->autoload_walks);
-            Strict::end_walk($completed);
 
         }
 

@@ -9,10 +9,10 @@ use ReflectionMethod;
 
 final class Strict {
 
-    private static array $violations = [];
-    private static array $walked     = [];
-    private static array $logged     = [];
-    private static int   $depth      = 0;
+    private static array $frames = [];
+    private static ?\WeakMap $lists = null;
+    private static array $walked = [];
+    private static array $logged = [];
 
     public static function enabled () : bool {
 
@@ -45,9 +45,18 @@ final class Strict {
 
         if (!self::enabled()) return;
 
-        self::$violations[] = self::message($class, $problem, $fix);
+        $message = self::message($class, $problem, $fix);
 
-        if (self::$depth === 0) self::flush();
+        if (!self::$frames) self::flush([$message]);
+
+        self::$frames[array_key_last(self::$frames)][] = $message;
+
+    }
+
+    public static function fail_or_log (string $class, string $problem, string $fix) : void {
+
+        self::fail($class, $problem, $fix);
+        self::log_once($class, $problem);
 
     }
 
@@ -97,32 +106,76 @@ final class Strict {
 
     }
 
+    public static function walk (callable $walk) : mixed {
+
+        $depth = count(self::$frames); // frames above it on any exit are this walk's, a begin_walk() its callable left open included
+        self::begin_walk();
+
+        try {
+
+            $result = $walk();
+
+        } catch (Strict_Violation $violation) {
+
+            $queued = array_merge(...array_splice(self::$frames, $depth));
+
+            if (!$queued) throw $violation;
+
+            self::raise([...$queued, ...(self::$lists[$violation] ?? [$violation->getMessage()])], $violation);
+
+        } catch (\Throwable $error) {
+
+            array_splice(self::$frames, $depth);
+            throw $error;
+
+        }
+
+        $found = array_merge(...array_splice(self::$frames, $depth));
+
+        if (self::$frames) array_push(self::$frames[array_key_last(self::$frames)], ...$found);
+        else               self::flush($found);
+
+        return $result;
+
+    }
+
     public static function begin_walk () : void {
 
-        self::$depth++;
+        self::$frames[] = [];
 
     }
 
+    // A completed inner walk hands its findings to the walk around it, so only the outermost lists them; an aborted walk's are dropped: what stopped it is the finding.
     public static function end_walk (bool $completed) : void {
 
-        self::$depth = max(0, self::$depth - 1); // an unbalanced end_walk() would otherwise leave violation() queueing for the rest of the request
+        if (!self::$frames) return;
 
-        if (self::$depth > 0) return;
+        $frame = array_pop(self::$frames);
 
-        if ($completed) self::flush(); else self::$violations = []; // an aborted walk's findings would surface in the next unrelated flush; what stopped it is the finding
+        if (!$completed) return;
+
+        if (self::$frames) array_push(self::$frames[array_key_last(self::$frames)], ...$frame);
+        else               self::flush($frame);
+
+    }
+
+    private static function flush (array $list) : void {
+
+        if ($list) self::raise($list);
 
     }
 
-    private static function flush () : void {
+    private static function raise (array $list, ?\Throwable $previous = null) : never {
 
-        if (!self::$violations) return;
+        $violation = new Strict_Violation(count($list) . " strict violation(s):\n  " . implode("\n  ", $list), 0, $previous);
 
-        $list = self::$violations;
-        self::$violations = [];
+        self::$lists ??= new \WeakMap();
+        self::$lists[$violation] = $list;
 
-        throw new Strict_Violation(count($list) . " strict violation(s):\n  " . implode("\n  ", $list));
+        throw $violation;
 
     }
+
 
     private static function message (string $class, string $problem, string $fix) : string {
 
