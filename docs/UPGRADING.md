@@ -147,6 +147,7 @@ Specificity adds 1 per declared `$post_type`, `$taxonomy` and `$term`, where 0.x
 | A single post, a page (the static front page and a page whose request carries `s` included) and an attachment answered no for every type | Each answers its own type: `post`, `page` or `attachment` |
 | The front-page blog index and a date archive answered no for `post`; the posts page and an author archive answered yes | All four answer `post`, so an `Archive` of a `post` model left to detect the main query reuses the main loop on a date archive and the front-page blog index |
 | A taxonomy archive answered by its taxonomy's object types, whatever its `post_type` var said | A var the request (`?post_type=`) or a callback wrote answers first, so a category archive given `?post_type=book` is `book` alone; without a var, or with only WordPress's `any` on a search, it keeps the object types |
+| `Query_Vars::is_multiple()` counted the posts page but not the front-page blog index or a home given a `post_type` var, so a type's `main_query()` vars never reached them, and a profile's `is_multiple()` read no there | Every blog index is a listing (`is_home()`), so a registrar's `main_query()` vars apply to a blog index that lists its type |
 
 ### Person checks
 

@@ -482,7 +482,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
         if ((bool) $wp_query->get(Post_Type::AJAX_FLAG)) return true;
 
-        return $wp_query->is_archive() || $wp_query->is_search() || $wp_query->is_posts_page;
+        return $wp_query->is_archive() || $wp_query->is_search() || $wp_query->is_home();
     
     }
 
