@@ -180,7 +180,7 @@ Under `LATTICE_STRICT` (default `WP_DEBUG`) the View lifecycle is audited. Boot 
 |---|---|---|
 | `params()` override with no `parent::params($p)` while an ancestor other than `View` declares `params()` | boot | Call the parent, or extend its parent if its work is unwanted |
 | `static_init()` override that never calls `parent::static_init()`, so the view is absent from `get_loaded_views()` | boot | Call `parent::static_init()` first, in the class that declares the override |
-| `$required` key whose default is not `null` | boot | Default it to `null`, or test emptiness in `condition()`; a class string there is never injected, so declare the key in `$injections` |
+| `$required` key whose default is not `null` | boot | Default it to `null`, or test emptiness in `condition()`; a model class there is never injected, so declare the key in `$injections` |
 | `$skip_inject` declared | boot | Delete it; list the keys to resolve in `$injections` |
 | `$injections` entry that names no class with `get_instance()` | boot | Name a model class |
 | Static `$context`, `$post_type`, `$taxonomy`, `$term` or `$priority` outside `Layout` / `Page_View` | boot | Extend `Page_View`, or rename the property |
@@ -289,7 +289,7 @@ public function condition (): bool {
 }
 ```
 
-This bites most with ACF and form input, which hand over `''` rather than `null` for an unfilled field. Strict mode flags the inert case at boot: a required key whose default is neither `null` nor a class string.
+This bites most with ACF and form input, which hand over `''` rather than `null` for an unfilled field. Strict mode flags the inert case at boot: a required key whose default is not `null`.
 
 ### `$merge`
 

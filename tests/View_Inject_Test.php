@@ -70,6 +70,7 @@ final class View_Inject_Test extends TestCase {
         return [
             'skip_inject declared' => [Fi_Skip_Declarer::class, '$skip_inject'],
             'required class string' => [Fi_Required_String::class, 'never injected'],
+            'required view class' => [Fi_Shell_View::class, 'test emptiness in condition()'],
             'inject target without get_instance' => [Fi_Bad_Target::class, 'not a class with get_instance()'],
         ];
     }

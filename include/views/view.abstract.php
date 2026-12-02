@@ -499,7 +499,7 @@ abstract class View implements \ArrayAccess {
 
             if (is_null($default) || isset($class::get_injections()[$key])) continue;
 
-            if (is_string($default) && (str_contains($default, '\\') || class_exists($default))) {
+            if (self::is_injectable($default)) {
 
                 Strict::violation($class, "\$required lists '{$key}' but \$defaults gives it the class string '{$default}', which is never injected, so required() can never fail.", "To receive a model, declare protected static \$injections = ['{$key}' => \\{$default}::class]; and drop the key from \$defaults (or default it to null).");
                 continue;
@@ -527,12 +527,18 @@ abstract class View implements \ArrayAccess {
 
         foreach ((array) $reflection->getStaticPropertyValue('injections') as $key => $target) {
 
-            if (is_string($target) && (class_exists($target) ? method_exists($target, 'get_instance') : str_contains($target, '\\'))) continue; // A model class may come from a plugin that loads later.
+            if (self::is_injectable($target)) continue;
 
             $shown = is_string($target) ? "'{$target}'" : get_debug_type($target);
             Strict::violation($class, "\$injections maps '{$key}' to {$shown}, which is not a class with get_instance(), so the param is never resolved.", "Name a model class: Post::class, User::class or your own model.");
 
         }
+
+    }
+
+    private static function is_injectable (mixed $target): bool {
+
+        return is_string($target) && (class_exists($target) ? method_exists($target, 'get_instance') : str_contains($target, '\\')); // A model class may come from a plugin that loads later.
 
     }
 
