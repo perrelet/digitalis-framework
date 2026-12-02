@@ -42,7 +42,7 @@ For copy-paste skeletons of common primitives (`Post_Type`, `Taxonomy`, `View` w
 
 ## Autoloader contract — inclusion is also instantiation
 
-**The framework auto-includes files in `include/` (recursive) and auto-instantiates concrete classes.** This happens invisibly in `App::boot()` on `plugins_loaded` (priority 10, the framework's own app at 5; at once when the app is built after `plugins_loaded`): every file loads and eligible classes get instances on every request.
+**The framework auto-includes files in `include/` (recursive) and auto-instantiates concrete classes.** This happens invisibly in `App::boot()` on `plugins_loaded` (priority 10, the framework's own app at 5; at once when the app is built after `plugins_loaded`): every file loads and eligible classes get instances on every request. The framework's own `include/` is the exception: in production (classmap on, strict off) it includes a short eager list at boot and every other framework class when first named ([AUTOLOADER.md](./docs/AUTOLOADER.md#lazy-inclusion-of-the-framework)).
 
 ### What gets auto-included
 
@@ -50,7 +50,7 @@ Files in `include/` and subdirectories (recursive), every `*.php` file. Parents 
 
 ### What fires on include
 
-Static methods `hello()` then `static_init()` fire immediately after `include_once`, before any instantiation. Use these for static-time registration (`register_post_type()`, hooks bound to `[static::class, '...']`) that doesn't need an instance.
+Static methods `hello()` then `static_init()` fire once per loader, where the walk reaches the file or, for a class included on demand, at its include; always before any instantiation. Use these for static-time registration (`register_post_type()`, hooks bound to `[static::class, '...']`) that doesn't need an instance.
 
 ### What gets auto-instantiated
 
@@ -593,7 +593,7 @@ Escape user data before it becomes a `content`, `label` or cell param (`esc_html
 `my-thing.app.php` and `my-thing-app.php` both load, and both are read for the class they actually declare. What changes behaviour is `.abstract.` (no instance), `_dir/` (never collected) and `~dir/` (collected only when the plugin is active). See [AUTOLOADER.md](./docs/AUTOLOADER.md).
 
 **`hello()` and `static_init()` self-fire after include — no instantiation needed.**
-The autoloader calls these static methods immediately after `include_once`, before any instantiation and regardless of `get_auto_instantiation()`. Use them for static-time registration (`register_post_type()`, hooks bound to `[static::class, '…']`) that doesn't need an instance. See [AUTOLOADER.md#common-confusions](./docs/AUTOLOADER.md#common-confusions).
+The autoloader calls these static methods once, where its walk reaches the file or, on demand, at include: before any instantiation and regardless of `get_auto_instantiation()`. Use them for static-time registration (`register_post_type()`, hooks bound to `[static::class, '…']`) that doesn't need an instance. See [AUTOLOADER.md#common-confusions](./docs/AUTOLOADER.md#common-confusions).
 
 **Never manually `require` files in `include/` — the autoloader already loaded them.**
 Explicit `include`/`require` on auto-loaded files causes redeclaration errors. The autoloader recursively includes all files during `App::boot()`. See [AUTOLOADER.md#common-confusions](./docs/AUTOLOADER.md#common-confusions).

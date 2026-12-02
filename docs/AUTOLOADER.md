@@ -1,6 +1,6 @@
 # Lattice Autoloader
 
-Lattice uses a custom inheritance-aware autoloader that automatically resolves class dependencies and loads files in the correct order based on inheritance hierarchies encoded in file names.
+Lattice's autoloader collects the `*.php` files under a directory, reads the classes, traits, interfaces and enums each one declares and includes them, resolving a parent on demand when a child needs it. A consumer's tree is walked eagerly on every request; the framework's own `include/` loads lazily in production ([Lazy Inclusion of the Framework](#lazy-inclusion-of-the-framework)).
 
 ---
 
@@ -10,6 +10,7 @@ Lattice uses a custom inheritance-aware autoloader that automatically resolves c
 - [Common Confusions](#common-confusions)
 - [File Naming Convention](#file-naming-convention)
 - [Inheritance Resolution](#inheritance-resolution)
+- [Lazy Inclusion of the Framework](#lazy-inclusion-of-the-framework)
 - [Directory Conventions](#directory-conventions)
 - [Auto-Instantiation](#auto-instantiation)
 - [Lifecycle Hooks](#lifecycle-hooks)
@@ -22,21 +23,24 @@ Lattice uses a custom inheritance-aware autoloader that automatically resolves c
 
 ## Overview
 
-The autoloader is implemented as the `Autoloader` trait, used by the `App` abstract class. It provides:
+The autoloader is implemented as the `Autoloader` trait, used by the `App` abstract class and by `Framework_Loader`. It provides:
 
-- **Inheritance-aware loading** - Parent classes loaded before children
-- **Recursive directory scanning** - Processes subdirectories automatically
-- **Conditional loading** - Skip or conditionally load directories
-- **Auto-instantiation** - Optionally instantiate classes after loading
-- **Lifecycle hooks** - Call `hello()` and `static_init()` methods
+- **Parents on demand**: a parent is included through `spl_autoload_register` when a child needs it; no load order is computed
+- **Recursive directory scanning**: subdirectories are walked too
+- **Conditional loading**: `_dir/` is skipped, `~dir/` is collected only when its plugin is active
+- **Auto-instantiation**: a class is built after its include when `get_auto_instantiation()` asks for it
+- **Lifecycle hooks**: `hello()` and `static_init()` fire once per loader for each mapped class
+- **A classmap**: the declarations cached per call in `.classmap.php`, written by `wp lattice classmap`
 
 ### Core Components
 
 | Component | Location | Purpose |
 |-----------|----------|---------|
-| `Autoloader` trait | `include/traits/Autoloader.trait.php` | Main autoloading logic |
-| `App` abstract | `include/objects/App.abstract.php` | Base plugin class using trait |
-| `Auto_Instantiate` trait | `include/traits/auto-instantiate.trait.php` | Default instantiation behavior |
+| `Autoloader` trait | `include/core/autoloader.trait.php` | Main autoloading logic |
+| `App` abstract | `include/core/app.abstract.php` | Base plugin class using the trait |
+| `Framework_Loader` | `include/core/framework-loader.final.php` | Loads the framework's own `include/`, lazily or eagerly |
+| `Classmap` | `include/core/classmap.final.php` | The cached declarations and their freshness check |
+| `Auto_Instantiate` trait | `include/core/auto-instantiate.trait.php` | Default instantiation behavior |
 
 ---
 
@@ -54,9 +58,9 @@ If `my-plugin.app.php` lives at `<plugin>/include/my-plugin.app.php`, `$this->pa
 ### `.parent.php` suffixes document inheritance; they do not drive load order
 
 > **Wrong assumption:** the autoloader needs the suffix to load parents before children.
-> **Reality:** every `*.php` file is collected, its declared class is read from the source, and a parent is resolved on demand through `spl_autoload_register` at the moment a child needs it. One name still changes behaviour: `.abstract.` suppresses instantiation.
+> **Reality:** every `*.php` file is collected, its declared class is read from the source, and a parent is resolved on demand through `spl_autoload_register` at the moment a child needs it. Three names change behaviour: `.abstract.` suppresses instantiation, `_dir/` is never collected and `~dir/` is collected only when that plugin is active.
 
-Run `wp lattice classmap` after deploying; a map that no longer matches the files on disk is ignored with an admin notice, and throws only when `LATTICE_CLASSMAP` forces the map on under `WP_DEBUG`.
+Run `wp lattice classmap` after every deploy, as the request type you want cached. A map is honoured only while its file set matches the disk and every file keeps the modification time it was written with; otherwise it is ignored with an admin notice, and throws when `LATTICE_CLASSMAP` forces the map on under `WP_DEBUG`. That includes the boot of `wp lattice classmap` itself, so regenerate with `LATTICE_CLASSMAP` off.
 
 ### `_dirname/` is skipped during recursive autoload
 
@@ -71,7 +75,7 @@ Run `wp lattice classmap` after deploying; a map that no longer matches the file
 ### `hello()` and `static_init()` fire after include — no instance required
 
 > **Wrong assumption:** lifecycle hooks need an instance to run.
-> **Reality:** Immediately after `include_once`, the autoloader calls `ClassName::hello()` and then `ClassName::static_init()` if those static methods exist — before any instantiation, regardless of `get_auto_instantiation()`. Use them for static-time registration (`register_post_type()`, hooks bound to `[static::class, '…']`) that doesn't need an instance.
+> **Reality:** Once per loader, the autoloader calls `ClassName::hello()` and then `ClassName::static_init()` if those static methods exist: where its walk reaches the file, or at the include when nothing walking lists the file (a framework class included on demand, a feature). Always before any instantiation, regardless of `get_auto_instantiation()`. Use them for static-time registration (`register_post_type()`, hooks bound to `[static::class, '…']`) that doesn't need an instance.
 
 ### Manual `require` causes redeclaration errors
 
@@ -86,7 +90,7 @@ Run `wp lattice classmap` after deploying; a map that no longer matches the file
 ### WIP classes in `include/` auto-instantiate and run on every request
 
 > **Wrong assumption:** dropping a work-in-progress class file in `include/` makes it "available for later use."
-> **Reality:** Concrete classes in `include/` get instantiated during plugin bootstrap: the instance is kept, its hooks register and `run()` is called on every request. Use `_dirname/` for scratch work (entirely skipped) or `.abstract.` suffix to load the class without instantiation.
+> **Reality:** A concrete class in `include/` whose `get_auto_instantiation()` asks for it is instantiated during plugin bootstrap (every `Singleton` and `Factory` subclass does by default; a `Model`, a `Service` and a class without the method do not): the instance is kept, its hooks register and `run()` is called on every request. Use `_dirname/` for scratch work (entirely skipped) or `.abstract.` suffix to load the class without instantiation.
 
 ---
 
@@ -144,16 +148,16 @@ Common parent class identifiers used in file names:
 
 ### How It Works
 
-Loading is lazy; discovery is eager. Nothing computes a load order.
+Discovery is eager and nothing computes a load order: every collected file is mapped and then walked, and a parent is included the moment a child needs it.
 
 ### Algorithm
 
 1. **Collect** every `*.php` under the path, honouring `_dir/` and `~dir/`
-2. **Read declarations** from each file's tokens: every `class`, `trait`, `interface` and `enum`, with its namespace
+2. **Read declarations** from each file's tokens, or from the classmap while it is current: every `class`, `trait`, `interface` and `enum`, with its namespace
 3. **Register** one `spl_autoload_register` closure per loader, prepended, mapping each name to its file
-4. **Walk** the collected files in any order, firing `hello()` and `static_init()` and instantiating as each is included
+4. **Walk** the collected files in collection order, firing `hello()` and `static_init()` and instantiating as each is included
 
-When a child is included before its parent, PHP asks the closure for the parent and the closure includes it. The parent's own lifecycle fires later, when the walk reaches its file; the walk includes every file exactly once.
+When a child is included before its parent, PHP asks the closure for the parent and the closure includes it. The parent's own lifecycle fires later, when the walk reaches its file, so the walk order, and with it the order of everything `static_init()` records, does not depend on which class named which first.
 
 ### Example
 
@@ -166,12 +170,21 @@ include/models/
 
 Walked alphabetically, `antique-book.book.php` comes first. Including it needs `Book`, so the closure includes `book.post.php`, which needs `Post`, which the framework's own loader already supplies. No file is ever included twice and no order is ever computed.
 
-### Priority Rules
+---
 
-1. **Traits and interfaces** - Loaded first (no inheritance)
-2. **Abstract classes** - Next priority
-3. **Classes with external parents** - Before their children
-4. **Derived classes** - Loaded after their parents
+## Lazy Inclusion of the Framework
+
+`load.php` loads the framework's own `include/` through `Framework_Loader`, once per request. It loads lazily when the classmap is enabled (`LATTICE_CLASSMAP`, else `WP_DEBUG` off), strict mode is off and the map is current for the framework's tree: it registers the map's declarations and includes only its eager list, and every other framework class is included the first time something names it. Otherwise it walks the whole tree, as a consumer's tree is always walked. The default shapes never mix: a dev site (`WP_DEBUG` on) runs strict without a map and walks eagerly; production runs a map without strict and loads lazily. A stale map falls back to the eager walk with the notice above, a missing one silently.
+
+The eager list is the files whose effect something reads before naming their class: `functions.php` and `services/task-handler.singleton.php` (code at file scope), every concrete framework model (`Model::static_init()` fills the resolution map, so `Post::get_instance()` answers `Page` for a page) and `ACF_Field_Provider` (it registers itself). Strict mode checks the rule at boot: a file that declares nothing, or whose first class is concrete (no `.abstract.` in the file name) with a `hello()` or a `static_init()` declared anywhere but `Creational` or `View` (so every concrete model, through `Model`'s), must be listed, and every listed path must exist and, for a model or the provider, still have that effect.
+
+What a reader sees in production:
+
+- `class_exists('Lattice\X', false)` is false until something names `X`, and `get_declared_classes()` holds only the framework classes included so far.
+- `View::get_loaded_views()` holds the framework views declared so far. No framework view is routable, so `Request_Resolver` is unaffected.
+- `Model::get_class_map()` holds what an eager boot holds, in the same order.
+
+To run the production shape on a dev site, define `LATTICE_CLASSMAP` as true and `LATTICE_STRICT` as false, and write the map with `LATTICE_CLASSMAP` off. With `WP_DEBUG` on, a stale map then throws.
 
 ---
 
@@ -337,7 +350,9 @@ if (strpos(basename($path), '.abstract.') !== false) $instantiation = false;
 
 ## Lifecycle Hooks
 
-After including a file, the autoloader calls two optional static methods:
+After including a file, the autoloader calls two optional static methods on the file's first class.
+
+**When they fire.** Once per loader for each mapped file. A file that a running walk of that loader lists fires when the walk reaches it; any other mapped file fires at its include, before control returns to the code that named the class. A walk reaching a file that already fired only instantiates, and two loaders that map the same file each fire it. `load_feature()` follows the same rule, so a feature's `hello()` and `static_init()` fire once per App however often it is loaded. A lifecycle that throws is not marked fired, so the next reach fires it again; if it throws while PHP is linking a child, the child stays undeclared for the request.
 
 ### `hello()`
 
@@ -371,7 +386,8 @@ class My_Feature extends Feature {
 1. include_once $path
 2. $class_name::hello()       (if method exists)
 3. $class_name::static_init() (if method exists)
-4. Instantiation              (if configured)
+4. Strict::audit()            (under strict mode)
+5. Instantiation              (if configured; walks only)
 ```
 
 ---
@@ -583,6 +599,16 @@ Plugin (loaded in order):
 // Ensure parent's file name is correct
 // parent-class.class.php or parent-class.abstract.php
 ```
+
+#### Classmap Stale on Every Request
+
+**Symptom:** the stale-classmap notice comes back after `wp lattice classmap`
+
+**Causes:**
+- A symlinked file or directory inside a mapped tree: the walk keeps the link's path and the map resolves it, so the two never match
+- A call the CLI does not walk (`_admin`) whose files changed: the CLI drops it rather than write it back, and only an admin request writes it again
+
+**Solution:** replace the symlink with the real path, or load an admin page once with the map off and regenerate from there.
 
 #### Conditional Directory Not Loading
 

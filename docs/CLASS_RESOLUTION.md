@@ -240,7 +240,7 @@ public static function get_specificity() {
 
 ### How Classes Register
 
-During autoload, each model's `static_init()` method registers it with all parent classes:
+During autoload, each model's `static_init()` method registers it with all parent classes. The framework's own models register at boot whether the framework loads eagerly or lazily: every concrete one is in `Framework_Loader`'s eager list.
 
 ```php
 // From Model.abstract.php

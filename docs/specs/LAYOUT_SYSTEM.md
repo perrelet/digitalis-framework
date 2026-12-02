@@ -381,7 +381,7 @@ The description is built from `$wp_the_query` (never the global `$wp_query` or `
 ### Resolution flow
 
 1. `describe_request()` reads the main query: contexts from its flags (all that hold, e.g. `['front_page', 'home', 'archive']`), taxonomy and term from a queried `WP_Term`, post types by the rules below, and the queried object's kind
-2. `View::get_loaded_views()` returns all loaded View class names (populated via `static_init()` during autoload)
+2. `View::get_loaded_views()` returns the View class names declared so far (populated via `static_init()`; in production a framework view appears once named, and none is routable)
 3. Filter to target subclass (Layout or Page_View) matching the description's contexts, post types, taxonomy and term
 4. Sort by `get_specificity($contexts)` descending: uses best matched context weight
 5. Instantiate each candidate, call `condition()`: first truthy match wins
