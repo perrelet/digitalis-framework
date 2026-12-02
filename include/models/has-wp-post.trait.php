@@ -17,7 +17,7 @@ trait Has_WP_Post {
 
     protected $wp_post;
 
-    protected function init_wp_model (mixed $data) {
+    protected function init_wp_model (mixed $data) : void {
 
         if (is_int($data)) {
 
@@ -39,19 +39,19 @@ trait Has_WP_Post {
 
     }
 
-    protected function prepare_wp_post (WP_Post $wp_post) {
+    protected function prepare_wp_post (WP_Post $wp_post) : WP_Post {
 
         return $wp_post;
 
     }
 
-    public function get_wp_post () {
+    public function get_wp_post () : ?WP_Post {
 
         return $this->wp_post;
 
     }
 
-    public function set_wp_post ($wp_post) {
+    public function set_wp_post ($wp_post) : static {
 
         $this->touch_record();
 
@@ -63,25 +63,25 @@ trait Has_WP_Post {
 
     // Traits
 
-    public function get_wp_model () {
+    public function get_wp_model () : ?WP_Post {
 
         return $this->wp_post;
 
     }
 
-    public function get_wp_model_id () {
+    public function get_wp_model_id () : int|string|null {
 
         return $this->wp_post->ID;
 
     }
 
-    public function get_wp_cache_group () {
+    public function get_wp_cache_group () : string {
 
         return 'posts';
     
     }
 
-    public function get_wp_meta_type () {
+    public function get_wp_meta_type () : string {
 
         return 'post';
 
@@ -89,49 +89,49 @@ trait Has_WP_Post {
 
     // Encapsulation
 
-    public function get_slug () {
+    public function get_slug () : string {
         
         return $this->wp_post->post_name;
         
     }
 
-    public function set_slug ($slug) {
+    public function set_slug ($slug) : static {
 
         return $this->set_wp_model_prop('post_name', $slug);
 
     }
 
-    public function get_guid () {
+    public function get_guid () : string {
 
         return get_the_guid($this->wp_post);
 
     }
 
-    public function set_guid ($guid) {
+    public function set_guid ($guid) : static {
 
         return $this->set_wp_model_prop('guid', $guid);
 
     }
 
-    public function get_css_classes (string|array $class = '') {
+    public function get_css_classes (string|array $class = '') : array {
 
         return get_post_class($class, $this->wp_post);
 
     }
 
-    public function get_title () {
+    public function get_title () : string {
 
         return get_the_title($this->wp_post);
 
     }
 
-    public function set_title ($title) {
+    public function set_title ($title) : static {
 
         return $this->set_wp_model_prop('post_title', $title);
 
     }
 
-    public function get_content (bool $apply_filters = true, ?string $more_link_text = null, bool $strip_teaser = false) {
+    public function get_content (bool $apply_filters = true, ?string $more_link_text = null, bool $strip_teaser = false) : string {
 
         return $this->remember('content:' . serialize([$apply_filters, $more_link_text, $strip_teaser]), function () use ($apply_filters, $more_link_text, $strip_teaser) {
 
@@ -143,13 +143,13 @@ trait Has_WP_Post {
 
     }
 
-    public function set_content ($content) {
+    public function set_content ($content) : static {
 
         return $this->set_wp_model_prop('post_content', $content);
 
     }
 
-    public function get_excerpt (bool $force_trim = false) {
+    public function get_excerpt (bool $force_trim = false) : string {
 
         $excerpt = get_the_excerpt($this->wp_post);
 
@@ -159,31 +159,31 @@ trait Has_WP_Post {
 
     }
 
-    public function set_excerpt ($excerpt) {
+    public function set_excerpt ($excerpt) : static {
     
         return $this->set_wp_model_prop('post_excerpt', $excerpt);
     
     }
 
-    public function get_status () {
+    public function get_status () : false|string {
 
         return get_post_status($this->wp_post);
 
     }
 
-    public function set_status ($status) {
+    public function set_status ($status) : static {
     
         return $this->set_wp_model_prop('post_status', $status);
     
     }
 
-    public function is_auto_draft () {
+    public function is_auto_draft () : bool {
 
         return $this->get_status() == 'auto-draft';
 
     }
 
-    public function is_sticky () {
+    public function is_sticky () : bool {
 
         return is_sticky($this->wp_post->ID);
 
@@ -191,19 +191,19 @@ trait Has_WP_Post {
 
     // Type
 
-    public function get_post_type () {
+    public function get_post_type () : string {
 
         return $this->wp_post->post_type;
 
     }
 
-    public function set_post_type ($post_type) {
+    public function set_post_type ($post_type) : static {
     
         return $this->set_wp_model_prop('post_type', $post_type);
     
     }
 
-    public function get_post_type_object () {
+    public function get_post_type_object () : ?\WP_Post_Type {
 
         return get_post_type_object($this->get_post_type());
 
@@ -211,25 +211,25 @@ trait Has_WP_Post {
 
     // URLs
 
-    public function get_permalink (bool $leavename = false) {
+    public function get_permalink (bool $leavename = false) : false|string {
 
         return get_permalink($this->wp_post, $leavename);
 
     }
 
-    public function get_url (bool $leavename = false) {
+    public function get_url (bool $leavename = false) : string|false {
 
         return $this->get_permalink($leavename);
 
     }
 
-    public function get_edit_url (string|false $context = false) {
+    public function get_edit_url (string|false $context = false) : ?string {
 
         return get_edit_post_link($this->wp_post, $context);
 
     }
 
-    public function get_archive_url () {
+    public function get_archive_url () : false|string {
     
         return get_post_type_archive_link($this->get_post_type());
     
@@ -237,49 +237,49 @@ trait Has_WP_Post {
 
     // Dates
 
-    public function get_date (string $format = '') {
+    public function get_date (string $format = '') : string|int|false {
 
         return get_the_date($format, $this->wp_post);
 
     }
 
-    public function get_date_modified (string $format = '') {
+    public function get_date_modified (string $format = '') : false|int|string {
 
         return get_the_modified_date($format, $this->wp_post);
 
     }
 
-    public function get_post_datetime (string $field = 'date', string $source = 'local') {
+    public function get_post_datetime (string $field = 'date', string $source = 'local') : \DateTimeImmutable|false {
 
         return get_post_datetime($this->wp_post, $field, $source);
 
     }
 
-    public function get_post_time (string $format = 'U', bool $gmt = false, bool $translate = false) {
+    public function get_post_time (string $format = 'U', bool $gmt = false, bool $translate = false) : false|int|string {
 
         return get_post_time($format, $gmt, $this->wp_post, $translate);
 
     }
 
-    public function get_time_modified (string $format = 'U', bool $gmt = false, bool $translate = false) {
+    public function get_time_modified (string $format = 'U', bool $gmt = false, bool $translate = false) : false|int|string {
 
         return get_post_modified_time($format, $gmt, $this->wp_post, $translate);
 
     }
 
-    public function get_post_timestamp (string $field = 'date') {
+    public function get_post_timestamp (string $field = 'date') : false|int {
 
         return get_post_timestamp($this->wp_post, $field);
 
     }
 
-    public function set_date ($date) {
+    public function set_date ($date) : static {
     
         return $this->set_wp_model_prop('post_date', $date);
     
     }
 
-    public function set_date_gmt ($date) {
+    public function set_date_gmt ($date) : static {
     
         return $this->set_wp_model_prop('post_date_gmt', $date);
     
@@ -287,25 +287,25 @@ trait Has_WP_Post {
 
     // Author
 
-    public function get_author_id () {
+    public function get_author_id () : int {
 
         return (int) $this->wp_post->post_author;
 
     }
 
-    public function set_author_id ($author_id) {
+    public function set_author_id ($author_id) : static {
     
         return $this->set_wp_model_prop('post_author', $author_id);
 
     }
 
-    public function get_author (?bool $auto_resolve = true) {
+    public function get_author (?bool $auto_resolve = true) : ?User {
 
         return User::get_instance($this->get_author_id(), $auto_resolve);
 
     }
 
-    public function set_author (mixed $user) {
+    public function set_author (mixed $user) : static {
     
         if (($user instanceof User) && ($user_id = $user->get_id())) $this->set_author_id($user_id);
         return $this;
@@ -314,13 +314,13 @@ trait Has_WP_Post {
 
     // Attachments
 
-    public function get_attached_media (string|array $post_mime_type = '') {
+    public function get_attached_media (string|array $post_mime_type = '') : array {
 
         return get_attached_media($post_mime_type, $this->wp_post->ID);
 
     }
 
-    public function get_attachments (string|array $post_mime_type = '') {
+    public function get_attachments (string|array $post_mime_type = '') : array {
     
         $models = [];
 
@@ -334,49 +334,49 @@ trait Has_WP_Post {
     
     }
 
-    public function has_thumbnail () {
+    public function has_thumbnail () : bool {
         
         return has_post_thumbnail($this->wp_post->ID);
         
     }
 
-    public function has_image () {
+    public function has_image () : bool {
         
         return $this->has_thumbnail();
         
     }
 
-    public function get_thumbnail (string|array $size = 'post-thumbnail', string|array $attr = '') {
+    public function get_thumbnail (string|array $size = 'post-thumbnail', string|array $attr = '') : string {
 
         return get_the_post_thumbnail($this->wp_post->ID, $size, $attr);
 
     }
 
-    public function get_image (string|array $size = 'post-thumbnail', string|array $attr = '') {
+    public function get_image (string|array $size = 'post-thumbnail', string|array $attr = '') : string {
 
         return $this->get_thumbnail($size, $attr);
 
     }
 
-    public function get_thumbnail_url (string|array $size = 'post-thumbnail') {
+    public function get_thumbnail_url (string|array $size = 'post-thumbnail') : false|string {
 
         return get_the_post_thumbnail_url($this->wp_post->ID, $size);
 
     }
 
-    public function get_image_url (string|array $size = 'post-thumbnail') {
+    public function get_image_url (string|array $size = 'post-thumbnail') : string|false {
 
         return $this->get_thumbnail_url($size);
 
     }
 
-    public function get_thumbnail_id () {
+    public function get_thumbnail_id () : int|false {
 
         return $this->staged_thumbnail_id ?? get_post_thumbnail_id($this->wp_post->ID);
 
     }
 
-    public function stage_thumbnail_id (int $attachment_id) {
+    public function stage_thumbnail_id (int $attachment_id) : static {
 
         $this->touch_record();
 
@@ -387,7 +387,7 @@ trait Has_WP_Post {
 
     }
 
-    public function get_image_id () {
+    public function get_image_id () : int|false {
         
         return $this->get_thumbnail_id();
         
@@ -395,7 +395,7 @@ trait Has_WP_Post {
 
     // Terms
 
-    public function get_terms (string $tax_or_term) {
+    public function get_terms (string $tax_or_term) : mixed {
 
         if (is_subclass_of($tax_or_term, Term::class)) {
 
@@ -409,7 +409,7 @@ trait Has_WP_Post {
 
     }
 
-    public function has_term (string|int|array $term = '', string $taxonomy = '') {
+    public function has_term (string|int|array $term = '', string $taxonomy = '') : bool {
         
         return has_term($term, $taxonomy, $this->wp_post->ID);
         
@@ -426,7 +426,7 @@ trait Has_WP_Post {
     }
 
     // Written by save(), where set_terms() writes at once.
-    public function stage_terms (array $term_ids, string $taxonomy) {
+    public function stage_terms (array $term_ids, string $taxonomy) : static {
 
         $this->touch_record();
 
@@ -451,7 +451,7 @@ trait Has_WP_Post {
 
     }
 
-    public function set_terms (string|int|array $terms, string $taxonomy = 'post_tag', bool $append = false) {
+    public function set_terms (string|int|array $terms, string $taxonomy = 'post_tag', bool $append = false) : \WP_Error|array|false {
 
         $this->touch_record();
     
@@ -459,7 +459,7 @@ trait Has_WP_Post {
     
     }
 
-    public function add_terms (string|int|array $terms, string $taxonomy = 'post_tag') {
+    public function add_terms (string|int|array $terms, string $taxonomy = 'post_tag') : array|false|\WP_Error {
 
         $this->touch_record();
     
@@ -467,7 +467,7 @@ trait Has_WP_Post {
     
     }
 
-    public function remove_terms (string|int|array $terms, string $taxonomy = 'post_tag') {
+    public function remove_terms (string|int|array $terms, string $taxonomy = 'post_tag') : \WP_Error|bool {
     
         return wp_remove_object_terms($this->wp_post->ID, $terms, $taxonomy);
     
@@ -475,25 +475,25 @@ trait Has_WP_Post {
 
     // Post Parent
 
-    public function has_post_parent () {
+    public function has_post_parent () : bool {
 
         return has_post_parent($this->wp_post);
 
     }
 
-    public function get_post_parent () {
+    public function get_post_parent () : ?WP_Post {
 
         return get_post_parent($this->wp_post);
 
     }
 
-    public function get_parent_id () {
+    public function get_parent_id () : int {
 
         return $this->wp_post->post_parent;
 
     }
 
-    public function set_parent_id ($parent_id) {
+    public function set_parent_id ($parent_id) : static {
 
         return $this->set_wp_model_prop('post_parent', (int) $parent_id);
 
@@ -503,20 +503,20 @@ trait Has_WP_Post {
     // Post::get_instance() dispatch (resets late static binding for the
     // registry walker) — an explicit class ref doesn't belong in a mixin trait.
 
-    public function set_parent (mixed $post) {
+    public function set_parent (mixed $post) : static {
 
         if (($post instanceof Post) && ($post_id = $post->get_id())) $this->set_parent_id($post_id);
         return $this;
 
     }
 
-    public function get_ancestor_ids () {
+    public function get_ancestor_ids () : array {
 
         return get_post_ancestors($this->wp_post);
 
     }
 
-    public function get_ancestors () {
+    public function get_ancestors () : array {
 
         return static::get_instances($this->get_ancestor_ids());
 
@@ -524,57 +524,57 @@ trait Has_WP_Post {
 
     // Revisions
 
-    public function is_revisions_enabled () {
+    public function is_revisions_enabled () : bool {
 
         return wp_revisions_enabled($this->wp_post);
 
     }
 
-    public function get_max_revisions () {
+    public function get_max_revisions () : int {
     
         return wp_revisions_to_keep($this->wp_post);
     
     }
 
-    public function get_revisions () {
+    public function get_revisions () : array {
 
         return Revision::get_instances(wp_get_post_revisions($this->wp_post, $args = null));
 
     }
 
-    public function get_latest_revision_id_and_total_count () {
+    public function get_latest_revision_id_and_total_count () : \WP_Error|array {
 
         return wp_get_latest_revision_id_and_total_count($this->wp_post);
 
     }
 
-    public function get_latest_revision_id () {
+    public function get_latest_revision_id () : ?int {
 
         $info = $this->get_latest_revision_id_and_total_count();
         return is_array($info) ? ($info['latest_id'] ?? null) : null;
 
     }
 
-    public function get_latest_revision () {
+    public function get_latest_revision () : ?Revision {
 
         return ($id = $this->get_latest_revision_id()) ? Revision::get_instance($id) : null;
 
     }
 
-    public function get_revision_count () {
+    public function get_revision_count () : ?int {
 
         $info = $this->get_latest_revision_id_and_total_count();
         return is_array($info) ? ($info['count'] ?? null) : null;
 
     }
 
-    public function get_revisions_url () {
+    public function get_revisions_url () : ?string {
 
         return wp_get_post_revisions_url($this->wp_post);
 
     }
 
-    public function get_autosave (int $user_id = 0) {
+    public function get_autosave (int $user_id = 0) : WP_Post|false {
 
         return wp_get_post_autosave($this->wp_post->ID, $user_id);
 
@@ -582,7 +582,7 @@ trait Has_WP_Post {
 
     // Comments
 
-    public function get_comments (array $args = []) {
+    public function get_comments (array $args = []) : array {
 
         $args['post_id'] = $this->get_id();
 
@@ -590,7 +590,7 @@ trait Has_WP_Post {
     
     }
 
-    public function get_comment_count (array $args = []) {
+    public function get_comment_count (array $args = []) : array|int|string {
 
         if ($args) {
 
@@ -607,49 +607,49 @@ trait Has_WP_Post {
 
     }
 
-    public function get_comments_url () {
+    public function get_comments_url () : string {
 
         return get_comments_link($this->wp_post);
 
     }
 
-    public function get_comment_count_text (string|false $zero = false, string|false $one = false, string|false $more = false) {
+    public function get_comment_count_text (string|false $zero = false, string|false $one = false, string|false $more = false) : string {
 
         return get_comments_number_text($zero, $one, $more, $this->wp_post);
 
     }
 
-    public function is_comments_open () {
+    public function is_comments_open () : bool {
 
         return comments_open($this->wp_post);
 
     }
 
-    public function is_pings_open () {
+    public function is_pings_open () : bool {
 
         return pings_open($this->wp_post);
 
     }
 
-    public function get_reply_url (array $args = []) {
+    public function get_reply_url (array $args = []) : false|string {
 
         return get_post_reply_link($args, $this->wp_post);
 
     }
 
-    public function get_cancel_reply_url (string $link_text = '') {
+    public function get_cancel_reply_url (string $link_text = '') : string {
 
         return get_cancel_comment_reply_link($link_text, $this->wp_post);
 
     }
 
-    public function get_comment_id_fields () {
+    public function get_comment_id_fields () : string {
 
         return get_comment_id_fields($this->wp_post);
 
     }
 
-    public function get_comment_form_title (string|false $no_reply_text = false, string|false $reply_text = false, bool $link_to_parent = true) {
+    public function get_comment_form_title (string|false $no_reply_text = false, string|false $reply_text = false, bool $link_to_parent = true) : false|string {
 
         ob_start();
         comment_form_title($no_reply_text, $reply_text, $link_to_parent, $this->wp_post);
@@ -658,7 +658,7 @@ trait Has_WP_Post {
 
     }
 
-    public function get_comment_form (array $args = []) {
+    public function get_comment_form (array $args = []) : false|string {
 
         ob_start();
         comment_form($args, $this->wp_post);
@@ -670,7 +670,7 @@ trait Has_WP_Post {
 
     // Templates
 
-    public function get_template_slug () {
+    public function get_template_slug () : false|string {
 
         return get_page_template_slug($this->wp_post);
 
@@ -678,19 +678,19 @@ trait Has_WP_Post {
 
     // Password Protection
 
-    public function is_password_protected () {
+    public function is_password_protected () : bool {
 
         return post_password_required($this->wp_post);
 
     }
 
-    public function get_password_form () {
+    public function get_password_form () : string {
 
         return get_the_password_form($this->wp_post);
 
     }
 
-    public function set_password ($password) {
+    public function set_password ($password) : static {
 
         return $this->set_wp_model_prop('post_password', $password);
 

@@ -13,7 +13,7 @@ final class ACF_Field_Provider implements Field_Provider {
 
     }
 
-    public function available () {
+    public function available () : bool {
 
         return function_exists('get_field');
 
@@ -31,7 +31,7 @@ final class ACF_Field_Provider implements Field_Provider {
     }
 
     // ACF's own id scheme: the post id as an int, 'term_N', 'user_N', 'comment_N', 'option'. No meta type (the Has_WP_Meta stub) is no id.
-    public function id (Model $model) {
+    public function id (Model $model) : int|string|null {
 
         if ($model->is_new())                           return null;
         if (!method_exists($model, 'get_wp_meta_type')) return null;
@@ -45,91 +45,91 @@ final class ACF_Field_Provider implements Field_Provider {
 
     }
 
-    public function get ($id, $selector, $format = true, $escape = false) {
+    public function get ($id, $selector, $format = true, $escape = false) : mixed {
 
         return get_field($selector, $id, $format, $escape);
 
     }
 
-    public function get_all ($id, $format = true, $escape = false) {
+    public function get_all ($id, $format = true, $escape = false) : mixed {
 
         return get_fields($id, $format, $escape);
 
     }
 
-    public function get_object ($id, $selector, $format = true, $load = true, $escape = false) {
+    public function get_object ($id, $selector, $format = true, $load = true, $escape = false) : mixed {
 
         return get_field_object($selector, $id, $format, $load, $escape);
 
     }
 
-    public function get_objects ($id, $format = true, $load = true, $escape = false) {
+    public function get_objects ($id, $format = true, $load = true, $escape = false) : mixed {
 
         return get_field_objects($id, $format, $load, $escape);
 
     }
 
-    public function has_rows ($id, $selector) {
+    public function has_rows ($id, $selector) : bool {
 
         return have_rows($selector, $id);
 
     }
 
-    public function update ($id, $selector, $value) {
+    public function update ($id, $selector, $value) : mixed {
 
         return update_field($selector, $value, $id);
 
     }
 
-    public function update_sub ($id, $selector, $value) {
+    public function update_sub ($id, $selector, $value) : mixed {
 
         return update_sub_field($selector, $value, $id);
 
     }
 
-    public function delete ($id, $selector) {
+    public function delete ($id, $selector) : mixed {
 
         return delete_field($selector, $id);
 
     }
 
-    public function delete_sub ($id, $selector) {
+    public function delete_sub ($id, $selector) : mixed {
 
         return delete_sub_field($selector, $id);
 
     }
 
-    public function add_row ($id, $selector, $row) {
+    public function add_row ($id, $selector, $row) : int|false {
 
         return add_row($selector, $row, $id);
 
     }
 
-    public function add_sub_row ($id, $selector, $row) {
+    public function add_sub_row ($id, $selector, $row) : int|false {
 
         return add_sub_row($selector, $row, $id);
 
     }
 
-    public function update_row ($id, $selector, $i, $row) {
+    public function update_row ($id, $selector, $i, $row) : bool {
 
         return update_row($selector, $i, $row, $id);
 
     }
 
-    public function update_sub_row ($id, $selector, $i, $row) {
+    public function update_sub_row ($id, $selector, $i, $row) : bool {
 
         return update_sub_row($selector, $i, $row, $id);
 
     }
 
-    public function delete_row ($id, $selector, $i) {
+    public function delete_row ($id, $selector, $i) : bool {
 
         return delete_row($selector, $i, $id);
 
     }
 
-    public function delete_sub_row ($id, $selector, $i) {
+    public function delete_sub_row ($id, $selector, $i) : bool {
 
         return delete_sub_row($selector, $i, $id);
 

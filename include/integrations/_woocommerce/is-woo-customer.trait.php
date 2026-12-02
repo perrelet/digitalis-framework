@@ -35,7 +35,7 @@ trait Is_Woo_Customer {
 
     }
 
-    public function reload () {
+    public function reload () : static {
 
         $this->customer = null;
 
@@ -76,19 +76,23 @@ trait Is_Woo_Customer {
 
     }
 
-    public function get_first_name () {
+    public function get_first_name () : string {
 
-        if ($name = parent::get_first_name())         return $name;
+        if ($this->get_wp_user() && ($name = parent::get_first_name())) return $name;
         if ($name = $this->get_billing_first_name())  return $name;
         if ($name = $this->get_shipping_first_name()) return $name;
 
+        return '';
+
     }
 
-    public function get_last_name () {
+    public function get_last_name () : string {
 
-        if ($name = parent::get_last_name())         return $name;
+        if ($this->get_wp_user() && ($name = parent::get_last_name()))  return $name;
         if ($name = $this->get_billing_last_name())  return $name;
         if ($name = $this->get_shipping_last_name()) return $name;
+
+        return '';
 
     }
 

@@ -33,13 +33,13 @@ class User extends WP_Model {
 
     protected static $role = false; // string|false|array - Validate by user role. Leave false to allow any role.
 
-    public static function get_global_id () {
+    public static function get_global_id () : ?int {
     
         return ($id = get_current_user_id()) ? $id : null;
     
     }
 
-    public static function extract_id (mixed $data = null) {
+    public static function extract_id (mixed $data = null) : mixed {
 
         if (is_object($data) && property_exists($data, 'ID'))   return $data->ID;
         if (is_object($data) && method_exists($data, 'get_id')) return $data->get_id();
@@ -48,7 +48,7 @@ class User extends WP_Model {
 
     }
 
-    public static function validate_id (mixed $id) {
+    public static function validate_id (mixed $id) : bool {
 
         //if ($id == 'new') return true;
 
@@ -65,40 +65,40 @@ class User extends WP_Model {
 
     }
 
-    public static function get_specificity () {
+    public static function get_specificity () : int {
     
         return (int) ((bool) static::$role);
     
     }
 
-    public static function get_by (string $field, int|string $value) {
+    public static function get_by (string $field, int|string $value) : ?static {
 
-        if (!$wp_user = get_user_by($field, $value)) return;
-        if (!$user = static::get_instance($wp_user->ID)) return;
+        if (!$wp_user = get_user_by($field, $value)) return null;
+        if (!$user = static::get_instance($wp_user->ID)) return null;
 
         return $user;
 
     }
 
-    public static function get_by_email (string $email) {
+    public static function get_by_email (string $email) : ?static {
 
         return static::get_by('email', $email);
 
     }
 
-    public static function get_by_login (string $login) {
+    public static function get_by_login (string $login) : ?static {
 
         return static::get_by('login', $login);
 
     }
 
-    public static function get_by_username (string $username) {
+    public static function get_by_username (string $username) : ?static {
 
         return static::get_by_login($username);
 
     }
 
-    public static function get_by_slug (string $slug) {
+    public static function get_by_slug (string $slug) : ?static {
 
         return static::get_by('slug', $slug);
 
@@ -112,7 +112,7 @@ class User extends WP_Model {
 
     }
 
-    public static function query (array $args = [], &$query = null) {
+    public static function query (array $args = [], &$query = null) : array {
 
         $args = (is_admin() && !wp_doing_ajax()) ? static::get_admin_query_vars($args) : static::get_query_vars($args);
     
@@ -127,13 +127,13 @@ class User extends WP_Model {
     
     }
 
-    public static function get_query_vars (array $args = []) {
+    public static function get_query_vars (array $args = []) : array {
 
         return $args;
 
     }
 
-    public static function get_admin_query_vars (array $args = []) {
+    public static function get_admin_query_vars (array $args = []) : array {
 
         return $args;
 
@@ -141,7 +141,7 @@ class User extends WP_Model {
 
     //
 
-    protected function build_instance (mixed $data) {
+    protected function build_instance (mixed $data) : void {
 
         $wp_user     = new WP_User((object) $data);
         $wp_user->ID = $this->id;
@@ -154,7 +154,7 @@ class User extends WP_Model {
 
     // CRUD
 
-    public function save (array $user_data = []) {
+    public function save (array $user_data = []) : int|\WP_Error {
 
         $this->touch_record();
 

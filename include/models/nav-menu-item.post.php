@@ -11,7 +11,7 @@ class Nav_Menu_Item extends Post {
 
     protected static $post_type = 'nav_menu_item';
 
-    protected function prepare_wp_post (WP_Post $wp_post) {
+    protected function prepare_wp_post (WP_Post $wp_post) : WP_Post {
 
         if (isset($wp_post->url)) return $wp_post;
 
@@ -19,25 +19,25 @@ class Nav_Menu_Item extends Post {
 
     }
 
-    public function get_text () {
+    public function get_text () : string {
 
         return (string) ($this->wp_post->title ?? '');
 
     }
 
-    public function get_url (bool $leavename = false) {
+    public function get_url (bool $leavename = false) : string|false {
 
-        return !empty($this->wp_post->url) ? $this->wp_post->url : null;
+        return !empty($this->wp_post->url) ? $this->wp_post->url : false;
 
     }
 
-    public function get_target () {
+    public function get_target () : ?string {
 
         return !empty($this->wp_post->target) ? $this->wp_post->target : null;
 
     }
 
-    public function get_description () {
+    public function get_description () : ?string {
 
         // Read post_content directly — bypass wp_setup_nav_menu_item's
         // fallback chain (post type description / labels->archives etc.).
@@ -51,13 +51,13 @@ class Nav_Menu_Item extends Post {
 
     }
 
-    public function get_object_id () {
+    public function get_object_id () : ?int {
 
         return !empty($this->wp_post->object_id) ? (int) $this->wp_post->object_id : null;
 
     }
 
-    public function get_object_type () {
+    public function get_object_type () : string {
 
         return match ($this->wp_post->type ?? null) {
             'post_type'         => 'post_type',
@@ -68,29 +68,29 @@ class Nav_Menu_Item extends Post {
 
     }
 
-    public function get_menu_parent_id () {
+    public function get_menu_parent_id () : int {
 
         return (int) ($this->wp_post->menu_item_parent ?? 0);
 
     }
 
-    public function get_menu_order () {
+    public function get_menu_order () : int {
 
         return (int) ($this->wp_post->menu_order ?? 0);
 
     }
 
-    public function get_menu_classes () {
+    public function get_menu_classes () : array {
 
         return array_values(array_filter(array_map('trim', (array) ($this->wp_post->classes ?? []))));
 
     }
 
-    public function as_menu_item_params () {
+    public function as_menu_item_params () : array {
 
         $item = [
             'text'        => $this->get_text(),
-            'url'         => $this->get_url(),
+            'url'         => $this->get_url() ?: null,
             'object_id'   => $this->get_object_id(),
             'object_type' => $this->get_object_type(),
             'wp_post'     => $this->wp_post,
@@ -122,7 +122,7 @@ class Nav_Menu_Item extends Post {
 
     }
 
-    protected static function detect_post_type_archive (string $url) {
+    protected static function detect_post_type_archive (string $url) : ?string {
 
         if (!function_exists('get_post_types')) return null;
 

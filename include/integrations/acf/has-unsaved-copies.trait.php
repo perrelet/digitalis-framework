@@ -35,7 +35,7 @@ trait Has_Unsaved_Copies {
 
     public function forget_derived () : void {}
 
-    public function get_field (string $selector, bool $format_value = true, bool $escape_html = false) {
+    public function get_field (string $selector, bool $format_value = true, bool $escape_html = false) : mixed {
 
         if (!$this->has_unsaved_value($selector)) return parent::get_field($selector, $format_value, $escape_html);
 

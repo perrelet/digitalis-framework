@@ -27,13 +27,13 @@ class ACF_Row extends Model {
 
     protected $dirty = false;
 
-    public static function get_specificity () {
+    public static function get_specificity () : int {
 
         return (int) (bool) static::$repeater;
 
     }
 
-    public static function extract_id ($data = null) {
+    public static function extract_id ($data = null) : mixed {
 
         // ID format: acf:{type}:{selector}:{parent_id}:{index} — e.g. acf:post:milestones:42:3
         if (is_string($data) && (strpos($data, 'acf:') === 0)) return $data;
@@ -51,7 +51,7 @@ class ACF_Row extends Model {
 
     }
 
-    public static function validate_id ($id) {
+    public static function validate_id ($id) : bool {
 
         // Cheap structural check only — no parent lookup. Bogus ids hydrate to empty $data and downstream operations no-op.
         if (!$parsed = static::parse_id($id)) return false;
@@ -136,7 +136,7 @@ class ACF_Row extends Model {
 
     // Hydration
 
-    protected function hydrate_instance () {
+    protected function hydrate_instance () : void {
 
         if (!$parsed = static::parse_id($this->id)) return;
 
@@ -154,7 +154,7 @@ class ACF_Row extends Model {
 
     }
 
-    protected function build_instance ($data) {
+    protected function build_instance ($data) : void {
 
         $this->selector = static::$repeater ?? $data['selector'] ?? null;
 

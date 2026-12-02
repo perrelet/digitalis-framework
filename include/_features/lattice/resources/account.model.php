@@ -52,7 +52,7 @@ class Account extends User {
     }
 
     // set_role('') leaves no role.
-    public function save ($user_data = []) {
+    public function save ($user_data = []) : int|\WP_Error {
 
         try {
 
@@ -98,7 +98,7 @@ class Account extends User {
 
         $this->set_wp_user(get_user_by('id', $this->get_id()));
 
-        return true;
+        return $this->get_id();
 
     }
 

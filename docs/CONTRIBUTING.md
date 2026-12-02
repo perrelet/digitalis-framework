@@ -128,6 +128,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | locals | 🍻 | the local |
 | log | 🪵 | the other log |
 | map | 🗺️ | literal |
+| model | 💃 | a catwalk model |
 | module | 🛰️ | a space module |
 | moved / moves | 🚚 | a removal van |
 | nailed | 🐌 | s-nailed |

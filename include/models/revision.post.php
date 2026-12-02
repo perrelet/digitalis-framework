@@ -8,19 +8,19 @@ class Revision extends Post {
 
     protected static $post_type = 'revision';
 
-    public function is_autosave () {
+    public function is_autosave () : false|int {
 
         return wp_is_post_autosave($this->wp_post);
 
     }
 
-    public function restore_post (?array $fields = null) {
+    public function restore_post (?array $fields = null) : false|int|null {
 
         return $this->is_new() ? null : wp_restore_post_revision($this->wp_post->ID, $fields);
 
     }
 
-    public function restore_post_meta (?int $post_id = null) {
+    public function restore_post_meta (?int $post_id = null) : void {
 
         if (is_null($post_id)) $post_id = $this->get_parent_id();
 

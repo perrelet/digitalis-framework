@@ -13,7 +13,7 @@ trait Has_WP_Term {
 
     protected $wp_term;
 
-    protected function init_wp_model (mixed $data) {
+    protected function init_wp_model (mixed $data) : void {
 
         if (is_int($data)) {
 
@@ -31,13 +31,13 @@ trait Has_WP_Term {
 
     }
 
-    public function get_wp_term () {
+    public function get_wp_term () : ?WP_Term {
 
         return $this->wp_term;
 
     }
 
-    public function set_wp_term ($wp_term) {
+    public function set_wp_term ($wp_term) : static {
 
         $this->wp_term = $wp_term;
         return $this;
@@ -46,25 +46,25 @@ trait Has_WP_Term {
 
     // Traits
 
-    public function get_wp_model () {
+    public function get_wp_model () : ?WP_Term {
 
         return $this->wp_term;
 
     }
 
-    public function get_wp_model_id () {
+    public function get_wp_model_id () : int|string|null {
 
         return $this->wp_term->term_id;
 
     }
 
-    public function get_wp_cache_group () {
+    public function get_wp_cache_group () : string {
 
         return 'terms';
     
     }
 
-    public function get_wp_meta_type () {
+    public function get_wp_meta_type () : string {
 
         return 'term';
 
@@ -72,87 +72,87 @@ trait Has_WP_Term {
 
     // Encapsulation
 
-    public function get_slug () {
+    public function get_slug () : string {
 
         return $this->wp_term->slug;
 
     }
 
-    public function set_slug ($slug) {
+    public function set_slug ($slug) : static {
 
         return $this->set_wp_model_prop('slug', $slug);
 
     }
 
-    public function get_name () {
+    public function get_name () : string {
 
         return $this->wp_term->name;
 
     }
 
-    public function set_name ($name) {
+    public function set_name ($name) : static {
 
         return $this->set_wp_model_prop('name', $name);
 
     }
 
-    public function get_term_group () {
+    public function get_term_group () : int|string {
 
         return $this->wp_term->term_group;
 
     }
 
-    public function set_term_group ($term_group) {
+    public function set_term_group ($term_group) : static {
 
-        return $this->set_wp_model_prop('term_group', $term_group);
+        return $this->set_wp_model_prop('term_group', (int) $term_group);
 
     }
 
-    public function get_term_taxonomy_id () {
+    public function get_term_taxonomy_id () : int {
 
         return $this->wp_term->term_taxonomy_id;
 
     }
 
-    public function set_term_taxonomy_id ($term_taxonomy_id) {
+    public function set_term_taxonomy_id ($term_taxonomy_id) : static {
 
-        return $this->set_wp_model_prop('term_taxonomy_id', $term_taxonomy_id);
+        return $this->set_wp_model_prop('term_taxonomy_id', (int) $term_taxonomy_id);
 
     }
 
-    public function get_taxonomy () {
+    public function get_taxonomy () : string {
 
         return $this->wp_term->taxonomy;
 
     }
 
-    public function set_taxonomy ($taxonomy) {
+    public function set_taxonomy ($taxonomy) : static {
 
         return $this->set_wp_model_prop('taxonomy', $taxonomy);
 
     }
 
-    public function get_description () {
+    public function get_description () : string {
 
         return $this->wp_term->description;
 
     }
 
-    public function set_description ($description) {
+    public function set_description ($description) : static {
 
         return $this->set_wp_model_prop('description', $description);
 
     }
 
-    public function get_parent_id () {
+    public function get_parent_id () : int {
 
         return $this->wp_term->parent;
 
     }
 
-    public function set_parent_id ($parent_id) {
+    public function set_parent_id ($parent_id) : static {
 
-        return $this->set_wp_model_prop('parent', $parent_id);
+        return $this->set_wp_model_prop('parent', (int) $parent_id);
 
     }
 
@@ -160,14 +160,14 @@ trait Has_WP_Term {
     // Term::get_instance() dispatch (resets late static binding for the
     // registry walker) — an explicit class ref doesn't belong in a mixin trait.
 
-    public function set_parent (mixed $parent) {
+    public function set_parent (mixed $parent) : static {
 
         if ($id = static::extract_id($parent)) $this->set_parent_id($id);
         return $this;
 
     }
 
-    public function get_all_parents (bool $asc = true) {
+    public function get_all_parents (bool $asc = true) : array {
 
         $parents = [];
         $parent  = $this;
@@ -180,7 +180,7 @@ trait Has_WP_Term {
     
     }
 
-    public function get_children () {
+    public function get_children () : array {
 
         return $this->remember('children', fn () => static::query(['parent' => $this->get_id()]));
     
@@ -188,19 +188,19 @@ trait Has_WP_Term {
 
     //
 
-    public function get_count () {
+    public function get_count () : int {
 
         return $this->wp_term->count;
 
     }
 
-    public function get_url () {
+    public function get_url () : string|\WP_Error {
 
         return get_term_link($this->id);
 
     }
 
-    public function get_feed (string $feed = '') {
+    public function get_feed (string $feed = '') : false|string {
     
         return get_term_feed_link($this->id, '', $feed);
     

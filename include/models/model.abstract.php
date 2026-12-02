@@ -19,7 +19,7 @@ class Model extends Factory {
 
     public static function prepare_data (mixed &$data) : void {}
 
-    public static function extract_id (mixed $data = null) {
+    public static function extract_id (mixed $data = null) : mixed {
 
         if (is_numeric($data))     return (int) $data;
         if ($data instanceof self) return $data->get_id();
@@ -29,25 +29,25 @@ class Model extends Factory {
 
     }
 
-    public static function validate_data (mixed $data) {
+    public static function validate_data (mixed $data) : bool {
 
         return true;
 
     }
 
-    public static function validate_id (mixed $id) {
+    public static function validate_id (mixed $id) : bool {
 
         return true;
 
     }
 
-    public static function get_specificity () {
+    public static function get_specificity () : int {
     
         return 0;
     
     }
 
-    public static function get_auto_resolve () {
+    public static function get_auto_resolve () : bool {
 
         // Resolve to a subclass when one is more precise (higher specificity).
         // Falling through: spec-0 resolves anyway (legacy; nothing more
@@ -64,25 +64,25 @@ class Model extends Factory {
 
     }
 
-    public static function get_uuid_prefix () {
+    public static function get_uuid_prefix () : string {
     
         return 'new-';
     
     }
 
-    public static function generate_uuid (mixed $data) {
+    public static function generate_uuid (mixed $data) : string {
 
         return static::get_uuid_prefix() . wp_generate_uuid4();
 
     }
 
-    public static function is_uuid (mixed $data) {
+    public static function is_uuid (mixed $data) : bool {
 
         return is_string($data) && (substr($data, 0, strlen(static::get_uuid_prefix())) == static::get_uuid_prefix());
 
     }
 
-    public static function get_class_name (mixed $id, ?bool $auto_resolve = null) {
+    public static function get_class_name (mixed $id, ?bool $auto_resolve = null) : string {
 
         $class_name = static::class;
 
@@ -136,7 +136,7 @@ class Model extends Factory {
     }
 
     // At equal specificity a subclass refines its parent and a consumer model replaces the framework's default, so neither pair is a tie.
-    protected static function prune_winners (array $winners) {
+    protected static function prune_winners (array $winners) : array {
 
         $winners = array_filter($winners, function ($winner) use ($winners) {
 
@@ -152,7 +152,7 @@ class Model extends Factory {
 
     }
 
-    protected static function resolve_data (mixed &$data = [], ?bool $auto_resolve = null) {
+    protected static function resolve_data (mixed &$data = [], ?bool $auto_resolve = null) : array {
     
         static::prepare_data($data);
 
@@ -221,7 +221,7 @@ class Model extends Factory {
 
     }
 
-    public static function get_instances ($ids) {
+    public static function get_instances ($ids) : array {
 
         $instances = [];
 
@@ -231,7 +231,7 @@ class Model extends Factory {
 
     }
 
-    public static function get_all_instances () {
+    public static function get_all_instances () : array {
 
         return Registry::get_group(self::INSTANCE_KIND, static::class);
 
@@ -241,7 +241,7 @@ class Model extends Factory {
 
     protected static $class_map = [];
 
-    public static function get_class_map () {
+    public static function get_class_map () : array {
     
         return static::$class_map;
     
@@ -270,7 +270,7 @@ class Model extends Factory {
     private static $resolving = [];
 
     // validate_id() calling get_instance() recurses without end; the loop and the validate step each guard their own re-entry for one class and id.
-    protected static function strict_enter (string $site, mixed $id) {
+    protected static function strict_enter (string $site, mixed $id) : void {
 
         if (!Strict::enabled()) return;
 
@@ -282,19 +282,19 @@ class Model extends Factory {
 
     }
 
-    protected static function strict_leave (string $site, mixed $id) {
+    protected static function strict_leave (string $site, mixed $id) : void {
 
         unset(self::$resolving["{$site}:" . static::class . '#' . self::show_id($id)]);
 
     }
 
-    protected static function show_id (mixed $id) {
+    protected static function show_id (mixed $id) : string {
 
         return is_scalar($id) ? (string) $id : gettype($id);
 
     }
 
-    public static function strict_audit (string $class) {
+    public static function strict_audit (string $class) : void {
 
         $reflection = new \ReflectionClass($class);
         $class      = $reflection->getName();
@@ -436,7 +436,7 @@ class Model extends Factory {
     }
 
     // A clone leaves the record: its properties stop being references, so a clone's reload never reaches the original.
-    public function __clone () {
+    public function __clone () : void {
 
         foreach (static::get_record_properties() as $property) {
 
@@ -520,16 +520,16 @@ class Model extends Factory {
 
     }
 
-    protected function build_instance   (mixed $data) {}
-    protected function hydrate_instance ()      {}
+    protected function build_instance   (mixed $data) : void {}
+    protected function hydrate_instance () : void      {}
 
-    public function init (mixed $data) {
+    public function init (mixed $data) : void {
 
         // ...
 
     }
 
-    public function cache_instance () {
+    public function cache_instance () : static {
     
         if ($this->is_new || !$this->get_record()->kept) return $this;
 
@@ -543,7 +543,7 @@ class Model extends Factory {
 
     //
 
-    public function get_id () {
+    public function get_id () : int|string|null {
 
         return $this->id;
 
@@ -555,13 +555,13 @@ class Model extends Factory {
 
     }
 
-    public function is_new () {
+    public function is_new () : bool {
     
         return $this->is_new;
     
     }
 
-    public function get_global_var () {
+    public function get_global_var () : string|false {
 
         return static::class;
 

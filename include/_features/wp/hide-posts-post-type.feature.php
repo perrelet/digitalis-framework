@@ -6,7 +6,7 @@ namespace Lattice\WP;
 
 class Hide_Posts_Post_Type extends \Lattice\Feature {
 
-    public function get_default_priority () {
+    public function get_default_priority () : int {
 
         return PHP_INT_MAX;
 

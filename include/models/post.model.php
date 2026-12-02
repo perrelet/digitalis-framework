@@ -45,7 +45,7 @@ class Post extends WP_Model {
         'privacy'    => 'wp_page_for_privacy_policy',
     ];
 
-    public static function get_global_id () {
+    public static function get_global_id () : ?int {
 
         if (static::$post_context) {
 
@@ -58,9 +58,12 @@ class Post extends WP_Model {
 
         if ($post instanceof WP_Post) return $post->ID;
 
+    
+        return null;
+
     }
 
-    public static function extract_id (mixed $data = null) {
+    public static function extract_id (mixed $data = null) : mixed {
 
         if (is_object($data) && property_exists($data, 'ID'))   return $data->ID;
         if (is_object($data) && method_exists($data, 'get_id')) return $data->get_id();
@@ -69,7 +72,7 @@ class Post extends WP_Model {
 
     }
 
-    public static function validate_id (mixed $id) {
+    public static function validate_id (mixed $id) : bool {
 
         if (!$wp_post = get_post($id)) return false;
 
@@ -115,7 +118,7 @@ class Post extends WP_Model {
 
     }
 
-    protected static function resolve_term_set (string|int|array $term, string $taxonomy) {
+    protected static function resolve_term_set (string|int|array $term, string $taxonomy) : array {
 
         static $cache = [];
         $key = $taxonomy . ':' . implode(',', (array) $term);
@@ -139,7 +142,7 @@ class Post extends WP_Model {
 
     }
 
-    public static function get_specificity () {
+    public static function get_specificity () : int {
 
         return (int) (
               ((bool) static::$post_type)
@@ -153,7 +156,7 @@ class Post extends WP_Model {
 
     //
 
-    public static function get_query_var (string $key = 'posts_per_page', mixed $default = '', array $args = [], ?string $query_key = null, mixed $query = null) {
+    public static function get_query_var (string $key = 'posts_per_page', mixed $default = '', array $args = [], ?string $query_key = null, mixed $query = null) : mixed {
 
         if (isset($args[$key])) return $args[$key];
 
@@ -168,24 +171,24 @@ class Post extends WP_Model {
 
     }
 
-    public static function get_query_vars (array $args = []) {
+    public static function get_query_vars (array $args = []) : array {
 
         return [];
 
     }
 
-    public static function get_admin_query_vars (array $args = []) {
+    public static function get_admin_query_vars (array $args = []) : array {
 
         return [];
 
     }
 
-    public static function get_by_slug (string $slug) {
+    public static function get_by_slug (string $slug) : ?static {
     
         $post_type = static::$post_type ? static::$post_type : get_post_types();
 
-        if (!$wp_post = get_page_by_path($slug, 'OBJECT', $post_type)) return;
-        if (!$post = static::get_instance($wp_post->ID))               return;
+        if (!$wp_post = get_page_by_path($slug, 'OBJECT', $post_type)) return null;
+        if (!$post = static::get_instance($wp_post->ID))               return null;
 
         return $post;
     
@@ -197,7 +200,7 @@ class Post extends WP_Model {
 
     }
 
-    public static function query (array $args = [], &$query = null) {
+    public static function query (array $args = [], &$query = null) : array {
 
         global $wp_query;
 
@@ -235,7 +238,7 @@ class Post extends WP_Model {
      * Wraps the global $wp_query->posts as model instances — for consumers
      * that want the page's current loop. Use query() for everything else.
      */
-    public static function get_from_main_query (&$query = null) {
+    public static function get_from_main_query (&$query = null) : array {
 
         global $wp_query;
 
@@ -244,7 +247,7 @@ class Post extends WP_Model {
 
     }
 
-    public static function is_main_query (?WP_Query $wp_query) {
+    public static function is_main_query (?WP_Query $wp_query) : bool {
 
         return !wp_doing_ajax() && $wp_query && $wp_query->is_main_query() && static::query_is_post_type($wp_query);
 
@@ -253,19 +256,19 @@ class Post extends WP_Model {
     // Reuse-the-main-loop decision for Archive: true only when the main query is
     // an actual *listing* of this post type. Singular pages pass is_main_query()
     // (the page's one post is of this type) but are not a list to reuse.
-    public static function main_query_is_archive (?WP_Query $wp_query) {
+    public static function main_query_is_archive (?WP_Query $wp_query) : bool {
 
         return static::is_main_query($wp_query) && !$wp_query->is_singular();
 
     }
 
-    public static function is_lattice_ajax (?WP_Query $wp_query) {
+    public static function is_lattice_ajax (?WP_Query $wp_query) : bool {
     
         return ($wp_query && $wp_query->get(Post_Type::AJAX_FLAG) && static::query_is_post_type($wp_query));
     
     }
 
-    public static function query_is_post_type (WP_Query $wp_query) {
+    public static function query_is_post_type (WP_Query $wp_query) : bool {
 
         return Query_Vars::compare_post_type($wp_query, static::$post_type);
 
@@ -273,7 +276,7 @@ class Post extends WP_Model {
 
     //
 
-    protected function build_instance (mixed $data) {
+    protected function build_instance (mixed $data) : void {
 
         $wp_post     = new WP_Post((object) $data);
         $wp_post->ID = $this->id;
@@ -284,7 +287,7 @@ class Post extends WP_Model {
 
     }
 
-    public function get_global_var () {
+    public function get_global_var () : false|string {
 
         return static::$post_type ? "_" . static::$post_type : false;
 
@@ -292,14 +295,14 @@ class Post extends WP_Model {
 
     // Data Access
 
-    public function reload () {
+    public function reload () : static {
 
     
         return parent::reload();
     
     }
 
-    public function save (array $post_array = [], bool $fire_after_hooks = true) {
+    public function save (array $post_array = [], bool $fire_after_hooks = true) : static|\WP_Error {
 
         if (Strict::enabled() && !$this->is_new() && doing_action('wp_after_insert_post')) Strict::fail(static::class, 'save() ran inside wp_after_insert_post, where the cached instance can predate the change being saved, so the full save can revert it.', "Write the one field (wp_update_post(['ID' => \$id, 'field' => \$value]) or update_meta()); new posts may be created here, existing ones are saved after the hook.");
 
@@ -360,7 +363,7 @@ class Post extends WP_Model {
     }
 
     // The copy's meta and terms go in with it, so its own save hooks see a whole record.
-    public function duplicate (array $overrides = [], string|array $exclude_meta = []) {
+    public function duplicate (array $overrides = [], string|array $exclude_meta = []) : static|\WP_Error {
 
         $wp_post  = $this->get_wp_post();
         $filtered = (bool) has_filter('content_save_pre', 'wp_filter_post_kses');
@@ -417,7 +420,7 @@ class Post extends WP_Model {
 
     }
 
-    public function delete (bool $force_delete = false) {
+    public function delete (bool $force_delete = false) : WP_Post|false|null {
 
         // TODO: delete this object? null the cache?
 
@@ -425,7 +428,7 @@ class Post extends WP_Model {
 
     }
 
-    public function get_parent () {
+    public function get_parent () : ?Post {
 
         return ($parent_id = $this->get_parent_id()) ? Post::get_instance($parent_id) : null;
 
@@ -434,11 +437,14 @@ class Post extends WP_Model {
     // Strict
 
     // Falls through to PHP's own errors so a typo is never hidden. A subclass with its own __call shadows this.
-    public function __call (string $name, array $args) {
+    public function __call (string $name, array $args) : mixed {
 
         if ($name === 'get_type') Strict::fail(static::class, 'has no get_type(); the post type is get_post_type().', 'Call get_post_type(); WooCommerce product types live on the WC_Product.');
 
         Strict::undefined_method($this, $name);
+
+    
+        return null;
 
     }
 

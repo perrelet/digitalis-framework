@@ -75,7 +75,7 @@ class Change_Set extends Model implements Step_List {
 
     }
 
-    public static function validate_id ($id) {
+    public static function validate_id ($id) : bool {
 
         global $wpdb;
 
@@ -83,7 +83,7 @@ class Change_Set extends Model implements Step_List {
 
     }
 
-    protected function build_instance ($data) {
+    protected function build_instance ($data) : void {
 
         $this->staged = array_intersect_key((array) $data, ['purpose' => 0]);
 

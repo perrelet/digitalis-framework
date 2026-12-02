@@ -8,7 +8,7 @@ class Nav_Menu extends Term {
 
     protected static $taxonomy = 'nav_menu';
 
-    public static function extract_id (mixed $data = null) {
+    public static function extract_id (mixed $data = null) : mixed {
 
         if (is_string($data) && !is_numeric($data) && function_exists('wp_get_nav_menu_object')) {
 
@@ -21,7 +21,7 @@ class Nav_Menu extends Term {
 
     }
 
-    public function get_items () {
+    public function get_items () : array {
 
         if (!function_exists('wp_get_nav_menu_items')) return [];
 
@@ -35,7 +35,7 @@ class Nav_Menu extends Term {
 
     }
 
-    public function get_items_tree () {
+    public function get_items_tree () : array {
 
         $items = $this->get_items();
         if (!$items) return [];
@@ -50,7 +50,7 @@ class Nav_Menu extends Term {
 
     }
 
-    protected static function assemble_tree (int $parent_id, array $flat, array $children_of) {
+    protected static function assemble_tree (int $parent_id, array $flat, array $children_of) : array {
 
         $result = [];
 

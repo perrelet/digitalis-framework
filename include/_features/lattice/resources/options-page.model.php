@@ -9,7 +9,7 @@ class Options_Page extends Model {
 
     use Has_Fields;
 
-    public static function validate_id ($id) {
+    public static function validate_id ($id) : bool {
 
         return is_string($id) && function_exists('acf_get_options_page') && acf_get_options_page($id);
 

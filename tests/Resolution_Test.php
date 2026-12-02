@@ -3,14 +3,14 @@ use PHPUnit\Framework\TestCase;
 use Lattice\Hook;
 use Lattice\Strict_Violation;
 class Fx_Model extends Lattice\Model {}
-class Fx_Even extends Fx_Model { public static function get_specificity () { return 1; } public static function validate_id (mixed $id) { return $id % 2 === 0; } }
+class Fx_Even extends Fx_Model { public static function get_specificity () : int { return 1; } public static function validate_id (mixed $id) : bool { return $id % 2 === 0; } }
 class Fx_Even_Child extends Fx_Even {}
 class Fx_Even_Stand_In extends Fx_Even_Child { protected static $replaces = true; }
-class Fx_Four extends Fx_Model { public static function get_specificity () { return 2; } public static function validate_id (mixed $id) { return $id === 4; } }
+class Fx_Four extends Fx_Model { public static function get_specificity () : int { return 2; } public static function validate_id (mixed $id) : bool { return $id === 4; } }
 class Fx_Tie_Root extends Lattice\Model {}
-class Fx_Tie_A extends Fx_Tie_Root { public static function get_specificity () { return 1; } }
-class Fx_Tie_B extends Fx_Tie_Root { public static function get_specificity () { return 1; } }
-class Fx_Pinned extends Lattice\Model { public static function get_specificity () { return 1; } }
+class Fx_Tie_A extends Fx_Tie_Root { public static function get_specificity () : int { return 1; } }
+class Fx_Tie_B extends Fx_Tie_Root { public static function get_specificity () : int { return 1; } }
+class Fx_Pinned extends Lattice\Model { public static function get_specificity () : int { return 1; } }
 class Fx_Pinned_Same extends Fx_Pinned {}
 require_once __DIR__ . '/fixtures/framework/fx-framework-model.php';
 final class Resolution_Test extends TestCase {

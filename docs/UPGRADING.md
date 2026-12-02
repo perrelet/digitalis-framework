@@ -184,6 +184,10 @@ Every framework method declares its return type, and an override declares the sa
 | A void hook that returned a value (`return $columns;`, `return parent::run();`) | A compile error: the script lists it, and the fix drops the value, which the framework never read |
 | A body that can end without a value under a type that refuses `null`, a generator, a trait method whose classes inherit different types, an override typed wider than the framework | Listed by hand with the framework's type |
 | `Some_Job::get_instance()` with no argument, while a job of another class ran, answered that running job | `null`: the running job answers only a class it belongs to, so `Job::get_instance()` still answers it |
+| `get_first_name()` and `get_last_name()` on a WooCommerce customer with no name anywhere answered `null` | `''` |
+| `get_display_name()`, `get_first_name()` and `get_last_name()` on an unsaved user or a guest customer answered `false` or `null` | `''` |
+| `Nav_Menu_Item::get_url()` on an item without a url answered `null` | `false`, as `Post::get_url()` answers; the menu item params still carry `null` |
+| `Term::set_parent_id()`, `set_term_group()` and `set_term_taxonomy_id()` stored the value as given | They store it as an int, as `Post::set_parent_id()` does |
 
 ### View injection
 

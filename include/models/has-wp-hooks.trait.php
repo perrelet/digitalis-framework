@@ -13,39 +13,39 @@ trait Has_WP_Hooks {
 
     use Dependency_Injection;
 
-    public function get_default_priority () {
+    public function get_default_priority () : int {
 
         return 10;
 
     }
 
-    public function get_wp_hook (string $hook_name) {
+    public function get_wp_hook (string $hook_name) : ?\WP_Hook {
 
         global $wp_filter;
         return $wp_filter[$hook_name] ?? null;
 
     }
 
-    protected function get_hook_namespace () {
+    protected function get_hook_namespace () : string {
 
         return static::class;
 
     }
 
-    protected function sanitize_hook_name (string $hook_name) {
+    protected function sanitize_hook_name (string $hook_name) : ?string {
 
         return Hook::sanitize($hook_name);
 
     }
 
     // A string is WordPress's own name ('acf/init', 'load-tools_page_x'); only parts are joined into a framework name.
-    public function build_hook_name (&$hook_name) {
+    public function build_hook_name (&$hook_name) : void {
 
         if (is_array($hook_name)) $hook_name = Hook::name($hook_name);
 
     }
 
-    public function add_hook (string|array $hook_name, mixed $callback, ?int $priority = null, string $type = 'filter', ?int $accepted_args = null) {
+    public function add_hook (string|array $hook_name, mixed $callback, ?int $priority = null, string $type = 'filter', ?int $accepted_args = null) : bool {
 
         if (is_string($callback) && method_exists($this, $callback)) $callback = [$this, $callback];
         if (is_null($priority)) $priority = $this->get_default_priority();
@@ -156,19 +156,19 @@ trait Has_WP_Hooks {
 
     }
 
-    public function add_filter (string|array $hook_name, mixed $callback, ?int $priority = null, ?int $accepted_args = null) {
+    public function add_filter (string|array $hook_name, mixed $callback, ?int $priority = null, ?int $accepted_args = null) : bool {
 
         return $this->add_hook($hook_name, $callback, $priority, 'filter', $accepted_args);
 
     }
 
-    public function add_action (string|array $hook_name, mixed $callback, ?int $priority = null, ?int $accepted_args = null) {
+    public function add_action (string|array $hook_name, mixed $callback, ?int $priority = null, ?int $accepted_args = null) : bool {
 
         return $this->add_hook($hook_name, $callback, $priority, 'action', $accepted_args);
 
     }
 
-    public function add_hooks (array $hooks, string $type = 'filter') {
+    public function add_hooks (array $hooks, string $type = 'filter') : bool {
 
         $ok = true;
 
@@ -190,19 +190,19 @@ trait Has_WP_Hooks {
 
     }
 
-    public function add_filters (array $filters) {
+    public function add_filters (array $filters) : bool {
 
         return $this->add_hooks($filters, 'filter');
 
     }
 
-    public function add_actions (array $actions) {
+    public function add_actions (array $actions) : bool {
 
         return $this->add_hooks($actions, 'action');
 
     }
 
-    public function remove_hook (string|array $hook_name, mixed $callback, ?int $priority = null, string $type = 'filter') {
+    public function remove_hook (string|array $hook_name, mixed $callback, ?int $priority = null, string $type = 'filter') : bool {
 
         if (is_string($callback) && method_exists($this, $callback)) $callback = [$this, $callback];
         if (is_null($priority)) $priority = $this->get_default_priority();
@@ -212,19 +212,19 @@ trait Has_WP_Hooks {
 
     }
 
-    public function remove_filter (string|array $hook_name, mixed $callback, ?int $priority = null) {
+    public function remove_filter (string|array $hook_name, mixed $callback, ?int $priority = null) : bool {
 
         return $this->remove_hook($hook_name, $callback, $priority, 'filter');
 
     }
 
-    public function remove_action (string|array $hook_name, mixed $callback, ?int $priority = null) {
+    public function remove_action (string|array $hook_name, mixed $callback, ?int $priority = null) : bool {
 
         return $this->remove_hook($hook_name, $callback, $priority, 'action');
 
     }
 
-    public function remove_all_hooks (string|array $hook_name, int|false|null $priority = false, string $type = 'filter') {
+    public function remove_all_hooks (string|array $hook_name, int|false|null $priority = false, string $type = 'filter') : bool {
 
         if (is_null($priority)) $priority = $this->get_default_priority();
         $this->build_hook_name($hook_name);
@@ -232,19 +232,19 @@ trait Has_WP_Hooks {
 
     }
 
-    public function remove_all_filters (string|array $hook_name, int|false|null $priority = false) {
+    public function remove_all_filters (string|array $hook_name, int|false|null $priority = false) : bool {
 
         return $this->remove_all_hooks($hook_name, $priority, 'filter');
 
     }
 
-    public function remove_all_actions (string|array $hook_name, int|false|null $priority = false) {
+    public function remove_all_actions (string|array $hook_name, int|false|null $priority = false) : bool {
 
         return $this->remove_all_hooks($hook_name, $priority, 'action');
 
     }
 
-    public function has_hook (string|array $hook_name, mixed $callback = false, string $type = 'filter') {
+    public function has_hook (string|array $hook_name, mixed $callback = false, string $type = 'filter') : bool|int {
 
         if (is_string($callback) && method_exists($this, $callback)) $callback = [$this, $callback];
         $this->build_hook_name($hook_name);
@@ -252,19 +252,19 @@ trait Has_WP_Hooks {
 
     }
 
-    public function has_filter (string|array $hook_name, mixed $callback = false) {
+    public function has_filter (string|array $hook_name, mixed $callback = false) : bool|int {
 
         return $this->has_hook($hook_name, $callback, 'filter');
 
     }
 
-    public function has_action (string|array $hook_name, mixed $callback = false) {
+    public function has_action (string|array $hook_name, mixed $callback = false) : bool|int {
 
         return $this->has_hook($hook_name, $callback, 'action');
 
     }
 
-    public function do_hook (string|array $hook_name, string $type = 'filter', mixed ...$args) {
+    public function do_hook (string|array $hook_name, string $type = 'filter', mixed ...$args) : mixed {
 
         $this->build_hook_name($hook_name);
 
@@ -274,13 +274,13 @@ trait Has_WP_Hooks {
 
     }
 
-    public function apply_filters (string|array $hook_name, mixed ...$args) {
+    public function apply_filters (string|array $hook_name, mixed ...$args) : mixed {
 
         return $this->do_hook($hook_name, 'filter', ...$args);
 
     }
 
-    public function filter_value (mixed $value, mixed ...$args) {
+    public function filter_value (mixed $value, mixed ...$args) : mixed {
 
         $backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1] ?? null;
         $method    = $backtrace['function'] ?? 'unknown';
@@ -292,13 +292,13 @@ trait Has_WP_Hooks {
 
     }
 
-    public function do_action (string|array $hook_name, mixed ...$args) {
+    public function do_action (string|array $hook_name, mixed ...$args) : void {
 
         $this->do_hook($hook_name, 'action', ...$args);
 
     }
 
-    public function apply_filters_ref_array (string|array $hook_name, array $args) {
+    public function apply_filters_ref_array (string|array $hook_name, array $args) : mixed {
 
         $this->build_hook_name($hook_name);
 
@@ -306,7 +306,7 @@ trait Has_WP_Hooks {
 
     }
 
-    public function do_action_ref_array (string|array $hook_name, array $args) {
+    public function do_action_ref_array (string|array $hook_name, array $args) : void {
 
         $this->build_hook_name($hook_name);
 
@@ -314,28 +314,28 @@ trait Has_WP_Hooks {
 
     }
 
-    public function doing_filter (string|array|null $hook_name = null) {
+    public function doing_filter (string|array|null $hook_name = null) : bool {
 
         $this->build_hook_name($hook_name);
         return doing_filter($hook_name);
 
     }
 
-    public function doing_action (string|array|null $hook_name = null) {
+    public function doing_action (string|array|null $hook_name = null) : bool {
 
         $this->build_hook_name($hook_name);
         return doing_action($hook_name);
 
     }
 
-    public function did_filter (string|array $hook_name) {
+    public function did_filter (string|array $hook_name) : int {
 
         $this->build_hook_name($hook_name);
         return did_filter($hook_name);
 
     }
 
-    public function did_action (string|array $hook_name) {
+    public function did_action (string|array $hook_name) : int {
 
         $this->build_hook_name($hook_name);
         return did_action($hook_name);

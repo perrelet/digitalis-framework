@@ -53,7 +53,7 @@ class Job extends Model {
 
     }
 
-    public static function get_specificity () {
+    public static function get_specificity () : int {
 
         return static::$type ? 1 : 0;
 
@@ -78,7 +78,7 @@ class Job extends Model {
     }
 
     // The base class answers for any row: a class may have gone.
-    public static function validate_id ($id) {
+    public static function validate_id ($id) : bool {
 
         if (!is_int($id) || ($id < 1)) return false;
 
@@ -114,7 +114,7 @@ class Job extends Model {
 
     }
 
-    public function get_id () {
+    public function get_id () : int|string|null {
 
         return $this->is_new ? null : $this->id;
 

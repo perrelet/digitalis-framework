@@ -38,7 +38,7 @@ class Order_Item extends Model {
 
     protected static $product_type = null;
 
-    public static function extract_id ($data = null) {
+    public static function extract_id ($data = null) : mixed {
 
         if ($data instanceof WC_Order_Item) return $data->get_id();
 
@@ -46,7 +46,7 @@ class Order_Item extends Model {
 
     }
 
-    public static function validate_id ($id) {
+    public static function validate_id ($id) : bool {
 
         if (!static::exists($id)) return false; // WC_Order_Item_Product's constructor throws "Invalid order item" for an unknown id and wraps an empty item for a non-numeric one, where a model answers null
 
@@ -71,7 +71,7 @@ class Order_Item extends Model {
 
     protected $item;
 
-    protected function build_instance ($data) {
+    protected function build_instance ($data) : void {
 
         if (is_array($data)) $data = (object) $data;
 
@@ -81,7 +81,7 @@ class Order_Item extends Model {
 
     }
 
-    protected function hydrate_instance () {
+    protected function hydrate_instance () : void {
 
         $this->item     = new \WC_Order_Item_Product($this->id);
 

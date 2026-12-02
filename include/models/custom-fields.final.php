@@ -9,14 +9,14 @@ final class Custom_Fields {
     protected static $provider = null;
     protected static $logged   = false;
 
-    public static function register (Field_Provider $provider) {
+    public static function register (Field_Provider $provider) : void {
 
         static::$provider = $provider;
 
     }
 
     // The provider while it answers, else null. A read with no provider registered at all is a strict violation; available() never throws.
-    public static function provider () {
+    public static function provider () : ?Field_Provider {
 
         if (!static::$provider) {
 
@@ -41,7 +41,7 @@ final class Custom_Fields {
 
     }
 
-    public static function available () {
+    public static function available () : bool {
 
         return static::$provider && static::$provider->available();
 

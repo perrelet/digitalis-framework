@@ -34,7 +34,7 @@ class Term extends WP_Model {
     protected static $taxonomy  = null;
     protected static $term_slug = false;       // string - Validate by term slug.
 
-    public static function get_global_id () {
+    public static function get_global_id () : ?int {
     
         global $wp_query;
 
@@ -42,9 +42,12 @@ class Term extends WP_Model {
 
         if ($wp_term) return $wp_term->term_id;
     
+    
+        return null;
+
     }
 
-    public static function extract_id (mixed $data = null) {
+    public static function extract_id (mixed $data = null) : mixed {
 
         if ($data instanceof WP_Term) return $data->term_id;
         
@@ -52,7 +55,7 @@ class Term extends WP_Model {
 
     }
 
-    public static function validate_id (mixed $id) {
+    public static function validate_id (mixed $id) : bool {
 
         if (!$wp_term = get_term($id, static::$taxonomy))                 return false;
         if ($wp_term instanceof WP_Error)                                 return false;
@@ -63,7 +66,7 @@ class Term extends WP_Model {
 
     }
 
-    public static function get_specificity () {
+    public static function get_specificity () : int {
 
         return (int) (
               ((bool) static::$taxonomy)
@@ -72,28 +75,28 @@ class Term extends WP_Model {
 
     }
 
-    public static function get_by (string $field, $value) {
+    public static function get_by (string $field, $value) : ?static {
 
-        if (!$wp_term = get_term_by($field, $value, static::$taxonomy)) return;
-        if (!$term    = static::get_instance($wp_term->term_id))        return;
+        if (!$wp_term = get_term_by($field, $value, static::$taxonomy)) return null;
+        if (!$term    = static::get_instance($wp_term->term_id))        return null;
 
         return $term;
 
     }
 
-    public static function get_by_slug ($slug) {
+    public static function get_by_slug ($slug) : ?static {
     
         return static::get_by('slug', $slug);
     
     }
 
-    public static function get_by_name ($name) {
+    public static function get_by_name ($name) : ?static {
     
         return static::get_by('name', $name);
     
     }
 
-    public static function get_by_term_taxonomy_id ($term_taxonomy_id) {
+    public static function get_by_term_taxonomy_id ($term_taxonomy_id) : ?static {
     
         return static::get_by('term_taxonomy_id', $term_taxonomy_id);
     
@@ -101,7 +104,7 @@ class Term extends WP_Model {
 
     //
 
-    public static function query_post ($post) {
+    public static function query_post ($post) : array {
     
         if (is_object($post) && method_exists($post, 'get_id')) $post = $post->get_id();
 
@@ -117,7 +120,7 @@ class Term extends WP_Model {
 
     }
 
-    public static function query (array $args = [], &$query = null) {
+    public static function query (array $args = [], &$query = null) : array {
 
         $args = wp_parse_args($args, [
             'hierarchy' => false,
@@ -148,7 +151,7 @@ class Term extends WP_Model {
 
     protected $tree_children = [];
 
-    protected static function build_hierarchy (array &$terms, array &$hierarchy, $parent_id = 0) {
+    protected static function build_hierarchy (array &$terms, array &$hierarchy, $parent_id = 0) : void {
 
         if ($terms) foreach ($terms as $i => $term) if ($term->get_parent_id() == $parent_id) {
 
@@ -161,13 +164,13 @@ class Term extends WP_Model {
     
     }
 
-    public static function get_query_vars (array $args = []) {
+    public static function get_query_vars (array $args = []) : array {
 
         return $args;
 
     }
 
-    public static function get_admin_query_vars (array $args = []) {
+    public static function get_admin_query_vars (array $args = []) : array {
 
         return $args;
 
@@ -175,7 +178,7 @@ class Term extends WP_Model {
 
     //
 
-    protected function build_instance (mixed $data) {
+    protected function build_instance (mixed $data) : void {
 
         $wp_term          = new WP_Term((object) $data);
         $wp_term->term_id = $this->id;
@@ -188,18 +191,18 @@ class Term extends WP_Model {
 
     // Data Access
 
-    public function save (array $term_array = []) {
+    public function save (array $term_array = []) : static|WP_Error|null {
 
         $this->touch_record();
 
         $taxonomy = static::$taxonomy ? static::$taxonomy : ($term_array['taxonomy'] ?? false);
-        if (!$taxonomy) return; // TODO: HANDLE ERROR
+        if (!$taxonomy) return null; // TODO: HANDLE ERROR
 
         $term_array = wp_parse_args($term_array, get_object_vars($this->wp_term));
 
         if ($this->is_new()) {
 
-            if (!$name = ($term_array['name'] ?? false)) return;
+            if (!$name = ($term_array['name'] ?? false)) return null;
             unset($term_array['name']);
             $result = Model_Record::insert($this->get_record(), fn () => wp_insert_term($name, $taxonomy, $term_array));
 
@@ -234,15 +237,15 @@ class Term extends WP_Model {
 
     }
 
-    public function delete (array $args = []) {
+    public function delete (array $args = []) : bool|int|WP_Error|null {
 
-        if (!$taxonomy = static::$taxonomy ? static::$taxonomy : ($args['taxonomy'] ?? false)) return; // TODO: HANDLE ERROR
+        if (!$taxonomy = static::$taxonomy ? static::$taxonomy : ($args['taxonomy'] ?? false)) return null; // TODO: HANDLE ERROR
 
         return wp_delete_term($this->wp_term->term_id, $taxonomy, $args);
 
     }
 
-    public function get_parent () {
+    public function get_parent () : ?Term {
 
         return ($parent_id = $this->get_parent_id()) ? Term::get_instance($parent_id) : null;
 

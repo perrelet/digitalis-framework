@@ -38,7 +38,7 @@ class Order extends Model {
 
     protected $wc_order;
 
-    public static function extract_id ($data = null) {
+    public static function extract_id ($data = null) : mixed {
 
         if ($data instanceof WC_Order) return $data->get_id();
 
@@ -46,7 +46,7 @@ class Order extends Model {
 
     }
 
-    public static function validate_id ($id) {
+    public static function validate_id ($id) : bool {
 
         return (bool) wc_get_order($id);
 
@@ -71,7 +71,7 @@ class Order extends Model {
     
     }
 
-    protected function build_instance ($data) {
+    protected function build_instance ($data) : void {
 
         if (is_array($data)) $data = (object) $data;
 
@@ -81,7 +81,7 @@ class Order extends Model {
 
     }
 
-    protected function hydrate_instance () {
+    protected function hydrate_instance () : void {
 
         $this->wc_order = wc_get_order($this->id);
 

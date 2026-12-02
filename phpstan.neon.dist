@@ -25,6 +25,7 @@ parameters:
   stubFiles:
     - stubs/wp-comment.stub.php
     - stubs/wp-query.stub.php
+    - stubs/acf-rows.stub.php
   dynamicConstantNames:   # site-varying: typed as string/bool, not as the placeholder literal
     - WP_DEBUG
     - EMPTY_TRASH_DAYS
