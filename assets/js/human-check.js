@@ -84,7 +84,7 @@
         form.addEventListener('htmx:afterRequest', () => {
 
             state.token = '';
-            if (state.adapter) state.adapter.reset(el);
+            if (state.adapter && el.isConnected) state.adapter.reset(el);
 
         });
 
