@@ -19,15 +19,11 @@ abstract class Taxonomy extends Singleton {
 
     protected function switch_on () : void {
 
-        // if ($flush) flush_rewrite_rules();
-
         $this->add_action('init', [$this, 'register'], 0, 1);
 
         parent::switch_on();
 
     }
-    
-    public function run () {}  // Override me :)
 
     public function register () {
 
@@ -45,19 +41,19 @@ abstract class Taxonomy extends Singleton {
 
     }
 
-    protected function get_args (array $args) {           // You might override this...
+    protected function get_args (array $args) {
 
         return $args;
 
     }
 
-    protected function get_rewrite (array|false $rewrite) {     // and this...
+    protected function get_rewrite (array|false $rewrite) {
 
         return $rewrite;
 
     }
 
-    protected function get_labels (array $labels) {       // ...and this.
+    protected function get_labels (array $labels) {
 
         return $labels;
 

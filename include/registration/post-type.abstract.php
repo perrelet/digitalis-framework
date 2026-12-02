@@ -39,8 +39,6 @@ abstract class Post_Type extends Singleton {
 
     protected function switch_on () : void {
 
-        //if ($flush) flush_rewrite_rules();
-        
         if ($this->register) $this->add_action('init', [$this, 'register'], 10, 1);
         $this->add_action('template_redirect', [$this, 'instantiate_model'], 10, 1);
 
@@ -56,7 +54,7 @@ abstract class Post_Type extends Singleton {
 
         // Front
 
-        $this->add_action('query_vars', [$this, 'register_query_vars_wrap'], 10, 1);
+        $this->add_filter('query_vars', [$this, 'register_query_vars_wrap'], 10, 1);
         $this->add_action('pre_get_posts', [$this, 'main_query_wrap'], 10, 1);
 
         if (method_exists($this, 'ajax_query')) {
@@ -70,8 +68,6 @@ abstract class Post_Type extends Singleton {
         parent::switch_on();
 
     }
-
-    public function run () {}  // Override me :)
 
     public function register () {
 
@@ -116,8 +112,7 @@ abstract class Post_Type extends Singleton {
             $call = "{$this->model_class}::get_instance";
 
             if (is_callable($call) && ($instance = call_user_func($call))) {
-                
-                //while (isset($GLOBALS[$global_var])) $global_var = "_{$global_var}";
+
                 if ($var = $instance->get_global_var()) $GLOBALS[$var] = $instance;
 
             }
@@ -136,11 +131,7 @@ abstract class Post_Type extends Singleton {
 
     //
 
-    protected function filter_args (array &$args) {
-    
-        // ...
-    
-    }
+    protected function filter_args (array &$args) {}
 
     protected function get_args (array $args) {
 
@@ -148,19 +139,19 @@ abstract class Post_Type extends Singleton {
 
     }
 
-    protected function get_rewrite (array|false $rewrite) {     // and this...
+    protected function get_rewrite (array|false $rewrite) {
 
         return $rewrite;
 
     }
 
-    protected function get_supports (array|false $supports) {   // this one to
+    protected function get_supports (array|false $supports) {
 
         return $supports;
 
     }
    
-    protected function get_labels (array $labels) {       // ..also me.
+    protected function get_labels (array $labels) {
 
         return $labels;
 
@@ -312,9 +303,6 @@ abstract class Post_Type extends Singleton {
 
     public function admin_query (WP_Query $wp_query) {
 
-        //$wp_query->query_vars = wp_parse_args(static::get_admin_query_vars(), $wp_query->query_vars);
-        //merge_query(static::get_admin_query_vars(), $wp_query);
-
         $qv = new Query_Vars($wp_query->query_vars);
         $qv->merge($this->admin_query_vars(), true);
         $wp_query->query_vars = $qv->to_array();
@@ -340,7 +328,7 @@ abstract class Post_Type extends Singleton {
 
     public function filter_post_data_wrap (array $data, array $postarr, array|object $unsanitized_postarr, bool $update) {
     
-        if ($data['post_type'] != $this->slug) return $data;
+        if ($data['post_type'] !== $this->slug) return $data;
 
         $this->filter_post_data($data, $postarr, $unsanitized_postarr, $update);
 
@@ -352,22 +340,7 @@ abstract class Post_Type extends Singleton {
 
         if (wp_is_post_revision($post_id) || wp_is_post_autosave($post_id)) return;
 
-        if ($post->post_type != $this->slug) return;
-
-        // Turning this off as it doesn't honor acf updates
-        /* if ($update) {
-
-            $before = (array) $post_before;
-            $after  = (array) $post;
-    
-            unset($before['post_modified']);
-            unset($before['post_modified_gmt']);
-            unset($after['post_modified']);
-            unset($after['post_modified_gmt']);
-
-            if (!array_diff_assoc($before , $after)) return; // For some reason 'wp_after_insert_post' is being called twice.
-
-        } */
+        if ($post->post_type !== $this->slug) return;
 
         $callback = fn () => $this->after_insert($post_id, $post, $update, $post_before);
 
@@ -379,7 +352,7 @@ abstract class Post_Type extends Singleton {
 
     public function after_delete_wrap (int $post_id, WP_Post $post) {
     
-        if ($post->post_type != $this->slug) return;
+        if ($post->post_type !== $this->slug) return;
 
         $this->after_delete($post_id, $post);
     
@@ -407,7 +380,7 @@ abstract class Post_Type extends Singleton {
 
     protected function is_main_admin_query (WP_Query $query) {
 
-        return ($this->is_admin_archive() && $query->is_main_query() && isset($query->query_vars['post_type']) && ($query->query_vars['post_type'] == $this->slug));
+        return ($this->is_admin_archive() && $query->is_main_query() && isset($query->query_vars['post_type']) && ($query->query_vars['post_type'] === $this->slug));
 
     }
 
@@ -415,7 +388,7 @@ abstract class Post_Type extends Singleton {
 
         global $pagenow, $post_type;
 
-        return (is_admin() && ($post_type == $this->slug) && ($pagenow == 'edit.php'));
+        return (is_admin() && ($post_type === $this->slug) && ($pagenow === 'edit.php'));
 
     }
 
