@@ -10,6 +10,7 @@ define('WP_PLUGIN_DIR', '/srv/www/wp-content/plugins');
 define('WPMU_PLUGIN_DIR', '/srv/www/wp-content/mu-plugins');
 define('COOKIEPATH', '/');
 define('COOKIE_DOMAIN', '');
+define('COOKIEHASH', '');
 define('EP_ROOT', 64);
 define('EP_PAGES', 4096);
 define('EMPTY_TRASH_DAYS', 30);

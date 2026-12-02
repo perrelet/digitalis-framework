@@ -29,6 +29,7 @@ parameters:
     - WP_DEBUG
     - EMPTY_TRASH_DAYS
     - COOKIE_DOMAIN
+    - COOKIEHASH
     - COOKIEPATH
     - ABSPATH
     - WP_PLUGIN_DIR

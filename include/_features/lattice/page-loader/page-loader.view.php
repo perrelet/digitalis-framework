@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Lattice;
 
 class Page_Loader_View extends View {
@@ -25,7 +27,7 @@ class Page_Loader_View extends View {
         $backstop = (float) $this['backstop_speed'];
 
         ?>
-        <div id="page-loader" aria-hidden="true" data-entry="<?= esc_attr($entry) ?>" data-exit="<?= esc_attr($exit) ?>" data-failsafe="<?= esc_attr($failsafe) ?>" data-backstop="<?= esc_attr($backstop) ?>">
+        <div id="page-loader" aria-hidden="true" data-entry="<?= esc_attr((string) $entry) ?>" data-exit="<?= esc_attr((string) $exit) ?>" data-failsafe="<?= esc_attr((string) $failsafe) ?>" data-backstop="<?= esc_attr((string) $backstop) ?>">
             <?= $this->get_content() ?>
         </div>
         <style>
@@ -89,7 +91,7 @@ class Page_Loader_View extends View {
 
         return str_replace(
             ['%%COLOR%%', '%%BG%%', '%%SPEED%%'],
-            [esc_attr($this['color']), esc_attr($this['background']), (float) $this['speed']],
+            [esc_attr($this['color']), esc_attr($this['background']), (string) (float) $this['speed']],
             file_get_contents($file)
         );
 

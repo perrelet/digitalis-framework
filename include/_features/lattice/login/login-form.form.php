@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Lattice;
 
 use Lattice\Component\Form;
@@ -24,7 +26,7 @@ class Login_Form extends Form {
             new Field\Input(['name' => 'log', 'label' => 'Email', 'attributes' => ['autocomplete' => 'username']]),
             new Field\Password(['name' => 'pwd', 'label' => 'Password', 'attributes' => ['autocomplete' => 'current-password']]),
             new Field\Checkbox(['name' => 'rememberme', 'label' => 'Remember me']),
-            new Field\Hidden(['name' => 'redirect_to', 'value' => $this->find_redirect_to($p['redirect_to'])]),
+            new Field\Hidden(['name' => 'redirect_to', 'value' => $this->find_redirect_to(isset($p['redirect_to']) ? (string) $p['redirect_to'] : null)]),
             $login->get_human_check() ? new Field\Human_Check(['name' => 'human', 'widget' => ['appearance' => 'interaction-only']]) : null,
             new Field\Submit(['text' => $p['submit']]),
             ($url = $login->get_lost_password_url()) ? new Component(['tag' => 'a', 'classes' => ['form-link'], 'attributes' => ['href' => esc_url($url)], 'content' => 'Forgot your password?']) : null,

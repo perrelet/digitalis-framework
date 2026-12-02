@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Lattice;
 
 // docs/FORMS.md, "Signing in". Lattice_Login::land_reset() takes the email's link on the reset page.
@@ -29,7 +31,7 @@ class Login_Woo_Reset_Email extends Feature {
 
         $email = WC()->mailer()->get_emails()['WC_Email_Customer_Reset_Password'] ?? null;
 
-        if (!$email || !$email->is_enabled()) return false;
+        if (!$email instanceof \WC_Email_Customer_Reset_Password || !$email->is_enabled()) return false;
 
         $failed  = false;
         $notice  = function () use (&$failed) { $failed = true; };
