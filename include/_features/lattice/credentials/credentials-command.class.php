@@ -103,6 +103,8 @@ class Credentials_Command {
             'dry_run' => !empty($assoc['dry-run']),
         ], fn ($value) => !is_null($value));
 
+        if (($surface === 'resource') && class_exists(Resources::class) && ($resource = Resources::get_instance()->get_resource($target))) $request += $resource->get_request_flags($args[3]);
+
         $this->answer(['answer' => Credentials::get_instance()->answer($entry, $request), 'fields' => Credentials::get_instance()->answer_fields($entry, $request)]);
 
     }

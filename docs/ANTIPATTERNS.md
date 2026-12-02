@@ -399,6 +399,10 @@ A total built as `count()` of every id loads the whole table on every Start. Cou
 
 A registrant has one owner, which declares it at load; everyone else finds it. A `declare()` in a loop, a render or a hook that fires twice is refused aloud on its second call, and `get_instance([...])` with a config is refused outright. Declare once (`Thing::declare($config)`, or `Thing::declare('name', $config)` for a `$named` class) and find it after with `Thing::get_instance()` or `Thing::get_instance('name')`. For a one-off nothing needs to find, `Thing::create($config)`, which is never switched on.
 
+### A generic method name on a base class
+
+`Factory` is the base of nearly every class in every consumer, so a `protected` or `public` method added there is a name taken from all of them. PHP refuses a subclass whose method differs in kind ("Cannot make static method `Factory::refuse()` non static"), and the site fatals at load. Keep a base class's internals `private` and call them with `self::`: a private method is invisible to inheritance, so a subclass may have its own. Check any new `protected` or `public` name on a base against the consumers before it lands.
+
 ### Prefix vendor model variables — reserve short names for framework models
 
 Short names for framework models; vendor prefixes for WP/WC objects.

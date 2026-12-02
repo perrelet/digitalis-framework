@@ -515,8 +515,9 @@ Fired with WordPress's own `apply_filters()` and `do_action()`, so the names are
 | `lattice.jobs.ended` | Action | `$job`, `$state` | After a job ends (`done`, `failed`, `cancelled`, `expired`); the Jobs feature marks an iterator's run from it |
 | `lattice.jobs.budget` | Filter | `$budget` | Seconds a worker run may spend: 45, or three quarters of `max_execution_time` less what the request has spent |
 | `lattice.jobs.keep_days` | Filter | `$days` | `['done' => 30, 'other' => 90]`: how long ended job rows are kept before the daily prune |
-| `lattice.journal.account_values_days` | Filter | `$days` | How long values in journal rows about an account are kept (365) |
-| `lattice.resources.erased` | Action | `$resource`, `$user_id` | An account's rows were scrubbed; change sets break and scrub the sets naming it |
+| `lattice.journal.people_values_days` | Filter | `$days`, `$resource` | How long values in journal rows about people are kept (365), per resource holding people |
+| `lattice.resources.erased` | Action | `$resource`, `$record_id` | A record's rows were scrubbed; change sets break and scrub the sets naming it |
+| `lattice.resources.erasing_person` | Action | `$email` | A person is being erased by address; change sets scrub steps holding it |
 | `lattice.change_set.cleanup_days` | Filter | `$days` | How long a draft or `broken` set may sit idle before it is withdrawn (90) |
 | `lattice.change_set.submitted` | Action | `$set` | A set was offered for review (Proposals) |
 | `lattice.change_set.rejected` | Action | `$set` | A set was handed back; `get_note()` is the note (Proposals) |
@@ -524,6 +525,15 @@ Fired with WordPress's own `apply_filters()` and `do_action()`, so the names are
 | `lattice.change_set.awaiting_review` | Action | `$set` | A walk of a submitted set stopped for a fresh look |
 | `lattice.change_set.applied_in_part` | Action | `$set` | A walk stopped with a step applied |
 | `lattice.change_set.broken` | Action | `$set` | A record the set names was deleted |
+| `lattice.forms.rule` | Filter | `$rule`, `$name`, `$route` | A form route's rule as it is judged; how a feature completes a keyword such as `human_check` |
+| `lattice.forms.htmx` | Filter | `$enabled`, `$form` | Whether a form posts through htmx (default: htmx is enqueued) |
+| `lattice.forms.unfocusable` | Filter | `$classes` | Field classes whose native control the browser cannot focus, never marked `required` |
+| `lattice.human_check.keys` | Filter | `$keys`, `$provider_class` | `['site_key', 'secret']` for the person check |
+| `lattice.human_check.provider` | Filter | `$class`, `$action` | The person check's provider class |
+| `lattice.human_check.hostnames` | Filter | `$hosts` | The hosts a person-check token may come from |
+| `lattice.human_check.timeout` | Filter | `$seconds`, `$provider` | Seconds to wait for the provider |
+| `lattice.human_check.widget` | Filter | `$options`, `$action`, `$provider_class` | Display options for every widget |
+| `lattice.login.send_reset` | Filter | `$sent`, `$wp_user`, `$link`, `$key` | `true` when a callback has sent the reset email itself; core's is then not sent |
 
 The resources hooks are described in [RESOURCES.md](./RESOURCES.md#policy).
 

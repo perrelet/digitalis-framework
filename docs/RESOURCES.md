@@ -15,6 +15,7 @@ Read and change models through one layer, the way wp-admin does: REST (`lattice/
 - [Option Pages](#option-pages)
 - [Orders](#orders)
 - [Accounts](#accounts)
+- [People](#people)
 - [The Version](#the-version)
 - [The Journal and Undo](#the-journal-and-undo)
 - [Trash](#trash)
@@ -153,7 +154,7 @@ A model field's setter must only stage: a dry run calls it on the unsaved copy.
 - **Flexible rows** are `layout` and the layout's fields by name, plus `disabled: true` and `label` (ACF's renamed row) where set, read in any request. A row sent without them is enabled and unnamed, since rows have no identity to keep a flag by. A layout's own sub-fields named `layout`, `disabled` or `label` are not reachable.
 - **Checks.** ACF validates each value (`acf_validate_value()`: lengths, min and max, rows, a site's filters). The layer adds what ACF does not check on the server: choices, that a referenced post, term, user or file exists, a date's stored format, a repeater's computed row keys. A field its conditions hide is never required.
 - **Action-only** (`ACTION_ONLY`, dotted paths): changed only by an action.
-- **Locked** (`get_locked_fields($model)`, `name => why`): refused in the record's present state; other fields in the same write go through. `get_lock($model)` is the record-wide form: a capability updating needs.
+- **Locked** (`get_locked_fields($model)`, `name => why`): refused in the record's present state; other fields in the same write go through. `get_lock($model)` is the record-wide form: a capability updating needs. An action declaring `'lock' => false` runs without it.
 - **Secrets** (`SECRET`, dotted paths, and every ACF `password` field): written, never read back. Reads, diffs and journal rows carry `[set 1a2b3c4d]`, a hash keyed with the site's salt, so a change still shows; a mask sent back is the value it stands for. Undo refuses them.
 
 ---
@@ -170,7 +171,7 @@ An update runs in this order:
 
 An update may carry `expected`, each field it sends and the value the caller started from, instead of `version`. Each field is then measured from its own start: applied while the record holds it, skipped where the record already holds what is proposed, and a conflict otherwise, so a change to another field stops nothing. A conflict refuses the whole update as `stale`, with `data.conflicts` (`field`, `start`, `live`, `proposed`, secrets masked). The answer lists `applied` and `skipped`; with nothing applied it is `changed: false`. A secret's start is compared masked, so what a read gave can be sent back. A post column counts as there only on the same text, so a change WordPress filtered at save reads as a conflict. A `version` sent as well is checked too. Terms and groups are measured on what the update names, since a write leaves the rest alone.
 
-For a feature that holds changes for later, the service has three reads that write nothing. `hold_values($name, $id, $values)` (no id for a record not yet made) answers `values`, `removed` and `problems` as the current account would send them now, a held post column filtered with kses as its own save would, since the save that stores it runs as whoever applies it. A mask is a problem: unmask it against what the caller already holds first. `compare_expected($name, $id, $values, $expected)` answers `applied`, `skipped` and `conflicts` to anyone who may read the record, a field the record does not show being a conflict marked `not_shown`, and `withheld` naming the fields holding a secret for an account without the right to write, so it never tests a guess. It says how fields compare, not whether a write would be allowed. `Model_Resource::mask_held($values)` masks held values whoever reads them, with `SECRET` and any name the account's fields do not know masked whole. `Model_Resource::before_operation($model, $operation)` answers a `WP_Error` to refuse a write that will happen, after its refusals and before its claim, and `after_operation()` follows it only when it answered null, whatever the write does; neither runs for a dry run or a write with nothing to change. `Model_Resource::journal_marks($model)` adds a resource's own marks (`set_key`, `set_step`, `proposer_id`) to the rows its writes and actions make.
+For a feature that holds changes for later, the service has three reads that write nothing. `hold_values($name, $id, $values)` (no id for a record not yet made) answers `values`, `removed` and `problems` as the current account would send them now, a held post column filtered with kses as its own save would, since the save that stores it runs as whoever applies it. A mask is a problem: unmask it against what the caller already holds first. `compare_expected($name, $id, $values, $expected)` answers `applied`, `skipped` and `conflicts` to anyone who may read the record, a field the record does not show being a conflict marked `not_shown`, and `withheld` naming the fields holding a secret for an account without the right to write, so it never tests a guess. It says how fields compare, not whether a write would be allowed. `Model_Resource::mask_held($values)` masks held values whoever reads them, with `SECRET` and any name the account's fields do not know masked whole. `Model_Resource::before_operation($model, $operation)` answers a `WP_Error` to refuse a write that will happen, after its refusals and before its claim, and `after_operation()` follows it only when it answered null, whatever the write does; neither runs for a dry run or a write with nothing to change. `Model_Resource::get_create_problems($values)` answers what a create needs beyond ACF's required fields, which wait for `get_required_status()`: its problems join the create's own, dry run included. `Model_Resource::journal_marks($model)` adds a resource's own marks (`set_key`, `set_step`, `proposer_id`) to the rows its writes and actions make.
 
 The service writes ACF fields directly, so `acf/save_post` does not fire: `after_write()` runs what the model's `acf/save_post` handlers would. A write that changes nothing answers `changed: false` and raises nothing.
 
@@ -210,6 +211,8 @@ public function act_activate ($offer, array $input, Resource_Change $change) { $
 | `confirm` | Requires the dry run's fingerprint |
 | `changes_record` | `false` for one that makes a new record (`copy`) and needs no version |
 | `undo` | The action that reverses it |
+| `lock` | `false` runs the action whatever `get_lock()` asks, for the one thing a record still takes in a state that otherwise holds it. Everything else stands: the right to update, `lattice.resources.refuse`, `capability`, `when`, `validate`, the version, the why and `confirm`. Its `when` is then the only guard on the record's state, so write one. A `writes_through` action's inner write still meets the lock |
+| `by_name` | A credential's allow or review reaches it only by naming it (`act:<name>`), never by `writes` or `act:*`; a deny reaches it either way. For what nothing undoes: an account's `delete` |
 | `writes_through` | The action writes through this service, which checks, previews, claims and journals that write. `act_{name}($model, $input, $via)` gets the whole input (`why`, `confirm`, `dry_run` included) after the record's and the action's refusals, the declared input and the why, and answers that write's result, a `WP_Error` keeping its data. It handles its own dry run and needs no version of its own, and answers an array or a `WP_Error`. It declares no `undo`: the journal row is the inner write's |
 
 `act_{name}()` returns the model, a new record, or a `WP_Error`. An error that changed nothing keeps its own code.
@@ -310,8 +313,29 @@ class Account_Resource extends \Lattice\User_Resource {
 - **Mail in a dry run:** the email-change notice to the old address, the new-user mail on a create with `notify` and the reset mail, each asked of the filter WordPress asks (`send_email_change_email` with what `wp_update_user()` gets, `send_retrieve_password_email`). An address shows only to a reader who may read `email`. The new-user mail's own filter needs the account, so a create names it whenever `notify` is set.
 - **Rights:** listing and reading need `list_users`; updating and a reset need `edit_user` with the id; giving roles needs `promote_user` with the id (`promote_users` on a create) and roles the account may give; creating needs `create_users`; deleting needs `delete_user` with the id.
 - **Outside changes** (a profile screen, a user sync, an erasure) raise the version and write one `changed` row per account per request, naming the fields and holding no values.
-- **Erasure:** `Resources::erase_account($user_id)` replaces the values and why of every row about the account with `[erased]`, keeping the row; WordPress's privacy exporter and eraser list and scrub them, and `lattice.resources.erased` tells others (change sets). Values in rows about an account expire after a year (`lattice.journal.account_values_days`) in the daily prune. Nothing undoes an erased or expired row.
+- **Erasure:** accounts hold people (below). `Resources::erase_account($user_id)` erases an account's rows by its id, for code that erases other than through WordPress's privacy tools.
+- **What makes a resource an account resource:** its model is a `Lattice\User` (`holds_accounts()`, final). Such a resource must be named only and hold people, or it is not registered.
 - `Model_Resource::get_value_needs()`, `get_before_facts()`, `find_made()`, `get_summary_fields()` and `get_search_fields()` are the seams it uses; another resource may use them too.
+
+## People
+
+A resource whose records are about people implements `Holds_People`, and erasure, export and the journal's value expiry reach its records. Accounts do by construction; a contact store, a teacher profile or orders may opt in; a resource whose records are about several people (a group booking) should not.
+
+```php
+class Contact_Resource extends \Lattice\Model_Resource implements \Lattice\Holds_People {
+
+    public function find_ids_by_email (string $email) : array { return Contacts::get_instance()->find_ids($email); }
+
+}
+```
+
+- **Records reached by an address:** `find_ids_by_email()` answers the record ids an address reaches; an empty address reaches none.
+- **Erasure:** `Resources::erase_records($resource, $ids)` replaces the values and why of every row about those records with `[erased]`, keeping the rows, and fires `lattice.resources.erased` (the resource, each record id). It acts at once, wherever it is called, and a row written or amended later in the same process about an erased record is scrubbed as it is written, so an erase action's own row keeps nothing. A change set applying the erasure is left to finish its walk. `erase_person($email)` runs it for every record an address reaches, and fires `lattice.resources.erasing_person` for what holds the address without a record (change sets' pending steps); WordPress's privacy eraser calls it, reporting rows scrubbed and any resource whose lookup failed. A resource that deletes what a lookup will no longer find (a store deleting a contact) calls `erase_records()` itself.
+- **Export:** WordPress's privacy exporter lists the rows about every record an address reaches, oldest first by id a page at a time, every value whole, after the resource's `prepare_export(['before' => …, 'after' => …], $model)` has taken out another person's details. A resource whose lookup fails makes the export refuse rather than come back incomplete; a row whose `prepare_export()` throws is exported as kept.
+- **Expiry:** values in rows about people expire in the daily prune after the resource's `get_people_values_days()` (`lattice.journal.people_values_days`, given the resource, 365). Nothing undoes an erased or expired row.
+- **Owners:** `has_owner()` answers whether `records: own` can mean anything, true by default. A resource whose records have no author overrides it with false, so `own` is refused in its rules and false on a create; accounts answer false (A1).
+- **Kept:** a person's name on the changes they made (`user_id`, `credential_name`), for accountability.
+- **Limits:** rows holding an address a person no longer has, an account deleted without its erasure and an address inside longer text in a pending step are reached only by expiry.
 
 ## The Version
 

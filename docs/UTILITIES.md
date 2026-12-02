@@ -955,8 +955,8 @@ $qv->set($key, $value);                // Set variable
 $qv->get($key, $default);              // Get variable
 $qv->has($key);                        // Check existence
 $qv->remove($key);                     // Remove variable
-$qv->add_meta_query($clause);          // Append meta query
-$qv->add_tax_query($clause);           // Append tax query
+$qv->add_meta_query($clause);          // Add a meta clause (merge rule)
+$qv->add_tax_query($clause);           // Add a tax clause (merge rule)
 $qv->clear_meta_query();               // Clear all meta queries
 $qv->clear_tax_query();                // Clear all tax queries
 $qv->get_meta_query();                 // Get meta query array

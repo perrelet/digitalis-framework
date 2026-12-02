@@ -54,6 +54,12 @@ export class LatticeQuery {
 
         this.state.initial_items = this.options.cache_initial_items ? this.elements.items.innerHTML : false;
 
+        // The landing entry needs its own state, or Back to it after a reload draws whatever loaded last.
+        if (this.state.initial_items !== false) {
+            this.state.current = {html: this.state.initial_items, form: this.read_form()};
+            window.history.replaceState(this.state.current, '');
+        }
+
     }
 
     find_elements () {
@@ -84,13 +90,21 @@ export class LatticeQuery {
 
         document.addEventListener('lattice.query.control.submit', (e) => {
 
-            this.submit();
+            this.submit(e.detail);
 
         });
 
         window.addEventListener("popstate", (event) => {
 
-            if (event.state && event.state.hasOwnProperty('html')) {
+            // A fragment link makes an entry without state: it keeps what it was made over.
+            if (!event.state) {
+
+                if (this.state.current) window.history.replaceState(this.state.current, '');
+                return;
+
+            }
+
+            if (event.state.hasOwnProperty('html')) {
 
                 this.update_items(event.state.html);
 
@@ -100,39 +114,9 @@ export class LatticeQuery {
 
             }
 
-            //console.log(event.state.form);
+            if (event.state.hasOwnProperty('form')) this.restore_form(event.state.form);
 
-            if (event.state && event.state.hasOwnProperty('form')) for (const field_name in event.state.form) {
-
-                let field_selector = `${this.options.selectors.form} [name='${field_name}']:not([type='hidden'])`;
-                let fields = document.querySelectorAll(field_selector);
-
-                fields.forEach(field => {
-
-                    let value = event.state.form[field_name];
-
-                    switch (field.type) {
-
-                        case 'radio':
-                            document.querySelectorAll(field_selector).forEach(el => { if (el.value == value) el.checked = true; });
-                            break;
-
-                        case 'checkbox':
-                            if (!Array.isArray(value)) value = [value];
-                            const checked = value.includes(field.value);
-                            if (field.checked != checked) field.checked = checked;
-                            break;
-
-                        default:
-                            field.value = value;
-
-                    }
-
-                    if (field.classList.contains('field-nice-select')) nice_selects[field.getAttribute('data-js-var')].update();
-
-                });
-
-            }
+            this.state.current = event.state;
 
         });
         
@@ -152,6 +136,8 @@ export class LatticeQuery {
     }
 
     auto_submit = (e) => {
+
+        if (this.state.restoring) return;
 
         const target     = e.target
         const is_control = this.elements.controls && [...this.elements.controls.elements].includes(target);
@@ -177,11 +163,11 @@ export class LatticeQuery {
 
     }
 
-    submit = () => {
+    submit = (options = {}) => {
 
         this.request_items({
             paged: 1,
-        });
+        }, false, options || {});
 
     }
 
@@ -210,9 +196,9 @@ export class LatticeQuery {
 
     }
 
-    request_items (data = {}, new_url = false) {
+    request_items (data = {}, new_url = false, options = {}) {
 
-        if (this.options.autoscroll) {
+        if (this.options.autoscroll && (options.autoscroll !== false)) {
             setTimeout(() => {
                 window.scrollTo({
                     top: this.elements.items.getBoundingClientRect().top + document.documentElement.scrollTop - this.options.scroll_offset,
@@ -222,21 +208,14 @@ export class LatticeQuery {
         }
 
         let url = new URL(new_url ? new_url : window.location.href);
+        url.hash = '';
 
         const form_data = new FormData(this.elements.form);
-        const filtered = Array.from(form_data.keys()).filter(key => {
-            url.searchParams.delete(key);
-            const field = this.elements.form.querySelector(`[name='${key}']`);
-            return !field.closest(`[data-field-inactive]`);
-        });
+        for (const key of form_data.keys()) url.searchParams.delete(key);
 
-        const entries = Object.fromEntries(Array.from(filtered, key => {
-            let val = form_data.getAll(key)
-            if (val.length > 1) val = val.filter(v => v !== '0'); // remove dummy checkbox values
-            return [key.replace(`[]`, ``), val.length > 1 ? val : val.pop()];
-        }));
-        
-        data = Object.assign(entries, data);
+        const entries = this.read_form(form_data);
+
+        data = Object.assign({}, entries, data);
         this.state.form = entries;
 
         if (this.elements.controls) {
@@ -312,7 +291,10 @@ export class LatticeQuery {
                             let state = response.data;
                             state.form = this.state.form;
 
-                            if (new_url) window.history.pushState(state, '', new_url);
+                            if (new_url) {
+                                window.history.pushState(state, '', new_url);
+                                this.state.current = state;
+                            }
 
                         } else {
 
@@ -366,7 +348,64 @@ export class LatticeQuery {
 
     }
 
+    restore_form (form) {
+
+        for (const name in form) {
+
+            const fields = [...this.elements.form.elements].filter(field => (field.name.replace(`[]`, ``) == name) && (field.type != 'hidden'));
+            let value    = form[name];
+
+            fields.forEach(field => {
+
+                switch (field.type) {
+
+                    case 'radio':
+                        field.checked = (field.value == value);
+                        break;
+
+                    case 'checkbox':
+                        const values = Array.isArray(value) ? value : [value];
+                        field.checked = values.includes(field.value);
+                        break;
+
+                    default:
+                        field.value = value;
+
+                }
+
+                if (field.classList.contains('field-nice-select')) nice_selects[field.getAttribute('data-js-var')].update();
+
+            });
+
+            // Conditions and the filters' own scripts follow `change`; a restore must not submit.
+            this.state.restoring = true;
+            fields.forEach(field => field.dispatchEvent(new Event('change', {bubbles: true})));
+            this.state.restoring = false;
+
+        }
+
+    }
+
     // utils
+
+    read_form (form_data = new FormData(this.elements.form)) {
+
+        const keys = [...new Set(form_data.keys())].filter(key => !this.get_fields_named(key)[0]?.closest(`[data-field-inactive]`));
+
+        return Object.fromEntries(keys.map(key => {
+            let val = form_data.getAll(key);
+            if (val.length > 1) val = val.filter(v => v !== '0'); // remove dummy checkbox values
+            return [key.replace(`[]`, ``), val.length > 1 ? val : val.pop()];
+        }));
+
+    }
+
+    // `form.elements` holds fields placed outside the form that join it with a `form` attribute; a selector inside it misses them.
+    get_fields_named (name) {
+
+        return [...this.elements.form.elements].filter(field => field.name == name);
+
+    }
 
     get_page_from_url (url) {
 

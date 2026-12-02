@@ -35,6 +35,7 @@ Complete documentation of all views, components, and fields shipped with Lattice
 - [Fields](#fields)
   - [Field (Base)](#field-base)
   - [Input](#input)
+  - [Password](#password)
   - [Textarea](#textarea)
   - [Select](#select)
   - [Select_Nice](#select_nice)
@@ -656,7 +657,7 @@ new Input([
 **Namespace:** `Lattice\Component\Form`
 **File:** `include/views/components/form.field-group.php`
 
-Field group with `<form>` tag and form attributes.
+Field group with a `<form>` tag. Given a `route` (a `Form_Route`) and a stable `id`, it posts to its own page and draws its route's result: see [FORMS.md](./FORMS.md#the-form).
 
 #### Parameters
 
@@ -665,24 +666,26 @@ Inherits from Field_Group, plus:
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `tag` | `string` | `'form'` | Always form |
-| `method` | `string\|null` | `null` | Form method |
-| `action` | `string\|null` | `null` | Form action URL |
+| `method` | `string\|null` | `null` | Form method (set to `post` by a route) |
+| `action` | `string\|null` | `null` | Form action URL (set to the page by a route) |
+| `route` | `string\|Form_Route\|null` | `null` | The route that judges it (`lattice/forms`) |
+| `id` | `string` | | Stable id; needed with `route` |
+| `route_params` | `array` | `[]` | Values for the route's URL pattern |
+| `preview` | `bool` | `false` | Draw the disarmed form when its route cannot serve |
+
+`Login_Form`, `Lost_Password_Form` and `Reset_Password_Form` come with `lattice/login` ([FORMS.md](./FORMS.md#signing-in)).
 
 #### Usage
 
 ```php
-echo new Form([
-    'id'     => 'contact-form',
-    'method' => 'post',
-    'action' => admin_url('admin-post.php'),
+<?= new Form([
+    'route'  => Signup_Route::class,
+    'id'     => 'signup',
     'fields' => [
-        new Hidden(['name' => 'action', 'value' => 'submit_contact']),
-        new Input(['name' => 'name', 'label' => 'Name']),
-        new Input(['name' => 'email', 'label' => 'Email', 'type' => 'email']),
-        new Textarea(['name' => 'message', 'label' => 'Message']),
-        new Submit(['text' => 'Send Message']),
+        new Field\Input(['name' => 'email', 'label' => 'Email']),
+        new Field\Submit(['text' => 'Sign up']),
     ],
-]);
+]) ?>
 ```
 
 ---
@@ -1055,6 +1058,35 @@ echo new Input([
     'label'     => 'Password',
     'type'      => 'password',
     'minlength' => 8,
+]);
+```
+
+---
+
+### Password
+
+**Namespace:** `Lattice\Field\Password`
+**File:** `include/views/fields/password.field.php`
+
+A password input with a Show/Hide toggle. It never draws a value, so a refused form never prints a password back.
+
+#### Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `button` | `bool` | `true` | Draw the Show/Hide toggle |
+| `show_label` / `hide_label` | `string` | `'Show'` / `'Hide'` | The toggle's text |
+| `strength` | `bool` | `false` | WordPress's strength meter (`password-strength-meter`, zxcvbn) under the field; a weak score shows a confirm tick and holds the form's submit until it is ticked. Browser only: without JS nothing is held, so a server rule must stand on its own |
+| `weak_label` | `string` | `'Confirm use of weak password'` | The confirm tick's label |
+
+#### Usage
+
+```php
+new \Lattice\Field\Password([
+    'name'       => 'pass1',
+    'label'      => 'New password',
+    'strength'   => true,
+    'attributes' => ['autocomplete' => 'new-password'],
 ]);
 ```
 
