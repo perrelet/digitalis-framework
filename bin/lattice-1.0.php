@@ -31,7 +31,6 @@ const LEGACY_HOOK_EXACT = [
 
 const LEGACY_HOOK_PREFIXES = [
     'Digitalis/Instantiate/' => 'lattice.instantiate',
-    'Digitalis/Class/'       => 'lattice.class',
     'Digitalis/Post_Type/'   => 'lattice.post_type',
     'Digitalis/Taxonomy/'    => 'lattice.taxonomy',
 ];
@@ -416,11 +415,11 @@ function rule_hooks (array $t, array $lines, array &$out, array &$rewrites, arra
         if (tok_text($tok) === '"') {
             $text = '';
             for ($j = $i + 1; $j < count($t) && tok_text($t[$j]) !== '"'; $j++) $text .= tok_text($t[$j]);
-            if (str_contains($text, 'Digitalis/') && is_legacy_prefix(substr($text, strpos($text, 'Digitalis/')))) $hand[] = [$lines[$i], "a legacy hook name built at run time ($function): move it to its lattice. name"];
+            if (str_contains($text, 'Digitalis/') && !str_contains($text, 'Digitalis/Class/') && is_legacy_prefix(substr($text, strpos($text, 'Digitalis/')))) $hand[] = [$lines[$i], "a legacy hook name built at run time ($function): move it to its lattice. name"];
             continue;
         }
         $name = literal_value($tok);
-        if ($name === null || !str_starts_with($name, 'Digitalis/')) continue;
+        if ($name === null || !str_starts_with($name, 'Digitalis/') || str_starts_with($name, 'Digitalis/Class/')) continue;
         if ($concatenated) {
             if (is_legacy_prefix($name)) $hand[] = [$lines[$i], "a legacy hook name built at run time ($function '$name' . ...): move it to its lattice. name"];
             continue;
@@ -545,14 +544,17 @@ function is_a_class (?string $class, string $base, array $index): ?bool {
     return false;
 }
 
-// Class names something swaps through lattice.class (or its legacy name), from every tree in DIR and the consumer.
-function swapped_classes (array $trees): array {
+// Classes with a declared replacement, or a swap subscription the class swaps rule converts or lists, from every tree in DIR and the consumer.
+function swapped_classes (array $trees, array &$declared = []): array {
     $swapped = [];
     foreach ($trees as $tree) {
         $it = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(new RecursiveDirectoryIterator($tree, FilesystemIterator::SKIP_DOTS), fn ($f) => !in_array($f->getFilename(), ['.git', 'vendor', 'node_modules'], true)));
         foreach ($it as $file) {
             if ($file->getExtension() !== 'php') continue;
             $source = file_get_contents($file->getPathname());
+            $found     = declared_parents($source);
+            $declared += $found;
+            $swapped  += array_map(fn () => true, $found);
             if (!str_contains($source, 'Class/') && !str_contains($source, 'lattice.class.')) continue;
             if (!preg_match_all('#[\'"](?:Digitalis/Class/|lattice\.class\.)([A-Za-z0-9_./\\\\]+)[\'"]#', $source, $m)) continue;
             foreach ($m[1] as $tail) {
@@ -562,6 +564,251 @@ function swapped_classes (array $trees): array {
         }
     }
     return $swapped;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Class swaps
+
+function is_class_swap_name (string $name): bool {
+    return str_starts_with($name, 'Digitalis/Class/') || str_starts_with($name, 'lattice.class.');
+}
+
+// The namespace and top-level imports in force at token $upto.
+function names_at (array $t, int $upto): array {
+    [$ns, $uses, $depth, $top] = ['', [], 0, 0];
+    for ($i = 0; $i < $upto; $i++) {
+        $text = tok_text($t[$i]);
+        if ($text === '{' || is_tok($t[$i], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
+        if ($text === '}') $depth--;
+        if (is_tok($t[$i], [T_NAMESPACE]) && is_tok($t[$j = sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { [$ns, $uses, $top] = [$t[$j][1], [], tok_text($t[sig($t, $j, 1)] ?? '') === '{' ? $depth + 1 : $depth]; }
+        if (!is_tok($t[$i], [T_USE]) || $depth !== $top || tok_text($t[sig($t, $i, 1)] ?? '') === '(') continue;
+        for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
+            if (!is_tok($t[$j], [T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_STRING]) || is_tok($t[sig($t, $j, -1)], [T_AS])) continue;
+            $full  = ltrim($t[$j][1], '\\');
+            $alias = is_tok($t[sig($t, $j, 1)] ?? null, [T_AS]) ? tok_text($t[sig($t, sig($t, $j, 1), 1)]) : substr(strrchr("\\$full", '\\'), 1);
+            $uses[strtolower($alias)] = $full;
+        }
+    }
+    return [$ns, $uses];
+}
+
+// The class a constant callback answers (a closure or arrow function with no parameters returning a string or X::class), or null.
+function constant_answer (array $t, int $from, int $to, string $ns, array $uses): ?string {
+    $sig = [];
+    for ($i = $from; $i <= $to; $i++) if (!is_tok($t[$i], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT])) $sig[] = $t[$i];
+    if (is_tok($sig[0] ?? null, [T_STATIC])) array_shift($sig);
+    $head = array_map('tok_text', array_slice($sig, 0, 3));
+    if (!in_array(strtolower($head[0] ?? ''), ['function', 'fn'], true) || ($head[1] ?? '') !== '(' || ($head[2] ?? '') !== ')') return null;
+    $body = array_slice($sig, 3);
+    if (strtolower($head[0]) === 'fn') {
+        if (tok_text($body[0] ?? '') !== '=>') return null;
+        $answer = array_slice($body, 1);
+    } else {
+        if (array_map('tok_text', array_slice($body, 0, 2)) !== ['{', 'return'] || array_map('tok_text', array_slice($body, -2)) !== [';', '}']) return null;
+        $answer = array_slice($body, 2, -2);
+    }
+    if (count($answer) === 1 && is_tok($answer[0], [T_CONSTANT_ENCAPSED_STRING])) return canonical_class(ltrim((string) literal_value($answer[0]), '\\'));
+    if (count($answer) === 3 && is_tok($answer[0], [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED]) && tok_text($answer[1]) === '::' && strtolower(tok_text($answer[2])) === 'class') return canonical_class(qualify($answer[0][1], $ns, $uses));
+    return null;
+}
+
+// Every class swap subscription in the consumer, judged once: a declaration to write into the answering class's file, a User line to delete, or a hand edit.
+function plan_class_swaps (array $files, array $index, string $root, array $declared): array {
+    $mine = array_flip($files);
+    $hooked = [];
+    foreach ($index as $entry) $hooked[sanitize_hook($entry[0])] = $entry[0];
+    $plan = ['sites' => [], 'declare' => []];
+    foreach ($files as $file) {
+        if (!str_ends_with($file, '.php')) continue;
+        $source = file_get_contents($file);
+        if (!str_contains($source, 'Class/') && !str_contains($source, 'lattice.class')) continue;
+        $t = token_get_all($source);
+        foreach (hook_sites($t) as [$i, $function, $concatenated]) {
+            if (tok_text($t[$i]) === '"') {
+                for ($text = '', $j = $i + 1; $j < count($t) && tok_text($t[$j]) !== '"'; $j++) $text .= tok_text($t[$j]);
+                if (str_contains($text, 'Digitalis/Class/') || str_contains($text, 'lattice.class')) $plan['sites'][$file][$i] = ['hand', "a class swap filter named at run time ($function): declare protected static \$replaces = true on the class it answers"];
+                continue;
+            }
+            $name = literal_value($t[$i]);
+            if ($name === null || !is_class_swap_name($name) && !($concatenated && in_array($name, ['Digitalis/Class/', 'lattice.class.'], true))) continue;
+            $fix = 'declare protected static $replaces = true on the class it answers, a direct child of the class it swaps (docs/CLASS_RESOLUTION.md)';
+            if ($concatenated)            { $plan['sites'][$file][$i] = ['hand', "a class swap filter named at run time ($function '$name' . ...): $fix"]; continue; }
+            if ($function !== 'add_filter') { $plan['sites'][$file][$i] = ['hand', "$function on the class swap filter '$name', which 1.0 removes: $fix"]; continue; }
+            $swapped = str_starts_with($name, 'Digitalis/') ? canonical_class(str_replace('/', '\\', substr($name, 16))) : ($hooked[substr($name, 14)] ?? null);
+            $open    = sig($t, $i, -1);
+            [$args, $close] = call_args($t, $open);
+            for ($start = sig($t, $open, -1); is_tok($t[$k = sig($t, $start, -1)] ?? null, [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_VARIABLE, T_NS_SEPARATOR]); $start = $k);
+            $before    = $t[sig($t, $start, -1)] ?? null;
+            $statement = tok_text($t[sig($t, $close, 1)] ?? '') === ';' && (in_array(tok_text($before ?? ''), [';', '{', '}'], true) || is_tok($before, [T_OPEN_TAG]));
+            [$ns, $uses] = names_at($t, $i);
+            $answer = isset($args[1]) ? constant_answer($t, $args[1][0], $args[1][1], $ns, $uses) : null;
+            $entry  = $answer !== null ? ($index[strtolower($answer)] ?? null) : null;
+            if ($swapped !== null && $statement && $answer !== null && is_a_class($swapped, 'Lattice\\User', $index) === true && is_a_class($answer, 'Lattice\\User', $index) === true) {
+                $plan['sites'][$file][$i] = ['user', $swapped, $start, sig($t, $close, 1)];
+                continue;
+            }
+            [$own, $own_why] = $entry !== null ? replaces_status($entry[0], $index, $mine, $root) : [null, ''];
+            $held = $swapped !== null ? ($declared[sanitize_hook($swapped)] ?? null) : null;
+            $move = "move $answer into its own file in a directory the autoloader walks, then declare protected static \$replaces = true on it";
+            $why = match (true) {
+                $swapped === null                                      => "its class is not one the script can find",
+                $answer === null                                       => 'its callback is not a closure answering a constant class',
+                $entry === null || !isset($mine[$entry[4]])            => "it answers $answer, which is outside this plugin",
+                strtolower((string) $entry[1]) !== strtolower($swapped) => "it answers $answer, which is not a direct child of $swapped",
+                !$statement                                            => 'it is not a statement of its own',
+                first_declared($entry[4]) !== strtolower($entry[0])    => "its answer $answer is not the first class of its file, which is the only one the autoloader records: $move",
+                (bool) preg_match('#(^|/)_[^/]*/#', substr($entry[4], strlen($root) + 1)) => "its answer $answer sits under a _ directory, which no walk collects: $move",
+                $held !== null && strtolower($held) !== strtolower($entry[0]) => "$swapped already has a declared replacement, $held: keep protected static \$replaces = true on one of them",
+                $own === 'other'                                       => $own_why,
+                default                                                => null,
+            };
+            if ($why !== null) { $plan['sites'][$file][$i] = ['hand', "the class swap filter '$name' leaves 1.0 and $why" . (str_contains($why, 'protected static') || str_ends_with($why, 'by hand') ? '' : ": $fix")]; continue; }
+            $plan['sites'][$file][$i] = ['declare', $entry[0], $start, sig($t, $close, 1), $swapped];
+            if ($own === null) $plan['declare'][$entry[4]][strtolower($entry[0])] = $entry[0];
+        }
+    }
+    $answers = [];
+    foreach ($plan['sites'] as $sites) foreach ($sites as $site) if ($site[0] === 'declare') $answers[strtolower($site[4])][strtolower($site[1])] = $site[1];
+    foreach ($plan['sites'] as $file => $sites) foreach ($sites as $i => $site) {
+        if ($site[0] !== 'declare' || count($answers[strtolower($site[4])]) < 2) continue;
+        $plan['sites'][$file][$i] = ['hand', "the class swap filter on {$site[4]} has more than one answer (" . implode(', ', $answers[strtolower($site[4])]) . "): keep protected static \$replaces = true on one of them"];
+        unset($plan['declare'][first_file($index, $site[1])][strtolower($site[1])]);
+    }
+    return $plan;
+}
+
+function first_file (array $index, string $class): string { return $index[strtolower($class)][4] ?? ''; }
+
+// The lowercased first class-like name a file declares: the one its autoloader lifecycle fires for.
+function first_declared (string $file): ?string {
+    static $seen = [];
+    if (array_key_exists($file, $seen)) return $seen[$file];
+    $t  = @token_get_all(file_get_contents($file));
+    $ns = '';
+    foreach ($t as $i => $tok) {
+        if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) $ns = $t[sig($t, $i, 1)][1];
+        if (is_tok($tok, [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM]) && !is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING])) return $seen[$file] = strtolower(($ns ? "$ns\\" : '') . $t[sig($t, $i, 1)][1]);
+    }
+    return $seen[$file] = null;
+}
+
+// The whitelist for writing a declaration on $class: no file of the consumer, of the traits its classes use or of $class's indexed
+// ancestors names $replaces, $class is not readonly and every ancestor is indexed or internal. [null, ''] writes it; ['declared', '']
+// when the one $replaces is $class's own static $replaces = true (only the subscription goes); ['other', why] leaves it by hand.
+function replaces_status (string $class, array $index, array $mine, string $root): array {
+    $key   = strtolower($class);
+    $files = $mine;
+    $todo  = [];
+    $family = [$key => true];
+    for ($parent = $index[$key][1] ?? null, $hops = 0; $parent !== null && $hops < 40; $hops++) {
+        if (!isset($index[strtolower($parent)])) {
+            if (class_exists($parent, false) && (new ReflectionClass($parent))->isInternal()) break;
+            return ['other', "its ancestor $parent is outside every tree the script reads (pass --deps): declare protected static \$replaces = true on $class by hand"];
+        }
+        $files[$index[strtolower($parent)][4]] = true;
+        $family[strtolower($parent)] = true;
+        foreach ($index[strtolower($parent)][3] ?? [] as $trait) $todo[] = [$trait, $index[strtolower($parent)][0], true];
+        $parent = $index[strtolower($parent)][1];
+    }
+    foreach ($index as $owner => $entry) if (isset($mine[$entry[4]])) foreach ($entry[3] ?? [] as $trait) $todo[] = [$trait, $entry[0], isset($family[$owner]) || is_a_class($owner, $class, $index) === true];
+    // A trait reached from $class's line and from elsewhere is walked once per kind, so an unrelated user never hides it from the line.
+    for ($seen = []; $todo; ) {
+        [$trait, $user, $line] = array_pop($todo);
+        if (isset($seen[strtolower($trait)][$line])) continue;
+        $seen[strtolower($trait)][$line] = true;
+        if (!isset($index[strtolower($trait)])) {
+            if (!$line) continue; // a trait off $class's line cannot clash with it
+            return ['other', "$user uses the trait $trait, which the script cannot find (pass --deps): declare protected static \$replaces = true on $class by hand"];
+        }
+        $files[$index[strtolower($trait)][4]] = true;
+        foreach ($index[strtolower($trait)][3] ?? [] as $more) $todo[] = [$more, $index[strtolower($trait)][0], $line];
+    }
+    $count = 0;
+    $first = null;
+    foreach (array_keys($files) as $file) {
+        if (!str_ends_with($file, '.php')) continue;
+        $here = 0;
+        foreach (@token_get_all(file_get_contents($file)) as $tok) $here += is_tok($tok, [T_VARIABLE]) && $tok[1] === '$replaces';
+        if ($here && $first === null) $first = $file;
+        $count += $here;
+    }
+    $t = @token_get_all(file_get_contents($index[$key][4]));
+    foreach ($t as $i => $tok) {
+        if (!is_tok($tok, [T_CLASS]) || !is_tok($t[$j = sig($t, $i, 1)] ?? null, [T_STRING]) || strtolower(substr(strrchr('\\' . $class, '\\'), 1)) !== strtolower($t[$j][1])) continue;
+        for ($b = sig($t, $i, -1); is_tok($t[$b] ?? null, [T_READONLY, T_FINAL, T_ABSTRACT]); $b = sig($t, $b, -1)) if (is_tok($t[$b], [T_READONLY])) return ['other', "$class is a readonly class, which cannot hold a static property: drop readonly from the class (mark its properties readonly instead), then declare protected static \$replaces = true on it by hand"];
+    }
+    if ($count === 0) return [null, ''];
+    if ($count === 1 && replaces_member($index[$key][4], $class) === 'declared') return ['declared', ''];
+    $where = str_starts_with((string) $first, "$root/") ? substr((string) $first, strlen($root) + 1) : (string) $first;
+    return ['other', "$where names \$replaces, so the script writes no declaration in this plugin: declare protected static \$replaces = true on $class by hand once that one is resolved"];
+}
+
+// A class body's own $replaces: 'declared' for static ... $replaces = true, 'other' for any other member of that name, null for none.
+function replaces_member (string $file, string $class): ?string {
+    $t  = @token_get_all(file_get_contents($file));
+    $ns = '';
+    for ($i = 0, $n = count($t); $i < $n; $i++) {
+        if (is_tok($t[$i], [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) $ns = $t[sig($t, $i, 1)][1];
+        if (!is_tok($t[$i], [T_CLASS]) || is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW]) || !is_tok($t[$j = sig($t, $i, 1)] ?? null, [T_STRING])) continue;
+        if (strtolower(($ns ? "$ns\\" : '') . $t[$j][1]) === strtolower($class)) return body_replaces($t, $j);
+    }
+    return null;
+}
+
+function body_replaces (array $t, int $from): ?string {
+    for ($j = $from; $j < count($t) && $t[$j] !== '{'; $j++);
+    for ($k = $j, $depth = 0, $parens = 0; $k < count($t); $k++) {
+        if ($t[$k] === '{' || is_tok($t[$k], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
+        if ($t[$k] === '}' && --$depth === 0) break;
+        if ($t[$k] === '(') $parens++;
+        if ($t[$k] === ')') $parens--;
+        if ($depth !== 1 || $parens !== 0 || !is_tok($t[$k], [T_VARIABLE]) || $t[$k][1] !== '$replaces') continue;
+        $static = false;
+        for ($b = sig($t, $k, -1); $b >= 0 && !in_array(tok_text($t[$b]), [';', '{', '}'], true); $b = sig($t, $b, -1)) if (is_tok($t[$b], [T_STATIC])) $static = true;
+        $value = sig($t, $k, 1);
+        return $static && tok_text($t[$value] ?? '') === '=' && strtolower(tok_text($t[sig($t, $value, 1)] ?? '')) === 'true' && tok_text($t[sig($t, sig($t, $value, 1), 1)] ?? '') === ';' ? 'declared' : 'other';
+    }
+    return null;
+}
+
+function rule_class_swaps (array $t, array $lines, array &$out, array &$rewrites, array &$hand, string $file, array $plan): void {
+    foreach ($plan['sites'][$file] ?? [] as $i => $site) {
+        $name = literal_value($t[$i]) ?? tok_text($t[$i]);
+        if ($site[0] === 'hand') { $hand[] = [$lines[$i], $site[1]]; continue; }
+        drop_statement($t, $site[2], $site[3], $out);
+        $rewrites[] = [$lines[$i], 'swaps', $site[0] === 'user' ? "$name deleted: class resolution answers {$site[1]}" : "$name deleted: {$site[1]} declares \$replaces"];
+    }
+    if (!$declare = $plan['declare'][$file] ?? []) return;
+    [$ns, $depth, $pending] = ['', 0, null];
+    foreach ($t as $i => $tok) {
+        if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) $ns = $t[sig($t, $i, 1)][1];
+        if (is_tok($tok, [T_CLASS]) && !is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING])) $pending = strtolower(($ns ? "$ns\\" : '') . $t[sig($t, $i, 1)][1]);
+        if ($pending === null || tok_text($tok) !== '{') continue;
+        if (isset($declare[$pending])) {
+            $next   = $t[$i + 1] ?? '';
+            $indent = is_tok($next, [T_WHITESPACE]) && ($pad = substr(strrchr($next[1], "\n") ?: '', 1)) !== '' ? $pad : '    ';
+            $out[$i] = ($out[$i] ?? '{') . "\n\n{$indent}protected static \$replaces = true;" . (tok_text($next) === '}' ? "\n\n" : '');
+            $rewrites[] = [$lines[$i], 'swaps', substr(strrchr("\\{$declare[$pending]}", '\\'), 1) . ': protected static $replaces = true'];
+        }
+        $pending = null;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Render helpers
+
+// Each parent a class in $source replaces by its own static $replaces = true: sanitized parent => the declaring class.
+function declared_parents (string $source): array {
+    if (!preg_match('/static\s+(?:\??[\w\\\\]+\s+)?\$replaces\s*=\s*true\b/i', $source)) return [];
+    $t       = token_get_all($source);
+    $parents = [];
+    foreach ($t as $i => $tok) {
+        if (!is_tok($tok, [T_CLASS]) || is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW]) || !is_tok($t[$j = sig($t, $i, 1)] ?? null, [T_STRING])) continue;
+        if (!is_tok($t[$k = sig($t, $j, 1)] ?? null, [T_EXTENDS]) || body_replaces($t, $k) !== 'declared') continue;
+        [$ns, $uses] = names_at($t, $i);
+        $parents[sanitize_hook(canonical_class(qualify(tok_text($t[sig($t, $k, 1)]), $ns, $uses)))] = ($ns ? "$ns\\" : '') . $t[$j][1];
+    }
+    return $parents;
 }
 
 function call_args (array $t, int $open): array {
@@ -623,7 +870,7 @@ function rule_render (array $t, array $lines, array &$out, array &$rewrites, arr
         }
 
         if (is_tok($tok, [T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE]) && preg_match('/::render\b/', $text)) {
-            $hand[] = [$lines[$i], "a string callable to render ($text): build the view with new, resolving the class with Call::get_class_name() if it is swapped"];
+            $hand[] = [$lines[$i], "a string callable to render ($text): build the view with new, resolving the class with Call::get_class_name() if it has a declared replacement"];
             continue;
         }
         if (is_tok($tok, [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED]) && preg_match('/(^|\\\\)Call$/', $text) && tok_text($t[sig($t, $i, 1)] ?? '') === '::' && in_array(strtolower(tok_text($t[sig($t, sig($t, $i, 1), 1)] ?? '')), ['static', 'static_array'], true)) {
@@ -676,7 +923,7 @@ function rule_render (array $t, array $lines, array &$out, array &$rewrites, arr
         for ($k = $recv + 1; $k <= $close; $k++) $out[$k] = '';
         $rewrites[] = [$line, 'render', preg_replace('/\s+/', ' ', "$written::render(" . substr($params, 0, 40) . (strlen($params) > 40 ? '...' : '') . ($second === 'false' ? ', false' : '') . ") -> " . substr($new, 0, strpos($new, '(', strpos($new, 'new ')) ?: strlen($new)) . '(...)')];
         if (isset($swapped[sanitize_hook((string) $class)])) {
-            $hand[] = [$line, "$written is swapped through lattice.class: resolve it first, \$class = Call::get_class_name($written::class), then new \$class(...)"];
+            $hand[] = [$line, "$written has a declared replacement: resolve it first, \$class = Call::get_class_name($written::class), then new \$class(...)"];
         }
     }
 }
@@ -1898,12 +2145,14 @@ function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrit
 $files = consumer_files($root);
 $fired = fired_families($files);
 $index = class_index($root, $deps, $framework);
-$swapped = swapped_classes(array_merge([$root], glob("$deps/*", GLOB_ONLYDIR)));
+$declared_parents = [];
+$swapped = swapped_classes(array_merge([$root], glob("$deps/*", GLOB_ONLYDIR)), $declared_parents);
 [$copies, $stylesheets, $planned] = plan_copies($root, $files, $index, $framework);
 [$generated, $post_types] = plan_post_types($root, $files, $index);
 $copies += $generated;
 $names_plan = plan_runtime_names($files, $index);
 [$skips, $declared] = plan_injections($files);
+$swaps_plan = plan_class_swaps($files, $index, $root, $declared_parents);
 foreach ($post_types as $relative => $edits) $planned[$relative] = array_merge($planned[$relative] ?? [], $edits);
 $total_rewrites = 0;
 $changed_files  = 0;
@@ -1961,6 +2210,7 @@ foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($
     if (!$declares_digitalis) {
         rule_names($t, $lines, $out, $rewrites, $hand);
         rule_constants($t, $lines, $out, $rewrites, $hand);
+        rule_class_swaps($t, $lines, $out, $rewrites, $hand, $file, $swaps_plan);
         rule_hooks($t, $lines, $out, $rewrites, $hand, $fired);
         rule_field_hooks($t, $lines, $hand);
         rule_human_check_providers($t, $lines, $hand, $index);
