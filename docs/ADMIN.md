@@ -586,7 +586,7 @@ class Projects_Table extends Posts_Table {
 | Type | Description |
 |------|-------------|
 | `taxonomy` | WordPress taxonomy dropdown |
-| `acf` | ACF field-based filter (uses field choices) |
+| `acf` | ACF field-based filter (uses field choices); the field is found by name in the field groups whose location names the table's screen (`post_type` for a `Posts_Table`, `taxonomy` for a `Terms_Table`, any `user_form` or `user_role` rule for a `Users_Table`), whatever else the rule group tests, and a `field_` name is read as a key |
 | `meta` | Custom meta field filter |
 | `field` | Generic field filter |
 

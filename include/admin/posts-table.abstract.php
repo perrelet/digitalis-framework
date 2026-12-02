@@ -12,16 +12,7 @@ abstract class Posts_Table extends Screen_Table {
 
     public function get_acf_field ($name) {
 
-        $post_ids = (new \WP_Query([
-            'post_type'      => $this->post_type,
-            'post_status'    => array_values(get_post_stati()),   // every status: 'any' skips those registered exclude_from_search, and a type living in one resolved no field
-            'meta_key'       => "_{$name}",  // get_field_object() resolves a name through the post's ACF reference meta alone, which the newest post (an import, a REST draft) may not carry
-            'posts_per_page' => 1,
-            'fields'         => 'ids',
-            'no_found_rows'  => true,
-        ]))->get_posts();
-
-        return get_field_object($name, $post_ids ? $post_ids[0] : false);
+        return $this->find_acf_field($name, fn ($rule) => ($rule['param'] ?? null) === 'post_type' && ($rule['operator'] ?? null) === '==' && in_array($rule['value'] ?? null, (array) $this->post_type, true));
 
     }
 

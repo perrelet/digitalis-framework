@@ -173,10 +173,29 @@ abstract class Admin_Table extends Feature {
 
     }
 
-    // A field key resolves without a context; a field name needs a post, which Posts_Table supplies.
+    // A field key resolves without a context; a name needs the screen, which each table's find_acf_field() call names.
     public function get_acf_field ($name) {
 
         return get_field_object($name);
+
+    }
+
+    // By the location rule naming the table's screen, whatever it is ANDed with: ACF's own group filter needs a record for the other rules.
+    protected function find_acf_field (string $name, callable $names_screen) {
+
+        if (str_starts_with($name, 'field_')) return acf_get_field($name);
+
+        foreach (acf_get_field_groups() as $group) {
+
+            if (!($group['active'] ?? true)) continue; // unfiltered, ACF answers disabled groups too
+
+            if (!array_filter(array_merge(...array_values((array) ($group['location'] ?? []))), $names_screen)) continue;
+
+            foreach (acf_get_fields($group) ?: [] as $field) if (($field['name'] ?? null) === $name) return $field;
+
+        }
+
+        return false;
 
     }
 

@@ -42,9 +42,9 @@ abstract class Users_Table extends Screen_Table {
     }
 
     public function get_acf_field ($name) {
-    
-        return get_field_object($name, 'user_' . get_current_user_id());
-    
+
+        return $this->find_acf_field($name, fn ($rule) => in_array($rule['param'] ?? null, ['user_form', 'user_role'], true));
+
     }
 
     public function render_filter_submit () {
