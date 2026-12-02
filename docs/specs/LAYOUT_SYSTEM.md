@@ -81,7 +81,7 @@ Static method on the base `App`. Lets each registered App participate via `rende
 // Base Lattice\App
 class App extends Factory {
 
-    protected static $caclattice/docs/specs/LAYOUT_SYSTEM.mdhe_group = self::class;
+    protected static $cache_group = self::class;
 
     public static function render () {
         $apps = static::get_apps();

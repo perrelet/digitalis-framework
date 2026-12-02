@@ -308,82 +308,89 @@ Model::$class_map['Lattice\Model']['Active_Project'] = 11;
 ### Post Validation
 
 ```php
-// From Post.model.php
-public static function validate_id($id) {
-    // Check post type
-    if (static::$post_type && (get_post_type($id) != static::$post_type)) {
-        return false;
+// From post.model.php
+public static function validate_id (mixed $id) {
+
+    if (!$wp_post = get_post($id)) return false;
+
+    if (static::$post_type && ($wp_post->post_type != static::$post_type)) return false;
+
+    if (static::$term) {
+
+        $terms = static::$term_deep
+            ? static::resolve_term_set(static::$term, static::$taxonomy)
+            : static::$term;
+
+        if (!has_term($terms, static::$taxonomy, $id)) return false;
+
     }
 
-    // Check term
-    if (static::$term && (!has_term(static::$term, static::$taxonomy, $id))) {
-        return false;
-    }
-
-    // Check post status
     if (static::$post_status) {
-        if (!is_array(static::$post_status)) {
-            static::$post_status = [static::$post_status];
-        }
-        if (!in_array(get_post_status($id), static::$post_status)) {
-            return false;
-        }
+
+        if (!is_array(static::$post_status)) static::$post_status = [static::$post_status];
+        if (!in_array(get_post_status($id), static::$post_status)) return false;
+
     }
 
-    // Check slug
     if (static::$post_slug && (get_post_field('post_name', $id) !== static::$post_slug)) {
-        return false;
+
+        if (!static::$post_slug_deep) return false;
+
+        $ancestor_slugs = array_map(fn ($aid) => get_post_field('post_name', $aid), get_post_ancestors($id));
+        if (!in_array(static::$post_slug, $ancestor_slugs, true)) return false;
+
     }
 
-    // Check context (pin to WP option-referenced post)
     if (static::$post_context) {
+
         $key = static::$context_options[static::$post_context] ?? null;
         if (!$key) return false;
 
         $expected = (int) get_option($key);
         if (!$expected || ((int) $id !== $expected)) return false;
+
     }
 
     return parent::validate_id($id);
+
 }
 ```
+
+Each model's first line both gates and fetches: an id with no post, user or term answers `false` before any declaration is read. `$term_deep` widens `$term` to its descendants and `$post_slug_deep` lets an ancestor's slug match.
 
 ### User Validation
 
 ```php
-// From User.model.php
-public static function validate_id($id) {
+// From user.model.php
+public static function validate_id (mixed $id) {
+
+    if (!$wp_user = get_userdata($id)) return false;
+
     if (static::$role) {
-        if (!is_array(static::$role)) {
-            static::$role = [static::$role];
-        }
 
-        if (!$wp_user = get_user_by('id', $id)) {
-            return false;
-        }
+        if (!is_array(static::$role))                         static::$role = [static::$role];
+        if (!array_intersect(static::$role, $wp_user->roles)) return false;
 
-        if (!array_intersect(static::$role, $wp_user->roles)) {
-            return false;
-        }
     }
 
     return parent::validate_id($id);
+
 }
 ```
 
 ### Term Validation
 
 ```php
-// From Term.model.php
-public static function validate_id($id) {
-    if (static::$taxonomy) {
-        $term = get_term($id);
-        if (!$term || $term->taxonomy !== static::$taxonomy) {
-            return false;
-        }
-    }
+// From term.model.php
+public static function validate_id (mixed $id) {
+
+    if (!$wp_term = get_term($id, static::$taxonomy))                 return false;
+    if ($wp_term instanceof WP_Error)                                 return false;
+    if (static::$taxonomy && $wp_term->taxonomy != static::$taxonomy) return false;
+    if (static::$term_slug && $wp_term->slug != static::$term_slug)   return false;
 
     return parent::validate_id($id);
+
 }
 ```
 
