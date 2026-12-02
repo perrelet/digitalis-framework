@@ -4,6 +4,7 @@
 parameters:
   level: 0
   phpVersion: 80200
+  checkExtraArguments: true   # level 1's check, so an arguments.count ignore written for level 5 also matches here
   universalObjectCratesClasses:   # params read and written as properties through __get/__set: any name is valid
     - Lattice\View
     - Lattice\Query_Vars
