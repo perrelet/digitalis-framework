@@ -21,7 +21,25 @@ if (defined('DIGITALIS_FRAMEWORK_PATH')) {
 
 }
 
-if (defined('LATTICE_VERSION')) return;
+// A second 1.x copy stands down; the report lives in this copy, so an older second copy stays silent. The version literal repeats the define below (tests/Load_Test.php).
+if (defined('LATTICE_VERSION')) {
+
+    if (plugin_dir_path(__FILE__) !== LATTICE_PATH) {
+
+        $lattice_twin = 'the copy of Lattice 0.27.0 in ' . plugin_dir_path(__FILE__) . ' did not load: Lattice ' . LATTICE_VERSION . ' from ' . LATTICE_PATH . ' loaded first, and every plugin on this site runs on that copy.';
+
+        // Strict::report() arrived in 0.13.0: an older first copy throws Error here and gets the same line.
+        try {
+            Lattice\Strict::report('Lattice', $lattice_twin, 'Keep one framework copy on the site and have every plugin require it.');
+        } catch (Error) {
+            error_log("Lattice: Lattice: {$lattice_twin}");
+        }
+
+    }
+
+    return;
+
+}
 
 define('LATTICE_VERSION',       '0.27.0');
 define('LATTICE_PATH',          plugin_dir_path( __FILE__ ));
