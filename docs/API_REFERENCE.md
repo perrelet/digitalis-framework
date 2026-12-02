@@ -1090,7 +1090,7 @@ class Order extends Model
 
 ### `Lattice\Order_Item`
 
-WooCommerce order item model.
+WooCommerce product line (`line_item`) model; `exists($item_id)` answers whether an id is one.
 
 ```php
 class Order_Item extends Model

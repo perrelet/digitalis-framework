@@ -821,7 +821,7 @@ A subscription id answers an `Order` wrapping a `WC_Subscription`, and a clone k
 
 ## Order_Item Model
 
-A WooCommerce line item, wrapping a `WC_Order_Item_Product` built by id. Declared only once `woocommerce_loaded` fires, like `Order`. `$product_type` narrows `validate_id()` to items of that product type.
+A WooCommerce line item, wrapping a `WC_Order_Item_Product` built by id. Declared only once `woocommerce_loaded` fires, like `Order`. Only a product line (`line_item`) is an `Order_Item`: a shipping, fee, tax or coupon line answers `null`, and `Order_Item::exists($id)` answers the same question. `$product_type` narrows `validate_id()` to items of that product type.
 
 ```php
 $item = Order_Item::get_instance($item_id);
