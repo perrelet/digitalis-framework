@@ -65,7 +65,6 @@ final class View_Inject_Test extends TestCase {
         $this->assertSame('Fi_Not_A_Class_Anywhere', $out);
         $this->assertSame([], $asked);
     }
-    /** @return array<string, array{class-string, string}> */
     public static function audits (): array {
         return [
             'skip_inject declared' => [Fi_Skip_Declarer::class, '$skip_inject'],

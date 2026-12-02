@@ -1137,7 +1137,6 @@ function plan_injections (array $files): array {
     return [$skips, $declared];
 }
 
-// The framework's keys, then the consumer chain's: a consumer list goes with this run, so what it kept is written as a string literal.
 function drop_statement (array $t, int $start, int $end, array &$out): void {
     if (is_tok($t[$start - 1] ?? null, [T_WHITESPACE]) && is_tok($t[$start - 2] ?? null, [T_DOC_COMMENT, T_COMMENT]) && substr_count($t[$start - 1][1], "\n") === 1) $start -= 2;
     if (is_tok($t[$end + 1] ?? null, [T_WHITESPACE]) && !str_contains($t[$end + 1][1], "\n") && is_tok($t[$end + 2] ?? null, [T_COMMENT])) $end += 2;
@@ -1145,6 +1144,7 @@ function drop_statement (array $t, int $start, int $end, array &$out): void {
     for ($k = $from; $k <= $end; $k++) $out[$k] = '';
 }
 
+// The framework's keys, then the consumer chain's: a consumer list goes with this run, so what it kept is written as a string literal.
 function skipped_keys (string $class, array $index, array $skips): array {
     $framework = [];
     $consumer  = [];
