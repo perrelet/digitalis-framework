@@ -9,7 +9,7 @@ use Exception;
 /** @phpstan-consistent-constructor */
 class Model extends Factory {
 
-    public static function get_auto_instantiation () {
+    public static function get_auto_instantiation () : string|false {
         
         return false;
     
@@ -17,7 +17,7 @@ class Model extends Factory {
 
     const INSTANCE_KIND = 'entity';
 
-    public static function prepare_data (mixed &$data) {}
+    public static function prepare_data (mixed &$data) : void {}
 
     public static function extract_id (mixed $data = null) {
 
@@ -173,7 +173,7 @@ class Model extends Factory {
     }
 
     // A stored model is found by its id; create() builds a new one and never replaces what the map holds.
-    public static function create (mixed $data = []) {
+    public static function create (mixed $data = []) : ?static {
 
         if (is_scalar($data)) return static::refuse_declare('creates from an id', 'find a stored model with get_instance($id); create() builds a new, unsaved one');
 
@@ -187,20 +187,20 @@ class Model extends Factory {
     }
 
     // A model is found by its id.
-    public static function declare (string|array $name = [], array $config = []) {
+    public static function declare (string|array $name = [], array $config = []) : ?static {
 
         return static::refuse_declare('declares ' . (is_string($name) ? "'{$name}'" : 'a config'), 'a model is found by its id: use get_instance()');
 
     }
 
-    public static function get_instance (mixed $data = null, ?bool $auto_resolve = null) {
+    public static function get_instance (mixed $data = null, ?bool $auto_resolve = null) : ?static {
 
         [$id, $class_name] = static::resolve_data($data, $auto_resolve);
 
         if (is_null($id))                 return null;
         if ($class_name != static::class) return $class_name::get_instance($data, false);
 
-        if (($held = Registry::get(self::INSTANCE_KIND, $class_name, $id)) && ($held->get_record()->site === get_current_blog_id())) return $held->is_deleted() ? null : $held;
+        if ((($held = Registry::get(self::INSTANCE_KIND, $class_name, $id)) instanceof static) && ($held->get_record()->site === get_current_blog_id())) return $held->is_deleted() ? null : $held;
         if (!static::validate_data($data))              return null;
 
         self::strict_enter('validate', $id);
@@ -215,7 +215,7 @@ class Model extends Factory {
 
         }
 
-        $instance = new $class_name($id);
+        $instance = new static($id);
         $instance->init($data);
         return $instance;
 
@@ -247,7 +247,7 @@ class Model extends Factory {
     
     }
 
-    public static function static_init () {
+    public static function static_init () : void {
 
         if ((new \ReflectionClass(static::class))->isAbstract()) return; // Never a candidate: resolving to it would reach `new` on an abstract class.
 
@@ -549,7 +549,7 @@ class Model extends Factory {
 
     }
 
-    public function is_first_instance () {
+    public function is_first_instance () : bool {
 
         return $this->id == array_key_first(Registry::get_group(self::INSTANCE_KIND, static::get_class_name($this->id)));
 

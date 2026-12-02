@@ -24,7 +24,7 @@ abstract class Model_Resource extends Singleton {
     protected $post_type;
     protected $record_fields = [];
 
-    public function run () {
+    public function run () : void {
 
         Resources::get_instance()->register($this);
 

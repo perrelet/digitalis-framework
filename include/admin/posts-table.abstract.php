@@ -16,7 +16,7 @@ abstract class Posts_Table extends Screen_Table {
 
     }
 
-    public function run () {
+    public function run () : void {
 
         $this->slug = $this->post_type;
 

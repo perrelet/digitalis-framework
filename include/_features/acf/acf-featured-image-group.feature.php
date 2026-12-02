@@ -10,7 +10,7 @@ class Featured_Image_Group extends Feature {
 
     protected $field = [];
 
-    public function run () {
+    public function run () : void {
 
         add_action('acf/include_fields', function() {
 

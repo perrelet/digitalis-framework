@@ -18,7 +18,7 @@ trait Autoloader {
     private array $autoload_walks = [];
     private array $autoload_fired = [];
 
-    public function autoload (string|array|null $path = null, bool $recursive = true, string $ext = 'php', ?array &$objs = [], mixed $instantiation = null) {
+    public function autoload (string|array|null $path = null, bool $recursive = true, string $ext = 'php', ?array &$objs = [], mixed $instantiation = null) : ?array {
 
         if (is_null($path)) $path = $this->path;
 
@@ -69,7 +69,7 @@ trait Autoloader {
 
     }
 
-    public function use_classmap (string $file) {
+    public function use_classmap (string $file) : static {
 
         $this->classmap = new Classmap($file);
 
@@ -77,7 +77,7 @@ trait Autoloader {
 
     }
 
-    protected function map_files (array $files, ?string $key = null) {
+    protected function map_files (array $files, ?string $key = null) : void {
 
         if ($key && ($cached = $this->classmap->read($key, $files))) {
 
@@ -98,7 +98,7 @@ trait Autoloader {
 
     }
 
-    protected function remember_declarations (string $file, array $names) {
+    protected function remember_declarations (string $file, array $names) : void {
 
         $this->autoload_declarations[$file] = $names;
 
@@ -107,7 +107,7 @@ trait Autoloader {
     }
 
     // Prepended: answers before every other autoloader on the site.
-    protected function register_autoloader () {
+    protected function register_autoloader () : void {
 
         if ($this->autoloader_registered) return;
 
@@ -160,7 +160,7 @@ trait Autoloader {
 
     }
 
-    protected function collect_files (string $path, bool $recursive = true, string $ext = 'php', int $depth = 0) {
+    protected function collect_files (string $path, bool $recursive = true, string $ext = 'php', int $depth = 0) : array {
 
         $files = [];
 
@@ -180,13 +180,13 @@ trait Autoloader {
 
     }
 
-    protected function plugin_is_active (string $plugin_dir) {
+    protected function plugin_is_active (string $plugin_dir) : bool {
 
         return Plugins::is_active($plugin_dir);
 
     }
 
-    public function autoload_multiple (array $autoloads, ?array &$objs = []) {
+    public function autoload_multiple (array $autoloads, ?array &$objs = []) : array {
 
         $objs ??= [];
 
@@ -200,7 +200,7 @@ trait Autoloader {
 
     }
 
-    public function load_class (string $path, mixed $instantiation = null) {
+    public function load_class (string $path, mixed $instantiation = null) : mixed {
 
         if (!is_file($path)) {
 
@@ -234,7 +234,7 @@ trait Autoloader {
 
     }
 
-    protected function resolve_auto_instantiation (string $class_name, string $path = '') {
+    protected function resolve_auto_instantiation (string $class_name, string $path = '') : mixed {
 
         $instantiation = false;
         if (method_exists($class_name, 'get_auto_instantiation')) $instantiation = $class_name::get_auto_instantiation();
@@ -250,7 +250,7 @@ trait Autoloader {
 
     }
 
-    protected function instantiate_class (string $class_name, mixed $instantiation) {
+    protected function instantiate_class (string $class_name, mixed $instantiation) : mixed {
 
         if ($instantiation === false) {
 
@@ -280,14 +280,14 @@ trait Autoloader {
 
     }
 
-    protected function extract_class_name (string $file) {
+    protected function extract_class_name (string $file) : string {
 
         return $this->extract_declarations($file)[0] ?? '';
 
     }
 
     // Reads the whole file: a second declaration can sit anywhere, e.g. Debug_Options at line 406 of debug.view.php.
-    protected function extract_declarations (string $file) {
+    protected function extract_declarations (string $file) : array {
 
         $tokens    = token_get_all(file_get_contents($file) ?: '');
         $count     = count($tokens);
@@ -328,7 +328,7 @@ trait Autoloader {
 
     }
 
-    protected function is_anonymous_or_constant_class (array $tokens, int $i) {
+    protected function is_anonymous_or_constant_class (array $tokens, int $i) : bool {
 
         $previous = $this->adjacent_token($tokens, $i, -1);
 
@@ -336,7 +336,7 @@ trait Autoloader {
 
     }
 
-    protected function declared_name (array $tokens, int $i) {
+    protected function declared_name (array $tokens, int $i) : ?string {
 
         $next = $this->adjacent_token($tokens, $i, 1);
 
@@ -344,7 +344,7 @@ trait Autoloader {
 
     }
 
-    protected function adjacent_token (array $tokens, int $i, int $direction) {
+    protected function adjacent_token (array $tokens, int $i, int $direction) : ?array {
 
         $count = count($tokens);
 

@@ -12,7 +12,7 @@ class Hide_Posts_Post_Type extends \Lattice\Feature {
 
     }
 
-    public function run () {
+    public function run () : void {
 
         $this->add_action('admin_menu', function () {
 

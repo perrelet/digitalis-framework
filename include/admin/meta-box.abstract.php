@@ -18,7 +18,7 @@ abstract class Meta_Box extends Feature {
     protected $callback = null;
     protected $args     = [];
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'add_meta_boxes' => 'register_meta_box',

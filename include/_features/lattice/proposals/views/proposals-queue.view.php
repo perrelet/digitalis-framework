@@ -28,7 +28,8 @@ class Proposals_Queue extends View {
 
         $proposals = Proposal::query_open($p['reviewer'] ? [] : ['author' => get_current_user_id()]);
 
-        $sets = Resources::get_instance()->get_resource('change_set')?->query_queue() ?? [];
+        $resource = Resources::get_instance()->get_resource('change_set');
+        $sets     = ($resource instanceof Proposal_Set_Resource) ? $resource->query_queue() : [];
 
         $p['rows'] = [...array_map(fn ($proposal) => $this->describe_proposal($proposal, $p['reviewer']), $proposals), ...array_map(fn ($set) => $this->describe_set($set, $p['reviewer']), $sets)];
 

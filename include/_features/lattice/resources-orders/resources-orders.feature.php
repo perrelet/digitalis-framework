@@ -20,13 +20,13 @@ class Lattice_Resources_Orders extends Feature {
 
     protected bool $in_action = false;
 
-    public static function instance_condition ($data = []) {
+    public static function instance_condition ($data = []) : bool {
 
         return Order_Model_Resource::is_supported();
 
     }
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'load-woocommerce_page_wc-orders'           => ['claim_from_editor', 5],

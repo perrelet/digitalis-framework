@@ -6,7 +6,7 @@ namespace Lattice\WP;
 
 class Disable_Comments extends \Lattice\Feature {
 
-    public function run () {
+    public function run () : void {
     
         $this->add_action('init', function () {
 

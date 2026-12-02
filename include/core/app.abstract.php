@@ -48,7 +48,7 @@ abstract class App extends Registrant {
     }
 
     // One App per class: stored and looked up by class whatever get_instance() was given (Factory only looks up a scalar key).
-    protected function get_cache_key () {
+    protected function get_cache_key () : string {
 
         return static::class;
 
@@ -61,20 +61,20 @@ abstract class App extends Registrant {
 
     }
 
-    public function get_path () {
+    public function get_path () : string {
 
         return $this->path;
 
     }
 
-    public function get_url () {
+    public function get_url () : string {
 
         return $this->url;
 
     }
 
     // Everything the contexts load is built, then switched on together, before any boot_*() runs.
-    public function boot () {
+    public function boot () : void {
 
         $contexts = $this->get_boot_contexts();
 
@@ -93,7 +93,7 @@ abstract class App extends Registrant {
 
     }
 
-    public function boot_rest_request () {
+    public function boot_rest_request () : void {
 
         if (!defined('REST_REQUEST') || !REST_REQUEST) return;
 
@@ -116,13 +116,13 @@ abstract class App extends Registrant {
 
     }
 
-    public function load () {
+    public function load () : void {
 
         $this->autoload();
 
     }
 
-    public function load_admin () {
+    public function load_admin () : void {
         $this->autoload_context('_admin');
     }
 
@@ -149,17 +149,17 @@ abstract class App extends Registrant {
 
     }
 
-    public function boot_shared () {}
-    public function boot_cli    () {}
-    public function boot_cron   () {}
-    public function boot_ajax   () {}
-    public function boot_rest   () {}
-    public function boot_admin  () {}
-    public function boot_front  () {}
+    public function boot_shared () : void {}
+    public function boot_cli    () : void {}
+    public function boot_cron   () : void {}
+    public function boot_ajax   () : void {}
+    public function boot_rest   () : void {}
+    public function boot_admin  () : void {}
+    public function boot_front  () : void {}
 
     //
 
-    public function ensure_schema () {
+    public function ensure_schema () : void {
 
         // $tables = new Table_Registry();
         // $logger = new Option_Migration_Logger();
@@ -175,13 +175,13 @@ abstract class App extends Registrant {
     protected array $loaded_features  = [];
 
     // Requirements load first, with their defaults.
-    public function load_feature (string $file, mixed $options = null) {
+    public function load_feature (string $file, mixed $options = null) : ?string {
 
         return $this->load_feature_as($file, $options, false);
 
     }
 
-    protected function load_feature_as (string $file, mixed $options, bool $required) {
+    protected function load_feature_as (string $file, mixed $options, bool $required) : ?string {
 
         if (!$feature = $this->find_feature($file))         return $this->refuse_feature("No feature {$file}.");
         if (isset($this->loading_features[$feature]))       return $this->refuse_feature("{$feature} requires itself through {$file}.");
@@ -249,7 +249,7 @@ abstract class App extends Registrant {
 
     // Layout System
 
-    public static function render () {
+    public static function render () : void {
 
         $apps = static::get_apps();
         if (!$apps) return;
@@ -267,9 +267,9 @@ abstract class App extends Registrant {
 
     }
 
-    public function render_app () {}
+    public function render_app () : void {}
 
-    public static function get_apps () {
+    public static function get_apps () : array {
 
         return static::get_group_instances();
 

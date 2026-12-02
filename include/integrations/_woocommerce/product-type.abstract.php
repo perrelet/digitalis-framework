@@ -16,7 +16,7 @@ abstract class Product_Type extends Plugin_Integration {
 
     protected static $plugin = 'woocommerce/woocommerce.php';
 
-    public function run () {
+    public function run () : void {
 
         Task_Handler::get_instance()->add_task("install_product_{$this->slug}", [$this, 'install_product']);
 

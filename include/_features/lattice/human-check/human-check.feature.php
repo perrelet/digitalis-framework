@@ -24,7 +24,7 @@ class Lattice_Human_Check extends Feature {
 
     protected $id = 'human-check';
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'lattice.forms.rule' => 'add_rule',

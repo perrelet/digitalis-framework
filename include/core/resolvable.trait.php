@@ -12,11 +12,11 @@ trait Resolvable {
     protected static $term      = null;
     protected static $priority  = null;
 
-    public static function get_context ()   { return static::$context;   }
-    public static function get_post_type () { return static::$post_type; }
-    public static function get_taxonomy ()  { return static::$taxonomy;  }
-    public static function get_term ()      { return static::$term;      }
-    public static function get_priority ()  { return static::$priority;  }
+    public static function get_context () : string|array|null   { return static::$context;   }
+    public static function get_post_type () : string|array|null { return static::$post_type; }
+    public static function get_taxonomy () : string|array|null  { return static::$taxonomy;  }
+    public static function get_term () : string|array|null      { return static::$term;      }
+    public static function get_priority () : ?int  { return static::$priority;  }
 
     public static $context_weights = [
         'archive'    => 10,
@@ -30,7 +30,7 @@ trait Resolvable {
         '404'        => 40,
     ];
 
-    public static function get_specificity (array $request_contexts = []) {
+    public static function get_specificity (array $request_contexts = []) : int {
 
         if (!is_null(static::$priority)) return static::$priority;
 

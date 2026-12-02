@@ -13,7 +13,7 @@ class HTML_REST_API extends Feature {
 
     protected $url_builder;
 
-    public function run () {
+    public function run () : void {
 
         include 'html-rest-url.class.php';
 

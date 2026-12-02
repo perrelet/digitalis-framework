@@ -8,9 +8,9 @@ class Creational extends Design_Pattern {
 
     protected static $instance_indexes = [];
 
-    public static function static_init () {}
+    public static function static_init () : void {}
 
-    public static function instance_condition () {
+    public static function instance_condition () : bool {
     
         return true;
     
@@ -35,13 +35,13 @@ class Creational extends Design_Pattern {
 
     }
 
-    public static function get_instance_indexes () {
+    public static function get_instance_indexes () : array {
     
         return self::$instance_indexes;
     
     }
 
-    public function get_instance_count (?string $class = null) {
+    public function get_instance_count (?string $class = null) : int {
 
         if (is_null($class)) $class = static::class;
     
@@ -49,13 +49,13 @@ class Creational extends Design_Pattern {
     
     }
 
-    public static function is_instantiated () {
+    public static function is_instantiated () : bool {
 
         return isset(self::$instance_indexes[static::class]);
     
     }
 
-    protected static function construct_instance (object $instance) {
+    protected static function construct_instance (object $instance) : void {
 
         $class = $instance::class;
 
@@ -75,18 +75,18 @@ class Creational extends Design_Pattern {
     
     }
 
-    public static function make () {}
-    public static function get_instance () {}
+    public static function make () : ?static { return null; }
+    public static function get_instance () : ?static { return null; }
 
     protected $instance_index = null; // Not available until after __construct
 
-    public function get_instance_index () {
+    public function get_instance_index () : ?int {
     
         return $this->instance_index;
     
     }
 
-    public function is_first_instance () {
+    public function is_first_instance () : bool {
 
         if (is_null($this->instance_index)) {
 

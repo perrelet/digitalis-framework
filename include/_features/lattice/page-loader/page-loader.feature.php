@@ -20,7 +20,7 @@ class Page_Loader extends Feature {
     protected $failsafe_speed = 5;
     protected $backstop_speed = 10;
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'wp_body_open'       => ['render_loader', 0],

@@ -183,6 +183,7 @@ Every framework method declares its return type, and an override declares the sa
 | A body that returned nothing under a type that admits `null` | Each `return;` becomes `return null;` and a body that can end without a return gains a closing `return null;`: the value is the same |
 | A void hook that returned a value (`return $columns;`, `return parent::run();`) | A compile error: the script lists it, and the fix drops the value, which the framework never read |
 | A body that can end without a value under a type that refuses `null`, a generator, a trait method whose classes inherit different types, an override typed wider than the framework | Listed by hand with the framework's type |
+| `Some_Job::get_instance()` with no argument, while a job of another class ran, answered that running job | `null`: the running job answers only a class it belongs to, so `Job::get_instance()` still answers it |
 
 ### View injection
 

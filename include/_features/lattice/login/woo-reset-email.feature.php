@@ -11,13 +11,13 @@ class Login_Woo_Reset_Email extends Feature {
 
     protected $id = 'login-woo-reset-email';
 
-    public static function instance_condition ($data = []) {
+    public static function instance_condition ($data = []) : bool {
 
         return function_exists('WC') && parent::instance_condition($data);
 
     }
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'lattice.login.send_reset' => ['send_reset', 10],

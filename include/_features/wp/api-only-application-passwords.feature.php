@@ -9,7 +9,7 @@ class API_Only_Application_Passwords extends Feature {
 
     const WRONG_CREDENTIALS = ['invalid_username', 'invalid_email', 'incorrect_password'];
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'application_password_is_api_request' => ['refuse_sign_in', PHP_INT_MAX],
@@ -19,7 +19,7 @@ class API_Only_Application_Passwords extends Feature {
     }
 
     // Core reads a password's failure at 90, and unless a plugin asked for the user sooner (WooCommerce does) it has not been tried yet, so a wrong password ran as nobody.
-    public function run () {
+    public function run () : void {
 
         $this->add_hook('rest_authentication_errors', 'settle_user', 89);
 

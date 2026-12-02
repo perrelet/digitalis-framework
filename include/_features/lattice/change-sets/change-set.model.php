@@ -47,7 +47,7 @@ class Change_Set extends Model implements Step_List {
     }
 
     // Ids are per site, and the model cache is not.
-    public static function get_instance ($data = null, $auto_resolve = null) {
+    public static function get_instance ($data = null, $auto_resolve = null) : ?static {
 
         $set = parent::get_instance($data, $auto_resolve);
 

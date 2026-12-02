@@ -22,7 +22,7 @@ class Focal_Point extends Feature {
     protected $location     = [[['param' => 'attachment', 'operator' => '==', 'value' => 'all']]];
     protected $instructions = 'Where the subject sits, as a percentage across and down the image. Leave blank to centre.';
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         $hooks = ['acf/include_fields' => 'register_fields'];
 

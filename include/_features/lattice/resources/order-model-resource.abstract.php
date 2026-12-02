@@ -21,7 +21,7 @@ abstract class Order_Model_Resource extends Model_Resource {
 
     }
 
-    public function run () {
+    public function run () : void {
 
         if (static::is_supported()) parent::run();
 

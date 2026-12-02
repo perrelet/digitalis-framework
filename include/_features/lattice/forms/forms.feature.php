@@ -34,7 +34,7 @@ class Lattice_Forms extends Feature {
     protected $kept;
     protected $results = [];
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'do_parse_request'      => ['set_aside_post', 0],

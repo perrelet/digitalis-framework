@@ -14,16 +14,16 @@ use Closure;
 
 trait Dependency_Injection {
 
-    protected static function inject (mixed $call, array $args = [], array $values = []) {
+    protected static function inject (mixed $call, array $args = [], array $values = []) : mixed {
 
-        if (!is_callable($call)) return;
+        if (!is_callable($call)) return null;
 
         $args = static::get_inject_args($call, $args, $values);
         return call_user_func_array($call, $args);
 
     }
 
-    protected static function get_inject_args (mixed $call, array $args = [], array $values = []) {
+    protected static function get_inject_args (mixed $call, array $args = [], array $values = []) : array {
 
         if (!is_callable($call)) return $args;
 
@@ -53,7 +53,7 @@ trait Dependency_Injection {
 
     }
 
-    protected static function function_inject (ReflectionFunctionAbstract $reflection_function, array $args = [], array $values = []) {
+    protected static function function_inject (ReflectionFunctionAbstract $reflection_function, array $args = [], array $values = []) : array {
 
         $params = $reflection_function->getParameters();
 
@@ -83,13 +83,13 @@ trait Dependency_Injection {
 
     }
 
-    protected static function method_inject (ReflectionMethod $reflection_method, array $args = [], array $values = []) {
+    protected static function method_inject (ReflectionMethod $reflection_method, array $args = [], array $values = []) : array {
 
         return static::function_inject($reflection_method, $args, $values);
 
     }
     
-    protected static function constructor_inject (object|string $class, array $args = [], array $values = []) {
+    protected static function constructor_inject (object|string $class, array $args = [], array $values = []) : object {
 
         $reflection  = new ReflectionClass($class);
         $constructor = $reflection->getConstructor();
@@ -100,7 +100,7 @@ trait Dependency_Injection {
 
     }
 
-    protected static function array_inject (array &$array, array $defaults = []) {
+    protected static function array_inject (array &$array, array $defaults = []) : array {
 
         if (!$defaults) return $array; // an empty map declares nothing to inject; reading each VALUE as a class name let a request name any class with a get_instance()
 
@@ -116,12 +116,12 @@ trait Dependency_Injection {
 
     }
 
-    protected static function value_inject (mixed $class, mixed &$value) {
+    protected static function value_inject (mixed $class, mixed &$value) : mixed {
     
-        if (!is_string($class))                     return;
-        if (!class_exists($class))                  return;
-        if ($value instanceof $class)               return;
-        if (!method_exists($class, 'get_instance')) return;
+        if (!is_string($class))                     return null;
+        if (!class_exists($class))                  return null;
+        if ($value instanceof $class)               return null;
+        if (!method_exists($class, 'get_instance')) return null;
 
         if ($class === $value) $value = null;
 

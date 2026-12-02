@@ -8,7 +8,7 @@ class Proposals_Table extends Posts_Table {
 
     protected $id = 'lattice-proposals';
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'display_post_states' => 'add_states',

@@ -20,7 +20,7 @@ abstract class Feature extends Registrant {
 
     }
 
-    public static function load () {
+    public static function load () : ?static {
 
         return func_num_args() ? static::declare(...func_get_args()) : static::get_instance();
 

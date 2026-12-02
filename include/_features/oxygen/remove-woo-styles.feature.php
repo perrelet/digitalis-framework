@@ -8,7 +8,7 @@ use Lattice\Feature;
 
 class Remove_Woo_Styles extends Feature {
 
-    public function run () {
+    public function run () : void {
 
         // https://github.com/soflyy/oxygen-bugs-and-features/issues/3221#issuecomment-2024110807
 

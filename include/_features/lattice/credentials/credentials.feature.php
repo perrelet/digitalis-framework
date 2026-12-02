@@ -18,7 +18,7 @@ class Lattice_Credentials extends Feature {
         'propose_only' => ['version' => 1, 'rules' => [['verbs' => 'reads', 'on' => 'resource:*', 'answer' => 'allow'], ['verbs' => 'writes', 'on' => 'resource:*', 'answer' => 'review']]],
     ];
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'cli_init'                                   => 'register_commands',
@@ -49,7 +49,7 @@ class Lattice_Credentials extends Feature {
 
     }
 
-    public function run () {
+    public function run () : void {
 
         foreach (static::PRESETS as $name => $policy) Credentials::get_instance()->define($name, $policy);
 

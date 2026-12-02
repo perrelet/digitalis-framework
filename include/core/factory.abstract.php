@@ -15,14 +15,14 @@ abstract class Factory extends Creational {
     protected static $cache_group = '__global__';
     protected static $cache_property = null;
 
-    public static function get_group_instances (?string $group = null) {
+    public static function get_group_instances (?string $group = null) : array {
 
         $group ??= static::get_cache_group();
         return Registry::get_group(static::INSTANCE_KIND, $group);
 
     }
 
-    public static function get_instance_map () {
+    public static function get_instance_map () : array {
 
         $map = [];
         foreach (['registrant', 'service', 'app'] as $kind) foreach (Registry::get_kind($kind) as $group => $instances) {
@@ -36,13 +36,13 @@ abstract class Factory extends Creational {
     
     }
 
-    public static function instance_condition (mixed $data = []) {
+    public static function instance_condition (mixed $data = []) : bool {
     
         return parent::instance_condition();
     
     }
 
-    protected static function construct_instance (object $instance, mixed $data = []) {
+    protected static function construct_instance (object $instance, mixed $data = []) : void {
 
         parent::construct_instance($instance);
 
@@ -59,9 +59,9 @@ abstract class Factory extends Creational {
     }
 
     // The config is on the instance before its constructor runs, so the constructor reads it and what it sets stands.
-    public static function create (mixed $data = []) {
+    public static function create (mixed $data = []) : ?static {
 
-        if (is_scalar($data)) return;
+        if (is_scalar($data)) return null;
 
         static::prepare_data($data);
 
@@ -81,7 +81,7 @@ abstract class Factory extends Creational {
     // A single class is found bare and built on first find; a named one is built only by declare($name, ...); a service on any find.
     protected static $named = false;
 
-    public static function get_instance (mixed $data = null) {
+    public static function get_instance (mixed $data = null) : ?static {
 
         $class_name = Call::get_class_name(static::class);
         if ($class_name != static::class) return $class_name::get_instance($data);
@@ -108,12 +108,8 @@ abstract class Factory extends Creational {
 
     }
 
-    /**
-     * Makes a registrant live once: declare($config) under its name, declare($name, $config) for a named class.
-     *
-     * @return ?static
-     */
-    public static function declare (string|array $name = [], array $config = []) {
+    // Makes a registrant live once: declare($config) under its name, declare($name, $config) for a named class.
+    public static function declare (string|array $name = [], array $config = []) : ?static {
 
         if (is_array($name)) {
             $config = $name;
@@ -197,14 +193,14 @@ abstract class Factory extends Creational {
 
     }
 
-    protected static function get_cache_group () {
+    protected static function get_cache_group () : string {
 
         return static::$cache_group;
 
     }
 
     // A bare find keys on the naming property's declared default (an admin page's slug), else the class, so the name, the find and the property agree.
-    protected static function get_data_key ($data) {
+    protected static function get_data_key ($data) : ?string {
 
         if (is_null($data) || ($data === [])) return static::get_default_name() ?? static::class;
 
@@ -223,9 +219,9 @@ abstract class Factory extends Creational {
     // Kept first, then switched on: a find inside switch-on answers this instance.
     protected function switch_on () : void {}
 
-    public static function prepare_data (mixed &$data) {}
+    public static function prepare_data (mixed &$data) : void {}
 
-    protected function get_cache_key () {
+    protected function get_cache_key () : int|string|null {
 
         $property = static::$cache_property;
 

@@ -29,13 +29,13 @@ class Proposals extends Feature {
 
     protected array $types = [];
 
-    public static function instance_condition ($data = []) {
+    public static function instance_condition ($data = []) : bool {
 
         return function_exists('acf_get_field') && parent::instance_condition($data);
 
     }
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         $hooks = [
             'user_has_cap'                        => 'grant_admin_caps',
@@ -62,7 +62,7 @@ class Proposals extends Feature {
 
     }
 
-    public function run () {
+    public function run () : void {
 
         Proposal_Cleanup::get_instance();
 

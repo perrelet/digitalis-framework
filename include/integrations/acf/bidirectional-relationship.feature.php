@@ -45,7 +45,7 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
     }
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         $hooks = [
             "acf/validate_value/name={$this->key_1}" => 'validate',

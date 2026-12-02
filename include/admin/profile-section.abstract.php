@@ -17,7 +17,7 @@ abstract class Profile_Section extends Feature {
     protected $view     = null;
     protected $callback = null;
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'show_user_profile' => ['render_section', $this->get_priority()],

@@ -24,7 +24,7 @@ class Proposals_Admin extends Feature {
 
     const SET_ACTIONS = ['submit_proposal', 'rebase_proposal', 'approve_proposal', 'reject_proposal', 'withdraw_set', 'undo_set', 'settle_step'];
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'admin_enqueue_scripts'               => 'enqueue_assets',

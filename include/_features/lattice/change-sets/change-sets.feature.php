@@ -14,7 +14,7 @@ class Lattice_Change_Sets extends Feature {
 
     protected static $requires = ['lattice/resources'];
 
-    public function run () {
+    public function run () : void {
 
         Change_Sets_Schema::ensure();
 
@@ -177,9 +177,11 @@ class Lattice_Change_Sets extends Feature {
     }
 
     // Proposals registers its own resource under this name, so this asks for whichever is registered.
-    protected function get_resource () : Change_Set_Resource {
+    protected function get_resource () : ?Change_Set_Resource {
 
-        return Resources::get_instance()->get_resource('change_set');
+        $resource = Resources::get_instance()->get_resource('change_set');
+
+        return ($resource instanceof Change_Set_Resource) ? $resource : null;
 
     }
 

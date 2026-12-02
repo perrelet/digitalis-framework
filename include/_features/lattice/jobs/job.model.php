@@ -59,7 +59,7 @@ class Job extends Model {
 
     }
 
-    public static function static_init () {
+    public static function static_init () : void {
 
         foreach (static::get_known_types() as $type => $class) if (static::$type && ($type === static::$type) && ($class !== static::class)) _doing_it_wrong(static::class, esc_html("{$class} already declares the job type {$type}."), '');
 
@@ -100,9 +100,9 @@ class Job extends Model {
     }
 
     // Ids are per site, and the model cache is not.
-    public static function get_instance ($data = null, $auto_resolve = null) {
+    public static function get_instance ($data = null, $auto_resolve = null) : ?static {
 
-        if (is_null($data) && self::$current) return self::$current;
+        if (is_null($data) && (self::$current instanceof static)) return self::$current;
 
         $job = parent::get_instance($data, $auto_resolve);
 

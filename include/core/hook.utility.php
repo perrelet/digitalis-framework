@@ -8,7 +8,7 @@ class Hook extends Utility {
 
     const DELIMITER = '.';
 
-    public static function name (...$parts) {
+    public static function name (...$parts) : ?string {
 
         $flat = [];
 
@@ -18,7 +18,7 @@ class Hook extends Utility {
 
     }
 
-    public static function sanitize (string $name) {
+    public static function sanitize (string $name) : ?string {
 
         $d = preg_quote(self::DELIMITER, '/');
 
@@ -30,13 +30,13 @@ class Hook extends Utility {
 
     }
 
-    public static function filter (string|array $name, mixed $value, mixed ...$args) {
+    public static function filter (string|array $name, mixed $value, mixed ...$args) : mixed {
 
         return apply_filters(static::name($name), $value, ...$args);
 
     }
 
-    public static function action (string|array $name, mixed ...$args) {
+    public static function action (string|array $name, mixed ...$args) : void {
 
         do_action(static::name($name), ...$args);
 

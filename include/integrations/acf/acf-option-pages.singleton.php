@@ -26,7 +26,7 @@ class ACF_Option_Pages extends Singleton {
     protected $page      = [];
     protected $sub_pages = [];
 
-    public function run () {
+    public function run () : void {
 
         if (!function_exists('acf_add_options_page')) return;
 

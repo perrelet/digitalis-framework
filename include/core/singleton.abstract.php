@@ -16,15 +16,15 @@ abstract class Singleton extends Creational {
     protected static $cache_group = self::class;
 
     public function __construct () {}
-    public function __clone()        { throw new Exception("One for all and all for one."); }
-    public function __wakeup()       { throw new Exception("You may not dream me into existence."); }
+    public function __clone() : void        { throw new Exception("One for all and all for one."); }
+    public function __wakeup() : void       { throw new Exception("You may not dream me into existence."); }
 
-    public static function get_instance () {
+    public static function get_instance () : ?static {
 
         $class_name = Call::get_class_name(static::class);
 
         if ($class_name != static::class) return $class_name::get_instance();
-        if ($held = Registry::get(self::INSTANCE_KIND, static::$cache_group, $class_name)) return $held;
+        if (($held = Registry::get(self::INSTANCE_KIND, static::$cache_group, $class_name)) instanceof static) return $held;
         if (!$class_name::may_build())    return null;
 
         $instance = new $class_name();
@@ -50,6 +50,6 @@ abstract class Singleton extends Creational {
 
     }
 
-    public function run () {}
+    public function run () : void {}
 
 }

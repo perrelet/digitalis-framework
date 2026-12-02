@@ -569,7 +569,7 @@ class Credentials extends Service {
 
         $records = $rule['records'] ?? null;
 
-        if (is_string($records) && ($records !== 'own') && !(($records === 'made_by_credential') && $resource->holds_accounts()) && !isset((method_exists($resource, 'get_conditions') ? $resource->get_conditions() : [])[$records])) $missing[] = "condition {$records}";
+        if (is_string($records) && ($records !== 'own') && !(($records === 'made_by_credential') && $resource->holds_accounts()) && !isset($resource->get_conditions()[$records])) $missing[] = "condition {$records}";
 
         return $missing;
 

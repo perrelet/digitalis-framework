@@ -101,8 +101,10 @@ The house dialect: pick from it first, and add a word when you coin one.
 | clause | 🎅 | Santa Claus |
 | content | 😌 | content, as in satisfied |
 | cookie | 🍪 | literal |
+| core | 🍎 | an apple core |
 | count | 🧛 | the Count |
 | date | 💑 | the other date |
+| declared | 🛃 | a customs declaration |
 | deferred | ⏳ | literal |
 | dirty | 🧦 | a dirty sock |
 | ETA | 🛬 | arrivals |
@@ -115,6 +117,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | guard | 💂 | a guardsman |
 | guide | 🧭 | literal |
 | hook | 🪝 | literal |
+| inherited | 🧬 | genes: a blood type is inherited |
 | injection | 💉 | literal |
 | iterator | 🔁 | literal |
 | keeps / kept | 🏰 | the castle keep |
@@ -141,6 +144,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | render | 🖼️ | a rendering |
 | request | 🙏 | literal |
 | retired | 🪦 | laid to rest |
+| returns | 🪃 | a boomerang returns |
 | rewritten / written | ✍️ | literal |
 | route | 🛣️ | literal |
 | save | 🛟 | a lifesaver |
@@ -156,6 +160,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | tick | 🪳 | the other tick |
 | timing | 🥁 | a drummer's timing |
 | trio | 🔱 | three prongs |
+| types | 🩸 | blood types |
 | upgrade | ⬆️ | literal |
 | vended | 🏪 | a shop |
 | version | 🏷️ | a label |

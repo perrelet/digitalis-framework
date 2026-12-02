@@ -10,6 +10,6 @@ abstract class Registrant extends Factory {
 
     public function __construct () {}
 
-    public function run () {}
+    public function run () : void {}
 
 }

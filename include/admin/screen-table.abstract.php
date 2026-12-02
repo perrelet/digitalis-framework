@@ -14,7 +14,7 @@ abstract class Screen_Table extends Admin_Table {
     protected $columns;
     protected $sortable;
 
-    public function run () {
+    public function run () : void {
 
         if (!is_array($this->slug)) $this->slug = [$this->slug];
 

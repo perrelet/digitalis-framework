@@ -16,13 +16,13 @@ final class Option_Migration_Logger extends Migration_Logger {
 
     }
 
-    public function get_option_key () {
+    public function get_option_key () : string {
 
         return $this->option_key;
 
     }
 
-    public function get_max_entries () {
+    public function get_max_entries () : int {
 
         return $this->max_entries;
 
@@ -55,7 +55,7 @@ final class Option_Migration_Logger extends Migration_Logger {
 
     }
 
-    public function get_entries () {
+    public function get_entries () : mixed {
 
         return get_option($this->option_key, []);
     

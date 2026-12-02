@@ -36,8 +36,7 @@ abstract class Command {
 
     }
 
-    /** @return never */
-    protected function fail (string $message) {
+    protected function fail (string $message) : never {
 
         WP_CLI::error($message);
         WP_CLI::halt(1); // error() has thrown or exited by here; the stub types it as returning

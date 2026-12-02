@@ -6,7 +6,7 @@ namespace Lattice\Woo;
 
 class Product_Gallery_Fallback extends \Lattice\Feature {
 
-    public function run () {
+    public function run () : void {
 
         add_filter('woocommerce_product_get_image_id',                [$this, 'product_get_image_id'], 10, 2);    
         add_filter('woocommerce_single_product_image_thumbnail_html', [$this, 'single_product_image_thumbnail_html'], 10, 2);

@@ -8,7 +8,7 @@ namespace Lattice;
 
 class ACF_Names extends Feature {
 
-    public function run () {
+    public function run () : void {
 
         if (!class_exists('acf') || !is_admin()) return;
 

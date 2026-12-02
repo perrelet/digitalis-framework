@@ -11,7 +11,7 @@ abstract class WC_Orders_Table extends Screen_Table {
     protected $slug = 'woocommerce_page_wc-orders';
     protected $priority = 20;
 
-    public function run () {
+    public function run () : void {
 
         add_action("manage_{$this->slug}_custom_column",                    [$this, 'order_column'], $this->priority, 2);
 
@@ -21,7 +21,7 @@ abstract class WC_Orders_Table extends Screen_Table {
         add_filter('woocommerce_order_list_table_prepare_items_query_args', [$this, 'hpos_query']);
         add_filter('pre_get_posts',                                         [$this, 'cpt_query']);
     
-        return parent::run();
+        parent::run();
     
     }
 

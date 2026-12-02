@@ -6,7 +6,7 @@ namespace Lattice;
 
 abstract class Users_Table extends Screen_Table {
 
-    public function run () {
+    public function run () : void {
 
         $this->slug = 'users';
 

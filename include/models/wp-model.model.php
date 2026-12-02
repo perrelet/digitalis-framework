@@ -20,7 +20,7 @@ abstract class WP_Model extends Model {
 
     }
 
-    public static function prepare_data (mixed &$data) {
+    public static function prepare_data (mixed &$data) : void {
 
         if (is_array($data)) $data = (object) $data;
 
@@ -86,7 +86,7 @@ abstract class WP_Model extends Model {
 
     // Caching
 
-    protected function get_cache_key () {
+    protected function get_cache_key () : int|string|null {
 
         return $this->id;
     

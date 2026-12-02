@@ -23,7 +23,7 @@ class Lattice_Jobs extends Feature {
     const LATE       = 'lattice_jobs_late';
     const LATE_AFTER = 15 * MINUTE_IN_SECONDS;
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'cli_init'                => 'register_commands',
@@ -34,7 +34,7 @@ class Lattice_Jobs extends Feature {
 
     }
 
-    public function run () {
+    public function run () : void {
 
         // Hand-required, so the autoloader never calls it.
         Job_End::static_init();

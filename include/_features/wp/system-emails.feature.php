@@ -16,7 +16,7 @@ class System_Emails extends \Lattice\Feature {
         'automatic_updates_debug_email',
     ];
 
-    public function run () {
+    public function run () : void {
 
         if (!$this->address) return;
 

@@ -47,7 +47,7 @@ class Route extends Registrant {
     protected $args          = [];
 
     // A path names nothing: plugins share paths and a GET and a POST route share one. Every route stays in the group; a bare one is found by its class, a declared one by its name.
-    protected function get_cache_key () {
+    protected function get_cache_key () : int|string|null {
 
         return static::class . '#' . $this->instance_index;
 

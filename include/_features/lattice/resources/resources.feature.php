@@ -54,7 +54,7 @@ class Lattice_Resources extends Feature {
 
     }
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'wp_privacy_personal_data_exporters' => 'add_exporter',
@@ -77,7 +77,7 @@ class Lattice_Resources extends Feature {
 
     }
 
-    public function run () {
+    public function run () : void {
 
         Journal_Schema::ensure();
 

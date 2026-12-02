@@ -6,7 +6,7 @@ namespace Lattice\WP;
 
 class Turn_Off_Emojicons extends \Lattice\Feature {
 
-    public function run () {
+    public function run () : void {
 
         $this->add_action('init', [$this, 'disable_emojis'], 0, 1);
 

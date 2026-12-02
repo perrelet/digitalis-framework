@@ -10,19 +10,19 @@ class List_Utility extends Utility {
     public static $null_key = 0;
     public static $list = [];
 
-    public static function get_primary_keys () {
+    public static function get_primary_keys () : array {
 
         return [];
 
     }
 
-    public static function get_primary_labels () {
+    public static function get_primary_labels () : array {
 
         return [];
 
     }
 
-    public static function get_list (bool|string $null_option = false) {
+    public static function get_list (bool|string $null_option = false) : array {
 
         $primary_keys = static::get_primary_keys();
         $primary_labels = static::get_primary_labels();
@@ -33,9 +33,6 @@ class List_Utility extends Utility {
 
         if ($null_option) $list[static::$null_key] = is_string($null_option) ? $null_option : static::$null_option;
 
-        if (!is_array($primary_keys))   $primary_keys = [$primary_keys];
-        if (!is_array($primary_labels)) $primary_labels = [$primary_labels];
-
         if ($primary_keys)      $list += static::lookup($primary_keys);
         if ($primary_labels)    $list += static::reverse_lookup($primary_labels);
 
@@ -45,7 +42,7 @@ class List_Utility extends Utility {
 
     }
 
-    public static function lookup ($keys) {
+    public static function lookup ($keys) : mixed {
 
         if (is_array($keys)) {
 
@@ -63,7 +60,7 @@ class List_Utility extends Utility {
 
     }
 
-    public static function reverse_lookup (mixed $labels) {
+    public static function reverse_lookup (mixed $labels) : array|int|string|false {
 
         if (is_array($labels)) {
 

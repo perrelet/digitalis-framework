@@ -11,7 +11,7 @@ class Stored_Markup extends Feature {
 
     protected array $kept = [];
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'wp_insert_post_data' => ['keep_columns', PHP_INT_MIN],

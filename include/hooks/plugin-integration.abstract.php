@@ -8,7 +8,7 @@ abstract class Plugin_Integration extends Integration {
 
     protected static $plugin = '';
 
-    public static function instance_condition () {
+    public static function instance_condition () : bool {
 
         if (!is_string(static::$plugin)) {
 

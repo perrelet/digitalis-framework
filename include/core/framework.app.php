@@ -12,7 +12,7 @@ final class Framework extends App {
 
     }
 
-    public function load () {
+    public function load () : void {
 
         Model_Record::follow_deletes();
 

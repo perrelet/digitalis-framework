@@ -8,7 +8,7 @@ abstract class Attachment_Table extends Screen_Table {
 
     use Dependency_Injection;
 
-    public function run () {
+    public function run () : void {
 
         $this->slug = 'attachment';
 

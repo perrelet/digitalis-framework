@@ -8,7 +8,7 @@ abstract class Terms_Table extends Screen_Table {
 
     protected $taxonomy = 'taxonomy';
 
-    public function run () {
+    public function run () : void {
 
         $this->slug = $this->taxonomy;
 

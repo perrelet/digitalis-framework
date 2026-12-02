@@ -8,7 +8,7 @@ namespace Lattice;
 class Markup extends Utility {
 
     // $stored holds what a value may match. A row may match any stored row, so moved and deleted rows still match.
-    public static function keep_value ($filtered, $sent, array $stored) {
+    public static function keep_value ($filtered, $sent, array $stored) : mixed {
 
         if (is_string($filtered)) return (($filtered !== $sent) && is_string($sent) && in_array($sent, array_filter($stored, 'is_string'), true)) ? $sent : $filtered;
 

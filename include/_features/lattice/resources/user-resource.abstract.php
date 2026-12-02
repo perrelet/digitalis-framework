@@ -18,7 +18,7 @@ abstract class User_Resource extends Model_Resource implements Holds_People {
     protected array $outside = [];
 
     // Outside changes raise the version and are journaled without values (A13).
-    public function run () {
+    public function run () : void {
 
         parent::run();
 

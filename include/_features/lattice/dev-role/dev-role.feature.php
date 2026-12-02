@@ -11,13 +11,13 @@ class Dev_Role extends Feature {
     protected $cap      = 'dev';
     protected $meta_key = 'is_dev';
 
-    public function run () {
+    public function run () : void {
 
         $this->add_filter('user_has_cap', 'grant_cap', 10);
 
     }
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return ['cli_init' => 'register_commands'];
 

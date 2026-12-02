@@ -23,7 +23,7 @@ class Lattice_Login extends Feature {
     protected $sending = false;
 
     // Here, not at the top: load_feature() includes this file before its requirements.
-    public function run () {
+    public function run () : void {
 
         foreach (['login-route.abstract', 'sign-in-route.form-route', 'lost-password-route.form-route', 'reset-password-route.form-route', 'login-form.form', 'lost-password-form.form', 'reset-password-form.form'] as $file) require_once __DIR__ . "/{$file}.php";
 
@@ -33,7 +33,7 @@ class Lattice_Login extends Feature {
 
     }
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [
             'lattice.forms.htmx'        => 'refuse_htmx',

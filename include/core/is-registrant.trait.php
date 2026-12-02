@@ -8,7 +8,7 @@ trait Is_Registrant {
 
     use Has_WP_Hooks;
 
-    public function get_hooks () {
+    public function get_hooks () : array {
 
         return [];
 

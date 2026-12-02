@@ -18,14 +18,14 @@ class Log extends Service {
     protected $export_vars = false;
 
     /** @param array|string $data */
-    public static function create (mixed $data = []) {
+    public static function create (mixed $data = []) : ?static {
 
         return parent::create(is_string($data) ? ['file' => $data] : $data);
 
     }
 
     // The name is the file.
-    public static function declare (string|array $name = [], array $config = []) {
+    public static function declare (string|array $name = [], array $config = []) : ?static {
 
         if (is_array($name)) [$name, $config] = [(string) ($name['file'] ?? ''), $name];
 
@@ -36,7 +36,7 @@ class Log extends Service {
     }
 
     // A bare name is a log this class declared under it, else that file in the called class's declared directory: the path get_path() answers for it.
-    protected static function get_data_key ($data) {
+    protected static function get_data_key ($data) : ?string {
 
         if (!is_string($data)) return parent::get_data_key($data);
 
@@ -49,7 +49,7 @@ class Log extends Service {
 
     }
 
-    protected function get_cache_key () {
+    protected function get_cache_key () : int|string|null {
 
         return $this->get_path();
 
