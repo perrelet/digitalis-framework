@@ -5,6 +5,7 @@ use Lattice\Strict_Violation;
 class Fx_Model extends Lattice\Model {}
 class Fx_Even extends Fx_Model { public static function get_specificity () { return 1; } public static function validate_id (mixed $id) { return $id % 2 === 0; } }
 class Fx_Even_Child extends Fx_Even {}
+class Fx_Even_Stand_In extends Fx_Even_Child { protected static $replaces = true; }
 class Fx_Four extends Fx_Model { public static function get_specificity () { return 2; } public static function validate_id (mixed $id) { return $id === 4; } }
 class Fx_Tie_Root extends Lattice\Model {}
 class Fx_Tie_A extends Fx_Tie_Root { public static function get_specificity () { return 1; } }
@@ -42,13 +43,10 @@ final class Resolution_Test extends TestCase {
         if (Lattice\Strict::enabled()) $this->expectException(Strict_Violation::class);
         $this->assertSame(Fx_Tie_B::class, Fx_Tie_Root::get_class_name(1));
     }
-    // Declared resolution (board row) retires lattice.class and rewrites this case.
-    public function test_the_class_filter_answers_last_with_the_winner_and_the_id (): void {
-        $hook = Hook::name('lattice', 'class', Fx_Even_Child::class);
-        $this->assertSame('lattice.class.fx_even_child', $hook);
-        add_filter($hook, fn ($class, $data) => $data['id'] === 8 ? Fx_Model::class : $class, 10, 2);
-        $this->assertSame(Fx_Model::class, Fx_Model::get_class_name(8));
-        $this->assertSame(Fx_Even_Child::class, Fx_Model::get_class_name(10));
-        remove_all_filters($hook);
+    public function test_the_winner_answers_its_declared_replacement (): void {
+        Lattice\Replacements::record(Fx_Even_Stand_In::class);
+        $this->assertSame(Fx_Even_Stand_In::class, Fx_Model::get_class_name(8));
+        $this->assertSame(Fx_Even_Stand_In::class, Fx_Even_Child::get_class_name(8, false));
+        $this->assertSame(Fx_Model::class, Fx_Model::get_class_name(9));
     }
 }

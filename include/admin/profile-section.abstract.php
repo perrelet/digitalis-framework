@@ -76,7 +76,7 @@ abstract class Profile_Section extends Feature {
 
         if ($this->view) {
 
-            $view_class = $this->view;
+            $view_class = is_string($this->view) ? Call::get_class_name($this->view) : $this->view;
             echo new $view_class(['wp_user' => $wp_user]);
 
         } else {

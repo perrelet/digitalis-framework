@@ -163,4 +163,14 @@ final class Replacements_Test extends TestCase {
         $this->assertTrue($rule->invoke($loader, 'Rw_Abstract_Declaring', __DIR__ . '/fixtures/replacements/framework/declaring.abstract.php'));
         $this->assertFalse($rule->invoke($loader, 'Rw_Abstract_Stand_In', __DIR__ . '/fixtures/replacements/framework/stand-in.abstract.php'));
     }
+    public function test_a_class_swap_subscription_is_reported_with_the_declaration_fix (): void {
+        foreach (['lattice.class.rl_base', 'Digitalis/Class/Rl/Base'] as $hook) add_filter($hook, fn () => 'Rl_Child');
+        $violation = null;
+        $log = $this->logged(function () use (&$violation) { $violation = $this->caught(fn () => Lattice\Hook::audit_legacy_names()); });
+        foreach (['lattice.class.rl_base', 'Digitalis/Class/Rl/Base'] as $hook) remove_all_filters($hook);
+        $text = Strict::enabled() ? ($violation?->getMessage() ?? '') : $log;
+        $this->assertSame(2, substr_count($text, 'the class swap filter is gone in 1.0'));
+        if (Strict::enabled()) $this->assertStringContainsString('Declare protected static $replaces = true', $text);
+        $this->assertStringNotContainsString("its name is 'lattice.class", $text);
+    }
 }

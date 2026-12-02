@@ -83,7 +83,7 @@ abstract class Factory extends Creational {
 
     public static function get_instance (mixed $data = null) {
 
-        $class_name = Call::get_class_name(static::class, $data);
+        $class_name = Call::get_class_name(static::class);
         if ($class_name != static::class) return $class_name::get_instance($data);
 
         if (is_array($data) && ($data !== [])) return static::refuse_declare('passes a config to get_instance()', 'make it live with declare($config), or build one nothing finds with create($config)');
@@ -120,7 +120,7 @@ abstract class Factory extends Creational {
             $name   = null;
         }
 
-        $class_name = Call::get_class_name(static::class, $config);
+        $class_name = Call::get_class_name(static::class);
         if ($class_name != static::class) return is_null($name) ? $class_name::declare($config) : $class_name::declare($name, $config);
 
         $property = static::$cache_property;

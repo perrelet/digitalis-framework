@@ -6,9 +6,9 @@ namespace Lattice;
 
 class Call extends Utility {
 
-    public static function get_class_name (string $class_name, mixed $data = null) {
+    public static function get_class_name (string $class_name) {
     
-        return Hook::filter(['lattice', 'class', $class_name], Replacements::resolve($class_name), $data);
+        return Replacements::resolve($class_name);
     
     }
 

@@ -53,7 +53,6 @@ class Hook extends Utility {
 
     private const LEGACY_PREFIXES = [
         'Digitalis/Instantiate/' => 'lattice.instantiate',
-        'Digitalis/Class/'       => 'lattice.class',
         'Digitalis/Post_Type/'   => 'lattice.post_type',
         'Digitalis/Taxonomy/'    => 'lattice.taxonomy',
     ];
@@ -64,6 +63,13 @@ class Hook extends Utility {
 
             foreach (array_keys($GLOBALS['wp_filter'] ?? []) as $legacy) {
 
+                if (self::is_class_swap((string) $legacy)) {
+
+                    Strict::report(self::class, "a callback is hooked to '{$legacy}', but the class swap filter is gone in 1.0.", 'Declare protected static $replaces = true on the class it answers (bin/lattice-1.0.php does it for a constant answer).');
+                    continue;
+
+                }
+
                 if (!$name = self::find_lattice_name((string) $legacy)) continue;
 
                 Strict::report(self::class, "a callback is hooked to '{$legacy}', a 0.x hook name that never fires; its name is '{$name}'.", 'Rename the subscription (bin/lattice-1.0.php rewrites it).');
@@ -71,6 +77,12 @@ class Hook extends Utility {
             }
 
         });
+
+    }
+
+    private static function is_class_swap (string $name) : bool {
+
+        return str_starts_with($name, 'Digitalis/Class/') || str_starts_with($name, 'lattice.class.');
 
     }
 

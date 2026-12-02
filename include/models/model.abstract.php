@@ -131,9 +131,7 @@ class Model extends Factory {
 
         }
 
-        return Call::get_class_name($class_name, [
-            'id'   => $id,
-        ]);
+        return Call::get_class_name($class_name);
 
     }
 
