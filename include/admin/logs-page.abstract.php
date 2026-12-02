@@ -270,7 +270,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
         clearstatcache(true, $current['path']); // a write earlier in the request leaves the stat cache at the old size
         $filesize     = (int) filesize($current['path']);
-        $total        = max(1, (int) ceil($filesize / $bytes_per_page));
+        $total        = Log::count_pages($filesize, $bytes_per_page);
         $page         = min($page, $total); // read_page() clamps too; the pagination must mark the page it shows
         $plain        = !empty($_GET['plain']);
         $search       = $this->read_search();

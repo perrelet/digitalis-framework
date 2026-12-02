@@ -198,7 +198,7 @@ class Log extends Service {
         $min_offset = -1 * $filesize;
         $bpp       = ((int) $args['bpp'] > 0) ? (int) $args['bpp'] : $defaults['bpp']; // 0 divided; a one-byte page is a newline, so the default rather than a clamp
         $overflow  = max(0, (int) $args['overflow']);
-        $max_pages = max((int) ceil($filesize / $bpp), 1);
+        $max_pages = static::count_pages($filesize, $bpp);
 
         if ($page < 0) $page = $max_pages + $page + 1;   // -1 is the last page: the file's head
         $page = min(max($page, 1), $max_pages);
@@ -261,6 +261,12 @@ class Log extends Service {
 
         return $lines; 
     
+    }
+
+    public static function count_pages (int $size, int $bytes_per_page) : int {
+
+        return max(1, (int) ceil($size / $bytes_per_page));
+
     }
 
     //

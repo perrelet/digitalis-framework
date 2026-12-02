@@ -232,6 +232,9 @@ $page = $log->get_page(1, ['bpp' => 50000, 'overflow' => 200]);
 
 // Any file, the same paging
 $page = Log::read_page($path, 2, ['bpp' => 50000]);
+
+// How many pages that size makes (at least 1)
+$pages = Log::count_pages(filesize($path), 50000);
 ```
 
 `get_page()` reads backwards from the end of the file:
