@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T04:10:07+00:00\n"
+"POT-Creation-Date: 2026-12-02T04:17:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: lattice\n"
@@ -121,6 +121,18 @@ msgstr ""
 msgid "Users"
 msgstr ""
 
+#: include/views/archive.view.php:43
+msgid "No items found."
+msgstr ""
+
+#: include/views/archive.view.php:194
+msgid "Loading"
+msgstr ""
+
+#: include/views/archive.view.php:194
+msgid "Loading Icon"
+msgstr ""
+
 #: include/views/components/form.field-group.php:30
 #, php-format
 msgid "Visitors can't see this form: %s"
@@ -144,6 +156,14 @@ msgstr ""
 
 #: include/views/fields/submit.field.php:16
 msgid "Submit"
+msgstr ""
+
+#: include/views/post-archive.archive.php:18
+msgid "No posts found."
+msgstr ""
+
+#: include/views/term-archive.archive.php:20
+msgid "No terms found."
 msgstr ""
 
 #: include/_features/lattice/forms/form-route.route.php:255

@@ -9,9 +9,17 @@ use WP_Query;
 class Post_Archive extends Archive {
 
     protected static $defaults = [
-        'no_items'   => 'No posts found.',
+        'no_items'   => null,
         'item_model' => Post::class,
     ];
+
+    public function params (array &$p) {
+
+        $p['no_items'] ??= __('No posts found.', 'lattice');
+
+        parent::params($p);
+
+    }
 
     public function get_page_links (mixed $wp_query) {
 

@@ -21,7 +21,7 @@ abstract class Archive extends Component {
         'use_main_query' => null,
         'items_only'     => false,
         'items'          => null,
-        'no_items'       => 'No items found.',
+        'no_items'       => null,
         'pagination'     => true,
         'paginate_args'  => [],
         'loader'         => 'sliding-dots.gif',
@@ -37,6 +37,14 @@ abstract class Archive extends Component {
         'classes',
         'query_vars',
     ];
+
+    public function params (array &$p) {
+
+        $p['no_items'] ??= __('No items found.', 'lattice');
+
+        parent::params($p);
+
+    }
 
     public function get_content () {
 
@@ -183,7 +191,7 @@ abstract class Archive extends Component {
                     LATTICE_URI . "assets/img/loaders/" . $this['loader'] :
                     $this['loader'];
 
-                return "<img role='progressbar' aria-valuetext='Loading' loading='lazy' alt='Loading Icon' src='" . esc_url($url) . "'>";
+                return "<img role='progressbar' aria-valuetext='" . esc_attr__('Loading', 'lattice') . "' loading='lazy' alt='" . esc_attr__('Loading Icon', 'lattice') . "' src='" . esc_url($url) . "'>";
 
             case "file":
 
