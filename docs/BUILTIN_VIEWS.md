@@ -80,7 +80,7 @@ All built-in views follow the same patterns documented in [VIEW_SYSTEM.md](./VIE
 **File:** `include/views/layout.view.php`
 **Extends:** `View` (uses `Resolvable` trait)
 
-Page shell view. Owns the HTML document structure. Shell parts are class strings in `$defaults` — `params()` instantiates any class string param before render.
+Page shell view. Owns the HTML document structure. Shell parts are class strings in `$defaults` — `params()` instantiates any param naming a `View` subclass before render.
 
 ```php
 protected static $defaults = [

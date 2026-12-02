@@ -368,7 +368,7 @@ class Layout extends View {
     use Resolvable;
 
     protected static $defaults = [
-        'header' => Header::class,       // class string → instantiated in params()
+        'header' => Header::class,       // a View class string → instantiated in params()
         'body'   => null,                // Page_View instance from resolver
         'footer' => Footer::class,
         'modals' => Modals::class,

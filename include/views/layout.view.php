@@ -19,7 +19,7 @@ class Layout extends View {
     public function params (array &$p) {
 
         foreach ($p as &$value) {
-            if (is_string($value) && class_exists($value)) {
+            if (is_string($value) && is_subclass_of($value, View::class)) {
                 $value = new $value();
             }
         }

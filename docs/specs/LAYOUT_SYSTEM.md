@@ -184,7 +184,7 @@ trait Resolvable {
 
 A `View` using the `Resolvable` trait. Owns the page shell. Resolved by `Request_Resolver::resolve_layout()` using the same context/specificity/condition pattern as Page_View. The base `Layout` class serves as the default (no context/post_type = specificity 0); subclasses override for different shell structures.
 
-Layout inherits routing properties via `Resolvable` (`$context`, `$post_type`, `$taxonomy`, `$term`, `$priority`) and declares shell defaults. Shell parts are View class strings — `params()` instantiates any class string params before render.
+Layout inherits routing properties via `Resolvable` (`$context`, `$post_type`, `$taxonomy`, `$term`, `$priority`) and declares shell defaults. Shell parts are View class strings — `params()` instantiates any param naming a `View` subclass before render; any other string stays a string.
 
 ```php
 class Layout extends View {
@@ -230,7 +230,7 @@ class Layout extends View {
 
 ### Shell part resolution
 
-Shell parts are class strings in `$defaults`. `params()` instantiates them before render. Page_View `$layout` overrides can swap or suppress:
+Shell parts are `View` class strings in `$defaults`. `params()` instantiates them before render; a string naming any other class stays a string. Page_View `$layout` overrides can swap or suppress:
 
 | Value | Result |
 |-------|--------|

@@ -163,6 +163,7 @@ The `lattice/human-check` scripts are modules ([FORMS.md](./FORMS.md#proving-a-p
 | Was | Now |
 |---|---|
 | `do_hook()`, behind a `Has_WP_Hooks` object's `apply_filters()`, `do_action()` and their `_ref_array` forms, resolved every callback's typed parameters through `get_instance()` into one argument list, so each callback received what the last typed one asked for and a filter's value was converted before the first callback ran | They call WordPress with the built hook name and the arguments as given; a callback that wants a model resolves it itself (`Order::get_instance($order_id)`) |
+| `Layout::params()` built every string param that named a class (`'note' => 'ArrayObject'` became an object) | It builds only a string naming a `View` subclass; any other string stays a string |
 
 ### View injection
 
