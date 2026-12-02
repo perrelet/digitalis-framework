@@ -7,17 +7,17 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T00:24:00+00:00\n"
+"POT-Creation-Date: 2026-12-02T02:21:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: lattice\n"
 
-#: include/integrations/acf/acf-block.factory.php:284
+#: include/integrations/acf/acf-block.factory.php:283
 #, php-format
 msgid "%s — configure to preview"
 msgstr ""
 
-#: include/integrations/acf/acf-block.factory.php:286
+#: include/integrations/acf/acf-block.factory.php:285
 msgid "Configure to preview"
 msgstr ""
 
