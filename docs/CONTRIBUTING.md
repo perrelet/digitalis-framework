@@ -170,6 +170,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | timing | 🥁 | a drummer's timing |
 | trio | 🔱 | three prongs |
 | types | 🩸 | blood types |
+| updater | 🆙 | the up button |
 | upgrade | ⬆️ | literal |
 | vended | 🏪 | a shop |
 | version | 🏷️ | a label |
