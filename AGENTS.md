@@ -1,6 +1,6 @@
 # Lattice — Agent Primer
 
-OOP WordPress plugin framework. Auto-loads PHP files by name suffix, routes instances through a Factory/Singleton system, wraps WP entities (Post, User, Term) and WC entities (Order, Customer), and provides a View system for rendering.
+OOP WordPress plugin framework. Auto-loads PHP files by name suffix, routes instances through a Factory/Singleton system, wraps WP entities (Post, User, Term) and WC entities (Order, Order_Item, `Is_Woo_Customer` on a User), and provides a View system for rendering.
 
 **Namespace:** `Lattice\`, one sub-namespace per family (`Lattice\Component`, `Lattice\Field`, `Lattice\DB`, `Lattice\WP`, `Lattice\Woo`, `Lattice\ACF`, `Lattice\Oxygen`). A 0.x consumer moves onto 1.0 with `bin/lattice-1.0.php` ([UPGRADING.md](./docs/UPGRADING.md#0x-to-10)). Framework files live in `include/`. Plugin files mirror this structure.
 
@@ -46,7 +46,7 @@ For copy-paste skeletons of common primitives (`Post_Type`, `Taxonomy`, `View` w
 
 ### What gets auto-included
 
-Files in `include/` and subdirectories (recursive), every `*.php` file. Parents resolve on demand through `spl_autoload_register`, so files are walked in collection order and no load order is computed. The framework's own `include/integrations/_woocommerce/` is outside the sweep: its nine classes (`Customer`, `Order`, `Order_Item`, `Order_Status`, `Product_Type`, `Woo_Account_Page` and the traits `Is_Woo_Customer`, `Has_Order_Version` and `Has_WC_Data`) are declared only once `woocommerce_loaded` fires, so a site without WooCommerce never has them.
+Files in `include/` and subdirectories (recursive), every `*.php` file. Parents resolve on demand through `spl_autoload_register`, so files are walked in collection order and no load order is computed. The framework's own `include/integrations/_woocommerce/` is outside the sweep: its eight classes (`Order`, `Order_Item`, `Order_Status`, `Product_Type`, `Woo_Account_Page` and the traits `Is_Woo_Customer`, `Has_Order_Version` and `Has_WC_Data`) are declared only once `woocommerce_loaded` fires, so a site without WooCommerce never has them.
 
 ### What fires on include
 
@@ -108,7 +108,7 @@ For full details: [docs/AUTOLOADER.md](./docs/AUTOLOADER.md)
 | `Term` | `WP_Model` | `WP_Term` wrapper | |
 | `Comment` | `WP_Model` | `WP_Comment` wrapper | |
 | `Order` | `Model` | `WC_Order` wrapper | |
-| `Customer` | `User` | WooCommerce customer | |
+| `Is_Woo_Customer` | Trait | `WC_Customer` on your `User` subclass: `get_customer()`, `get_orders()`, `has_ordered()` | |
 | `Order_Item` | `Model` | WC order item | |
 
 ### Registration
@@ -602,7 +602,7 @@ Explicit `include`/`require` on auto-loaded files causes redeclaration errors. T
 An inert instance is never kept or switched on, so its hooks never fire and no find answers it. Constructors only configure; hooks belong in `get_hooks()` and `run()`. See [AUTOLOADER.md#common-confusions](./docs/AUTOLOADER.md#common-confusions).
 
 **One stored entity is one record, whatever views it.**
-`User`, `Customer` and `Account` views of user 1 share edits and staged values; a find from the same class answers the same view. `clone` is a fresh read from storage without pending edits; derived values go through `$this->remember($key, $callback)`, dropped on every edit; long runs call `Model::release()` per unit of work. See [MODELS.md#records-and-views](./docs/MODELS.md#records-and-views).
+`User` and `Account` views of user 1 share edits and staged values; a find from the same class answers the same view. `clone` is a fresh read from storage without pending edits; derived values go through `$this->remember($key, $callback)`, dropped on every edit; long runs call `Model::release()` per unit of work. See [MODELS.md#records-and-views](./docs/MODELS.md#records-and-views).
 
 **Never put WIP classes in `include/` — they auto-instantiate on every request.**
 Any concrete class in `include/` gets instantiated during plugin bootstrap. Use `_dirname/` for scratch work or `.abstract.` suffix to prevent instantiation. See [AUTOLOADER.md#common-confusions](./docs/AUTOLOADER.md#common-confusions).

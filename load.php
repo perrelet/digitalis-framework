@@ -86,11 +86,10 @@ add_action('wp_loaded', [Lattice\Hook::class, 'audit_legacy_names']);
 add_action('wp_loaded', [Lattice\Replacements::class, 'audit']);
 
 // WooCommerce fires woocommerce_loaded at plugins_loaded:-1; the did_action branch covers a framework included after that.
-// Bare requires on purpose: a sweep would fire static_init, Customer would tie every User resolution and Order::validate_id calls wc_get_order.
+// Bare requires on purpose: a sweep would fire static_init, and Order::validate_id calls wc_get_order.
 $lattice_woocommerce = function () {
 
     require_once LATTICE_PATH . 'include/integrations/_woocommerce/is-woo-customer.trait.php';
-    require_once LATTICE_PATH . 'include/integrations/_woocommerce/customer.user.php';
     require_once LATTICE_PATH . 'include/integrations/_woocommerce/has-wc-data.trait.php';
     require_once LATTICE_PATH . 'include/integrations/_woocommerce/order-item.model.php';
     require_once LATTICE_PATH . 'include/integrations/_woocommerce/order-status.post-status.php';

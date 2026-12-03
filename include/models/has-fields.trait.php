@@ -8,7 +8,7 @@ namespace Lattice;
 // Presumes a Model with is_new() and get_wp_meta_type().
 trait Has_Fields {
 
-    // Called through $this so a subclass can override the id (Customer returns null for the guest user).
+    // Called through $this so a subclass can override the id.
     public function get_field_id () : int|string|null {
 
         return ($p = Custom_Fields::provider()) ? $p->id($this) : null;

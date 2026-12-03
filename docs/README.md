@@ -49,7 +49,7 @@ How a View's `$injections` resolve params to model instances. Covers View inject
 Automatic model class resolution - how `Post::get_instance($id)` returns the correct subclass (Project, Document, etc.).
 
 ### [MODELS.md](./MODELS.md)
-Quick reference for all model methods: Post, User, Term, Order, Customer. Includes getters, setters, ACF fields, meta data, and extension patterns.
+Quick reference for all model methods: Post, User, Term, Order, `Is_Woo_Customer`. Includes getters, setters, ACF fields, meta data, and extension patterns.
 
 ### [HOOKS.md](./HOOKS.md)
 WordPress hooks system: `Has_WP_Hooks` trait, Feature and Integration classes, hook naming conventions, framework hooks reference, and common patterns.
@@ -138,7 +138,7 @@ Design rationale and trade-off analysis. Human reference only — not required f
 
 ### WooCommerce
 - Account pages: [CHEATSHEET.md](./CHEATSHEET.md#woocommerce)
-- Order and Customer models: [MODELS.md](./MODELS.md#order-model); declared only once `woocommerce_loaded` fires, see [UPGRADING.md](./UPGRADING.md#woocommerce)
+- Order models and `Is_Woo_Customer`: [MODELS.md](./MODELS.md#order-model); declared only once `woocommerce_loaded` fires, see [UPGRADING.md](./UPGRADING.md#woocommerce)
 
 ### Iterators & Batch Processing
 - Quick patterns: [CHEATSHEET.md](./CHEATSHEET.md#iterators-batch-processing)

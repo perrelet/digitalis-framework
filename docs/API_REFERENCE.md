@@ -1052,19 +1052,22 @@ interface Iterator_Runner
 
 ## WooCommerce
 
-### `Lattice\Customer`
+### `Lattice\Is_Woo_Customer`
 
-WooCommerce customer model.
+WooCommerce customer data on your own `User` subclass; other calls forward to the `WC_Customer`.
 
 ```php
-class Customer extends User
+trait Is_Woo_Customer                                   // class User extends \Lattice\User { use \Lattice\Is_Woo_Customer; }
 ```
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
 | `get_customer()` | `public get_customer(): WC_Customer` | Returns the WC_Customer, built on first use |
-| `reload()` | `public reload()` | Reloads the user and drops the held WC_Customer |
-| `get_orders()` | `public get_orders(array $args = []): array\|object` | Gets customer orders |
+| `reload()` | `public reload(): static` | Reloads the user and drops the held WC_Customer |
+| `get_orders()` | `public get_orders($args = []): array\|object` | Gets the user's orders |
+| `has_ordered()` | `public has_ordered($product_id): WC_Order\|false` | The newest paid order holding the product, or false |
+| `get_first_name()` | `public get_first_name(): string` | User meta, then billing, then shipping; `''` |
+| `get_last_name()` | `public get_last_name(): string` | User meta, then billing, then shipping; `''` |
 
 ---
 

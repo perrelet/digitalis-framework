@@ -14,7 +14,7 @@ It suits long-lived sites with application logic. A five-page marketing site is 
 
 WordPress is an event system with a database attached. It is not a framework. Lattice gives it the shape of one: consistent entry points, typed abstractions over core entities and a predictable execution model. This is not a distance layer. You still write hooks, query posts and work with the admin; Lattice makes the structure of that work explicit.
 
-**Entity models.** `Post`, `User`, `Term` and `Comment` wrap WordPress objects, and `Order` and `Customer` wrap WooCommerce's. `get_instance()` resolves an id to the most specific registered subclass, and one stored entity is one record whatever class views it. You work with typed objects and save through the model.
+**Entity models.** `Post`, `User`, `Term` and `Comment` wrap WordPress objects, and `Order` and `Order_Item` wrap WooCommerce's; `Is_Woo_Customer` puts a `WC_Customer` on your `User`. `get_instance()` resolves an id to the most specific registered subclass, and one stored entity is one record whatever class views it. You work with typed objects and save through the model.
 
 **A rendering system.** `View` classes separate markup from logic. Parameters are declared, validated and optionally injected. Templates or inline methods: the rendering path is explicit either way. `Request_Resolver` picks the `Layout` and `Page_View` for each request.
 
@@ -57,7 +57,7 @@ my-plugin/
 |-------|---------|---------|
 | `Post`, `User`, `Term`, `Comment` | `WP_Model` | WordPress entity wrappers |
 | `Order` | `Model` | WooCommerce order wrapper |
-| `Customer` | `User` | WooCommerce customer |
+| `Is_Woo_Customer` | Trait | `WC_Customer` on your `User` subclass |
 | `View` | — | Renderable component |
 | `Component` | `View` | UI component with typed sub-elements and attributes |
 | `Field` | `Component` | Form field |

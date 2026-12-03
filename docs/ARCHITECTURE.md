@@ -53,7 +53,7 @@ framework/
 │   │
 │   ├── integrations/
 │   │   ├── acf/           # ACF: the field provider, rows, blocks, option pages, the AJAX form, the bidirectional relationship feature
-│   │   └── _woocommerce/  # Declared only after woocommerce_loaded (outside the sweep): Customer, Order, Order_Item, Order_Status, Product_Type, Woo_Account_Page, the two themes, Is_Woo_Customer, Has_Order_Version, Has_WC_Data
+│   │   └── _woocommerce/  # Declared only after woocommerce_loaded (outside the sweep): Order, Order_Item, Order_Status, Product_Type, Woo_Account_Page, Is_Woo_Customer, Has_Order_Version, Has_WC_Data
 │   │
 │   ├── views/             # View rendering system
 │   │   ├── View.abstract.php
@@ -176,7 +176,7 @@ abstract class Model extends Factory {
 }
 ```
 
-A model is a view of a `Lattice\Model_Record`, which holds what an edit or a save must agree on: the id, the new, dirty and deleted marks, the WordPress or WooCommerce object, staged edits and a change counter. Records are kept under their storage and site (`post`, `user`, `term`, `comment`, `wc_order`, `wc_order_item`, `acf_row`), so `User`, `Customer` and `Account` views of user 1 share one record; views are kept by class and id. A view binds the properties its class lists in `get_record_properties()` to the record by reference, so `$this->wp_post` reads the shared object. `remember()` memoises derived values on the record, `Model::release()` frees records between units of a long run, a save reloads every other record over the rows it wrote and a clone is a fresh read. See [MODELS.md: Records and views](./MODELS.md#records-and-views).
+A model is a view of a `Lattice\Model_Record`, which holds what an edit or a save must agree on: the id, the new, dirty and deleted marks, the WordPress or WooCommerce object, staged edits and a change counter. Records are kept under their storage and site (`post`, `user`, `term`, `comment`, `wc_order`, `wc_order_item`, `acf_row`), so `User` and `Account` views of user 1 share one record; views are kept by class and id. A view binds the properties its class lists in `get_record_properties()` to the record by reference, so `$this->wp_post` reads the shared object. `remember()` memoises derived values on the record, `Model::release()` frees records between units of a long run, a save reloads every other record over the rows it wrote and a clone is a fresh read. See [MODELS.md: Records and views](./MODELS.md#records-and-views).
 
 ---
 
@@ -791,7 +791,7 @@ Front-end rendering (theme calls App::render()):
 3. **Stored names**: `Lattice\DB\Stored_Names::move()` copies the framework's 0.x option names to their `lattice_` names once per blog before any reader runs, and again on `switch_blog` ([DATABASE.md](./DATABASE.md#stored-names))
 4. **Bootstrap** required explicitly: `Utility`, `Hook`, the `Autoloader` trait and `Classmap`, the four things `autoload()` reaches for before a sweep can run
 5. **One sweep** of `include/` with instantiation off: every declaration is read (or taken from `.classmap.php` when present and current), a lazy loader is registered and each file is included once. The framework is a library of base classes, so nothing is constructed; singletons come up on first `get_instance()`
-6. **Gated**: the nine WooCommerce files in `integrations/_woocommerce/` are required when `woocommerce_loaded` fires (WooCommerce raises it at `plugins_loaded` priority -1), or at once if it already has. Without WooCommerce they are never declared. The directory carries the `_` prefix so the sweep never reaches it: `Model::static_init()` would otherwise register `Order` and `Customer` for class resolution, and `Order::validate_id()` calls `wc_get_order()`.
+6. **Gated**: the eight WooCommerce files in `integrations/_woocommerce/` are required when `woocommerce_loaded` fires (WooCommerce raises it at `plugins_loaded` priority -1), or at once if it already has. Without WooCommerce they are never declared. The directory carries the `_` prefix so the sweep never reaches it: `Model::static_init()` would otherwise register `Order` for class resolution, and `Order::validate_id()` calls `wc_get_order()`.
 
 ### App boot lifecycle (`plugins_loaded` hook)
 

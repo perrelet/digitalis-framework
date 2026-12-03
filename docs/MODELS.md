@@ -14,7 +14,7 @@ Quick reference for model classes and their available methods.
 - [Attachment Model](#attachment-model)
 - [Term Model](#term-model)
 - [Order Model](#order-model)
-- [Customer Model](#customer-model)
+- [WooCommerce Customers](#woocommerce-customers)
 - [ACF_Row Model](#acf_row-model)
 - [Shared Methods](#shared-methods)
 - [Custom Fields](#custom-fields)
@@ -151,8 +151,7 @@ Model
 │   │   └── [Custom]  # Project, Document, etc.
 │   │
 │   ├── User          # WordPress users
-│   │   ├── Customer  # WooCommerce customer
-│   │   └── [Custom]  # Account, Admin, etc.
+│   │   └── [Custom]  # Account, Admin, etc.; Is_Woo_Customer for WooCommerce
 │   │
 │   └── Term          # WordPress terms
 │       └── [Custom]  # Project_Category, etc.
@@ -188,7 +187,7 @@ $term = Term::get_instance();        // Current queried term
 
 ### Records and views
 
-A model is a view of a record (`Lattice\Model_Record`), one per stored entity, site and id: a post, user, term, comment, ACF row, WooCommerce order or WooCommerce order item. The record holds what every view must agree on: the WordPress or WooCommerce object, the new, dirty and deleted marks, staged edits (a post's staged terms and thumbnail) and a change counter. `User`, `Customer` and `Account` views of user 1 share one record, so an edit through one is seen by the others and saved by any of them. Within a request a find from the same class answers the same view object; across `Model::release()` the record, not the view, is the identity.
+A model is a view of a record (`Lattice\Model_Record`), one per stored entity, site and id: a post, user, term, comment, ACF row, WooCommerce order or WooCommerce order item. The record holds what every view must agree on: the WordPress or WooCommerce object, the new, dirty and deleted marks, staged edits (a post's staged terms and thumbnail) and a change counter. `User` and `Account` views of user 1 share one record, so an edit through one is seen by the others and saved by any of them. Within a request a find from the same class answers the same view object; across `Model::release()` the record, not the view, is the identity.
 
 - **Derived values:** `$this->remember($key, $callback)` runs the callback once and keeps its answer on the record for the view's class; every edit, save and reload drops it. Use it for anything computed from the record (content, image sources, children) instead of a property: a property is the view's alone and goes stale when another view edits.
 - **Deleted:** a delete by anyone (`deleted_post`, `deleted_user`, `delete_term`, `deleted_comment`, WooCommerce's order, subscription and item deletes) marks the record. A held model answers `is_deleted()` true and later finds answer `null`. A trashed post is a status, not a delete.
@@ -815,7 +814,7 @@ Each record's copy holds its own meta objects (copies served from WooCommerce's 
 
 Rule 1 sees saves, not every write. These leave a clean model stale until `reload()`: meta writes that run no save, which on the post store means `save_meta_data()` alone and every `data_store->update_meta()` (Subscriptions' related-order cache), and on HPOS only those that `after_meta_change()` does not follow with a save (an ephemeral key such as the `_wp_trash_meta_*` cleanup after an untrash, an order with pending changes or a write within the same second as the last save); `wc_add_order_item()` and item-only saves for an `Order` whose items are loaded (an item save reloads `Order_Item` models only), bulk item removal (`delete_items_by_ids()`), the journal's `_lattice_version` raise (read from the meta table anyway), a deleted item (its model keeps its object) and a deleted refund, on either store. A filter that edits the copy it is handed (relabelling items for display, say) makes a model read through it dirty, so later saves by others raise the notice; edit clones instead.
 
-A subscription id answers an `Order` wrapping a `WC_Subscription`, and a clone keeps the wrapped class. `Order::get_instance($refund)` is `null` (a `WC_Order_Refund` is not a `WC_Order`); a refund model built by id follows rule 1. Trash and forced delete are followed on the HPOS and post stores alike. `Customer` is not covered: its `WC_Customer` copies are fresh reads sharing nothing, and `reload()` drops the held `WC_Customer`, so `get_customer()` reads afresh.
+A subscription id answers an `Order` wrapping a `WC_Subscription`, and a clone keeps the wrapped class. `Order::get_instance($refund)` is `null` (a `WC_Order_Refund` is not a `WC_Order`); a refund model built by id follows rule 1. Trash and forced delete are followed on the HPOS and post stores alike. A user using `Is_Woo_Customer` is not covered: its `WC_Customer` copies are fresh reads sharing nothing, and `reload()` drops the held `WC_Customer`, so `get_customer()` reads afresh.
 
 ---
 
@@ -840,16 +839,20 @@ The rules of [Copies and saves](#copies-and-saves) apply: another object's save 
 
 ---
 
-## Customer Model
+## WooCommerce Customers
 
-Extends User with WooCommerce customer data. Proxies to `WC_Customer`. Declared only once `woocommerce_loaded` fires, like `Order`.
-
-### Getting Customers
+The `Is_Woo_Customer` trait puts WooCommerce customer data on your own `User` subclass and proxies to `WC_Customer`. Declared only once `woocommerce_loaded` fires, like `Order`: a class using it outside a `~woocommerce/` directory fatals on a site without WooCommerce ([UPGRADING.md](./UPGRADING.md#woocommerce)).
 
 ```php
-$customer = Customer::get_instance($user_id);
-$customer = Customer::get_instance();  // Current user
+class User extends \Lattice\User {
+    use \Lattice\Is_Woo_Customer;
+}
+
+$customer = User::get_instance($user_id);
+$customer = User::get_instance();  // Current user, null when logged out
 ```
+
+A logged-out visitor is no user: their cart and checkout data are WooCommerce's session customer, `WC()->customer`.
 
 ### Proxied WC_Customer Methods
 
@@ -1360,7 +1363,7 @@ $order->get_total()
 $order->get_status()
 $order->get_billing_email()
 
-// Customer (WC)
+// Is_Woo_Customer (WC)
 $customer->get_orders()
 $customer->has_ordered($product_id)
 $customer->get_billing_address_1()

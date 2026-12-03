@@ -105,6 +105,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | cookie | 🍪 | literal |
 | core | 🍎 | an apple core |
 | count | 🧛 | the Count |
+| customer | 🛒 | the shopper's trolley |
 | date | 💑 | the other date |
 | declared | 🛃 | a customs declaration |
 | deferred | ⏳ | literal |

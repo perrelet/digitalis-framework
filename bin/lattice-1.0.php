@@ -54,6 +54,7 @@ const LEAVING = [
     'Woocommerce_Theme'       => 'Woocommerce_Theme leaves in 1.0: own a copy (UPGRADING.md)',
     'Woocommerce_Clean_Theme' => 'Woocommerce_Clean_Theme leaves in 1.0: own a copy (UPGRADING.md)',
     'Updater'                 => 'Updater leaves in 1.0: keep your own copy, or take sassy 3.x\'s client (UPGRADING.md)',
+    'Customer'                => 'Customer leaves in 1.0: use \\Lattice\\Is_Woo_Customer on your own User subclass (UPGRADING.md)',
 ];
 
 $root  = null;

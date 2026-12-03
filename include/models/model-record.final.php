@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lattice;
 
-// One stored entity in a request: the views of it (User, Customer, Account) bind their shared properties to $state by reference.
+// One stored entity in a request: the views of it (User, Account) bind their shared properties to $state by reference.
 final class Model_Record {
 
     public array $state   = [];
