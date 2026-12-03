@@ -24,7 +24,7 @@ class Updater {
 
 	}
 
-	public function request () {
+	public function request () : false|object {
 
 		if (!$this->remote_json) return false;
 
@@ -54,7 +54,7 @@ class Updater {
 
 	}
 
-	public function info ($res, $action, $args) {
+	public function info ($res, $action, $args) : mixed {
 
 		// print_r( $action );
 		// print_r( $args );
@@ -80,7 +80,7 @@ class Updater {
 
 	}
 
-	public function update ($transient) {
+	public function update ($transient) : mixed {
 
 		if (empty($transient->checked)) return $transient;
 
@@ -109,7 +109,7 @@ class Updater {
 
 	}
 
-	public function purge ($upgrader, $options) {
+	public function purge ($upgrader, $options) : void {
 
 		if (
 			$this->cache_allowed
@@ -122,7 +122,7 @@ class Updater {
 
 	}
 
-	public function delete_transient () {
+	public function delete_transient () : void {
 
 		delete_transient( $this->cache_key );
 

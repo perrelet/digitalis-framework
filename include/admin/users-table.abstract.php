@@ -17,13 +17,13 @@ abstract class Users_Table extends Screen_Table {
     
     }
 
-    protected function get_row_actions_hook ($slug) {
+    protected function get_row_actions_hook ($slug) : string {
     
         return 'user_row_actions';
     
     }
 
-    public function row_actions_wrap ($actions, $wp_user) {
+    public function row_actions_wrap ($actions, $wp_user) : array {
 
         static::inject([$this, 'row_actions'], [&$actions, $wp_user]);
 
@@ -31,7 +31,7 @@ abstract class Users_Table extends Screen_Table {
 
     }
 
-    public function default_tax_args ($filter, $taxonomy) {
+    public function default_tax_args ($filter, $taxonomy) : array {
 
         $args = parent::default_tax_args($filter, $taxonomy);
 
@@ -41,13 +41,13 @@ abstract class Users_Table extends Screen_Table {
     
     }
 
-    public function get_acf_field ($name) {
+    public function get_acf_field ($name) : array|false {
 
         return $this->find_acf_field($name, fn ($rule) => in_array($rule['param'] ?? null, ['user_form', 'user_role'], true));
 
     }
 
-    public function render_filter_submit () {
+    public function render_filter_submit () : void {
 
         echo new \Lattice\Field\Input([
             'type'    => 'submit',
@@ -58,7 +58,7 @@ abstract class Users_Table extends Screen_Table {
 
     }
 
-    public function filter_query ($query) {
+    public function filter_query ($query) : void {
 
         global $pagenow;
         if (!is_admin()) return;

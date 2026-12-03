@@ -25,19 +25,19 @@ abstract class WC_Orders_Table extends Screen_Table {
     
     }
 
-    protected function get_column_hook ($slug) {
+    protected function get_column_hook ($slug) : string {
     
-        return false;
+        return '';
     
     }
 
-    public function order_column ($column, $order) {
+    public function order_column ($column, $order) : void {
 
         echo $this->column('', $column, $order);
     
     }
 
-    public function render_filters_wrap ($post_type, $which = 'top') {
+    public function render_filters_wrap ($post_type, $which = 'top') : void {
     
         if ($post_type != 'shop_order') return;
 
@@ -45,26 +45,24 @@ abstract class WC_Orders_Table extends Screen_Table {
     
     }
 
-    public function hpos_query ($args) {
+    public function hpos_query ($args) : array {
 
-        $query_vars = $this->query_vars(new Query_Vars($args));
-        return ($query_vars instanceof Query_Vars) ? $query_vars->to_array() : $args;
+        return $this->query_vars(new Query_Vars($args))->to_array();
 
     }
 
-    public function cpt_query (WP_Query $wp_query) {
+    public function cpt_query (WP_Query $wp_query) : void {
     
         global $pagenow;
     
         if (!is_admin() || !$wp_query->is_main_query())                              return;
         if (($pagenow != 'edit.php') || $wp_query->get('post_type') != 'shop_order') return;
 
-        $query_vars = $this->query_vars(new Query_Vars($wp_query->query_vars));
-        if ($query_vars instanceof Query_Vars) $wp_query->query_vars = $query_vars->to_array();
+        $wp_query->query_vars = $this->query_vars(new Query_Vars($wp_query->query_vars))->to_array();
     
     }
 
-    public function query_vars ($query_vars) {
+    public function query_vars ($query_vars) : Query_Vars {
 
         return $query_vars;
 

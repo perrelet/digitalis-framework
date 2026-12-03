@@ -11,13 +11,13 @@ abstract class Admin_Table extends Feature {
     protected $filters = []; // name => type (taxonomy | acf) || name => [type => $type, args => [ ... ], ...]
     protected $_filters;
 
-    public function filters () {
+    public function filters () : array {
 
         return []; // name => type (taxonomy | acf) || name => [type => $type, args => [ ... ], ...]
 
     }
 
-    public function get_filters () {
+    public function get_filters () : array {
 
         if (is_null($this->_filters)) {
 
@@ -149,7 +149,7 @@ abstract class Admin_Table extends Feature {
         
     }
 
-    public function default_tax_args ($filter, $taxonomy) {
+    public function default_tax_args ($filter, $taxonomy) : array {
     
         return [
             'taxonomy'          => $filter['name'],
@@ -163,7 +163,7 @@ abstract class Admin_Table extends Feature {
     
     }
 
-    public function prepare_tax_field (&$filter) {
+    public function prepare_tax_field (&$filter) : void {
 
         $filter['args']['selected'] = $this->get_filter_value($filter['name'], $filter);
 
@@ -174,14 +174,14 @@ abstract class Admin_Table extends Feature {
     }
 
     // A field key resolves without a context; a name needs the screen, which each table's find_acf_field() call names.
-    public function get_acf_field ($name) {
+    public function get_acf_field ($name) : array|false {
 
         return get_field_object($name);
 
     }
 
     // By the location rule naming the table's screen, whatever it is ANDed with: ACF's own group filter needs a record for the other rules.
-    protected function find_acf_field (string $name, callable $names_screen) {
+    protected function find_acf_field (string $name, callable $names_screen) : array|false {
 
         if (str_starts_with($name, 'field_')) return acf_get_field($name);
 
@@ -199,7 +199,7 @@ abstract class Admin_Table extends Feature {
 
     }
 
-    public function prepare_acf_field (&$filter) {
+    public function prepare_acf_field (&$filter) : void {
 
         $field  = &$filter['field'];
         $parent = &$filter['parent'] ?? false;
@@ -229,13 +229,13 @@ abstract class Admin_Table extends Feature {
 
     }
 
-    public function prepare_meta_field (&$filter) {
+    public function prepare_meta_field (&$filter) : void {
 
         $filter['args']['value'] = $this->get_filter_value($filter['name'], $filter);
 
     }
 
-    public function get_filter_value ($key, $filter) {
+    public function get_filter_value ($key, $filter) : string {
 
         $value = $_GET[$key] ?? null;
         $value = is_scalar($value) ? wp_unslash($value) : $filter['null_value'];
@@ -243,7 +243,7 @@ abstract class Admin_Table extends Feature {
 
     }
 
-    public function null_filter_value ($value, $filter) {
+    public function null_filter_value ($value, $filter) : bool {
 
         return $value == $filter['null_value'];
     
@@ -251,7 +251,7 @@ abstract class Admin_Table extends Feature {
 
     protected $filters_rendered = false;
 
-    public function render_filters () {
+    public function render_filters () : void {
 
         if ($this->filters_rendered) return;
         $this->filters_rendered = true;
@@ -292,7 +292,7 @@ abstract class Admin_Table extends Feature {
     
     }
 
-    public function render_tax_filter ($filter) {
+    public function render_tax_filter ($filter) : void {
 
         if (get_taxonomy($filter['name'])) {
 
@@ -326,25 +326,25 @@ abstract class Admin_Table extends Feature {
     
     }
 
-    public function render_acf_filter ($filter) {
+    public function render_acf_filter ($filter) : void {
 
         acf_render_field($filter['field']);
     
     }
 
-    public function render_meta_filter ($filter) {
+    public function render_meta_filter ($filter) : void {
 
         $this->render_filter_field($filter, ['value' => $filter['args']['value']]);
     
     }
 
-    public function render_field_filter ($filter) {
+    public function render_field_filter ($filter) : void {
 
         $this->render_filter_field($filter);
     
     }
 
-    protected function render_filter_field ($filter, array $params = []) {
+    protected function render_filter_field ($filter, array $params = []) : void {
 
         if (!(($field = $filter['args']['field'] ?? null) instanceof View)) {
 
@@ -364,13 +364,13 @@ abstract class Admin_Table extends Feature {
 
     }
 
-    public function before_render_filters () {}
+    public function before_render_filters () : void {}
 
-    public function after_render_filters () {}
+    public function after_render_filters () : void {}
     
-    public function render_filter_submit () {}
+    public function render_filter_submit () : void {}
 
-    public function filter_query ($query) {
+    public function filter_query ($query) : void {
 
         $filters = $this->get_filters();
 
@@ -431,7 +431,7 @@ abstract class Admin_Table extends Feature {
 
     //
 
-    protected function query_callback_meta_compare ($qv, $filter) {
+    protected function query_callback_meta_compare ($qv, $filter) : Query_Vars {
     
         if ($filter['args']['value'] != $filter['null_value']) {
 
@@ -447,7 +447,7 @@ abstract class Admin_Table extends Feature {
     
     }
 
-    protected function query_callback_meta_equal ($qv, $filter) {
+    protected function query_callback_meta_equal ($qv, $filter) : Query_Vars {
     
         if ($filter['args']['value'] != $filter['null_value']) {
 

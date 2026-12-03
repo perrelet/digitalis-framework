@@ -26,7 +26,7 @@ abstract class Meta_Box extends Feature {
 
     }
 
-    public function register_meta_box () {
+    public function register_meta_box () : void {
 
         if (!$this->condition()) return;
 
@@ -42,7 +42,7 @@ abstract class Meta_Box extends Feature {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
     
         return true;
     
@@ -50,7 +50,7 @@ abstract class Meta_Box extends Feature {
 
     //public function render ($wp_post, $callback_args) {}
 
-    public function render_wrap (\WP_Post $wp_post, $callback_args) {
+    public function render_wrap (\WP_Post $wp_post, $callback_args) : void {
 
         if ($this->view) {
 
@@ -68,37 +68,37 @@ abstract class Meta_Box extends Feature {
 
     //
 
-    public function get_id () {
+    public function get_id () : ?string {
     
         return $this->id;
     
     }
 
-    public function get_title () {
+    public function get_title () : string {
     
         return __($this->title, $this->text_domain);
     
     }
 
-    public function get_screen () {
+    public function get_screen () : string|array|\WP_Screen|null {
     
         return $this->screen;
     
     }
 
-    public function get_context () {
+    public function get_context () : string {
     
         return $this->context;
     
     }
 
-    public function get_priority () {
+    public function get_priority () : string {
     
         return $this->priority;
     
     }
 
-    public function get_args () {
+    public function get_args () : array {
     
         return $this->args;
     

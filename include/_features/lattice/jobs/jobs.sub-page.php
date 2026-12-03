@@ -34,7 +34,7 @@ class Jobs_Page extends Admin_Sub_Page {
 
     }
 
-    public function callback () {
+    public function callback () : void {
 
         $state  = sanitize_key($_GET['state'] ?? '');
         $worker = Jobs_Worker::get_instance();

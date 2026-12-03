@@ -16,7 +16,7 @@ class Proposals_Table extends Posts_Table {
 
     }
 
-    public function row_actions (&$actions, ?Post $post = null) {
+    public function row_actions (&$actions, ?Post $post = null) : void {
 
         if (!$post || ($post->get_status() !== 'publish') || !($model = Proposal::find_model($post->get_id()))) return;
 

@@ -10,7 +10,7 @@ abstract class Posts_Table extends Screen_Table {
 
     protected $post_type = 'post';
 
-    public function get_acf_field ($name) {
+    public function get_acf_field ($name) : array|false {
 
         return $this->find_acf_field($name, fn ($rule) => ($rule['param'] ?? null) === 'post_type' && ($rule['operator'] ?? null) === '==' && in_array($rule['value'] ?? null, (array) $this->post_type, true));
 
@@ -29,32 +29,32 @@ abstract class Posts_Table extends Screen_Table {
     
     }
 
-    protected function get_columns_hook ($slug) {
+    protected function get_columns_hook ($slug) : string {
     
         return "manage_edit-{$slug}_columns";
     
     }
 
-    protected function get_column_hook ($slug) {
+    protected function get_column_hook ($slug) : string {
     
         // "manage_edit-{$post_type}_custom_column" doesn't exist. Use "manage_{$post_type}_posts_custom_column" instead.
-        return false; 
+        return ''; 
     
     }
 
-    protected function get_sortable_hook ($slug) {
+    protected function get_sortable_hook ($slug) : string {
     
         return "manage_edit-{$slug}_sortable_columns";
     
     }
 
-    protected function get_row_actions_hook ($slug) {
+    protected function get_row_actions_hook ($slug) : string {
     
         return ($slug == 'page') ? 'page_row_actions' : 'post_row_actions';
     
     }
 
-    public function row_actions_wrap ($actions, $wp_post) {
+    public function row_actions_wrap ($actions, $wp_post) : array {
     
         if (!in_array($wp_post->post_type, $this->slug)) return $actions;
 
@@ -64,7 +64,7 @@ abstract class Posts_Table extends Screen_Table {
     
     }
 
-    public function post_column ($column, $post_id) {
+    public function post_column ($column, $post_id) : void {
 
         $call = [$this, "column_" . str_replace('-', '_', $column)];
 
@@ -72,13 +72,13 @@ abstract class Posts_Table extends Screen_Table {
 
     }
 
-    public function disable_months_dropdown ($disable, $post_type) {
+    public function disable_months_dropdown ($disable, $post_type) : mixed {
 
         return in_array($post_type, (array) $this->post_type, true) ? true : $disable;
 
     }
 
-    public function render_filters_wrap () {
+    public function render_filters_wrap () : void {
     
         if (!$this->is_admin_archive()) return;
 
@@ -86,7 +86,7 @@ abstract class Posts_Table extends Screen_Table {
     
     }
 
-    public function admin_controller ($query) {
+    public function admin_controller ($query) : void {
 
         if (!$this->is_main_admin_query($query)) return;
 
@@ -97,13 +97,13 @@ abstract class Posts_Table extends Screen_Table {
 
     //
 
-    protected function is_main_admin_query ($query) {
+    protected function is_main_admin_query ($query) : bool {
 
         return ($this->is_admin_archive() && $query->is_main_query() && isset($query->query_vars['post_type']) && in_array($query->query_vars['post_type'], (array) $this->post_type, true));
 
     }
 
-    protected function is_admin_archive () {
+    protected function is_admin_archive () : bool {
 
         global $pagenow, $post_type;
 

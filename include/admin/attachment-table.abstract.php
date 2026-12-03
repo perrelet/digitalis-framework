@@ -21,31 +21,31 @@ abstract class Attachment_Table extends Screen_Table {
 
     }
 
-    protected function get_columns_hook ($slug) {
+    protected function get_columns_hook ($slug) : string {
 
         return 'manage_media_columns';
 
     }
 
-    protected function get_column_hook ($slug) {
+    protected function get_column_hook ($slug) : string {
 
-        return false; // "manage_media_custom_column" is echo-style ($column, $post_id) — hooked separately in run().
+        return ''; // "manage_media_custom_column" is echo-style ($column, $post_id) — hooked separately in run().
 
     }
 
-    protected function get_sortable_hook ($slug) {
+    protected function get_sortable_hook ($slug) : string {
 
         return 'manage_upload_sortable_columns';
 
     }
 
-    protected function get_row_actions_hook ($slug) {
+    protected function get_row_actions_hook ($slug) : string {
 
         return 'media_row_actions';
 
     }
 
-    public function row_actions_wrap ($actions, $wp_post) {
+    public function row_actions_wrap ($actions, $wp_post) : array {
 
         if ($wp_post->post_type !== 'attachment') return $actions;
 
@@ -55,7 +55,7 @@ abstract class Attachment_Table extends Screen_Table {
 
     }
 
-    public function post_column ($column, $post_id) {
+    public function post_column ($column, $post_id) : void {
 
         $call = [$this, "column_" . str_replace('-', '_', $column)];
 
@@ -63,7 +63,7 @@ abstract class Attachment_Table extends Screen_Table {
 
     }
 
-    public function render_filters_wrap () {
+    public function render_filters_wrap () : void {
 
         if (!$this->is_admin_archive()) return;
 
@@ -71,7 +71,7 @@ abstract class Attachment_Table extends Screen_Table {
 
     }
 
-    public function admin_controller ($query) {
+    public function admin_controller ($query) : void {
 
         if (!$this->is_main_admin_query($query)) return;
 
@@ -82,13 +82,13 @@ abstract class Attachment_Table extends Screen_Table {
 
     //
 
-    protected function is_main_admin_query ($query) {
+    protected function is_main_admin_query ($query) : bool {
 
         return ($this->is_admin_archive() && $query->is_main_query() && isset($query->query_vars['post_type']) && ($query->query_vars['post_type'] == 'attachment'));
 
     }
 
-    protected function is_admin_archive () {
+    protected function is_admin_archive () : bool {
 
         global $pagenow;
 

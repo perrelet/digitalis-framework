@@ -8,7 +8,7 @@ abstract class Admin_Sub_Page extends Admin_Page {
 
     protected $parent = 'admin-menu-page';
 
-    public function admin_menu () {
+    public function admin_menu () : void {
 
         add_submenu_page(
             $this->parent,
@@ -22,7 +22,7 @@ abstract class Admin_Sub_Page extends Admin_Page {
 
     }
 
-    public function get_url ($blog_id = null) {
+    public function get_url ($blog_id = null) : string {
 
         $parent = str_contains((string) $this->parent, '.php') ? $this->parent : 'admin.php';
 

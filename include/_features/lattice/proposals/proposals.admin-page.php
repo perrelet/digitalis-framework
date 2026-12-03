@@ -15,7 +15,7 @@ class Proposals_Page extends Admin_Page {
     protected $icon       = 'dashicons-feedback';
     protected $position   = 26;
 
-    public function admin_menu () {
+    public function admin_menu () : void {
 
         $sets  = Resources::get_instance()->get_resource('change_set');
         $sets  = ($sets instanceof Proposal_Set_Resource) ? $sets : null;
@@ -27,7 +27,7 @@ class Proposals_Page extends Admin_Page {
 
     }
 
-    public function callback () {
+    public function callback () : void {
 
         $set_id = absint($_GET['set'] ?? 0);
 

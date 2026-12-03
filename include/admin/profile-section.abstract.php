@@ -26,7 +26,7 @@ abstract class Profile_Section extends Feature {
 
     }
 
-    public function render_section ($wp_user) {
+    public function render_section ($wp_user) : void {
 
         if (!$this->condition($wp_user)) return;
 
@@ -34,13 +34,13 @@ abstract class Profile_Section extends Feature {
 
     }
 
-    public function condition ($wp_user) {
+    public function condition ($wp_user) : bool {
 
         return true;
 
     }
 
-    public function render ($wp_user) {
+    public function render ($wp_user) : void {
 
         if (!($rows = $this->get_rows($wp_user))) return;
 
@@ -55,13 +55,13 @@ abstract class Profile_Section extends Feature {
 
     }
 
-    public function get_rows ($wp_user) {
+    public function get_rows ($wp_user) : array {
 
         return [];
 
     }
 
-    protected function render_heading () {
+    protected function render_heading () : void {
 
         if ($title = $this->get_title()) {
 
@@ -72,7 +72,7 @@ abstract class Profile_Section extends Feature {
 
     }
 
-    public function render_wrap (\WP_User $wp_user) {
+    public function render_wrap (\WP_User $wp_user) : void {
 
         if ($this->view) {
 
@@ -90,19 +90,19 @@ abstract class Profile_Section extends Feature {
 
     //
 
-    public function get_id () {
+    public function get_id () : ?string {
 
         return $this->id;
 
     }
 
-    public function get_title () {
+    public function get_title () : string {
 
         return __($this->title, $this->text_domain);
 
     }
 
-    public function get_priority () {
+    public function get_priority () : int {
 
         return $this->priority;
 

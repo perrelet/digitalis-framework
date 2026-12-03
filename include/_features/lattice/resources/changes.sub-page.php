@@ -12,7 +12,7 @@ class Changes_Page extends Admin_Sub_Page {
     protected $menu_title = 'Changes';
     protected $capability = 'manage_options';
 
-    public function callback () {
+    public function callback () : void {
 
         $filters = array_filter(['resource' => sanitize_key($_GET['resource'] ?? ''), 'record_id' => sanitize_text_field(wp_unslash($_GET['record'] ?? '')), 'set' => (int) ($_GET['set'] ?? 0), 'proposer' => (int) ($_GET['proposer'] ?? 0)]);
         $paged   = max(1, (int) ($_GET['paged'] ?? 1));

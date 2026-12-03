@@ -14,13 +14,13 @@ class Proposal_Review_Box extends Meta_Box {
     protected $priority = 'high';
     protected $view     = Proposal_Review::class;
 
-    public function get_screen () {
+    public function get_screen () : string|array|\WP_Screen|null {
 
         return Proposal::get_post_types();
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return ($wp_post = get_post()) && Proposal::find_model($wp_post->ID)?->is_proposal();
 

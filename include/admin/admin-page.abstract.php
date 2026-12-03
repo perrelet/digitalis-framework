@@ -24,7 +24,7 @@ class Admin_Page extends Registrant {
 
     }
 
-    public function admin_menu () {
+    public function admin_menu () : void {
 
         add_menu_page(
             $this->title,
@@ -38,7 +38,7 @@ class Admin_Page extends Registrant {
 
     }
 
-    public function callback_wrap () {
+    public function callback_wrap () : void {
     
         echo "<div class='wrap'>";
             $this->callback();
@@ -46,13 +46,13 @@ class Admin_Page extends Registrant {
     
     }
 
-    public function callback () {
+    public function callback () : void {
     
         
     
     }
 
-    public function get_url ($blog_id = null) {
+    public function get_url ($blog_id = null) : string {
     
         return get_admin_url($blog_id, "admin.php?page={$this->slug}");
     

@@ -34,49 +34,49 @@ abstract class Screen_Table extends Admin_Table {
     
     }
     
-    public function columns (&$columns) {
+    public function columns (&$columns) : void {
 
         // ...
 
     }
 
-    public function sortable (&$columns) {
+    public function sortable (&$columns) : void {
 
         // ...
 
     }
 
-    public function row_actions (&$actions) {
+    public function row_actions (&$actions) : void {
     
         // ..
     
     }
 
-    protected function get_columns_hook ($slug) {
+    protected function get_columns_hook ($slug) : string {
     
         return "manage_{$slug}_columns";
     
     }
 
-    protected function get_column_hook ($slug) {
+    protected function get_column_hook ($slug) : string {
     
         return "manage_{$slug}_custom_column";
     
     }
 
-    protected function get_sortable_hook ($slug) {
+    protected function get_sortable_hook ($slug) : string {
     
         return "manage_{$slug}_sortable_columns";
     
     }
 
-    protected function get_row_actions_hook ($slug) {
+    protected function get_row_actions_hook ($slug) : string {
     
-        return false;
+        return '';
     
     }
 
-    public function columns_wrap ($columns) {
+    public function columns_wrap ($columns) : array {
 
         $this->columns = &$columns;
         $this->columns($this->columns);
@@ -85,7 +85,7 @@ abstract class Screen_Table extends Admin_Table {
         
     }
 
-    public function sortable_wrap ($columns) {
+    public function sortable_wrap ($columns) : array {
 
         $this->sortable = &$columns;
         $this->sortable($this->sortable);
@@ -94,13 +94,13 @@ abstract class Screen_Table extends Admin_Table {
         
     }
 
-    public function row_actions_wrap ($actions, $object) {
+    public function row_actions_wrap ($actions, $object) : array {
 
         return $actions;
     
     }
 
-    public function sort_columns ($query) {
+    public function sort_columns ($query) : void {
 
         if (!is_string($order_by = $query->get('orderby'))) return;
 
@@ -118,13 +118,13 @@ abstract class Screen_Table extends Admin_Table {
 
     }
 
-    protected function remove_column ($key) {
+    protected function remove_column ($key) : void {
     
         if (isset($this->columns[$key])) unset($this->columns[$key]);
     
     }
 
-    protected function insert_column ($entry, $position = 0, $after = true) {
+    protected function insert_column ($entry, $position = 0, $after = true) : void {
 
         if (!is_int($position)) $position = array_search($position, array_keys($this->columns));
 
@@ -140,21 +140,21 @@ abstract class Screen_Table extends Admin_Table {
     
     }
 
-    protected function append_column ($entry, $label = null) {
+    protected function append_column ($entry, $label = null) : void {
 
         if (!is_array($entry)) $entry = [$entry => $label];
         $this->columns += $entry;
 
     }
 
-    protected function prepend_column ($entry, $label) {
+    protected function prepend_column ($entry, $label) : void {
 
         if (!is_array($entry)) $entry = [$entry => $label];
         $this->insert_column($entry, 1, false);
 
     }
 
-    public function column ($output, $column, $object_id) {
+    public function column ($output, $column, $object_id) : mixed {
 
         $call = [$this, "column_" . str_replace('-', '_', $column)];
 

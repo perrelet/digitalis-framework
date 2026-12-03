@@ -38,26 +38,26 @@ abstract class Logs_Page extends Admin_Sub_Page {
     }
 
     // The screen's own request gets the stylesheet in the head; a host rendering callback() elsewhere gets it from the footer.
-    public function maybe_enqueue_style () {
+    public function maybe_enqueue_style () : void {
 
         if (($_GET['page'] ?? 0) == $this->slug) $this->enqueue_style();
 
     }
 
-    public function enqueue_style () {
+    public function enqueue_style () : void {
 
         wp_enqueue_style('lattice-tokens', LATTICE_URI . 'assets/css/admin-tokens.css', [], LATTICE_VERSION);
         wp_enqueue_style('lattice-logs', LATTICE_URI . 'assets/css/logs.css', ['lattice-tokens'], LATTICE_VERSION);
 
     }
 
-    public function enqueue_script () {
+    public function enqueue_script () : void {
 
         if (function_exists('wp_enqueue_script_module')) wp_enqueue_script_module('@lattice/logs', LATTICE_URI . 'assets/js/logs.js', [], LATTICE_VERSION); // WordPress 6.5
 
     }
 
-    protected function filter_logs (&$logs) {
+    protected function filter_logs (&$logs) : void {
     
         $logs[] = [
             'slug'   => 'error',
@@ -79,7 +79,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    public function filter_removable_query_args ($args) {
+    public function filter_removable_query_args ($args) : array {
 
         return array_merge((array) $args, ['cleared', 'refused']);
 
@@ -95,7 +95,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    public function handle_clear () {
+    public function handle_clear () : void {
 
         if (($_GET['page'] ?? null) !== $this->slug) return;
         if (($_POST['clear-log'] ?? null) != 1)      return;
@@ -127,7 +127,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    public function get_logs () {
+    public function get_logs () : array {
 
         if (is_null($this->_logs)) {
 
@@ -194,7 +194,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     // Per theme: the patterns that start an entry, the patterns that give its head a level and the token rules. All are written
     // for the raw line and delimited by `/`; a token rule holds non-capturing groups only, and the earlier of two rules wins.
-    public function get_syntax_rules () {
+    public function get_syntax_rules () : array {
 
         return [
             'basic' => [
@@ -236,13 +236,13 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    public function get_log_syntax_rules ($log) {
+    public function get_log_syntax_rules ($log) : array {
 
         return Log_Format::merge($this->get_syntax_rules(), (array) ($log['theme'] ?? ['basic']), static::class);
 
     }
 
-    public function callback () {
+    public function callback () : void {
 
         $this->enqueue_style();
         $this->enqueue_script();
@@ -415,7 +415,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    protected function render_search (array $log, array $search) {
+    protected function render_search (array $log, array $search) : void {
 
         $base = remove_query_arg(['cleared', 'refused', 'at', 'paged']);
 
@@ -451,7 +451,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    protected function render_results (array $log, array $search, int $filesize, bool $plain) {
+    protected function render_results (array $log, array $search, int $filesize, bool $plain) : void {
 
         if ($search['error']) {
 
@@ -560,7 +560,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
     const PAGE_SIZES = [50000, 200000, 1000000];
 
     // Page size and Download work as forms; Wrap, Newest first and Copy exist only with the script, which reveals them.
-    protected function render_controls (array $log, int $bpp, bool $plain) {
+    protected function render_controls (array $log, int $bpp, bool $plain) : void {
 
         $action = "lattice_logs_{$this->slug}";
         $sizes  = array_unique(array_merge(self::PAGE_SIZES, [$bpp]));
@@ -602,7 +602,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    public function ajax () {
+    public function ajax () : void {
 
         $answer = $this->answer_task(wp_unslash($_POST));
 
@@ -633,7 +633,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    protected function send_file (string $path) {
+    protected function send_file (string $path) : void {
 
         while (ob_get_level()) ob_end_clean(); // a buffer would hold the whole file in memory
 
@@ -751,7 +751,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    protected function render_notice (array $logs) {
+    protected function render_notice (array $logs) : void {
 
         $cleared = is_scalar($_GET['cleared'] ?? null) ? (string) $_GET['cleared'] : null;
         $refused = is_scalar($_GET['refused'] ?? null) ? (string) $_GET['refused'] : null;
@@ -774,7 +774,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    protected function render_unready (array $logs, array $log) {
+    protected function render_unready (array $logs, array $log) : void {
 
         $reason = match ($log['state']) {
             'unconfigured' => 'No file is configured for this log.',
@@ -805,7 +805,7 @@ abstract class Logs_Page extends Admin_Sub_Page {
 
     }
 
-    protected function render_menu ($logs, $current = null) {
+    protected function render_menu ($logs, $current = null) : void {
     
         echo "<nav class='lattice-logs-nav nav-tab-wrapper'>";
 

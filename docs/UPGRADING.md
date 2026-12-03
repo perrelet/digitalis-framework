@@ -192,6 +192,8 @@ Every framework method declares its return type, and an override declares the sa
 | A field's `options` that was not an array passed through a `Field_Group` with no `get_field_options()` override | `get_field_options()` answers an array, so another value is a `TypeError`: resolve it in the override |
 | An `Archive` loader (`'loader_type' => 'callback'` or `'html'`) that answered or was a non-string (`null`, a View) was printed as text | `get_loader()` answers a string, so another value is a `TypeError`: answer a string (`(string) new My_View([...])`) |
 | A `Query_Vars` whose `meta_query` or `tax_query` var held a value other than an array or `null` handed it back from `get_meta_query()` and `get_tax_query()`, and `find_meta_query_path()` and `find_tax_query_path()` answered `null` | The getters answer an array (`[]` for a missing or `null` var), so such a value is a `TypeError`: set those vars to arrays, as WordPress reads them |
+| A `Screen_Table`'s `get_column_hook()` or `get_row_actions_hook()` answered `false` for a screen with no such hook (`Posts_Table`, `Attachment_Table`, `WC_Orders_Table`, the base) | `''`: the four hook getters answer a string; an override's `false` in a consumer file (coercive) becomes `''` and is still no hook, and in a `strict_types` file it is a `TypeError` |
+| `WC_Orders_Table::query_vars($query_vars)`, handed a `Query_Vars`, could answer anything, and an answer that was not a `Query_Vars` left the order query unchanged | It answers the `Query_Vars` it is handed (the script writes `: \Lattice\Query_Vars`), so another answer is a `TypeError` |
 
 ### View injection
 
