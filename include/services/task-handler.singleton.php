@@ -18,13 +18,13 @@ class Task_Handler extends Singleton {
 
     }
 
-    public function get_tasks () {
+    public function get_tasks () : array {
 
         return $this->tasks;
 
     }
 
-    public function add_task ($slug, $callback, $version = 1) {
+    public function add_task ($slug, $callback, $version = 1) : void {
 
         $this->tasks[$slug] = [
             'callback' => $callback,
@@ -33,7 +33,7 @@ class Task_Handler extends Singleton {
 
     }
 
-    public function purge_history () {
+    public function purge_history () : void {
 
         delete_option($this->option_name);
 
@@ -44,7 +44,7 @@ class Task_Handler extends Singleton {
 
     //
 
-    public function process_tasks () {
+    public function process_tasks () : void {
 
         Lasting::sync($this->option_name, array_map(fn ($task) => $task['version'], $this->tasks), function (string $slug) {
 

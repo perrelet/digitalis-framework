@@ -10,7 +10,7 @@ class Jobs_Log extends Log {
     protected $name = 'Jobs';
 
     // Exception messages must not land in the web root.
-    public function write ($text) {
+    public function write ($text) : int|bool {
 
         $directory = wp_normalize_path($this->get_directory());
 

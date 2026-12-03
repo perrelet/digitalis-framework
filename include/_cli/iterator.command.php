@@ -21,7 +21,7 @@ class Iterator_Command extends Command {
 
     const FIELDS = ['key', 'class', 'title', 'status', 'progress', 'background'];
 
-    public function list_iterators ($args, $assoc) {
+    public function list_iterators ($args, $assoc) : void {
 
         $rows = [];
 
@@ -47,7 +47,7 @@ class Iterator_Command extends Command {
 
     }
 
-    public function status ($args, $assoc) {
+    public function status ($args, $assoc) : void {
 
         $iterator = $this->find((string) $args[0]);
         $store    = $iterator->get_store();
@@ -73,7 +73,7 @@ class Iterator_Command extends Command {
 
     }
 
-    public function start ($args, $assoc) {
+    public function start ($args, $assoc) : void {
 
         $iterator = $this->find((string) $args[0]);
 
@@ -147,7 +147,7 @@ class Iterator_Command extends Command {
 
     }
 
-    public function batch ($args, $assoc) {
+    public function batch ($args, $assoc) : void {
 
         $batch = $this->find((string) $args[0])->run_batch();
 
@@ -157,7 +157,7 @@ class Iterator_Command extends Command {
 
     }
 
-    public function stop ($args, $assoc) {
+    public function stop ($args, $assoc) : void {
 
         $outcome = $this->find((string) $args[0])->stop_cron()['cancelled'];
 
@@ -167,7 +167,7 @@ class Iterator_Command extends Command {
 
     }
 
-    public function reset ($args, $assoc) {
+    public function reset ($args, $assoc) : void {
 
         $reset = $this->find((string) $args[0])->reset();
 

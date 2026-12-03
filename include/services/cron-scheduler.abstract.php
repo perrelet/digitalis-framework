@@ -23,7 +23,7 @@ abstract class Cron_Scheduler extends Singleton {
         // ],
     ];
 
-    public function schedules ($schedules) {
+    public function schedules ($schedules) : array {
 
         return $schedules;
 
@@ -41,25 +41,25 @@ abstract class Cron_Scheduler extends Singleton {
 
     //
 
-    protected function get_action_name ($key) {
+    protected function get_action_name ($key) : string {
 
         return sanitize_key(static::class . '_' . $key);
 
     }
 
-    protected function get_option_name () {
+    protected function get_option_name () : string {
 
         return sanitize_key('lattice_cron_' . static::class);
 
     }
 
-    protected function get_task_hash ($task) {
+    protected function get_task_hash ($task) : int {
 
         return crc32(serialize($task));
 
     }
 
-    public function get_timezone () {
+    public function get_timezone () : string {
 
         return $this->timezone ?? wp_timezone_string();
 
@@ -67,7 +67,7 @@ abstract class Cron_Scheduler extends Singleton {
 
     //
 
-    public function schedule_tasks () {
+    public function schedule_tasks () : void {
 
         $tasks = [];
 
@@ -125,7 +125,7 @@ abstract class Cron_Scheduler extends Singleton {
     }
 
     // The next occurrence of the task's time, stepped by its interval: WP cron runs a first time in the past at once.
-    protected function get_first_run ($task) {
+    protected function get_first_run ($task) : int {
 
         $timezone = new DateTimeZone($this->get_timezone());
         $first    = DateTime::createFromFormat('Y-m-d H:i:s', (new DateTime('now', $timezone))->format('Y-m-d') . ' ' . $task['time'], $timezone)->getTimestamp();
@@ -137,7 +137,7 @@ abstract class Cron_Scheduler extends Singleton {
 
     }
 
-    public function unschedule_tasks () {
+    public function unschedule_tasks () : void {
 
         foreach ($this->tasks as $key => $task) {
             wp_clear_scheduled_hook($this->get_action_name($key));

@@ -55,13 +55,13 @@ class Log extends Service {
 
     }
 
-    public function __invoke ($msg) {
+    public function __invoke ($msg) : int|bool {
 
         return $this->log($msg);
 
     }
 
-    public function log ($msg) {
+    public function log ($msg) : int|bool {
 
         if ($this->get_export_vars()) {
 
@@ -77,7 +77,7 @@ class Log extends Service {
     
     }
 
-    public function write ($text) {
+    public function write ($text) : int|bool {
 
         $path = $this->get_path();
         $dir  = dirname($path);
@@ -87,50 +87,50 @@ class Log extends Service {
     
     }
 
-    public function get_file () {
+    public function get_file () : string {
     
         return $this->file ?: basename(ini_get('error_log'));
     
     }
 
-    public function get_directory () {
+    public function get_directory () : string {
     
         return $this->directory ?: dirname(ini_get('error_log'));
     
     }
 
-    public function get_path () {
+    public function get_path () : string {
     
         return trailingslashit($this->get_directory()) . $this->get_file();
     
     }
 
-    public function get_name () {
+    public function get_name () : string {
     
         return $this->name ?? static::class;
     
     }
 
-    public function get_date_format () {
+    public function get_date_format () : string|false {
     
         return $this->date_format ?? ($this->get_export_vars() ? 'Y-m-d H:i:s.u' : 'd-M-Y H:i:s e');
     
     }
 
-    public function get_export_vars () {
+    public function get_export_vars () : bool {
     
         return $this->export_vars;
     
     }
 
-    public function set_export_vars ($export_vars) {
+    public function set_export_vars ($export_vars) : static {
     
         $this->export_vars = (bool) $export_vars;
         return $this;
     
     }
 
-    public function format_line ($msg) {
+    public function format_line ($msg) : bool|float|int|string {
 
         if ($this->get_export_vars()) {
 
@@ -162,19 +162,19 @@ class Log extends Service {
     
     }
 
-    public function flatten_object ($msg) {
+    public function flatten_object ($msg) : string {
 
         return print_r($msg, true);
 
     }
 
-    public function read () {
+    public function read () : string|false {
     
         return file_get_contents($this->get_path());
     
     }
 
-    public function get_page ($page = 1, $args = [], &$bytes = 0) {
+    public function get_page ($page = 1, $args = [], &$bytes = 0) : string {
 
         return static::read_page($this->get_path(), (int) $page, wp_parse_args($args), $bytes); // a null page (page 1 now) and a query-string $args still type-check
 
@@ -271,13 +271,13 @@ class Log extends Service {
 
     //
 
-    public static function r ($file = null) {
+    public static function r ($file = null) : string|false {
     
         return ($log = static::get_instance($file)) ? $log->read() : false;
     
     }
 
-    public static function w ($msg, $file = null) {
+    public static function w ($msg, $file = null) : int|bool {
     
         return ($log = static::get_instance($file)) ? $log->log($msg) : false;
     

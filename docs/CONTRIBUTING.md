@@ -154,6 +154,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | save | 🛟 | a lifesaver |
 | script | 📜 | literal |
 | serve | 🎾 | a tennis serve |
+| service | 🛎️ | a service bell |
 | shared | 🤝 | literal |
 | short / shortened | 🩳 | shorts |
 | skipped | 🪢 | a skipping rope |

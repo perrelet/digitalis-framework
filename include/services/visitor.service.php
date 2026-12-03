@@ -20,25 +20,25 @@ class Visitor extends Service {
 
     // Identity
 
-    public function get_user () {
+    public function get_user () : ?User {
     
         return $this->user;
     
     }
 
-    public function is_logged_in () {
+    public function is_logged_in () : bool {
     
         return $this->user !== null;
     
     }
 
-    public function get_user_id () {
+    public function get_user_id () : ?int {
     
         return $this->is_logged_in() ? $this->user->get_id() : null;
     
     }
 
-    public function get_session_id () {
+    public function get_session_id () : string {
 
         $name = $this->get_cookie_prefix() . 'sid';
 
@@ -50,13 +50,13 @@ class Visitor extends Service {
     
     }
 
-    public function get_id () {
+    public function get_id () : int|string {
 
         return $this->is_logged_in() ? $this->get_user_id() : $this->get_session_id();
 
     }
 
-    public function get_identity_hash ($salt = 'visitor_identity') {
+    public function get_identity_hash ($salt = 'visitor_identity') : string {
 
         $entropy = [
             $this->get_session_id(),
@@ -73,33 +73,33 @@ class Visitor extends Service {
 
     // Cookie
 
-    public function get_cookie_prefix () {
+    public function get_cookie_prefix () : string {
     
         return $this->cookie_prefix;
     
     }
 
-    public function set_cookie_prefix ($cookie_prefix) {
+    public function set_cookie_prefix ($cookie_prefix) : static {
     
         $this->cookie_prefix = $cookie_prefix;
         return $this;
     
     }
 
-    public function get_default_cookie_ttl () {
+    public function get_default_cookie_ttl () : int|string|null {
     
         return $this->default_cookie_ttl;
     
     }
 
-    public function set_default_cookie_ttl ($ttl) {
+    public function set_default_cookie_ttl ($ttl) : static {
     
         $this->default_cookie_ttl = $ttl;
         return $this;
     
     }
 
-    protected function get_cookie_args ($ttl = null, $args = []) {
+    protected function get_cookie_args ($ttl = null, $args = []) : array {
 
         if (is_null($ttl)) $ttl = $this->get_default_cookie_ttl();
 
@@ -131,7 +131,7 @@ class Visitor extends Service {
     }
 
     // Cookies are UI state: unsigned, and the browser may rewrite them. Nothing that authorises may trust one.
-    public function set_cookie ($key, $value, $ttl = null, $args = []) {
+    public function set_cookie ($key, $value, $ttl = null, $args = []) : static {
 
         $name  = $this->get_cookie_prefix() . $key;
         $value = !is_scalar($value) ? (wp_json_encode($value) ?: '') : (string) $value;
@@ -144,7 +144,7 @@ class Visitor extends Service {
 
     }
 
-    public function set_cookie_js ($key, $value, $ttl = null, $args = [], $defer = true) {
+    public function set_cookie_js ($key, $value, $ttl = null, $args = [], $defer = true) : void {
 
         $name  = $this->get_cookie_prefix() . $key;
         $value = (string) (!is_scalar($value) ? wp_json_encode($value) : $value);
@@ -174,11 +174,12 @@ class Visitor extends Service {
 
     }
 
-    public function ensure_cookie ($key, $value, $ttl = null, $args = [], $defer = false) {
+    public function ensure_cookie ($key, $value, $ttl = null, $args = [], $defer = false) : ?static {
 
         if (headers_sent() || $defer) {
 
-            return $this->set_cookie_js($key, $value, $ttl, $args, $defer || (did_action('wp_head') && !did_action('wp_footer')));
+            $this->set_cookie_js($key, $value, $ttl, $args, $defer || (did_action('wp_head') && !did_action('wp_footer')));
+            return null;
 
         } else {
 
@@ -188,7 +189,7 @@ class Visitor extends Service {
 
     }
 
-    public function get_cookie ($key, $default = null, $decode_json = true) {
+    public function get_cookie ($key, $default = null, $decode_json = true) : mixed {
 
         $name = $this->get_cookie_prefix() . $key;
 
@@ -207,7 +208,7 @@ class Visitor extends Service {
 
     }
 
-    public function forget_cookie ($key, $args = []) {
+    public function forget_cookie ($key, $args = []) : static {
 
         $name = $this->get_cookie_prefix() . $key;
 
@@ -231,7 +232,7 @@ class Visitor extends Service {
 
     // Network
 
-    public function get_ip ($deep_detect = true) {
+    public function get_ip ($deep_detect = true) : string {
 
         $mode = $deep_detect ? 1 : 0;
 
@@ -323,7 +324,7 @@ class Visitor extends Service {
 
     }
 
-    public function get_protocol () {
+    public function get_protocol () : string {
 
         if (
             (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') ||
@@ -338,7 +339,7 @@ class Visitor extends Service {
 
     }
 
-    public function get_host () {
+    public function get_host () : ?string {
 
         if (!isset($_SERVER['HTTP_HOST'])) return null;
 
@@ -347,25 +348,25 @@ class Visitor extends Service {
 
     }
 
-    public function get_request_uri () {
+    public function get_request_uri () : mixed {
 
         return $_SERVER['REQUEST_URI'] ?? '/';
 
     }
 
-    public function get_request_path () {
+    public function get_request_path () : mixed {
 
         return parse_url($this->get_request_uri(), PHP_URL_PATH) ?: '/';
 
     }
 
-    public function get_user_agent () {
+    public function get_user_agent () : mixed {
 
         return $_SERVER['HTTP_USER_AGENT'] ?? null;
 
     }
 
-    public function get_referer ($validated = true) {
+    public function get_referer ($validated = true) : ?string {
 
         if (!$ref = $_SERVER['HTTP_REFERER'] ?? null) return null;
 
@@ -384,13 +385,13 @@ class Visitor extends Service {
 
     }
 
-    public function get_request_time () {
+    public function get_request_time () : float {
 
         return (float) ($_SERVER['REQUEST_TIME_FLOAT'] ?? $_SERVER['REQUEST_TIME'] ?? microtime(true));
 
     }
 
-    public function get_headers (bool $normalize = true) {
+    public function get_headers (bool $normalize = true) : array {
 
         if (function_exists('getallheaders')) {
     
@@ -429,7 +430,7 @@ class Visitor extends Service {
 
     }
 
-    public function get_request_context() {
+    public function get_request_context() : array {
 
         return [
             'protocol' => $this->get_protocol(),
@@ -443,7 +444,7 @@ class Visitor extends Service {
 
     // Geo
 
-    public function get_country () {
+    public function get_country () : ?string {
 
         if (!empty($_SERVER['HTTP_CF_IPCOUNTRY'])) {
 
@@ -460,10 +461,12 @@ class Visitor extends Service {
             if ($code && strlen($code) === 2) return strtoupper($code);
 
         }
-    
+
+        return null;
+
     }
 
-    public function get_language () {
+    public function get_language () : string {
     
         if (!$header = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '') return get_locale();
     
@@ -475,7 +478,7 @@ class Visitor extends Service {
 
     // Tracking
 
-    public function get_utm_params () {
+    public function get_utm_params () : array {
 
         $params = [
             'utm_source'   => null,
@@ -499,7 +502,7 @@ class Visitor extends Service {
 
     }
 
-    protected function normalize_path ($path) {
+    protected function normalize_path ($path) : string {
 
         $path = parse_url($path, PHP_URL_PATH) ?: '/';
         $path = '/' . ltrim($path, '/');

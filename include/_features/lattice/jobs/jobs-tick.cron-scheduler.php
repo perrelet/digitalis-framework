@@ -19,7 +19,7 @@ class Jobs_Tick extends Cron_Scheduler {
         ],
     ];
 
-    public function schedules ($schedules) {
+    public function schedules ($schedules) : array {
 
         $schedules[static::SCHEDULE] ??= ['interval' => MINUTE_IN_SECONDS, 'display' => 'Every minute (jobs)'];
 
@@ -27,7 +27,7 @@ class Jobs_Tick extends Cron_Scheduler {
 
     }
 
-    public function schedule_tasks () {
+    public function schedule_tasks () : void {
 
         if ((Jobs_Worker::get_instance()->get_pause()['why'] ?? '') === Jobs_Worker::UNINSTALLED) {
 
