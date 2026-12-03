@@ -46,7 +46,7 @@ class Field extends Component {
 
     protected static $elements = ['row', 'label', 'wrapper'];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $slug = $this->get_class_slug();
 
@@ -112,7 +112,7 @@ class Field extends Component {
 
     }
 
-    public function get_once_attributes () {
+    public function get_once_attributes () : Attributes {
 
         $attributes = new Attributes($this->once_atts);
 
@@ -130,19 +130,19 @@ class Field extends Component {
 
     }
 
-    public function get_class_slug () {
+    public function get_class_slug () : string {
     
         return strtolower(str_replace(['_', '\\'], '-', str_replace('Lattice\\Field\\', '', static::class)));
     
     }
 
-    public function get_value () {
+    public function get_value () : mixed {
         
         return is_null($this['value']) ? $this->query_value((string) $this['name'], $this['default']) : $this['value'];
 
     }
 
-    protected function query_value (?string $request_key, mixed $default = '', ?string $query_var = null) {
+    protected function query_value (?string $request_key, mixed $default = '', ?string $query_var = null) : string {
 
         if (is_null($query_var)) $query_var = $request_key;
 
@@ -150,13 +150,13 @@ class Field extends Component {
     
     }
 
-    protected function sanitize_value (mixed $value) {
+    protected function sanitize_value (mixed $value) : string {
     
         return sanitize_text_field($value);
     
     }
 
-    protected function checked (mixed $value, mixed $current, bool $strict = false, string $attribute = 'checked') {
+    protected function checked (mixed $value, mixed $current, bool $strict = false, string $attribute = 'checked') : array|string {
 
         if (is_array($current)) {
 
@@ -178,7 +178,7 @@ class Field extends Component {
 
     }
 
-    protected function selected (mixed $value, mixed $current, bool $strict = false) {
+    protected function selected (mixed $value, mixed $current, bool $strict = false) : array|string {
 
         return $this->checked($value, $current, $strict, 'selected');
 
@@ -186,7 +186,7 @@ class Field extends Component {
 
     // The element's attributes as rendered, minus the once-only ones: what every input after the first prints. Read it after
     // params() has finished with the element (the option templates and Date_Range do), never from a clone taken earlier.
-    public function get_pre_once_attributes () {
+    public function get_pre_once_attributes () : Attributes {
 
         $attributes = clone $this['element']->get_attrs();
 
@@ -196,7 +196,7 @@ class Field extends Component {
 
     }
 
-    public function before () {
+    public function before () : void {
 
         if ($this->wrap) {
 
@@ -216,9 +216,14 @@ class Field extends Component {
 
     }
 
-    public function after () {
+    public function after () : void {
 
-        if (!$this->wrap) return $this->print_error();
+        if (!$this->wrap) {
+
+            $this->print_error();
+            return;
+
+        }
 
         $this->before_wrap_close();
         $this->print_error();
@@ -229,31 +234,31 @@ class Field extends Component {
 
     }
 
-    public function print_error () {
+    public function print_error () : void {
 
         if ($this->error) echo "<p class='field-error' id='" . esc_attr($this->id . '-error') . "'>" . esc_html($this->error) . '</p>';
 
     }
 
-    public function after_row_open () {
+    public function after_row_open () : void {
 
         if ($this->after_row_open) echo $this->after_row_open;
 
     }
 
-    public function after_wrap_open () {
+    public function after_wrap_open () : void {
 
         if ($this->after_wrap_open) echo $this->after_wrap_open;
 
     }
 
-    public function before_wrap_close () {
+    public function before_wrap_close () : void {
 
         if ($this->before_wrap_close) echo $this->before_wrap_close;
 
     }
 
-    public function before_row_close () {
+    public function before_row_close () : void {
 
         if ($this->before_row_close) echo $this->before_row_close;
 

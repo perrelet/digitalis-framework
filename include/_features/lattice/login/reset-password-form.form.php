@@ -15,7 +15,7 @@ class Reset_Password_Form extends Form {
         'classes' => ['lattice-reset-password'],
     ];
 
-    public function params (&$p) {
+    public function params (&$p) : void {
 
         $p['submit'] ??= __('Save password', 'lattice');
 
@@ -32,7 +32,7 @@ class Reset_Password_Form extends Form {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return !is_user_logged_in() && Lattice_Login::get_instance()->get_reset_user() && parent::condition();
 

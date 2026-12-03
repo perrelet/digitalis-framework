@@ -11,7 +11,7 @@ class Hidden extends Input {
         'wrap' => false,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
     
         $p['wrap'] = false;
     

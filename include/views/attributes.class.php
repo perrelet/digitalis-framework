@@ -17,7 +17,7 @@ class Attributes implements \ArrayAccess {
     
     }
 
-    public function __toString () {
+    public function __toString () : string {
 
         if (!is_null($this->string)) return $this->string;
 
@@ -57,7 +57,7 @@ class Attributes implements \ArrayAccess {
     }
 
     // A class list is always a list of tokens: a string (or Stringable) splits on whitespace, a nested list is flattened.
-    protected function class_tokens (mixed $value) {
+    protected function class_tokens (mixed $value) : array {
 
         if (is_array($value)) return array_merge([], ...array_map(fn ($v) => $this->class_tokens($v), array_values($value)));
 
@@ -65,7 +65,7 @@ class Attributes implements \ArrayAccess {
 
     }
 
-    protected function normalize_value (string $name, mixed $value) {
+    protected function normalize_value (string $name, mixed $value) : string|false|null {
 
         if ($value === null || $value === false) return null;
         if ($value === true)                     return '';
@@ -89,7 +89,7 @@ class Attributes implements \ArrayAccess {
 
     }
 
-    protected function sanitize_value (string $name, mixed $value) {
+    protected function sanitize_value (string $name, mixed $value) : string|false {
 
         return match (true) {
             in_array($name, ['href', 'src', 'action', 'formaction', 'poster'], true) => esc_url_raw($value),
@@ -98,19 +98,19 @@ class Attributes implements \ArrayAccess {
 
     }
 
-    protected function escape_for_output (string $value) {
+    protected function escape_for_output (string $value) : string {
 
         return esc_attr($value);
 
     }
 
-    protected function generate_classes (array $classes) {
+    protected function generate_classes (array $classes) : string {
 
         return implode(' ', array_unique($classes)); // the list is tokenised on every write path (set_attr, add_class)
 
     }
 
-    protected function generate_css (array $styles) {
+    protected function generate_css (array $styles) : string {
 
         $css = '';
 
@@ -122,7 +122,7 @@ class Attributes implements \ArrayAccess {
 
     //
 
-    public function set_quote (string $quote) {
+    public function set_quote (string $quote) : void {
 
         $this->string = null;
         $this->quote  = $quote;
@@ -131,13 +131,13 @@ class Attributes implements \ArrayAccess {
 
     //
 
-    public function get_attrs () {
+    public function get_attrs () : array {
 
         return $this->attrs;
 
     }
 
-    public function set_attrs (mixed $attrs) {
+    public function set_attrs (mixed $attrs) : static {
 
         $this->string = null;
         $this->attrs  = [];
@@ -148,13 +148,13 @@ class Attributes implements \ArrayAccess {
 
     }
 
-    public function get_attr (int|string $attr) {
+    public function get_attr (int|string $attr) : mixed {
     
         return $this->attrs[$attr] ?? null;
     
     }
 
-    public function set_attr (mixed $attr, mixed $value = '') {
+    public function set_attr (mixed $attr, mixed $value = '') : static {
 
         $this->string = null;
 
@@ -177,13 +177,13 @@ class Attributes implements \ArrayAccess {
     
     }
 
-    public function add_attrs (mixed $attrs) {
+    public function add_attrs (mixed $attrs) : static {
     
         return $this->set_attr($attrs);
     
     }
 
-    public function remove_attr (int|string $attr) {
+    public function remove_attr (int|string $attr) : static {
     
         $this->string = null;
         unset($this->attrs[$attr]);
@@ -191,48 +191,48 @@ class Attributes implements \ArrayAccess {
     
     }
 
-    public function has_attr (int|string $attr) {
+    public function has_attr (int|string $attr) : bool {
     
         return isset($this->attrs[$attr]);
     
     }
 
-    public function get_attributes   (mixed ...$args) { return $this->get_attrs(...$args);   }
-    public function set_attributes   (mixed ...$args) { return $this->set_attrs(...$args);   }
-    public function add_attributes   (mixed ...$args) { return $this->add_attrs(...$args);   }
-    public function get_attribute    (mixed ...$args) { return $this->get_attr(...$args);    }
-    public function set_attribute    (mixed ...$args) { return $this->set_attr(...$args);    }
-    public function remove_attribute (mixed ...$args) { return $this->remove_attr(...$args); }
-    public function has_attribute    (mixed ...$args) { return $this->has_attr(...$args);    }
+    public function get_attributes   (mixed ...$args) : array { return $this->get_attrs(...$args);   }
+    public function set_attributes   (mixed ...$args) : static { return $this->set_attrs(...$args);   }
+    public function add_attributes   (mixed ...$args) : static { return $this->add_attrs(...$args);   }
+    public function get_attribute    (mixed ...$args) : mixed { return $this->get_attr(...$args);    }
+    public function set_attribute    (mixed ...$args) : static { return $this->set_attr(...$args);    }
+    public function remove_attribute (mixed ...$args) : static { return $this->remove_attr(...$args); }
+    public function has_attribute    (mixed ...$args) : bool { return $this->has_attr(...$args);    }
 
     //
 
-    public function get_id () {
+    public function get_id () : mixed {
     
         return $this->get_attr('id');
     
     }
 
-    public function set_id (mixed $id) {
+    public function set_id (mixed $id) : static {
     
         if ($id) $this->set_attr('id', $id);
         return $this;
     
     }
 
-    public function has_id () {
+    public function has_id () : bool {
     
         return $this->has_attr('id');
     
     }
 
-    public function get_class () {
+    public function get_class () : mixed {
 
         return $this->get_attr('class');
 
     }
 
-    public function has_class (mixed $class) {
+    public function has_class (mixed $class) : bool {
 
         if (!isset($this->attrs['class']) || !is_array($this->attrs['class'])) return false; // unset, or a boolean `class` entry
 
@@ -242,7 +242,7 @@ class Attributes implements \ArrayAccess {
 
     }
 
-    public function add_class (mixed ...$classes) {
+    public function add_class (mixed ...$classes) : static {
 
         $this->string = null;
 
@@ -254,13 +254,13 @@ class Attributes implements \ArrayAccess {
 
     }
 
-    public function get_style () {
+    public function get_style () : mixed {
     
         return $this->get_attr('style');
     
     }
 
-    public function add_style (mixed $property, mixed $value = '') {
+    public function add_style (mixed $property, mixed $value = '') : static {
 
         if (!$property) return $this;
 
@@ -282,7 +282,7 @@ class Attributes implements \ArrayAccess {
 
     }
 
-    public function add_data (string|array $attr, mixed $value = '') {
+    public function add_data (string|array $attr, mixed $value = '') : static {
 
         if (is_array($attr)) {
 
@@ -303,13 +303,13 @@ class Attributes implements \ArrayAccess {
 
     // Property Overloading
 
-    public function __get ($attr) {
+    public function __get ($attr) : mixed {
 
         return $this->get_attr($attr);
 
     }
 
-    public function __set ($attr, $value) {
+    public function __set ($attr, $value) : void {
 
         if (is_null($attr)) {
 
@@ -323,13 +323,13 @@ class Attributes implements \ArrayAccess {
 
     }
 
-    public function __unset ($attr) {
+    public function __unset ($attr) : void {
 
         $this->remove_attr($attr);
 
     }
 
-    public function __isset ($attr) {
+    public function __isset ($attr) : bool {
 
         return $this->has_attr($attr);
 

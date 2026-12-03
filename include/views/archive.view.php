@@ -38,7 +38,7 @@ abstract class Archive extends Component {
         'query_vars',
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $p['no_items'] ??= __('No items found.', 'lattice');
 
@@ -46,7 +46,7 @@ abstract class Archive extends Component {
 
     }
 
-    public function get_content () {
+    public function get_content () : string {
 
         ob_start();
 
@@ -112,7 +112,7 @@ abstract class Archive extends Component {
 
     }
 
-    public function get_items (array $query_vars, &$query) {
+    public function get_items (array $query_vars, &$query) : array {
 
         if (!$this['item_model']) return [];
 
@@ -136,52 +136,52 @@ abstract class Archive extends Component {
 
     }
 
-    public function before_items () {}
-    public function after_items ()  {}
+    public function before_items () : void {}
+    public function after_items ()  : void {}
 
-    public function render_items (iterable $items) {
+    public function render_items (iterable $items) : void {
         
         foreach ($items as $i => $item) $this->render_item($item, $i);
         
     }
 
-    public function render_item (mixed $item, int|string $i) {
+    public function render_item (mixed $item, int|string $i) : void {
 
         //
     
     }
 
-    public function render_no_items () {
+    public function render_no_items () : void {
         
         echo "<div class='no_items'>{$this['no_items']}</div>";
         
     }
 
-    public function get_page_links (mixed $query) {
-    
-        //
-    
-    }
+    public function get_page_links (mixed $query) : ?array {
 
-    public function filter_page_links (?array &$page_links) {
-
-        //
+        return null;
 
     }
 
-    public function render_pagination (?array $page_links) {
+    public function filter_page_links (?array &$page_links) : void {
+
+        //
+
+    }
+
+    public function render_pagination (?array $page_links) : void {
 
         if ($page_links) echo  "<div class='pagination-wrap'>" . implode("\n", $page_links) . "</div>";
     
     }
 
-    public function get_archive_controls () {
+    public function get_archive_controls () : mixed {
     
         return $this['controls'];
     
     }
 
-    public function get_loader () {
+    public function get_loader () : string {
 
         switch ($this['loader_type']) {
 
@@ -195,7 +195,7 @@ abstract class Archive extends Component {
 
             case "file":
 
-                return file_exists((string) $this['loader']) ? file_get_contents((string) $this['loader']) : '';
+                return (file_exists((string) $this['loader']) && is_string($html = file_get_contents((string) $this['loader']))) ? $html : '';
 
             case "callback":
 

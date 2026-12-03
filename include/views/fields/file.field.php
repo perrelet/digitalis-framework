@@ -12,7 +12,7 @@ class File extends Input {
         'multiple' => false,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         if ($p['accept']) $p['attributes']['accept'] = is_array($p['accept']) ? implode(', ', $p['accept']) : $p['accept'];
 

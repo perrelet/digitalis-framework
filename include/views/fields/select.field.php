@@ -13,7 +13,7 @@ class Select extends \Lattice\Field {
     protected static $defaults = [
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
         
         parent::params($p);
 
@@ -23,7 +23,7 @@ class Select extends \Lattice\Field {
 
     }
 
-    public function get_option_attributes (array $atts = []) {
+    public function get_option_attributes (array $atts = []) : array {
     
         foreach ($this['options'] as $option => $label) {
 

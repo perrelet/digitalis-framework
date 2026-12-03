@@ -13,7 +13,7 @@ class Number extends Input {
         'step'  => null,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         if (!is_null($p['min']))  $p['attributes']['min'] = $p['min'];
         if (!is_null($p['max']))  $p['attributes']['max'] = $p['max'];

@@ -42,7 +42,7 @@ class Proposal_Status extends View {
 
     }
 
-    public function params (&$p) {
+    public function params (&$p) : void {
 
         $p += static::describe($p['proposal']);
 
@@ -50,7 +50,7 @@ class Proposal_Status extends View {
 
     }
 
-    public function view () {
+    public function view () : void {
 
         ?>
         <div class="lattice-proposal-status">

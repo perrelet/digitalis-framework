@@ -11,7 +11,7 @@ class Submit extends Button {
         'text' => null,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $p['text'] ??= __('Submit', 'lattice');
 

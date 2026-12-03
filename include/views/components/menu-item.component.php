@@ -50,7 +50,7 @@ class Menu_Item extends \Lattice\Component {
 
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $p['toggle_label_format']   ??= __('Toggle %s submenu', 'lattice');
         $p['external_label_format'] ??= __('%s (opens in new tab)', 'lattice');
@@ -160,7 +160,7 @@ class Menu_Item extends \Lattice\Component {
     // echoes verbatim.
     // ------------------------------------------------------------------
 
-    protected function build_link (array $p) {
+    protected function build_link (array $p) : Element {
 
         // Degenerate case: a text-only item (no url / submenu / content) lands
         // on the 'link' shape with nothing to link to. Render the label as
@@ -184,7 +184,7 @@ class Menu_Item extends \Lattice\Component {
 
     }
 
-    protected function build_button (array $p) {
+    protected function build_button (array $p) : Element {
 
         $controls_id = $p['has_panel'] ? "{$p['li_id']}-panel" : "{$p['li_id']}-submenu";
 
@@ -216,7 +216,7 @@ class Menu_Item extends \Lattice\Component {
 
     }
 
-    protected function build_description (array $p) {
+    protected function build_description (array $p) : Element {
 
         return new Element('span', [
             'class' => ['menu-item-description'],
@@ -225,7 +225,7 @@ class Menu_Item extends \Lattice\Component {
 
     }
 
-    protected function build_panel (array $p) {
+    protected function build_panel (array $p) : Element {
 
         $attrs = [
             'role' => 'region',
@@ -245,7 +245,7 @@ class Menu_Item extends \Lattice\Component {
     // Shape decision
     // ------------------------------------------------------------------
 
-    protected function decide_shape (array $p) {
+    protected function decide_shape (array $p) : string {
 
         if ($p['divider'])          return 'divider';
         if ($p['heading'] !== null) return 'heading';
@@ -265,7 +265,7 @@ class Menu_Item extends \Lattice\Component {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         if ($this['divider'])          return true;
         if ($this['heading'] !== null) return true;

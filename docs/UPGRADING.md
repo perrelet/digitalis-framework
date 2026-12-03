@@ -188,6 +188,9 @@ Every framework method declares its return type, and an override declares the sa
 | `get_display_name()`, `get_first_name()` and `get_last_name()` on an unsaved user or a guest customer answered `false` or `null` | `''` |
 | `Nav_Menu_Item::get_url()` on an item without a url answered `null` | `false`, as `Post::get_url()` answers; the menu item params still carry `null` |
 | `Term::set_parent_id()`, `set_term_group()` and `set_term_taxonomy_id()` stored the value as given | They store it as an int, as `Post::set_parent_id()` does |
+| A `Field_Group` whose `fields` param was not an array rendered no fields | `get_fields()` answers an array, so another value is a `TypeError` |
+| A field's `options` that was not an array passed through a `Field_Group` with no `get_field_options()` override | `get_field_options()` answers an array, so another value is a `TypeError`: resolve it in the override |
+| An `Archive` loader (`'loader_type' => 'callback'` or `'html'`) that answered or was a non-string (`null`, a View) was printed as text | `get_loader()` answers a string, so another value is a `TypeError`: answer a string (`(string) new My_View([...])`) |
 
 ### View injection
 

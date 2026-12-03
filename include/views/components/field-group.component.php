@@ -27,12 +27,12 @@ class Field_Group extends \Lattice\Component {
 
     const MERGED_PARAMS = ['attributes', 'classes', 'row_classes'];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $fields      = $this->get_fields();
         $p['fields'] = [];
 
-        if (is_array($fields)) foreach ($fields as $index => $field) {
+        foreach ($fields as $index => $field) {
 
             if ($field instanceof View) $p['fields'][$index] = clone $field;
             else $this->reject_field($index, $field);
@@ -82,7 +82,7 @@ class Field_Group extends \Lattice\Component {
 
     }
 
-    public function get_fields () {
+    public function get_fields () : array {
 
         return $this['fields'];
 
@@ -97,7 +97,7 @@ class Field_Group extends \Lattice\Component {
 
     }
 
-    protected function apply_field_params ($field, array $map) {
+    protected function apply_field_params ($field, array $map) : mixed {
 
         if ($field instanceof Field_Group) {
 
@@ -116,7 +116,7 @@ class Field_Group extends \Lattice\Component {
 
     }
 
-    public function get_field_options (mixed $options, mixed $field) {
+    public function get_field_options (mixed $options, mixed $field) : array {
         
         return $options;
         

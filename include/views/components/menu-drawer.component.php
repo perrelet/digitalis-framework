@@ -36,7 +36,7 @@ class Menu_Drawer extends \Lattice\Component {
 
     protected static $required = ['menu'];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $p['aria_label_open']  ??= __('Open menu', 'lattice');
         $p['aria_label_close'] ??= __('Close menu', 'lattice');
@@ -47,13 +47,13 @@ class Menu_Drawer extends \Lattice\Component {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return $this['menu'] instanceof Menu;
 
     }
 
-    public function before_first () {
+    public function before_first () : void {
 
         wp_enqueue_style(
             'lattice-menu-drawer',

@@ -31,7 +31,7 @@ abstract class Query_Filters extends Field_Group {
         'selectors',
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         parent::params($p);
 
@@ -42,7 +42,7 @@ abstract class Query_Filters extends Field_Group {
         
     }
 
-    public function get_js_params () {
+    public function get_js_params () : array {
     
         return wp_parse_args($this->js_params, [
             'ajax_url'   => admin_url('admin-ajax.php'),
@@ -53,7 +53,7 @@ abstract class Query_Filters extends Field_Group {
     
     }
 
-    public function get_script_attributes () {
+    public function get_script_attributes () : Attributes {
     
         return new Attributes([
             'type'         => 'module',
@@ -62,9 +62,9 @@ abstract class Query_Filters extends Field_Group {
     
     }
 
-    public function get_module_url () {
+    public function get_module_url () : ?string {
     
-        if (!$url = $this->module_url) return;
+        if (!$url = $this->module_url) return null;
 
         if ($version = $this->module_version) {
             $url = remove_query_arg('ver', $url);
@@ -75,9 +75,9 @@ abstract class Query_Filters extends Field_Group {
     
     }
 
-    public function get_script_js () {
+    public function get_script_js () : ?string {
 
-        if (!$url = $this->get_module_url()) return;
+        if (!$url = $this->get_module_url()) return null;
 
         $js  = "import boot from " . json_encode($url) . ";";
         $js .= "try { boot(" . json_encode($this->get_js_params()) . "); } catch (e) { console.error(e); }";
@@ -86,15 +86,15 @@ abstract class Query_Filters extends Field_Group {
 
     }
 
-    public function get_script () {
+    public function get_script () : ?Element {
 
-        if (!$js = $this->get_script_js()) return;
+        if (!$js = $this->get_script_js()) return null;
 
         return new Element('script', $this->get_script_attributes(), $js);
 
     }
 
-    public function before () {
+    public function before () : void {
 
         parent::before();
 

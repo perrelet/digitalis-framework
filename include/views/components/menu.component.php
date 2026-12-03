@@ -59,7 +59,7 @@ class Menu extends \Lattice\Component {
         'toggle_label_format', 'item_class', 'menu_class',
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $p['aria_label']          ??= __('Menu', 'lattice');
         $p['toggle_label_format'] ??= __('Toggle %s submenu', 'lattice');
@@ -172,7 +172,7 @@ class Menu extends \Lattice\Component {
 
     }
 
-    protected function coerce_item (array $entry, array $parent_params) {
+    protected function coerce_item (array $entry, array $parent_params) : object {
 
         // Recurse into the entry's submenu array if present.
         if (isset($entry['submenu']) && is_array($entry['submenu'])) {
@@ -226,13 +226,13 @@ class Menu extends \Lattice\Component {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return count($this['items']) > 0;
 
     }
 
-    public function before_first () {
+    public function before_first () : void {
 
         wp_enqueue_style(
             'lattice-menu',

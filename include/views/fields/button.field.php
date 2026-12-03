@@ -11,7 +11,7 @@ class Button extends Input {
         'text' => 'Button',
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         parent::params($p);
 

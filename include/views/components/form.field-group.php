@@ -16,7 +16,7 @@ class Form extends Field_Group {
         'preview'     => false,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $p = Hook::filter('lattice.form.params', $p, $this);
 
@@ -35,7 +35,7 @@ class Form extends Field_Group {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return !$this['unavailable'] || $this['preview'];
 

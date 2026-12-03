@@ -22,7 +22,7 @@ class Proposals_Queue extends View {
         'writing'   => 'Being written',
     ];
 
-    public function params (&$p) {
+    public function params (&$p) : void {
 
         $p['reviewer'] ??= current_user_can('approve_proposals');
 

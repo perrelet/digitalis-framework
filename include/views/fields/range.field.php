@@ -16,7 +16,7 @@ class Range extends Input {
         'value_suffix'  => '',
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $p['attributes']['min']  = $p['min'];
         $p['attributes']['max']  = $p['max'];
@@ -35,7 +35,7 @@ class Range extends Input {
 
     }
 
-    public function after () {
+    public function after () : void {
         
         if ($this['show_value']) {
 

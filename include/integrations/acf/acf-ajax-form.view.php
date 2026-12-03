@@ -16,7 +16,7 @@ class ACF_AJAX_Form extends View {
         'extra_fields_after'  => [],
     ];
 
-    public function params (&$p) {
+    public function params (&$p) : void {
 
         $p['acf_form'] = wp_parse_args($p['acf_form'], [
             'id'                 => $p['id'],
@@ -53,19 +53,19 @@ class ACF_AJAX_Form extends View {
     
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return function_exists('acf_form');
 
     }
 
-    public function before_first () {
+    public function before_first () : void {
 
         echo "<script src='" . LATTICE_URI . "assets/js/acf-ajax.class.js?" . LATTICE_VERSION . "'></script>";
 
     }
 
-    public function view () {
+    public function view () : void {
 
         acf_form($this['acf_form']);
 

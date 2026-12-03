@@ -17,7 +17,7 @@ class Login_Form extends Form {
         'classes'     => ['lattice-login'],
     ];
 
-    public function params (&$p) {
+    public function params (&$p) : void {
 
         $p['submit'] ??= __('Log in', 'lattice');
 
@@ -48,7 +48,7 @@ class Login_Form extends Form {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return !is_user_logged_in() && parent::condition();
 

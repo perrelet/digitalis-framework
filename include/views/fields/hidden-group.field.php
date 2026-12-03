@@ -11,7 +11,7 @@ class Hidden_Group extends \Lattice\Component\Field_Group {
         'classes' => ['hidden-group'],
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         if ($p['data']) foreach ($p['data'] as $name => $value) {
 

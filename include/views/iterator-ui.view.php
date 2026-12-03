@@ -23,7 +23,7 @@ class Iterator_UI extends View {
         'scripted'           => true,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         if (!($p['iterator'] instanceof Iterator)) return;
 
@@ -64,7 +64,7 @@ class Iterator_UI extends View {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return ($this['iterator'] instanceof Iterator);
 

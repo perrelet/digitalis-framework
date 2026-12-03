@@ -20,7 +20,7 @@ class Checkbox_Group extends Input {
         'null_value'     => 0,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         if ($p['select_all']) {
 
@@ -42,7 +42,7 @@ class Checkbox_Group extends Input {
 
     }
 
-    public function get_value () {
+    public function get_value () : array {
 
         $value = parent::get_value();
         if ($value === null || $value === '' || $value === false) return [];   // explode() would make one empty selection of no value
@@ -51,7 +51,7 @@ class Checkbox_Group extends Input {
         
     }
 
-    protected function get_option_attributes (array $atts = []) {
+    protected function get_option_attributes (array $atts = []) : array {
     
         foreach ($this['options'] as $option => $label) {
 

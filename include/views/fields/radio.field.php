@@ -16,7 +16,7 @@ class Radio extends Input {
         'option_atts' => [],
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $p['type'] = 'radio'; // a Radio is a radio whatever `type` says; Input::params writes it into the attributes once
 
@@ -29,7 +29,7 @@ class Radio extends Input {
 
     }
 
-    public function get_option_attributes (array $atts = []) {
+    public function get_option_attributes (array $atts = []) : array {
 
         foreach ($this['options'] as $option => $label) {
 

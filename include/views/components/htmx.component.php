@@ -24,7 +24,7 @@ class HTMX extends \Lattice\Component {
         '_'           => null,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         // `+=` yields to consumer values.
         if ($p['tag'] == 'a')      $p['attributes'] += ['href' => '#'];

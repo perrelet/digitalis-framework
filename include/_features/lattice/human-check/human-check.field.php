@@ -16,7 +16,7 @@ class Human_Check extends \Lattice\Field {
         'widget' => [],
     ];
 
-    public function params (&$p) {
+    public function params (&$p) : void {
 
         $widget = Lattice_Human_Check::get_instance()->get_widget((string) $p['action'], (array) $p['widget']);
 
@@ -42,13 +42,13 @@ class Human_Check extends \Lattice\Field {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return (bool) $this['widget_config'];
 
     }
 
-    public function view () {
+    public function view () : void {
 
         echo $this['element'];
         // Printed, not enqueued: a form an htmx swap brings in from another URL has no footer to print it (docs/SCRIPTS.md, Loading).

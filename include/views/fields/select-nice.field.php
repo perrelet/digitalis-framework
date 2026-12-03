@@ -13,7 +13,7 @@ class Select_Nice extends Select {
         'load_styles'  => true,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $js_var = str_replace("-", "_", (string) $p['name']) . "_nice";
 
@@ -29,7 +29,7 @@ class Select_Nice extends Select {
 
     }
 
-    public function before_first () {
+    public function before_first () : void {
 
         if ($this['load_styles'])  $this->load_styles();
         if ($this['load_scripts']) $this->load_scripts();
@@ -38,25 +38,25 @@ class Select_Nice extends Select {
 
     }
 
-    public function load_styles () {
+    public function load_styles () : void {
     
         echo '<link href="https://cdn.jsdelivr.net/npm/nice-select2@2.2.0/dist/css/nice-select2.min.css" rel="stylesheet">';
     
     }
 
-    public function load_scripts () {
+    public function load_scripts () : void {
     
         echo '<script src="https://cdn.jsdelivr.net/npm/nice-select2@2.2.0/dist/js/nice-select2.min.js"></script>';
     
     }
 
-    public function after_first () {
+    public function after_first () : void {
 
         echo "<script>nice_selects = typeof(nice_selects) == 'undefined' ? {} : nice_selects;</script>";
 
     }
 
-    public function after () {
+    public function after () : void {
 
         $js   = wp_json_encode($this['js_var'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         $id   = wp_json_encode($this['id'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);

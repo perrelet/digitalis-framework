@@ -24,7 +24,7 @@ class Password extends Input {
 
     protected static $elements = ['show'];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
     
         $p['show_label'] ??= __('Show', 'lattice');
         $p['hide_label'] ??= __('Hide', 'lattice');

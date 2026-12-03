@@ -12,7 +12,7 @@ class Form_Summary extends View {
         'links'    => [],
     ];
 
-    public function view () {
+    public function view () : void {
 
         echo "<div class='form-summary' role='alert'>";
 

@@ -16,7 +16,7 @@ class Layout extends View {
         'viewport' => 'width=device-width, initial-scale=1',
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         foreach ($p as &$value) {
             if (is_string($value) && is_subclass_of($value, View::class)) {
@@ -28,7 +28,7 @@ class Layout extends View {
 
     }
 
-    public function view () { ?>
+    public function view () : void { ?>
         <!DOCTYPE html>
         <html <?php language_attributes(); ?>>
         <head>

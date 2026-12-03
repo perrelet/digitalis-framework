@@ -29,7 +29,7 @@ class Table extends \Lattice\Component {
 
     protected static $merge = ['row_classes', 'row_atts', 'col_classes', 'col_atts'];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         if (array_key_exists('data_titles', $p)) {
 
@@ -47,7 +47,7 @@ class Table extends \Lattice\Component {
 
     }
 
-    public function generate_col_atts (array &$p) {
+    public function generate_col_atts (array &$p) : void {
     
         $this->generate_shelf_classes($p, 'col');
         $this->gather_shelf_atts($p, 'col');
@@ -55,7 +55,7 @@ class Table extends \Lattice\Component {
     
     }
 
-    public function generate_row_atts (array &$p) {
+    public function generate_row_atts (array &$p) : void {
     
         $this->generate_shelf_classes($p, 'row');
         $this->gather_shelf_atts($p, 'row');
@@ -63,7 +63,7 @@ class Table extends \Lattice\Component {
     
     }
 
-    public function generate_cell_atts (array &$p) {
+    public function generate_cell_atts (array &$p) : void {
 
         $atts = [];
 
@@ -83,7 +83,7 @@ class Table extends \Lattice\Component {
     
     }
 
-    public function generate_shelf_classes (array &$p, string $shelf = 'col') {
+    public function generate_shelf_classes (array &$p, string $shelf = 'col') : void {
     
         if ($p["{$shelf}_classes"]) foreach ($p["{$shelf}_classes"] as &$classes) {
         
@@ -94,7 +94,7 @@ class Table extends \Lattice\Component {
     
     }
 
-    public function gather_shelf_atts (array &$p, string $shelf = 'col') {
+    public function gather_shelf_atts (array &$p, string $shelf = 'col') : void {
 
         if ($p["{$shelf}_classes"]) foreach ($p["{$shelf}_classes"] as $i => &$classes) {
         
@@ -114,7 +114,7 @@ class Table extends \Lattice\Component {
     
     }
 
-    public function generate_shelf_atts (array &$p, string $shelf = 'col') {
+    public function generate_shelf_atts (array &$p, string $shelf = 'col') : void {
 
         $atts = [];
 
@@ -128,13 +128,13 @@ class Table extends \Lattice\Component {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
         
         return is_array($this->rows);
     
     }
 
-    public function add_rows (iterable $rows, array $class = [], array $atts = []) {
+    public function add_rows (iterable $rows, array $class = [], array $atts = []) : void {
     
         foreach ($rows as $i => $row) if (is_array($row) && isset($row['row'])) {
 
@@ -152,7 +152,7 @@ class Table extends \Lattice\Component {
     
     }
 
-    public function add_row (mixed $row, mixed $class = [], mixed $atts = []) {
+    public function add_row (mixed $row, mixed $class = [], mixed $atts = []) : void {
 
         $i = count($this->rows);
 
@@ -166,7 +166,7 @@ class Table extends \Lattice\Component {
     
     }
 
-    public function remove_headers () {
+    public function remove_headers () : void {
     
         $this->first_row = false;
         $this->first_col = false;

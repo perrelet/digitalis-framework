@@ -5,23 +5,23 @@ class Fi_Sub_Service extends Fi_Service {}
 class Fi_Plain {}
 class Fi_Show_View extends Lattice\View {
     protected static $injections = ['service' => Fi_Service::class];
-    public function view () { $s = $this['service']; echo is_object($s) ? get_class($s) . '#' . var_export($s->id, true) : 'raw:' . var_export($s, true); }
+    public function view () : void { $s = $this['service']; echo is_object($s) ? get_class($s) . '#' . var_export($s->id, true) : 'raw:' . var_export($s, true); }
 }
 class Fi_Narrow_View extends Fi_Show_View { protected static $injections = ['service' => Fi_Sub_Service::class]; }
 class Fi_Valued_View extends Fi_Show_View { protected static $defaults = ['service' => 'kept']; }
 class Fi_Required_View extends Fi_Show_View { protected static $required = ['service']; }
 class Fi_String_View extends Lattice\View {
     protected static $defaults = ['kind' => Fi_Service::class];
-    public function view () { echo is_string($this['kind']) ? 'string' : 'object'; }
+    public function view () : void { echo is_string($this['kind']) ? 'string' : 'object'; }
 }
 class Fi_Shell_View extends Lattice\View {
     protected static $defaults = ['header' => Fi_String_View::class];
     protected static $required = ['header'];
-    public function view () { echo 'rendered'; }
+    public function view () : void { echo 'rendered'; }
 }
 class Fi_Tag_View extends Lattice\View {
     protected static $defaults = ['tag' => 'Fi_Not_A_Class_Anywhere'];
-    public function view () { echo $this['tag']; }
+    public function view () : void { echo $this['tag']; }
 }
 class Fi_Skip_Declarer extends Lattice\View { protected static $skip_inject = ['x']; }
 class Fi_Required_String extends Lattice\View { protected static $defaults = ['order' => Fi_Service::class]; protected static $required = ['order']; }

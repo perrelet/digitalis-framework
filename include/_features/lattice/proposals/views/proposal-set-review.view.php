@@ -16,7 +16,7 @@ class Proposal_Set_Review extends View {
     // Text this long or on several lines is compared word by word.
     const LONG_TEXT = 120;
 
-    public function params (&$p) {
+    public function params (&$p) : void {
 
         $review = Resources::get_instance()->view('change_set', $p['set_id'], 'review');
 

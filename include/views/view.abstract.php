@@ -29,7 +29,7 @@ abstract class View implements \ArrayAccess {
         'injections',
     ];
 
-    public static function static_init () {
+    public static function static_init () : void {
 
         if ((new \ReflectionClass(static::class))->isAbstract()) return;
 
@@ -38,13 +38,13 @@ abstract class View implements \ArrayAccess {
     }
 
     /** @return list<class-string<View>> */
-    public static function get_loaded_views () {
+    public static function get_loaded_views () : array {
 
         return self::$loaded_views;
 
     }
 
-    public static function get_name () {
+    public static function get_name () : string {
 
         if (static::$name) return static::$name;
         return ucwords(str_replace(['\\', '_'], ' ', static::class));
@@ -64,25 +64,25 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    public static function get_defaults () {
+    public static function get_defaults () : array {
 
         return static::get_inherited_prop('defaults', static::get_merge_keys()) + array_fill_keys(array_keys(static::get_injections()), null);
 
     }
 
-    public static function get_required_keys () {
+    public static function get_required_keys () : array {
 
         return static::get_inherited_prop('required');
     
     }
 
-    public static function get_merge_keys () {
+    public static function get_merge_keys () : array {
 
         return static::get_inherited_prop('merge');
     
     }
 
-    public static function get_injections () {
+    public static function get_injections () : array {
 
         return (array) static::get_inherited_prop('injections');
 
@@ -102,13 +102,13 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    public function __toString() {
+    public function __toString() : string {
 
         return $this->print(true);
 
     }
 
-    public function print (bool $return = false) {
+    public function print (bool $return = false) : ?string {
 
         if (Strict::enabled() && !$this->constructed) $this->strict_constructor();
 
@@ -137,7 +137,7 @@ abstract class View implements \ArrayAccess {
     }
 
     // The innermost view being rendered that is an instance of $class, or null.
-    public static function rendering (string $class) {
+    public static function rendering (string $class) : ?string {
 
         for ($i = count(self::$render_stack) - 1; $i >= 0; $i--) {
 
@@ -149,7 +149,7 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    protected function output (bool $return = false) {
+    protected function output (bool $return = false) : ?string {
 
         if (Strict::enabled() && static::$shell && ($page = self::rendering(Page_View::class))) Strict::fail(static::class, "rendered inside {$page}, a Page_View, which renders body content only; the Layout renders the shell.", "Remove it from the page view; a page that needs its own shell part declares protected static \$layout = ['header' => My_Header::class] (or footer, modals), honoured when the page renders through App::render().");
 
@@ -187,18 +187,20 @@ abstract class View implements \ArrayAccess {
             return $html;
 
         }
-    
+
+        return null;
+
     }
 
     // A method so templates keep $this; EXTR_SKIP behind the prefixed local so no param can shadow the path.
-    protected function include_template (string $__path) {
+    protected function include_template (string $__path) : void {
 
         extract($this->params, EXTR_SKIP);
         require $__path;
 
     }
 
-    protected function prepare () {
+    protected function prepare () : bool {
 
         if (!$this->pre_validate()) return false;
 
@@ -208,7 +210,7 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    protected function inject_dependencies (array &$params) {
+    protected function inject_dependencies (array &$params) : void {
 
         foreach (static::get_injections() as $key => $class) {
 
@@ -220,9 +222,9 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    public function params (array &$p) {}
+    public function params (array &$p) : void {}
 
-    protected static function get_injected_class (int|string $key) {
+    protected static function get_injected_class (int|string $key) : ?string {
 
         $class = static::get_injections()[$key] ?? null;
 
@@ -230,7 +232,7 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    public function pre_validate () {
+    public function pre_validate () : bool {
 
         foreach (static::get_required_keys() as $key) {
 
@@ -243,7 +245,7 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    public function validate () {
+    public function validate () : bool {
 
         if (!$this->required())   return false;
         if (!$this->permission()) return false;
@@ -253,7 +255,7 @@ abstract class View implements \ArrayAccess {
     
     }
 
-    public function required () {
+    public function required () : bool {
 
         foreach (static::get_required_keys() as $key) {
 
@@ -275,66 +277,66 @@ abstract class View implements \ArrayAccess {
     
     }
 
-    public function permission () {
+    public function permission () : bool {
     
         return true;
     
     }
 
-    public function condition () {
+    public function condition () : bool {
     
         return true;
     
     }
 
-    public function get_template_path () {
+    public function get_template_path () : string {
         
         return static::$template_path;
     
     }
 
-    public function get_template () {
+    public function get_template () : ?string {
         
         return static::$template;
     
     }
 
     // @phpstan-impure: an empty hook reads as pure, so a parent:: call to it would be reported as a no-op (staticMethod.resultUnused).
-    /** @phpstan-impure */ public function before_first () {}
-    /** @phpstan-impure */ public function before       () {}
-    /** @phpstan-impure */ public function view         () {}
-    /** @phpstan-impure */ public function after_first  () {}
-    /** @phpstan-impure */ public function after        () {}
+    /** @phpstan-impure */ public function before_first () : void {}
+    /** @phpstan-impure */ public function before       () : void {}
+    /** @phpstan-impure */ public function view         () : void {}
+    /** @phpstan-impure */ public function after_first  () : void {}
+    /** @phpstan-impure */ public function after        () : void {}
 
     // Params
 
-    public function get_params () {
+    public function get_params () : array {
     
         return $this->params;
     
     }
 
-    public function set_params (array $params) {
+    public function set_params (array $params) : static {
     
         $this->params = $params;
         return $this;
     
     }
 
-    public function merge_params (mixed $params) {
+    public function merge_params (mixed $params) : static {
     
         $this->params = static::deep_parse_args($params, $this->params, static::get_merge_keys());
         return $this;
     
     }
 
-    public function get_param (int|string $key) {
+    public function get_param (int|string $key) : mixed {
     
         return $this->params[$key] ?? null;
     
     }
 
-    public function set_param (int|string|null $key = null, mixed $value = null) {
+    public function set_param (int|string|null $key = null, mixed $value = null) : static {
     
         if (is_null($key)) {
             $this->params[] = $value;
@@ -346,20 +348,20 @@ abstract class View implements \ArrayAccess {
     
     }
 
-    public function unset_param (int|string $key) {
+    public function unset_param (int|string $key) : static {
     
         unset($this->params[$key]);
         return $this;
     
     }
 
-    public function has_param (int|string $key) {
+    public function has_param (int|string $key) : bool {
     
         return isset($this->params[$key]);
     
     }
 
-    public function merge_param (int|string $key, mixed ...$values) {
+    public function merge_param (int|string $key, mixed ...$values) : static {
 
         $values             = array_map(fn($value) => is_array($value) ? $value : [$value], $values);
         $values             = call_user_func_array('array_merge', $values);
@@ -374,13 +376,13 @@ abstract class View implements \ArrayAccess {
     
     }
 
-    public function get_index () {
+    public function get_index () : ?int {
     
         return $this->get_param('view_index');
     
     }
 
-    public function is_first () {
+    public function is_first () : bool {
     
         return $this->get_param('view_index') === 0;
     
@@ -388,7 +390,7 @@ abstract class View implements \ArrayAccess {
 
     // Property Overloading
 
-    public function &__get ($key) {
+    public function &__get ($key) : mixed {
 
         if (isset($this->params[$key])) { // Terinaries, null coalesce, etc cause `Only variable references should be returned by reference`
 
@@ -403,19 +405,19 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    public function __set ($key, $value) {
+    public function __set ($key, $value) : void {
 
         $this->set_param($key, $value);
 
     }
 
-    public function __unset ($key) {
+    public function __unset ($key) : void {
 
         $this->unset_param($key);
 
     }
 
-    public function __isset ($key) {
+    public function __isset ($key) : bool {
 
         return $this->has_param($key);
 
@@ -450,7 +452,7 @@ abstract class View implements \ArrayAccess {
     // Strict
 
     // Runs once per walked subclass at load time, so one boot lists every problem.
-    public static function strict_audit (string $class) {
+    public static function strict_audit (string $class) : void {
 
         $reflection = new \ReflectionClass($class);
         $class      = $reflection->getName();
@@ -472,7 +474,7 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    protected static function strict_audit_static_init (string $class) {
+    protected static function strict_audit_static_init (string $class) : void {
 
         static $reported = [];
 
@@ -489,7 +491,7 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    protected static function strict_audit_required (string $class) {
+    protected static function strict_audit_required (string $class) : void {
 
         $defaults = (array) $class::get_defaults(); // Under strict this primes the Inherits_Props cache at load time rather than at first print.
 
@@ -515,7 +517,7 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    protected static function strict_audit_injections (string $class, \ReflectionClass $reflection) {
+    protected static function strict_audit_injections (string $class, \ReflectionClass $reflection) : void {
 
         if ($reflection->hasProperty('skip_inject') && $reflection->getProperty('skip_inject')->getDeclaringClass()->name === $class) {
 
@@ -542,7 +544,7 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    protected static function strict_audit_resolvable (string $class, \ReflectionClass $reflection) {
+    protected static function strict_audit_resolvable (string $class, \ReflectionClass $reflection) : void {
 
         foreach (['context', 'post_type', 'taxonomy', 'term', 'priority'] as $prop) {
 
@@ -558,7 +560,7 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    protected function strict_constructor () {
+    protected function strict_constructor () : void {
 
         $culprit = static::class;
 
@@ -573,7 +575,7 @@ abstract class View implements \ArrayAccess {
     }
 
     // Anything printed during the prepare phase is markup that left params(); the guard exists only under strict.
-    protected function strict_prepare () {
+    protected function strict_prepare () : bool {
 
         $level = ob_get_level();
 
@@ -610,7 +612,7 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    protected static function params_victim (string $class) {
+    protected static function params_victim (string $class) : ?string {
 
         for ($victim = get_parent_class($class); $victim && ($victim !== self::class); $victim = get_parent_class($victim)) {
 
@@ -622,14 +624,14 @@ abstract class View implements \ArrayAccess {
 
     }
 
-    protected static function declares (string $class, string $method) {
+    protected static function declares (string $class, string $method) : bool {
 
         return method_exists($class, $method) && ((new \ReflectionMethod($class, $method))->getDeclaringClass()->name === $class);
 
     }
 
     // Token scan of the declared body for `parent::$method`, so a comment cannot fool it. An early return past the call can; that hole is documented.
-    protected static function calls_parent (string $class, string $method) {
+    protected static function calls_parent (string $class, string $method) : bool {
 
         $reflection = new \ReflectionMethod($class, $method);
         $file       = $reflection->getFileName();

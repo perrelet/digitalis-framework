@@ -4,7 +4,7 @@ class Fx_Service { public $id; public static function get_instance (mixed $id = 
 class Fx_Base_View extends Lattice\View {
     protected static $defaults = ['wrapper' => true, 'classes' => ['base'], 'attr' => ['role' => 'none', 'id' => 'b']];
     protected static $merge    = ['classes', 'attr'];
-    public function view () { echo implode(' ', $this['classes']); }
+    public function view () : void { echo implode(' ', $this['classes']); }
 }
 class Fx_Card_View extends Fx_Base_View { protected static $defaults = ['title' => '', 'classes' => ['card'], 'attr' => ['id' => 'c']]; protected static $injections = ['source' => Fx_Service::class]; }
 class Fx_Product_Card extends Fx_Card_View { protected static $defaults = ['classes' => ['product-card']]; protected static $merge = ['styles']; protected static $injections = ['owner' => Fx_Service::class]; }
@@ -12,14 +12,14 @@ class Fx_Service_View extends Lattice\View {
     protected static $defaults    = ['kind' => Fx_Service::class, 'label' => ''];
     protected static $injections  = ['service' => Fx_Service::class];
     protected static $required    = ['service'];
-    public function params (array &$p) { parent::params($p); $p['label'] = $p['service']->id; }
-    public function view () { echo get_class($this['service']), '#', var_export($this['service']->id, true), '|', $this['kind']; }
+    public function params (array &$p) : void { parent::params($p); $p['label'] = $p['service']->id; }
+    public function view () : void { echo get_class($this['service']), '#', var_export($this['service']->id, true), '|', $this['kind']; }
 }
-class Fx_Bare_View extends Lattice\View { public function view () { echo is_string($this['x']) ? 'string' : 'object'; } }
+class Fx_Bare_View extends Lattice\View { public function view () : void { echo is_string($this['x']) ? 'string' : 'object'; } }
 class Fx_Deriving_View extends Lattice\View {
     protected static $defaults = ['n' => 1];
-    public function params (array &$p) { parent::params($p); $p['n']++; }
-    public function view () { echo $this['n']; }
+    public function params (array &$p) : void { parent::params($p); $p['n']++; }
+    public function view () : void { echo $this['n']; }
 }
 final class View_Params_Test extends TestCase {
     public function test_defaults_accumulate_up_the_chain_and_merge_keys_combine (): void {

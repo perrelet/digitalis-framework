@@ -10,7 +10,7 @@ abstract class Page_View extends View {
 
     protected static $layout = [];
 
-    public static function get_layout_overrides () {
+    public static function get_layout_overrides () : array {
 
         return static::$layout;
 

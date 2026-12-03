@@ -13,7 +13,7 @@ class Post_Archive extends Archive {
         'item_model' => Post::class,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         $p['no_items'] ??= __('No posts found.', 'lattice');
 
@@ -21,7 +21,7 @@ class Post_Archive extends Archive {
 
     }
 
-    public function get_page_links (mixed $wp_query) {
+    public function get_page_links (mixed $wp_query) : ?array {
 
         if (!($wp_query instanceof WP_Query) || !($wp_query->max_num_pages > 1)) return [];
 

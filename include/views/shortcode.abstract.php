@@ -20,7 +20,7 @@ abstract class Shortcode extends Registrant {
 
     }
 
-    public function render (array|string $atts) {
+    public function render (array|string $atts) : string {
 
         if ($error = View::class_error($this->view)) {
 

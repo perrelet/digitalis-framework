@@ -14,7 +14,7 @@ class Proposal_Review extends View {
         'proposal' => null,
     ];
 
-    public function params (&$p) {
+    public function params (&$p) : void {
 
         $p['proposal'] ??= $p['wp_post'] ? Proposal::find($p['wp_post']->ID) : null;
 
@@ -74,7 +74,7 @@ class Proposal_Review extends View {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return (bool) $this['proposal'];
 

@@ -15,13 +15,13 @@ class Proposal_Notice extends View {
         'dismissible' => false,
     ];
 
-    public function condition () {
+    public function condition () : bool {
 
         return ($this['title'] . $this['message']) !== '';
 
     }
 
-    public function view () {
+    public function view () : void {
 
         $classes = ['notice', "notice-{$this['type']}", $this['inline'] ? 'inline' : '', $this['dismissible'] ? 'is-dismissible' : ''];
 

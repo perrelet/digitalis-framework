@@ -32,13 +32,13 @@ class Component extends View {
         'elements',
     ];
 
-    public static function get_elements () {
+    public static function get_elements () : array {
     
         return static::get_inherited_prop('elements');
     
     }
 
-    public static function get_merge_keys () {
+    public static function get_merge_keys () : array {
 
         if (!isset(self::$prop_storage[static::class]['merge'])) {
 
@@ -58,7 +58,7 @@ class Component extends View {
 
     //
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         if ($content = $this->get_content()) $p['content'] = $content;
 
@@ -68,9 +68,13 @@ class Component extends View {
 
     }
 
-    public function get_content () {}
+    public function get_content () : ?string {
 
-    public function create_element (?string $element = null) {
+        return null;
+
+    }
+
+    public function create_element (?string $element = null) : void {
 
         $key    = $element ? $element : 'element';
         $prefix = $element ? $element . '_' : '';

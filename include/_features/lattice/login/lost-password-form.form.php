@@ -15,7 +15,7 @@ class Lost_Password_Form extends Form {
         'classes' => ['lattice-lost-password'],
     ];
 
-    public function params (&$p) {
+    public function params (&$p) : void {
 
         $p['submit'] ??= __('Send reset link', 'lattice');
 
@@ -33,7 +33,7 @@ class Lost_Password_Form extends Form {
 
     }
 
-    public function condition () {
+    public function condition () : bool {
 
         return !is_user_logged_in() && parent::condition();
 

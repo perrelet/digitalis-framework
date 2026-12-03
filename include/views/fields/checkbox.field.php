@@ -14,7 +14,7 @@ class Checkbox extends Input {
         'checked_value' => 1,
     ];
 
-    public function params (array &$p) {
+    public function params (array &$p) : void {
 
         parent::params($p);
 

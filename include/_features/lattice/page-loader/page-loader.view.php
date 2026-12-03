@@ -19,7 +19,7 @@ class Page_Loader_View extends View {
     ];
 
     // Subclasses change get_content() and params(); view() holds the failsafes page-loader.js relies on.
-    public function view () {
+    public function view () : void {
 
         $entry    = (float) $this['entry_speed'];
         $exit     = (float) $this['exit_speed'];

@@ -13,7 +13,7 @@ namespace Lattice {
             'arg_names' => [],
         ];
 
-        public static function write (mixed ...$args) {
+        public static function write (mixed ...$args) : void {
 
             $debug  = new Debug;
             $values = [];
@@ -35,7 +35,7 @@ namespace Lattice {
 
         //
 
-        protected static function console (mixed $value, array $options = []) {
+        protected static function console (mixed $value, array $options = []) : string {
 
             $options = wp_parse_args($options, [
                 'method' => 'debug',
@@ -69,7 +69,7 @@ namespace Lattice {
 
         protected $debug_options;
 
-        public function print (bool $return = false) {
+        public function print (bool $return = false) : ?string {
 
             if (is_null($this->debug_options)) $this->debug_options = new Debug_Options;
 
@@ -77,26 +77,26 @@ namespace Lattice {
 
         }
 
-        public function set_options (Debug_Options $options) {
+        public function set_options (Debug_Options $options) : void {
         
             $this->debug_options = $options;
         
         }
 
-        public function get_options () {
+        public function get_options () : ?Debug_Options {
         
             return $this->debug_options;
         
         }
 
-        public function condition () {
+        public function condition () : bool {
 
             return current_user_can('administrator');
 
         }
 
         // The gate runs before params(): a visitor pays for no backtrace or file read, and a shipped dd() halts them too.
-        public function pre_validate () {
+        public function pre_validate () : bool {
 
             if ($this->condition()) return parent::pre_validate();
 
@@ -106,7 +106,7 @@ namespace Lattice {
 
         }
     
-        public function get_template () {
+        public function get_template () : ?string {
     
             switch ($this['view']) {
     
@@ -136,7 +136,7 @@ namespace Lattice {
         
         }
 
-        public function params (array &$p) {
+        public function params (array &$p) : void {
 
             $p = array_merge($p, (array) $this->get_options());
     
@@ -236,7 +236,7 @@ namespace Lattice {
         
         }
 
-        protected function extract_arg_names (array &$p) {
+        protected function extract_arg_names (array &$p) : void {
 
             if ($p['debug_path'] && $p['debug_line'] && $p['debug_func'] && $file = @file($p['debug_path'])) {
 
@@ -292,7 +292,7 @@ namespace Lattice {
 
         }
 
-        protected function get_type (mixed $value, bool $html = true) {
+        protected function get_type (mixed $value, bool $html = true) : string {
 
             $type = gettype($value);
             $name = $type;
@@ -316,7 +316,7 @@ namespace Lattice {
         
         }
 
-        protected function wrap_lines (mixed $value, array $options = []) {
+        protected function wrap_lines (mixed $value, array $options = []) : string {
 
             $options = wp_parse_args($options, [
                 'open'   => true,
@@ -363,7 +363,7 @@ namespace Lattice {
         
         }
 
-        public function view () {
+        public function view () : void {
         
             switch ($this->view) {
 
@@ -404,7 +404,7 @@ namespace Lattice {
         
         }
 
-        public function after () {
+        public function after () : void {
 
             if ($this->die) die;
 

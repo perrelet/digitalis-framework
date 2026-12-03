@@ -17,7 +17,7 @@ class Menu_Active_State extends \Lattice\Utility {
     // spl_object_id => ['is_current' => bool, 'is_ancestor' => bool]
     protected static $explicit = [];
 
-    public static function resolve (array $items, array $config = []) {
+    public static function resolve (array $items, array $config = []) : void {
 
         $config = array_merge([
             'ancestor_taxonomies' => null,
@@ -36,7 +36,7 @@ class Menu_Active_State extends \Lattice\Utility {
 
     }
 
-    protected static function snapshot_explicit (array $items) {
+    protected static function snapshot_explicit (array $items) : void {
 
         foreach ($items as $item) {
 
@@ -54,13 +54,13 @@ class Menu_Active_State extends \Lattice\Utility {
 
     }
 
-    protected static function was_explicit (Menu_Item $item, string $key) {
+    protected static function was_explicit (Menu_Item $item, string $key) : bool {
 
         return static::$explicit[spl_object_id($item)][$key] ?? false;
 
     }
 
-    protected static function walk_match (array $items, mixed $queried, string $current_url, array $config) {
+    protected static function walk_match (array $items, mixed $queried, string $current_url, array $config) : void {
 
         foreach ($items as $item) {
 
@@ -82,7 +82,7 @@ class Menu_Active_State extends \Lattice\Utility {
 
     }
 
-    protected static function match_item (Menu_Item $item, mixed $queried, string $current_url, array $config) {
+    protected static function match_item (Menu_Item $item, mixed $queried, string $current_url, array $config) : void {
 
         $allow_current  = $config['match_current']  && !static::was_explicit($item, 'is_current');
         $allow_ancestor = $config['match_ancestor'] && !static::was_explicit($item, 'is_ancestor');
@@ -112,7 +112,7 @@ class Menu_Active_State extends \Lattice\Utility {
 
     }
 
-    protected static function object_id_match (Menu_Item $item, mixed $queried) {
+    protected static function object_id_match (Menu_Item $item, mixed $queried) : bool {
 
         $object_id   = $item['object_id'];
         $object_type = $item['object_type'];
@@ -140,7 +140,7 @@ class Menu_Active_State extends \Lattice\Utility {
 
     }
 
-    protected static function url_exact_match (Menu_Item $item, string $current_url) {
+    protected static function url_exact_match (Menu_Item $item, string $current_url) : bool {
 
         if (!$item['url']) return false;
 
@@ -149,7 +149,7 @@ class Menu_Active_State extends \Lattice\Utility {
 
     }
 
-    protected static function content_ancestor_match (Menu_Item $item, mixed $queried, array $config) {
+    protected static function content_ancestor_match (Menu_Item $item, mixed $queried, array $config) : bool {
 
         $object_id   = $item['object_id'];
         $object_type = $item['object_type'];
@@ -201,7 +201,7 @@ class Menu_Active_State extends \Lattice\Utility {
 
     }
 
-    protected static function url_prefix_match (Menu_Item $item, string $current_url) {
+    protected static function url_prefix_match (Menu_Item $item, string $current_url) : bool {
 
         if (!$item['url']) return false;
 
@@ -215,7 +215,7 @@ class Menu_Active_State extends \Lattice\Utility {
 
     // Post-order bubble. Returns true if any item in $items is marked
     // (current or ancestor) — caller uses this to mark ITS parent.
-    protected static function walk_bubble (array $items) {
+    protected static function walk_bubble (array $items) : bool {
 
         $any_marked = false;
 
@@ -248,7 +248,7 @@ class Menu_Active_State extends \Lattice\Utility {
 
     }
 
-    public static function normalise_url (string $url) {
+    public static function normalise_url (string $url) : ?string {
 
         $url = trim($url);
         if ($url === '') return null;
@@ -276,7 +276,7 @@ class Menu_Active_State extends \Lattice\Utility {
 
     }
 
-    public static function current_url () {
+    public static function current_url () : string {
 
         $url = $_SERVER['REQUEST_URI'] ?? '/';
 
@@ -284,7 +284,7 @@ class Menu_Active_State extends \Lattice\Utility {
 
     }
 
-    protected static function all_hierarchical_taxonomies () {
+    protected static function all_hierarchical_taxonomies () : array {
 
         if (!function_exists('get_taxonomies')) return [];
         return array_values(get_taxonomies(['hierarchical' => true], 'names'));
