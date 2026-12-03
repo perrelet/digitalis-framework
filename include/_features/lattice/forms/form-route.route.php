@@ -28,7 +28,7 @@ class Form_Route extends Route {
     }
 
     // Every rule moves into one check, so all problems come back at once.
-    public function get_definition () {
+    public function get_definition () : array {
 
         if (!is_null($this->definition_cache)) return $this->definition_cache;
 
@@ -61,7 +61,7 @@ class Form_Route extends Route {
     }
 
     // A form is open by design: its rules, the nonce and a human check are its gates. Declared here so Route's notice for an ungated POST stays for routes that forgot one.
-    public function permission (WP_REST_Request $request) {
+    public function permission (WP_REST_Request $request) : bool|WP_Error {
 
         return true;
 
@@ -97,7 +97,7 @@ class Form_Route extends Route {
     }
 
     // Memoised: the check and WordPress's dispatch both ask.
-    public function permission_wrap (WP_REST_Request $request) {
+    public function permission_wrap (WP_REST_Request $request) : bool|WP_Error {
 
         $this->verdicts ??= new WeakMap();
 
@@ -175,7 +175,7 @@ class Form_Route extends Route {
 
     }
 
-    public function callback_wrap (WP_REST_Request $request) {
+    public function callback_wrap (WP_REST_Request $request) : WP_REST_Response|WP_Error {
 
         if ($this->get_require_nonce() && is_wp_error($nonce = $this->check_nonce($request))) return $this->respond($nonce);
 
@@ -265,7 +265,7 @@ class Form_Route extends Route {
 
     }
 
-    protected function respond ($response) {
+    protected function respond ($response) : WP_Error|WP_REST_Response {
 
         return parent::respond(($response instanceof View) ? (string) $response : $response);
 

@@ -11,7 +11,7 @@ class Resources_Guide_Route extends Resource_Route {
     protected $route      = 'guide';
     protected $definition = ['methods' => 'GET'];
 
-    public function callback (WP_REST_Request $request) {
+    public function callback (WP_REST_Request $request) : mixed {
 
         return Resources::get_instance()->guide();
 

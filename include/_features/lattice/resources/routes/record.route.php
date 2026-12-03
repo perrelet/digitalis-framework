@@ -11,7 +11,7 @@ class Resources_Record_Route extends Resource_Route {
     protected $route      = self::RESOURCE . '/(?P<id>[\w-]+)';
     protected $definition = ['methods' => ['GET', 'PATCH', 'DELETE']];
 
-    public function callback (WP_REST_Request $request) {
+    public function callback (WP_REST_Request $request) : mixed {
 
         return match ($request->get_method()) {
             'PATCH'  => Resources::get_instance()->update($request['resource'], $request['id'], $this->get_input($request), 'rest'),

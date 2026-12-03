@@ -16,13 +16,13 @@ class REST_URL_Builder extends Singleton {
 
     }
 
-    public function register_format (string $name, callable $builder) {
+    public function register_format (string $name, callable $builder) : void {
 
         $this->formatters[$name] = $builder;
 
     }
 
-    public function for_route (Route $route, array $query_params = [], bool $nonce = true, string $format = 'json') {
+    public function for_route (Route $route, array $query_params = [], bool $nonce = true, string $format = 'json') : string {
 
         if (!isset($this->formatters[$format])) throw new \InvalidArgumentException("REST URL format '{$format}' not registered.");
 

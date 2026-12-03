@@ -13,7 +13,7 @@ abstract class Login_Route extends Form_Route {
     protected $definition = ['methods' => 'POST'];
 
     // Plain REST is served and exits at parse_request; only the forms handler's dispatch gets this far.
-    public function permission (WP_REST_Request $request) {
+    public function permission (WP_REST_Request $request) : bool|\WP_Error {
 
         return (bool) did_action('template_redirect');
 

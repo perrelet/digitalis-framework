@@ -63,7 +63,7 @@ class Route extends Registrant {
 
     }
 
-    public function register_route () {
+    public function register_route () : void {
 
         if (is_null($this->get_route())) return;
 
@@ -78,7 +78,7 @@ class Route extends Registrant {
 
     }
 
-    public function maybe_set_wp_query_vars (mixed $response, array $handler, WP_REST_Request $request) {
+    public function maybe_set_wp_query_vars (mixed $response, array $handler, WP_REST_Request $request) : mixed {
 
         if (!$this->is_this_route($request)) return $response;
 
@@ -92,7 +92,7 @@ class Route extends Registrant {
         
     }
 
-    public function get_namespace () {
+    public function get_namespace () : ?string {
 
         return $this->namespace;
 
@@ -113,13 +113,13 @@ class Route extends Registrant {
 
     }
 
-    public function get_route () {
+    public function get_route () : ?string {
 
         return $this->route;
 
     }
 
-    public function get_rest_path () {
+    public function get_rest_path () : string {
 
         // register_route() runs on REST requests only, so a page view building this route's URL reports here.
         if (!is_null($this->get_route()) && !$this->has_namespace() && !isset(self::$unnamed[static::class])) $this->report_namespace();
@@ -128,19 +128,19 @@ class Route extends Registrant {
 
     }
 
-    public function get_view () {
+    public function get_view () : mixed {
 
         return $this->view;
 
     }
 
-    public function get_handler () {
+    public function get_handler () : string {
 
         return $this->handler;
 
     }
 
-    public function get_require_nonce () {
+    public function get_require_nonce () : bool {
 
         return $this->require_nonce;
 
@@ -148,7 +148,7 @@ class Route extends Registrant {
 
     protected $definition_cache;
 
-    public function get_definition () {
+    public function get_definition () : array {
 
         if (is_null($this->definition_cache)) {
 
@@ -171,7 +171,7 @@ class Route extends Registrant {
 
     }
 
-    public function get_args () {
+    public function get_args () : array {
 
         return $this->args;
 
@@ -188,7 +188,7 @@ class Route extends Registrant {
 
     }
 
-    public function sanitize_untyped_arg (mixed $value) {
+    public function sanitize_untyped_arg (mixed $value) : mixed {
 
         if (is_array($value)) return array_map([$this, 'sanitize_untyped_arg'], $value);
 
@@ -196,13 +196,13 @@ class Route extends Registrant {
 
     }
 
-    public function permission (WP_REST_Request $request) {
+    public function permission (WP_REST_Request $request) : bool|WP_Error {
 
         return true;
 
     }
 
-    public function render_view (string $view, array $params) {
+    public function render_view (string $view, array $params) : string {
 
         $class = Call::get_class_name($view);
 
@@ -210,26 +210,26 @@ class Route extends Registrant {
 
     }
 
-    public function handle (WP_REST_Request $request) {
+    public function handle (WP_REST_Request $request) : mixed {
 
         return $this->request_inject($request, 'callback');
 
     }
 
-    public function callback (WP_REST_Request $request) {
+    public function callback (WP_REST_Request $request) : mixed {
 
         return $this->respond('Hello ' . static::class);
 
     }
 
-    public function get_format () {
+    public function get_format () : string {
 
         if ($this->format) return $this->format;
         return $this->get_view() ? 'html' : 'json';
 
     }
 
-    public function get_url (array $query_params = [], ?bool $nonce = null, ?string $format = null) {
+    public function get_url (array $query_params = [], ?bool $nonce = null, ?string $format = null) : string {
 
         if (is_null($nonce))  $nonce  = (bool) $this->get_require_nonce();
         if (is_null($format)) $format = $this->get_format();
@@ -238,13 +238,13 @@ class Route extends Registrant {
 
     }
 
-    public function add_query_params (string $url, array $query_params = []) {
+    public function add_query_params (string $url, array $query_params = []) : string {
 
         return add_query_arg($query_params, $url);
 
     }
 
-    public function nonce_url (string $url) {
+    public function nonce_url (string $url) : string {
     
         $url = add_query_arg('_wpnonce', $this->get_nonce(), $url);
         $url = str_replace("%25post_id%25", "%post_id%", $url);
@@ -255,7 +255,7 @@ class Route extends Registrant {
 
     protected $nonce_cache;
 
-    public function get_nonce () {
+    public function get_nonce () : string {
 
         if (is_null($this->nonce_cache)) $this->nonce_cache = wp_create_nonce('wp_rest');
 
@@ -265,7 +265,7 @@ class Route extends Registrant {
 
     // `$_REQUEST` and `WP_REST_Request::get_param()` both prefer the body, so a `wp_nonce_field()`
     // in a surrounding form shadows the nonce `nonce_url()` puts in the query string.
-    public static function collect_nonce_candidates (?WP_REST_Request $request = null) {
+    public static function collect_nonce_candidates (?WP_REST_Request $request = null) : array {
 
         $candidates = [
             $_SERVER['HTTP_X_WP_NONCE'] ?? null,
@@ -284,7 +284,7 @@ class Route extends Registrant {
 
     // Separate from collection: verification depends on the current user, so callers that
     // authenticate manually must verify after `wp_set_current_user()`.
-    public static function find_valid_nonce (array $candidates, string|int $action = 'wp_rest') {
+    public static function find_valid_nonce (array $candidates, string|int $action = 'wp_rest') : ?string {
 
         foreach ($candidates as $nonce) if (wp_verify_nonce($nonce, $action)) return $nonce;
 
@@ -292,7 +292,7 @@ class Route extends Registrant {
 
     }
 
-    public function check_nonce (WP_REST_Request $request) {
+    public function check_nonce (WP_REST_Request $request) : WP_Error|bool {
 
         $candidates = static::collect_nonce_candidates($request);
 
@@ -312,7 +312,7 @@ class Route extends Registrant {
 
     }
 
-    public function is_this_route (WP_REST_Request $request) {
+    public function is_this_route (WP_REST_Request $request) : bool {
 
         if (is_null($this->get_route())) return false;
 
@@ -323,14 +323,14 @@ class Route extends Registrant {
 
     //
 
-    public function permission_wrap (WP_REST_Request $request) {
+    public function permission_wrap (WP_REST_Request $request) : bool|WP_Error {
 
         return $this->request_inject($request, 'permission');
 
     }
 
     // The discovery instrument for the base permission(): a non-GET request a route serves without ever gating it. Nothing throws.
-    protected function notice_defaults (WP_REST_Request $request) {
+    protected function notice_defaults (WP_REST_Request $request) : void {
 
         $method = $request->get_method();
 
@@ -351,7 +351,7 @@ class Route extends Registrant {
 
     }
 
-    public function callback_wrap (WP_REST_Request $request) {
+    public function callback_wrap (WP_REST_Request $request) : \WP_REST_Response|WP_Error {
 
         if (WP_DEBUG) $this->notice_defaults($request);
 
@@ -386,13 +386,13 @@ class Route extends Registrant {
     
     //
 
-    protected function respond (mixed $response) {
+    protected function respond (mixed $response) : WP_Error|\WP_REST_Response {
 
         return rest_ensure_response($response);
 
     }
 
-    protected function request_inject (WP_REST_Request $request, string $method) {
+    protected function request_inject (WP_REST_Request $request, string $method) : mixed {
 
         if (!method_exists($this, $method)) return new WP_Error('route-handler-missing', "Handler method '{$method}' does not exist on " . static::class, ['status' => 500]);
 
@@ -429,7 +429,7 @@ class Route extends Registrant {
     // Strict
 
     // Falls through to PHP's own errors so a typo is never hidden; strict only adds the get_param() hint. Note is_callable([$route, x]) is now true for any x.
-    public function __call (string $name, array $args) {
+    public function __call (string $name, array $args) : void {
 
         if ($name === 'get_param') Strict::fail(static::class, 'has no get_param(); the request does.', 'Read $request->get_param() from the WP_REST_Request handed to permission() and the handler.');
 
@@ -437,7 +437,7 @@ class Route extends Registrant {
 
     }
 
-    public static function strict_audit (string $class) {
+    public static function strict_audit (string $class) : void {
 
         $reflection = new \ReflectionClass($class);
         $class      = $reflection->getName();
@@ -461,13 +461,13 @@ class Route extends Registrant {
 
     }
 
-    protected static function declares_prop (\ReflectionClass $reflection, string $class, string $name) {
+    protected static function declares_prop (\ReflectionClass $reflection, string $class, string $name) : bool {
 
         return $reflection->hasProperty($name) && ($reflection->getProperty($name)->getDeclaringClass()->name === $class);
 
     }
 
-    protected static function declares_method (\ReflectionClass $reflection, string $class, string $name) {
+    protected static function declares_method (\ReflectionClass $reflection, string $class, string $name) : bool {
 
         return $reflection->hasMethod($name) && ($reflection->getMethod($name)->getDeclaringClass()->name === $class);
 

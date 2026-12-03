@@ -6,15 +6,19 @@ namespace Lattice;
 
 class Request_Resolver extends Singleton {
 
-    public function resolve_layout () {
+    public function resolve_layout () : ?string {
 
-        return $this->resolve(Layout::class, true);
+        $layout = $this->resolve(Layout::class, true);
+
+        return is_string($layout) ? $layout : null;
 
     }
 
-    public function resolve_page () {
+    public function resolve_page () : ?Page_View {
 
-        return $this->resolve(Page_View::class);
+        $page = $this->resolve(Page_View::class);
+
+        return ($page instanceof Page_View) ? $page : null;
 
     }
 
@@ -39,7 +43,7 @@ class Request_Resolver extends Singleton {
     }
 
     /** @param class-string<Layout|Page_View> $base_class */
-    protected function resolve (string $base_class, bool $return_class = false) {
+    protected function resolve (string $base_class, bool $return_class = false) : View|string|null {
 
         $request = $this->describe_request();
 

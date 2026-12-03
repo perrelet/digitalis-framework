@@ -11,7 +11,7 @@ class Resources_Journal_Route extends Resource_Route {
     protected $route      = 'journal';
     protected $definition = ['methods' => 'GET'];
 
-    public function callback (WP_REST_Request $request) {
+    public function callback (WP_REST_Request $request) : mixed {
 
         return Resources::get_instance()->journal([
             'resource'  => (string) $request->get_param('resource'),

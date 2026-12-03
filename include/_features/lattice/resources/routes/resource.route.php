@@ -12,7 +12,7 @@ abstract class Resource_Route extends Route {
 
     protected $namespace = 'lattice/v1';
 
-    public function permission (WP_REST_Request $request) {
+    public function permission (WP_REST_Request $request) : bool|\WP_Error {
 
         return is_user_logged_in();
 

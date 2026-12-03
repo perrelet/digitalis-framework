@@ -11,7 +11,7 @@ class Sign_In_Route extends Login_Route {
 
     protected $route = 'login';
 
-    public function get_args () {
+    public function get_args () : array {
 
         return $this->add_human_check([
             'log'         => ['type' => 'string', 'required' => true, 'messages' => ['missing' => __('Please enter your email.', 'lattice')]],
@@ -22,7 +22,7 @@ class Sign_In_Route extends Login_Route {
 
     }
 
-    public function callback (WP_REST_Request $request) {
+    public function callback (WP_REST_Request $request) : mixed {
 
         $target   = Lattice_Login::get_instance()->resolve_redirect((string) $request->get_param('redirect_to'));
         $remember = (bool) $request->get_param('rememberme');

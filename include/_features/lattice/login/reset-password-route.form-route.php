@@ -11,7 +11,7 @@ class Reset_Password_Route extends Login_Route {
 
     protected $route = 'reset-password';
 
-    public function get_args () {
+    public function get_args () : array {
 
         $min = Lattice_Login::get_instance()->get_min_password_length();
 
@@ -21,7 +21,7 @@ class Reset_Password_Route extends Login_Route {
 
     }
 
-    public function callback (WP_REST_Request $request) {
+    public function callback (WP_REST_Request $request) : mixed {
 
         $login = Lattice_Login::get_instance();
 

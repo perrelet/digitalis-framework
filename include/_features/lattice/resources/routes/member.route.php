@@ -11,7 +11,7 @@ class Resources_Member_Route extends Resource_Route {
     protected $route      = self::RESOURCE . '/(?P<id>[\w-]+)/(?P<name>[a-z0-9_]+)';
     protected $definition = ['methods' => ['GET', 'POST']];
 
-    public function callback (WP_REST_Request $request) {
+    public function callback (WP_REST_Request $request) : mixed {
 
         if (($request->get_method() === 'POST') && ($request['name'] === 'untrash')) return Resources::get_instance()->untrash($request['resource'], $request['id'], $this->get_input($request), 'rest');
 

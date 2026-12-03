@@ -10,7 +10,7 @@ class Lost_Password_Route extends Login_Route {
 
     protected $route = 'lost-password';
 
-    public function get_args () {
+    public function get_args () : array {
 
         return $this->add_human_check([
             'user_login' => ['type' => 'string', 'required' => true, 'messages' => ['missing' => __('Please enter your email.', 'lattice')]],
@@ -19,7 +19,7 @@ class Lost_Password_Route extends Login_Route {
     }
 
     // One answer whether or not the account exists.
-    public function callback (WP_REST_Request $request) {
+    public function callback (WP_REST_Request $request) : mixed {
 
         $user_login = trim((string) $request->get_param('user_login'));
         $wp_user    = get_user_by('email', $user_login) ?: get_user_by('login', $user_login);
