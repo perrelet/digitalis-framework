@@ -221,6 +221,7 @@ class Model extends Factory {
 
     }
 
+    /** @return list<static> */
     public static function get_instances ($ids) : array {
 
         $instances = [];
@@ -231,6 +232,7 @@ class Model extends Factory {
 
     }
 
+    /** @return array<static> */
     public static function get_all_instances () : array {
 
         return Registry::get_group(self::INSTANCE_KIND, static::class);

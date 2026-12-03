@@ -56,6 +56,7 @@ abstract class Query_Builder {
 
     }
 
+    /** @return list<Model> */
     public function get (): array {
 
         return $this->model::query($this->get_args(), $this->query);

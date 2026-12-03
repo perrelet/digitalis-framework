@@ -3,7 +3,7 @@
 A form posts to the page it is on; its route checks it the form's way and the page draws the result. Works on every site, with htmx as an enhancement.
 
 ```php
-public function load () {
+public function load () : void {
 
     $this->load_feature('lattice/forms');
 
@@ -31,7 +31,7 @@ class Signup_Route extends \Lattice\Form_Route {
         'workshop' => ['type' => 'string', 'required' => true, 'when' => ['source', '=', 'stay-connected']],
     ];
 
-    public function callback (WP_REST_Request $request) {
+    public function callback (WP_REST_Request $request) : mixed {
 
         // … the work …
         return $this->redirect(home_url('/thank-you/'));

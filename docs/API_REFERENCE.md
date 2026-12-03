@@ -111,7 +111,7 @@ abstract class Model extends Factory
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
-| `create()` | `static create(mixed $data = []): static` | Creates a new, unsaved instance of the called class (no resolution); never kept until saved |
+| `create()` | `static create(mixed $data = []): ?static` | Creates a new, unsaved instance of the called class (no resolution); never kept until saved |
 | `get_instance()` | `static get_instance(mixed $data = null, ?bool $auto_resolve = null): ?static` | Gets model by ID with auto-resolution: the held view, else a view of the held record, else a read; `null` once deleted |
 | `release()` | `static release(): void` | Drops the request's hold on every record; long runs call it per unit of work |
 | `is_deleted()` | `public is_deleted(): bool` | Whether storage no longer has the entity |
@@ -276,7 +276,7 @@ class Post extends WP_Model
 | `get_content()` | `public get_content(bool $apply_filters = true, ?string $more_link_text = null, bool $strip_teaser = false): string` | Returns post content |
 | `get_excerpt()` | `public get_excerpt(bool $force_trim = false): string` | Returns post excerpt |
 | `get_permalink()` | `public get_permalink(bool $leavename = false): string\|false` | Returns post URL |
-| `get_thumbnail_id()` | `public get_thumbnail_id(): int` | Returns featured image ID |
+| `get_thumbnail_id()` | `public get_thumbnail_id(): int\|false` | Returns featured image ID |
 | `is_main_query()` | `static is_main_query(?WP_Query $wp_query): bool` | True if the query is the non-ajax main query for this post type. |
 | `is_lattice_ajax()` | `static is_lattice_ajax(?WP_Query $wp_query): bool` | True if the query is a Lattice ajax query for this post type. |
 | `query_is_post_type()` | `static query_is_post_type(WP_Query $wp_query): bool` | True if the query targets this model's `$post_type` (public). |
@@ -304,7 +304,7 @@ class User extends WP_Model
 | `get_meta()` | `public get_meta(int\|string $key = '', bool $single = true): mixed` | Gets user meta |
 | `update_meta()` | `public update_meta(int\|string $key, mixed $value, mixed $prev_value = ''): int\|bool\|null` | Sets user meta |
 | `get_display_name()` | `public get_display_name(): string` | Returns display name |
-| `get_email()` | `public get_email(): string` | Returns email |
+| `get_email()` | `public get_email(): string\|false\|null` | Returns email |
 | `has_role()` | `public has_role(string\|array $role): bool` | Checks if user has any of the roles |
 | `query()` | `static query(array $args = [], &$query = null): array` | Queries users via `WP_User_Query`. Applies `$role` filter automatically. |
 | `where()` | `static where(array $args = []): User_Query_Builder` | Opens the chain over the same args ([Query_Builder](#latticequery_builder)) |
@@ -364,7 +364,7 @@ Supports, visibility and hierarchy are not properties: `get_supports()` and `get
 | Method | Signature | Description |
 |--------|-----------|-------------|
 | `get_args()` | `protected get_args(array $args): array` | Override to change the default registration args |
-| `get_rewrite()` | `protected get_rewrite(array\|false $rewrite): array\|false` | Override to change the default rewrite args; `false` disables rewrites, as `register_post_type()` allows |
+| `get_rewrite()` | `protected get_rewrite(array\|false $rewrite): array\|bool` | Override to change the default rewrite args; `false` disables rewrites, as `register_post_type()` allows |
 | `get_supports()` | `protected get_supports(array\|false $supports): array\|false` | Override to change the default supports; `false` or `[]` registers none, as does a `remove_support()` that empties the list |
 | `remove_support()` | `protected remove_support(string $support): void` | Drop a feature from the list before registration, whether given as a value (`'title'`) or as a key with arguments (`'editor' => [...]`); the list it leaves is reindexed |
 | `get_labels()` | `protected get_labels(array $labels): array` | Override to change the default labels |
@@ -404,7 +404,7 @@ Hierarchy, visibility and the admin column are not properties: `get_args()` retu
 | Method | Signature | Description |
 |--------|-----------|-------------|
 | `get_args()` | `protected get_args(array $args): array` | Override to change the default registration args |
-| `get_rewrite()` | `protected get_rewrite(array\|false $rewrite): array\|false` | Override to change the default rewrite args; `false` disables rewrites |
+| `get_rewrite()` | `protected get_rewrite(array\|false $rewrite): array\|bool` | Override to change the default rewrite args; `false` disables rewrites |
 | `get_labels()` | `protected get_labels(array $labels): array` | Override to change the default labels |
 | `get_taxonomy()` | `public get_taxonomy(): WP_Taxonomy\|WP_Error\|null` | What `register_taxonomy()` returned; `null` before `init` |
 
@@ -590,7 +590,7 @@ abstract class View implements ArrayAccess
 |--------|-----------|-------------|
 | `__construct()` | `public __construct(mixed $params = [])` | Configures the view; pass an array. Echoing it or casting it to a string renders it (`__toString()`) |
 | `class_error()` | `static class_error(mixed $view, ?string $owner = null): ?string` | The problem with a `$view` property (not a string, not a `View` subclass, abstract or without a public constructor), or `null`; `$owner` is named in the text |
-| `print()` | `public print(bool $return = false): string` | Outputs HTML |
+| `print()` | `public print(bool $return = false): ?string` | Outputs HTML |
 | `get_template_path()` | `public get_template_path(): string` | Returns full template path |
 | `offsetGet()` | `public offsetGet(mixed $key): mixed` | ArrayAccess: gets parameter |
 | `offsetSet()` | `public offsetSet(mixed $key, mixed $value): void` | ArrayAccess: sets parameter |
@@ -622,7 +622,7 @@ class Component extends View
 | `element()` | `public element(string $name, array $params = []): string` | Creates child element |
 | `get_tag()` | `public get_tag(): string` | Returns HTML tag |
 | `get_classes()` | `public get_classes(): string` | Returns class string |
-| `get_attributes()` | `public get_attributes(): string` | Returns attribute string |
+| `get_attributes()` | `public get_attributes(): Attributes` | Returns the Attributes object |
 
 ---
 
@@ -646,11 +646,11 @@ class Invoice_Route extends Route {
         'id' => ['required' => true, 'type' => 'integer', 'class' => Order::class],
     ];
 
-    public function permission (WP_REST_Request $request) {
+    public function permission (WP_REST_Request $request) : bool|\WP_Error {
         return is_user_logged_in();
     }
 
-    public function callback (WP_REST_Request $request, Order $order) {
+    public function callback (WP_REST_Request $request, Order $order) : mixed {
         return $this->respond($order->to_array());
     }
 }
@@ -680,17 +680,17 @@ Invoice_Route::get_instance();
 | `get_rest_path()` | `public get_rest_path(): string` | `/{namespace}/{route}`, the path `get_url()` and `is_this_route()` use; `/{namespace}/` for a route with no `$route`. A route with no `$namespace` reports once per class. |
 | `get_format()` | `public get_format(): string` | Returns `$format`, auto-detecting `'html'` if `$view` is set. |
 | `get_handler()` | `public get_handler(): string` | Returns `$handler`. |
-| `get_view()` | `public get_view(): string\|false` | Returns `$view`. |
-| `permission()` | `public permission(WP_REST_Request $request): mixed` | Override to add permission logic. Supports DI from `$args`. Default: `true`. |
+| `get_view()` | `public get_view(): mixed` | Returns `$view`. |
+| `permission()` | `public permission(WP_REST_Request $request): bool\|WP_Error` | Override to add permission logic. Supports DI from `$args`. Default: `true`. |
 | `callback()` | `public callback(WP_REST_Request $request): mixed` | Override for route logic. Supports DI from `$args`. |
 | `handle()` | `public handle(WP_REST_Request $request): mixed` | Default handler — delegates to `callback()` via `request_inject()`. |
-| `permission_wrap()` | `public permission_wrap(WP_REST_Request $request): mixed` | WP callback: calls `permission()` with DI, fresh for every request. |
-| `callback_wrap()` | `public callback_wrap(WP_REST_Request $request): mixed` | WP callback — checks nonce, calls handler, renders view if set. |
+| `permission_wrap()` | `public permission_wrap(WP_REST_Request $request): bool\|WP_Error` | WP callback: calls `permission()` with DI, fresh for every request. |
+| `callback_wrap()` | `public callback_wrap(WP_REST_Request $request): WP_REST_Response\|WP_Error` | WP callback — checks nonce, calls handler, renders view if set. |
 | `get_url()` | `public get_url(array $query_params = [], ?bool $nonce = null, ?string $format = null): string` | Build URL via `REST_URL_Builder`. Respects `$require_nonce` and `$format` by default. |
 | `get_nonce()` | `public get_nonce(): string` | Returns (cached) `wp_rest` nonce. |
 | `nonce_url()` | `public nonce_url(string $url): string` | Appends `_wpnonce` param to URL. |
-| `check_nonce()` | `public check_nonce(WP_REST_Request $request): true\|WP_Error` | Validates the first valid nonce among the candidates `collect_nonce_candidates()` gathers (headers, query string, body, request param); 401 with none, 403 with none valid. |
-| `respond()` | `protected respond(mixed $response): WP_REST_Response` | Wraps response in `rest_ensure_response()`. |
+| `check_nonce()` | `public check_nonce(WP_REST_Request $request): bool\|WP_Error` | Validates the first valid nonce among the candidates `collect_nonce_candidates()` gathers (headers, query string, body, request param); 401 with none, 403 with none valid. |
+| `respond()` | `protected respond(mixed $response): WP_REST_Response\|WP_Error` | Wraps response in `rest_ensure_response()`. |
 | `is_this_route()` | `public is_this_route(WP_REST_Request $request): bool` | True if the request's path matches this route's pattern, as the REST server matched it; `false` for a route with no `$route`. |
 | `render_view()` | `public render_view(string $view, array $params)` | Resolves `$view` to its declared replacement and returns `(string) new $class($params)`. |
 | `add_query_params()` | `public add_query_params(string $url, array $query_params = []): string` | Appends query params via `add_query_arg()`. |
@@ -969,7 +969,7 @@ Override points:
 | Method | Signature | Description |
 |--------|-----------|-------------|
 | `get_items()` | `public get_items(): array` | The next batch: from `$this->index`, at most `$batch_size` items |
-| `process_item()` | `public process_item(mixed $item): bool` | `false` marks the item failed |
+| `process_item()` | `public process_item(mixed $item): ?bool` | `false` marks the item failed |
 | `get_total_items()` | `public get_total_items(): int\|null` | The count behind the progress bar; `null` is unknown (the base default) |
 | `get_item_id()` | `public get_item_id(mixed $item): mixed` | The id the store's `skip`, `failed` and `retry` lists hold; `null` falls back to the index |
 | `get_items_by_id()` | `public get_items_by_id(array $ids): ?array` | Opt in: the items behind failed ids for a retry tick; the base answers `null`. `Post_Iterator` and `User_Iterator` query by id |
@@ -1064,7 +1064,7 @@ class Customer extends User
 |--------|-----------|-------------|
 | `get_customer()` | `public get_customer(): WC_Customer` | Returns the WC_Customer, built on first use |
 | `reload()` | `public reload()` | Reloads the user and drops the held WC_Customer |
-| `get_orders()` | `public get_orders(array $args = []): array` | Gets customer orders |
+| `get_orders()` | `public get_orders(array $args = []): array\|object` | Gets customer orders |
 
 ---
 
@@ -1078,7 +1078,7 @@ class Order extends Model
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
-| `get_wc_order()` | `public get_wc_order(): ?WC_Order` | Returns WC_Order object |
+| `get_wc_order()` | `public get_wc_order(): WC_Order\|WC_Order_Refund\|false` | Returns WC_Order object |
 | `is_dirty()` | `public is_dirty(): bool` | The wrapped order holds unsaved edits ([MODELS.md](./MODELS.md#copies-and-saves)) |
 | `reload()` | `public reload()` | Reads the order again; keeps the old object when the read fails, and an unsaved model keeps its object |
 | `query()` | `static query(array $args = []): array` | Queries orders |

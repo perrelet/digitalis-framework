@@ -431,6 +431,7 @@ class Job extends Model {
 
     }
 
+    /** @return array{done: int, total: ?int} */
     public function get_progress () : array {
 
         $this->assert_saved();

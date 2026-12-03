@@ -66,6 +66,7 @@ The fix policy per crossing the declare turns into a `TypeError`: (a) a value fr
 - `mixed` means the contract is "anything" (`extract_id()`, `get_field()`), never a placeholder.
 - The body is fixed to its type, never the type to a slip in the body: a void hook that returns a call's result becomes the call; a getter that can end without a return gains its closing `return`.
 - No cast at a return (fix policy (d) above): a foreign value that can arrive as another type widens the type or keeps `mixed`.
+- A docblock states only what the native type cannot, on one line above the signature, and PHPStan checks it (level 3 reads it, so CI's level 5 does): `/** @return list<static> */` on a list of models, `array<string, Resource_Field>` on an array of framework objects, an array shape on a small keyed record a caller reads by key. Never on a WordPress argument array or a `get_hooks()` map, and never `@return static` or a type the signature already says.
 - A framework class in a type keeps its short name. A WordPress or WooCommerce class follows its file: the short name where the file imports it (`use WP_Error;`), fully qualified (`\WP_Error`) where it does not, never an unimported short name, which resolves into `Lattice\`.
 
 ### Parameter types
@@ -361,7 +362,7 @@ $object->method();
 
 ### DocBlocks
 
-All classes and public methods require DocBlocks:
+A return type the signature cannot state takes a one-line `@return` (`### Return types`). All classes and public methods require DocBlocks:
 
 ```php
 /**
@@ -385,7 +386,7 @@ class Customer extends User {
      *     @type int    $limit  Maximum orders to return.
      *     @type string $order  Sort order ('asc' or 'desc').
      * }
-     * @return Order[] Array of Order objects.
+     * @return list<Order>
      */
     public function get_orders(array $args = []): array {
         // ...
@@ -393,8 +394,6 @@ class Customer extends User {
 
     /**
      * Checks if customer has an active subscription.
-     *
-     * @return bool True if subscription is active.
      */
     public function has_subscription(): bool {
         // ...

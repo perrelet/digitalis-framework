@@ -432,6 +432,7 @@ class Focal_Point extends Feature {
 
     }
 
+    /** @return array{offset: int|float, cropped: bool, clamped: bool} */
     public static function resolve_axis ($focal_pct, $orig, $crop) : array {
 
         $ideal  = round(static::to_pixels($focal_pct, $orig) - ($crop / 2));

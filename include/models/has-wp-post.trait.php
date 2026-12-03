@@ -516,6 +516,7 @@ trait Has_WP_Post {
 
     }
 
+    /** @return list<static> */
     public function get_ancestors () : array {
 
         return static::get_instances($this->get_ancestor_ids());
@@ -536,6 +537,7 @@ trait Has_WP_Post {
     
     }
 
+    /** @return list<Revision> */
     public function get_revisions () : array {
 
         return Revision::get_instances(wp_get_post_revisions($this->wp_post, $args = null));
@@ -582,6 +584,7 @@ trait Has_WP_Post {
 
     // Comments
 
+    /** @return list<Comment> */
     public function get_comments (array $args = []) : array {
 
         $args['post_id'] = $this->get_id();

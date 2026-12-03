@@ -12,7 +12,7 @@ Every agent working in this codebase follows these rules. They are the house sty
 
 1. **Code is self-documenting.** Names carry the meaning. Name a method for what it does, starting with a verb: `register_fields()`, `build_query()`, `find_account()`, `is_expired()`. Not a noun: `fields()`, `query()`, `account()`, `expiry()`.
 2. **Comments are reserved only for genuine gotchas and important references** that are not evident from reading the code: a coupling to another file, behaviour a maintainer would otherwise "fix" wrongly, a section of a spec. A comment never restates what the code, or a method's name, already says.
-3. **Less is more.** Where a comment stays, it is one line, as terse and simple as possible. No docblocks, no multi-line explanations, no narrating the design. If it will not fit on one line, cut it.
+3. **Less is more.** Where a comment stays, it is one line, as terse and simple as possible. No docblocks, save a one-line `@return` that states what PHP cannot (`/** @return list<static> */`), which PHPStan checks, and the class-level `@method` and `@mixin` of CONTRIBUTING item 7. No multi-line explanations, no narrating the design. If it will not fit on one line, cut it.
 4. **Very short labelling comments** may split a large class into sections: `// Records`, `// Policy`.
 
 Before you commit, list every comment you added with `git diff | grep -E '^\+\s*//'` and delete any that is not a gotcha or a reference. Reviews do not check this; you do.
@@ -301,13 +301,13 @@ The run record (status, total, stalled), the stall rule and `$halt_on_fail` are 
 ```php
 Post::get_instance(mixed $data = null, ?bool $auto_resolve = null): ?static   // id, WP_Post, uuid or null (the global post)
 Post::get_instances($ids): static[]
-Post::create(mixed $data = []): static                                        // new and unsaved; does not resolve; never kept until saved
+Post::create(mixed $data = []): ?static                                       // new and unsaved; does not resolve; never kept until saved
 Thing::create(mixed $data = []): ?static                                      // a registrant or service: inert, never kept or switched on; a scalar is refused
 Thing::declare(string|array $name = [], array $config = []): ?static          // a registrant live under its name; refused on a live name
 Post::query(array $args = [], &$query = null): static[]   // returns plain array; $query receives the WP_Query
 Post::where(array $args = []): Post_Query_Builder        // the chain: where_meta(), where_tax(), limit(), order_by(), then get() runs query(); also User::where(), Term::where()
 
-$post->get_id(): int
+$post->get_id(): int|string|null
 $post->get_post_type(): string
 $post->get_meta(int|string $key = '', bool $single = true): mixed
 $post->add_meta(int|string $key, mixed $value, bool $unique = false): int|false|null
@@ -413,7 +413,7 @@ protected $namespace  = 'my-plugin/v1';           // required (no default); non-
 protected $route      = 'items/(?P<id>\d+)';      // non-static
 protected $definition = ['methods' => 'POST'];    // non-static; omit entirely for GET
 
-public function permission(\WP_REST_Request $request): bool
+public function permission(\WP_REST_Request $request): bool|\WP_Error
 public function callback(\WP_REST_Request $request): mixed
 ```
 
@@ -460,7 +460,7 @@ protected $cron       = false;            // set true to enable WP cron scheduli
 
 // Override points
 public function get_items(): array              // return full list of items to process
-public function process_item($item): bool       // process one item; return false = failed
+public function process_item($item): ?bool      // process one item; return false = failed
 public function get_total_items(): ?int         // optional; null = unknown (the default)
 public function get_item_id($item): mixed       // optional; for deduplication tracking
 public function on_start(): void                // optional; called before first batch
@@ -484,7 +484,7 @@ protected $fields = ['heading' => 'Heading'];   // field name → view param, 1:
 
 // Override points
 public function get_fields (): array    // computed field config (dynamic choices)
-public function params (&$params)       // computed params; runs before the view renders
+public function params (&$params) : void       // computed params; runs before the view renders
 public function view ($params = []): string  // inline markup when $view is unset
 ```
 

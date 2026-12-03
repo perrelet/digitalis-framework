@@ -52,6 +52,7 @@ class Order extends Model {
 
     }
 
+    /** @return list<static> */
     public static function query ($args = [], &$results = null) : array {
     
         $query   = new WC_Order_Query($args);

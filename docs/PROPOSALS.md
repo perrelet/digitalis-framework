@@ -35,7 +35,7 @@ include/_features/lattice/proposals/
 Every moderated post type is a resource whose model uses `Has_Version`, `Has_Unsaved_Copies` and `Has_Proposals`. Proposals requires `lattice/resources` and `lattice/change-sets`, which load with it, and ACF. A site with no moderated type takes sets alone. `Stored_Markup` (see [Trusted Markup](#trusted-markup)) loads on `init` only where a model uses `Has_Proposals`, so its hooks exist from then on.
 
 ```php
-public function load () {
+public function load () : void {
 
     $this->load_feature('lattice/proposals', ['page_slug' => 'acme-proposed-changes']);
 

@@ -64,7 +64,7 @@ include/_features/lattice/resources-orders/
 Load the feature before your own classes, since your resources extend `Model_Resource`:
 
 ```php
-public function load () {
+public function load () : void {
 
     $this->load_feature('lattice/resources');
 

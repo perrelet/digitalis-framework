@@ -138,6 +138,7 @@ abstract class Model_Resource extends Singleton {
 
     }
 
+    /** @return array<string, Resource_Field> */
     protected function build_fields (array $groups) : array {
 
         $fields = [];
@@ -473,6 +474,7 @@ abstract class Model_Resource extends Singleton {
     }
 
     // status, search, page, per_page
+    /** @return list<Model> */
     public function query (array $args) : array {
 
         $statuses = ['draft', 'pending', 'publish', 'future', 'private'];

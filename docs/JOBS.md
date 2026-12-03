@@ -30,7 +30,7 @@ Durable background work that runs on any WordPress host: a kind of work is a cla
 Load the feature before your own classes, since your jobs extend `Job`:
 
 ```php
-public function load () {
+public function load () : void {
 
     $this->load_feature('lattice/jobs');
 

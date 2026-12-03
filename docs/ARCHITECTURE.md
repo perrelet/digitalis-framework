@@ -111,11 +111,11 @@ abstract class Singleton extends Creational {
 
     public function __construct () {}            // public: `new` builds an inert instance
 
-    public static function get_instance () {
+    public static function get_instance () : ?static {
         // the held instance, else may_build(), keep, then switch on through the batch
     }
 
-    public function run () {}
+    public function run () : void {}
 }
 ```
 
@@ -133,11 +133,11 @@ abstract class Factory extends Creational {
     protected static $cache_property = null;    // the property that holds the name
     protected static $named          = false;   // true: built only under names given to declare()
 
-    public static function get_instance(mixed $data = null) { /* finds; builds a single class bare */ }
-    public static function declare(string|array $name = [], array $config = []) { /* builds live under a name */ }
-    public static function create(mixed $data = []) { /* builds inert */ }
-    public static function get_group_instances(?string $group = null) { /* every instance in a group (App::get_apps()) */ }
-    public static function get_instance_map() { /* ['group' => ['key' => ClassName]] */ }
+    public static function get_instance(mixed $data = null): ?static { /* finds; builds a single class bare */ }
+    public static function declare(string|array $name = [], array $config = []): ?static { /* builds live under a name */ }
+    public static function create(mixed $data = []): ?static { /* builds inert */ }
+    public static function get_group_instances(?string $group = null): array { /* every instance in a group (App::get_apps()) */ }
+    public static function get_instance_map(): array { /* ['group' => ['key' => ClassName]] */ }
 }
 ```
 
@@ -168,7 +168,7 @@ abstract class Model extends Factory {
     const INSTANCE_KIND = 'entity';
 
     // Resolves to the most specific subclass, then answers the held view for that class, else a view of the held record, else reads it
-    public static function get_instance(mixed $data = null, ?bool $auto_resolve = null) {
+    public static function get_instance(mixed $data = null, ?bool $auto_resolve = null): ?static {
         [$id, $class_name] = static::resolve_data($data, $auto_resolve);
         if ($class_name != static::class) return $class_name::get_instance($data, false);
         // held view (null if deleted), else validate and `new $class_name($id)`
@@ -242,7 +242,7 @@ class Invoice_View extends View {
 
     protected static $required = ['order'];
 
-    public function condition() {
+    public function condition(): bool {
         return $this['user']->can('view_invoice', $this['order']);
     }
 }
@@ -284,14 +284,14 @@ The framework uses a trait-based hook system for WordPress integration.
 
 ```php
 trait Has_WP_Hooks {
-    public function add_hook(string|array $hook_name, mixed $callback, ?int $priority = null, string $type = 'filter') {
+    public function add_hook(string|array $hook_name, mixed $callback, ?int $priority = null, string $type = 'filter'): bool {
         // Registers a WordPress hook callback; a string names a method of $this, null priority is get_default_priority()
     }
 }
 
 // At switch-on, after the instance is kept, a registrant passes get_hooks() to add_hooks(), then calls run()
 abstract class Feature extends Registrant {
-    public function get_hooks () {
+    public function get_hooks () : array {
         return [
             'hook_name' => 'method_name',
             'hook_name' => ['method_name', $priority],
@@ -346,7 +346,7 @@ Theme index.php → App::render()
 `App::render()` is static — called from the theme. It iterates all registered Apps via `render_app()`, then resolves and renders the page:
 
 ```php
-public static function render () {
+public static function render () : void {
     $apps = static::get_apps();
     if (!$apps) return;
 
@@ -480,7 +480,7 @@ Classes can define automatic instantiation via `get_auto_instantiation()`:
 
 ```php
 class My_Feature extends Feature {
-    public static function get_auto_instantiation() {
+    public static function get_auto_instantiation(): string|false {
         return 'get_instance';  // Calls My_Feature::get_instance()
     }
 }
@@ -501,27 +501,27 @@ class My_Feature extends Feature {
 class My_Plugin extends App {
 
     // Runs on every request after load() and ensure_schema()
-    public function boot_shared () {
+    public function boot_shared () : void {
         My_Service::get_instance();
     }
 
     // Runs only in wp-admin (non-ajax)
-    public function boot_admin () {
+    public function boot_admin () : void {
         My_Admin_Feature::get_instance();
     }
 
     // Runs only on REST requests
-    public function boot_rest () {
+    public function boot_rest () : void {
         My_Route::get_instance();
     }
 
     // Runs only on WP-CLI
-    public function boot_cli () {
+    public function boot_cli () : void {
         My_CLI_Command::register();
     }
 
     // Hook database migrations
-    public function ensure_schema () {
+    public function ensure_schema () : void {
         (new \Lattice\DB\Migration_Runner(
             new \Lattice\DB\Table_Registry(),
             new \Lattice\DB\Option_Migration_Logger()
@@ -584,11 +584,11 @@ class Order_Route extends Route {
     ];
 
     // $order is automatically injected from request param
-    public function permission(WP_REST_Request $request, ?Order $order = null) {
+    public function permission(WP_REST_Request $request, ?Order $order = null): bool|\WP_Error {
         return User::get_instance()->can('view_order', $order->get_id());
     }
 
-    public function callback(WP_REST_Request $request, ?Order $order = null) {
+    public function callback(WP_REST_Request $request, ?Order $order = null): mixed {
         return $order->to_array();
     }
 }
@@ -673,7 +673,7 @@ Classes register themselves during autoload via `static_init()` (abstract classe
 ```php
 // Pseudocode of what happens during autoload
 class Project extends Post {
-    public static function static_init() {
+    public static function static_init(): void {
         // Registers with all parent classes
         Model::$class_map[Post::class][Project::class] = 1;    // specificity
         Model::$class_map[Model::class][Project::class] = 1;

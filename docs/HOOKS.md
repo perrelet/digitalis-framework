@@ -44,7 +44,7 @@ namespace Lattice;
 class My_Class extends Feature {   // a registrant: Feature, Integration, Singleton and the families use the trait
 
     // Called at switch-on, once the instance is kept; the constructor only configures
-    public function run() {
+    public function run(): void {
         $this->add_action('init', 'on_init');
         $this->add_filter('the_content', 'filter_content');
     }
@@ -216,7 +216,7 @@ namespace Lattice;
 
 class Custom_Emails extends Feature {
 
-    public function get_hooks() {
+    public function get_hooks(): array {
         return [
             'woocommerce_order_status_changed' => 'on_status_change',
             'woocommerce_email_classes'        => 'register_emails',
@@ -239,7 +239,7 @@ class Custom_Emails extends Feature {
 ### Feature with Priority
 
 ```php
-public function get_hooks() {
+public function get_hooks(): array {
     return [
         // [callback, priority]
         'init' => ['early_init', 5],
@@ -258,12 +258,12 @@ Switch-on registers `get_hooks()`, then calls `run()`, once the instance is kept
 ```php
 class My_Feature extends Feature {
 
-    public function run() {
+    public function run(): void {
         // Called after get_hooks() is registered
         $this->setup_defaults();
     }
 
-    public function get_hooks() {
+    public function get_hooks(): array {
         return [
             'init' => 'on_init',
         ];
@@ -276,7 +276,7 @@ class My_Feature extends Feature {
 ```php
 // Via autoloader (automatic if get_auto_instantiation returns truthy)
 class My_Feature extends Feature {
-    public static function get_auto_instantiation() {
+    public static function get_auto_instantiation(): string|false {
         return 'get_instance';
     }
 }
@@ -299,14 +299,14 @@ namespace Lattice;
 
 class Slack_Integration extends Integration {
 
-    public function get_hooks() {
+    public function get_hooks(): array {
         return [
             'my-plugin/project/created'   => 'notify_created',
             'my-plugin/project/completed' => 'notify_completed',
         ];
     }
 
-    public function run() {
+    public function run(): void {
         // Check if Slack is configured
         if (!$this->is_configured()) {
             return;
@@ -328,12 +328,12 @@ class Slack_Integration extends Integration {
 ```php
 class WooCommerce_Integration extends Integration {
 
-    public static function get_auto_instantiation() {
+    public static function get_auto_instantiation(): string|false {
         // Only load if WooCommerce is active
         return class_exists('WooCommerce') ? 'get_instance' : false;
     }
 
-    public function get_hooks() {
+    public function get_hooks(): array {
         return [
             'woocommerce_order_status_completed' => 'on_complete',
         ];
@@ -348,7 +348,7 @@ class WooCommerce_Integration extends Plugin_Integration {
 
     protected static $plugin = 'woocommerce/woocommerce.php';   // or its directory, 'woocommerce'; anything but a string is a strict violation
 
-    public function get_hooks() {
+    public function get_hooks(): array {
         return [
             'woocommerce_order_status_completed' => 'on_complete',
         ];
@@ -557,7 +557,7 @@ class Project extends Post {
 // Listen to custom hooks
 class Notifications extends Feature {
 
-    public function get_hooks() {
+    public function get_hooks(): array {
         return [
             'my-plugin/project/approved'  => 'on_approved',
             'my-plugin/project/completed' => 'on_completed',
@@ -610,7 +610,7 @@ add_filter('my-plugin/invoice/data', function($data, $order) {
 ```php
 class Admin_Features extends Feature {
 
-    public function get_hooks() {
+    public function get_hooks(): array {
         $hooks = [];
 
         // Only in admin
@@ -639,7 +639,7 @@ class Admin_Features extends Feature {
 ```php
 class Ajax_Handler extends Feature {
 
-    public function get_hooks() {
+    public function get_hooks(): array {
         return [
             // Logged-in users
             'wp_ajax_my_action' => 'handle_ajax',
@@ -664,7 +664,7 @@ class Ajax_Handler extends Feature {
 ```php
 class Order_Customizations extends Feature {
 
-    public function get_hooks() {
+    public function get_hooks(): array {
         return [
             // Order status changes
             'woocommerce_order_status_changed'     => 'on_status_change',
@@ -700,7 +700,7 @@ class Order_Customizations extends Feature {
 ```php
 class ACF_Customizations extends Feature {
 
-    public function get_hooks() {
+    public function get_hooks(): array {
         return [
             // Field value filters
             'acf/load_value/name=project_account' => 'load_account_value',

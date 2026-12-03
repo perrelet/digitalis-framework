@@ -39,7 +39,7 @@ The `(string)` cast is optional when echoing (PHP calls `__toString()` automatic
 `Component` subclasses accept pre-rendered content through the `$content` param. Instantiate the sub-view and assign it — `__toString()` returns the rendered string and the sub-view runs its own full lifecycle.
 
 ```php
-public function params (&$p) {
+public function params (&$p) : void {
     $p['content'] .= new Sub_View;
     parent::params($p);
 }
@@ -126,7 +126,7 @@ class Proposals extends Feature {
 
     protected static $requires = ['lattice/resources', 'lattice/change-sets'];
 
-    public static function instance_condition ($data = []) {
+    public static function instance_condition ($data = []) : bool {
 
         return function_exists('acf_get_field') && parent::instance_condition($data);
 

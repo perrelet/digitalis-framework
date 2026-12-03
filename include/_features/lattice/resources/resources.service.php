@@ -1819,6 +1819,7 @@ class Resources extends Service {
 
     }
 
+    /** @return array<string, Model_Resource&Holds_People> */
     public function get_people_resources () : array {
 
         return array_filter($this->get_resources(), fn ($resource) => $resource instanceof Holds_People);

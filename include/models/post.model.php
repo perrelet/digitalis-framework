@@ -200,6 +200,7 @@ class Post extends WP_Model {
 
     }
 
+    /** @return list<static> */
     public static function query (array $args = [], &$query = null) : array {
 
         global $wp_query;
@@ -234,10 +235,7 @@ class Post extends WP_Model {
 
     }
 
-    /**
-     * Wraps the global $wp_query->posts as model instances — for consumers
-     * that want the page's current loop. Use query() for everything else.
-     */
+    /** @return list<static> */
     public static function get_from_main_query (&$query = null) : array {
 
         global $wp_query;

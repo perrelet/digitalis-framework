@@ -68,11 +68,8 @@ class Proposal {
 
     }
 
-    /**
-     * An options page resource's id is its slug.
-     *
-     * @return (Post&Takes_Proposals)|null
-     */
+    // An options page resource's id is its slug.
+    /** @return (Post&Takes_Proposals)|null */
     public static function find_model ($post_id) : ?Post {
 
         return (is_numeric($post_id) && ($post_id > 0)) ? static::get_resource_for((string) get_post_type((int) $post_id))?->find((int) $post_id) : null;
@@ -85,6 +82,7 @@ class Proposal {
 
     }
 
+    /** @return list<static> */
     public static function query_open (array $args = []) : array {
 
         if (!$types = static::get_post_types()) return [];
@@ -105,6 +103,7 @@ class Proposal {
     }
 
     // Every draft linked to a record, wherever its status.
+    /** @return list<Post> */
     public static function find_drafts_for (int $original_id) : array {
 
         if (!$types = static::get_post_types()) return [];

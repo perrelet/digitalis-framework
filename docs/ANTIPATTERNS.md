@@ -19,7 +19,7 @@ public function permission_callback () { return current_user_can('edit_posts'); 
 // ✅
 protected $definition = ['methods' => 'POST'];
 protected $args       = ['id' => ['required' => true]];
-public function permission (\WP_REST_Request $request) { return current_user_can('edit_posts'); }
+public function permission (\WP_REST_Request $request) : bool|\WP_Error { return current_user_can('edit_posts'); }
 ```
 ---
 
@@ -68,13 +68,13 @@ Called on every registered subclass — expensive implementations multiply fast.
 
 ```php
 // ❌
-public static function validate_id($id) {
+public static function validate_id($id): bool {
     $account = Account::get_instance($id);
     return $account->is_valid();
 }
 
 // ✅
-public static function validate_id($id) {
+public static function validate_id($id): bool {
     return get_post_type($id) === 'project';
 }
 ```
@@ -91,7 +91,7 @@ class Room   extends Post { protected static $post_type = 'ticket'; }
 // ✅
 class Ticket extends Post {
     protected static $post_type = 'ticket';
-    public static function validate_id ($id) { return parent::validate_id($id) && get_post_meta($id, 'kind', true) !== 'room'; }
+    public static function validate_id ($id) : bool { return parent::validate_id($id) && get_post_meta($id, 'kind', true) !== 'room'; }
 }
 ```
 
@@ -178,12 +178,12 @@ Each parent does work the child depends on: `View::__construct()` sets the defau
 
 ```php
 // ❌ Component::params() never runs, so the template has no element
-public function params (&$p) {
+public function params (&$p) : void {
     $p['total'] = $p['order']->get_total();
 }
 
 // ✅
-public function params (&$p) {
+public function params (&$p) : void {
     $p['total'] = $p['order']->get_total();
     parent::params($p);
 }
@@ -198,7 +198,7 @@ protected static $injections = ['product' => Product::class];
 protected static $required   = ['product'];
 
 // ❌ pre_validate() already guaranteed this
-public function params (&$p) {
+public function params (&$p) : void {
     if ($p['product'] instanceof Product) {
         $p['title'] = $p['product']->get_title();
     }
@@ -206,7 +206,7 @@ public function params (&$p) {
 }
 
 // ✅
-public function params (&$p) {
+public function params (&$p) : void {
     $p['title'] = $p['product']->get_title();
     parent::params($p);
 }
@@ -220,14 +220,14 @@ Render in `view()` or lifecycle hooks, not `params()` or validate methods.
 
 ```php
 // ❌
-public function params (&$p) {
+public function params (&$p) : void {
     ob_start();
     ?><div class="x"><?= $p['title'] ?></div><?php
     $p['content'] = ob_get_clean();
 }
 
 // ✅
-public function view () {
+public function view () : void {
     ?><div class="x"><?= esc_html($this['title']) ?></div><?php
 }
 ```
@@ -246,7 +246,7 @@ $id = $view['id'];
 add_action('wp_footer', fn () => print(json_encode($this->get_params())));   // inside view(): runs after the render
 
 // ✅
-public function view () {
+public function view () : void {
     $id = $this['id'];
     add_action('wp_footer', fn () => print(json_encode($id)));
 }
@@ -376,11 +376,11 @@ class Product_Page extends Page_View {
 
 ```php
 // ❌ processing clears the flag the query selects on
-public function get_query_vars ($vars) { return $vars + ['meta_key' => 'needs_sync', 'meta_value' => '1']; }
-public function process_post ($wp_post) { update_post_meta($wp_post->ID, 'needs_sync', '0'); }
+public function get_query_vars ($vars) : array { return $vars + ['meta_key' => 'needs_sync', 'meta_value' => '1']; }
+public function process_post ($wp_post) : ?bool { update_post_meta($wp_post->ID, 'needs_sync', '0'); return null; }
 
 // ✅ select every post and decide per item
-public function process_post ($wp_post) { if (!get_post_meta($wp_post->ID, 'needs_sync', true)) return; /* sync */ }
+public function process_post ($wp_post) : ?bool { if (!get_post_meta($wp_post->ID, 'needs_sync', true)) return null; /* sync */ return null; }
 ```
 
 ### `get_items()` honours the index

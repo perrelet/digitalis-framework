@@ -66,6 +66,7 @@ class ACF_Row extends Model {
 
     }
 
+    /** @return array{type: string, selector: string, parent: int, index: int}|null */
     protected static function parse_id ($id) : ?array {
 
         if (!is_string($id))           return null;
@@ -83,6 +84,7 @@ class ACF_Row extends Model {
 
     }
 
+    /** @return array{id: int|string|null, type: string}|null */
     protected static function extract_parent_info ($parent) : ?array {
 
         if (!($parent instanceof Model))                 return null;

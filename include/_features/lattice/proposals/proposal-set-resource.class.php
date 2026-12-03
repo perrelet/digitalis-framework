@@ -142,6 +142,7 @@ class Proposal_Set_Resource extends Change_Set_Resource {
 
     }
 
+    /** @return list<Change_Set> */
     public function query_queue () : array {
 
         global $wpdb;

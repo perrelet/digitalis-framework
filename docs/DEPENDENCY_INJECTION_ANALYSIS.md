@@ -74,7 +74,7 @@ protected static $injections = [
 REST route methods receive models directly, simplifying permission and callback logic:
 
 ```php
-public function permission(WP_REST_Request $request, ?Order $order = null) {
+public function permission(WP_REST_Request $request, ?Order $order = null): bool|\WP_Error {
     return $user->can('view_order', $order->get_id());  // No manual lookup
 }
 ```
@@ -100,7 +100,7 @@ The "magic" of automatic resolution can confuse developers unfamiliar with the s
 
 ```php
 // Where does $order come from? Not obvious without knowing the DI system
-public function callback(WP_REST_Request $request, ?Order $order = null) {
+public function callback(WP_REST_Request $request, ?Order $order = null): mixed {
 ```
 
 ### Performance Overhead
@@ -127,9 +127,10 @@ public function process(Order $order) {}
 Nullable types and failed lookups require careful handling:
 
 ```php
-public function callback(Request $request, ?Order $order = null) {
+public function callback(Request $request, ?Order $order = null): mixed {
     // Must always check for null
     if (!$order) return new WP_Error('not_found', '...');
+    // ...
 }
 ```
 
@@ -170,7 +171,7 @@ protected static $injections = [
 ];
 
 // WRONG - type hint doesn't match
-public function view() {
+public function view(): void {
     $this['order'];  // Works
 }
 
@@ -181,12 +182,12 @@ public function process(WC_Order $order) {  // Won't inject - wrong type
 
 ```php
 // DANGEROUS - assumes order exists
-public function callback(Request $request, Order $order) {
+public function callback(Request $request, Order $order): mixed {
     return $order->get_total();  // Crashes if order not found
 }
 
 // SAFE - nullable with check
-public function callback(Request $request, ?Order $order = null) {
+public function callback(Request $request, ?Order $order = null): mixed {
     if (!$order) return new WP_Error('not_found', 'Order not found', 404);
     return $order->get_total();
 }
@@ -565,7 +566,7 @@ $args[$i] = $class::get_instance($args[$i] ?? null);
 $this->inject_dependencies($this->params);
 
 // inject_dependencies()
-protected function inject_dependencies (array &$params) {
+protected function inject_dependencies (array &$params) : void {
     foreach (static::get_injections() as $key => $class) {
         $value = $params[$key] ?? null;
         static::value_inject($class, $value);

@@ -112,6 +112,7 @@ abstract class Archive extends Component {
 
     }
 
+    /** @return list<Model> */
     public function get_items (array $query_vars, &$query) : array {
 
         if (!$this['item_model']) return [];

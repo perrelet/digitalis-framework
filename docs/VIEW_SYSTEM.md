@@ -56,7 +56,7 @@ class Invoice_View extends View {
 
     protected static $required = ['order'];
 
-    public function condition() {
+    public function condition(): bool {
         return $this['user']->can('view_invoice', $this['order']);
     }
 }
@@ -101,12 +101,12 @@ class Child_View extends Parent_View {
 
 ```php
 // ❌ Parent transformations never run
-public function params(&$p) {
+public function params(&$p): void {
     $p['total'] = $p['order']->get_total();
 }
 
 // ✅
-public function params(&$p) {
+public function params(&$p): void {
     $p['total'] = $p['order']->get_total();
     parent::params($p);
 }
@@ -124,14 +124,14 @@ protected static $injections = ['product' => Product::class];
 protected static $required   = ['product'];
 
 // ❌ Redundant — pre_validate() already guaranteed this
-public function params(&$p) {
+public function params(&$p): void {
     if (!($p['product'] instanceof Product)) { parent::params($p); return; }
     $p['title'] = $p['product']->get_title();
     parent::params($p);
 }
 
 // ✅
-public function params(&$p) {
+public function params(&$p): void {
     $p['title'] = $p['product']->get_title();
     parent::params($p);
 }
@@ -504,7 +504,7 @@ $view->merge_param('classes', 'new'); // Merge into array
 Override to transform/calculate parameters at runtime:
 
 ```php
-public function params(&$p) {
+public function params(&$p): void {
     // Calculate derived values
     $p['account'] = $p['order']->get_account();
 
@@ -562,7 +562,7 @@ class Simple_Alert extends View {
         'type'    => 'info',
     ];
 
-    public function view() {
+    public function view(): void {
         ?>
         <div class="alert alert-<?= esc_attr($this['type']) ?>">
             <?= $this['message'] ?>
@@ -616,13 +616,13 @@ Both bail by returning an empty string — nothing renders, no error.
 Called only on the first render of a view class:
 
 ```php
-public function before_first() {
+public function before_first(): void {
     // Load CSS/JS once
     wp_enqueue_style('my-view-styles');
     wp_enqueue_script('my-view-scripts');
 }
 
-public function after_first() {
+public function after_first(): void {
     // Output one-time initialization
     echo '<script>MyView.init();</script>';
 }
@@ -634,11 +634,11 @@ Called on every render:
 
 ```php
 class Widget extends View {
-    public function before() {
+    public function before(): void {
         echo "<div class='widget'>";
     }
 
-    public function after() {
+    public function after(): void {
         echo "</div>";
     }
 }
@@ -648,24 +648,24 @@ class Widget extends View {
 
 **Wrapper Element:**
 ```php
-public function before() {
+public function before(): void {
     echo "<{$this['tag']} {$this['attributes']}>";
 }
 
-public function after() {
+public function after(): void {
     echo "</{$this['tag']}>";
 }
 ```
 
 **Conditional Wrapper:**
 ```php
-public function before() {
+public function before(): void {
     if ($this['wrap']) {
         echo '<div class="wrapper">';
     }
 }
 
-public function after() {
+public function after(): void {
     if ($this['wrap']) {
         echo '</div>';
     }
@@ -681,7 +681,7 @@ public function after() {
 Orchestrates all validation checks:
 
 ```php
-public function validate() {
+public function validate(): bool {
     if (!$this->required())   return false;
     if (!$this->permission()) return false;
     if (!$this->condition())  return false;
@@ -696,7 +696,7 @@ If `validate()` returns false, nothing is rendered.
 The input gate. Runs after `inject_dependencies()` and before `params()`:
 
 ```php
-public function pre_validate() {
+public function pre_validate(): bool {
     // For each required key listed in $injections:
     // - checks the injected value is an instance of that class
     // Required keys outside $injections are skipped here —
@@ -712,7 +712,7 @@ class Optional_Order_Widget extends View {
     protected static $injections = ['order' => Order::class];
     protected static $required   = ['order'];
 
-    public function pre_validate() {
+    public function pre_validate(): bool {
         return true;   // let params() run and handle the null itself
     }
 }
@@ -727,7 +727,7 @@ Checks that required parameters are present:
 ```php
 protected static $required = ['order', 'user'];
 
-public function required() {
+public function required(): bool {
     // For each required key:
     // - If the key is listed in $injections, checks instanceof against its class
     // - Otherwise, checks not null
@@ -743,7 +743,7 @@ public function required() {
 For access control validation:
 
 ```php
-public function permission() {
+public function permission(): bool {
     $user = User::current();
     return $user && $user->can('view_invoices');
 }
@@ -754,7 +754,7 @@ public function permission() {
 For arbitrary conditional rendering:
 
 ```php
-public function condition() {
+public function condition(): bool {
     // Don't render for draft orders
     if ($this['order']->get_status() === 'draft') return false;
 
@@ -776,11 +776,11 @@ class Invoice_View extends View {
 
     protected static $required = ['order', 'user'];
 
-    public function permission() {
+    public function permission(): bool {
         return $this['user']->has_capability('view_invoices');
     }
 
-    public function condition() {
+    public function condition(): bool {
         // Order must belong to user's account
         $account = $this['user']->get_account();
         return $this['order']->get_account_id() === $account->get_id();
@@ -834,7 +834,7 @@ protected static $injections = [
     'user'  => User::class,
 ];
 
-public function condition() {
+public function condition(): bool {
     // Handle case where order wasn't found
     if (!$this['order'] instanceof Order) return false;
     return true;
@@ -882,7 +882,7 @@ protected static $defaults = [
 The `params()` method creates `Element` objects:
 
 ```php
-public function params(&$p) {
+public function params(&$p): void {
     // Creates $this['element'] (main element)
     $this->create_element();
 
@@ -896,7 +896,7 @@ public function params(&$p) {
 ### Using Elements
 
 ```php
-public function view() {
+public function view(): void {
     echo $this['header']->open();
     echo $this['title'];
     echo $this['header']->close();
@@ -1126,7 +1126,7 @@ class Card_Component extends Component {
         'body_classes'   => ['card-body'],
     ];
 
-    public function view() {
+    public function view(): void {
         // $this['element'], $this['header'], $this['body'] are Element objects
 
         echo $this['element']->open();
@@ -1255,7 +1255,7 @@ class Price_Field extends \Lattice\Field\Input {
         'classes' => ['price-field'],
     ];
 
-    public function before() {
+    public function before(): void {
         parent::before();
         echo "<span class='prefix'>{$this['prefix']}</span>";
     }
@@ -1300,11 +1300,11 @@ class Box_Link extends Widget {
 
 ```php
 class Account_Switcher extends View {
-    public function condition() {
+    public function condition(): bool {
         return User::get_instance()->has_multiple_accounts();
     }
 
-    public function view() {
+    public function view(): void {
         $user     = User::get_instance();
         $accounts = $user->get_accounts();
 
@@ -1337,13 +1337,13 @@ abstract class Document_View extends View {
         'user'     => User::class,
     ];
 
-    public function params(&$p) {
+    public function params(&$p): void {
         if ($p['document'] instanceof Document) {
             $p['account'] = $p['document']->get_account();
         }
     }
 
-    public function condition() {
+    public function condition(): bool {
         if (!($this->document instanceof Document)) return false;
         if (!($this->user instanceof User)) return false;
         return $this->user->can('view_document', $this['document']);
@@ -1397,7 +1397,7 @@ protected static $defaults = [
 ### 2. Validate Early
 
 ```php
-public function condition() {
+public function condition(): bool {
     // Check prerequisites before any rendering
     if (!$this['order'] instanceof Order) return false;
     if (!$this['order']->is_visible()) return false;
@@ -1408,7 +1408,7 @@ public function condition() {
 ### 3. Use `params()` for Derived Values
 
 ```php
-public function params(&$p) {
+public function params(&$p): void {
     // Calculate once, use everywhere
     $p['is_paid'] = $p['order']->is_paid();
     $p['total']   = $p['order']->get_formatted_total();
@@ -1441,7 +1441,7 @@ class Stats_Widget extends Widget {
 
 ```php
 // Calculate in params()
-public function params(&$p) {
+public function params(&$p): void {
     $p['can_edit'] = $p['user']->can('edit', $p['order']);
     $p['status_class'] = 'status-' . $p['order']->get_status();
 }
@@ -1455,7 +1455,7 @@ public function params(&$p) {
 ### 6. Use `before_first()` for Assets
 
 ```php
-public function before_first() {
+public function before_first(): void {
     wp_enqueue_style('my-component');
     wp_enqueue_script('my-component');
 }
@@ -1497,17 +1497,17 @@ protected static $template_path = ''; // Template directory
 ### Lifecycle Methods
 
 ```php
-public function pre_validate() {}     // Input gate — runs BEFORE params()
-public function params(array &$p) {}  // Transform params (overrides may stay untyped: `params(&$p)`)
-public function validate() {}         // Return bool
-public function required() {}         // Check required params
-public function permission() {}       // Access control
-public function condition() {}        // Arbitrary conditions
-public function before_first() {}     // First render only
-public function before() {}           // Every render (before content)
-public function view() {}             // Inline markup
-public function after_first() {}      // First render only
-public function after() {}            // Every render (after content)
+public function pre_validate(): bool {}     // Input gate — runs BEFORE params()
+public function params(array &$p): void {}  // Transform params (overrides may stay untyped: `params(&$p)`)
+public function validate(): bool {}         // Return bool
+public function required(): bool {}         // Check required params
+public function permission(): bool {}       // Access control
+public function condition(): bool {}        // Arbitrary conditions
+public function before_first(): void {}     // First render only
+public function before(): void {}           // Every render (before content)
+public function view(): void {}             // Inline markup
+public function after_first(): void {}      // First render only
+public function after(): void {}            // Every render (after content)
 ```
 
 ### Parameter Access

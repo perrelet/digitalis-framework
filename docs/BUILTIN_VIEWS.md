@@ -279,7 +279,7 @@ class Product_Archive extends Post_Archive {
         'no_items'   => 'No products found.',
     ];
 
-    public function render_item($product, $index) {
+    public function render_item($product, $index): void {
         echo new Product_Card(['product' => $product]);
     }
 }
@@ -453,7 +453,7 @@ class Product_Filters extends Query_Filters {
         'action'     => 'query_products',
     ];
 
-    public function get_fields() {
+    public function get_fields(): array {
         return [
             new Select([
                 'name'    => 'category',
@@ -912,7 +912,7 @@ Marks emit as `data-current='true'` / `data-ancestor='true'` on the `<li>` and `
 
 ```php
 class My_Nav_Menu_Item extends Lattice\Nav_Menu_Item {
-    public function as_menu_item_params () {
+    public function as_menu_item_params () : array {
         $item = parent::as_menu_item_params();
         $item['icon'] = $this->get_field('icon');
         return $item;

@@ -86,6 +86,7 @@ class Proposal_Set_Review extends View {
 
     // The set
 
+    /** @return array{tone: string, label: string, message: string} */
     protected function describe_status (array $review, array $steps, bool $may_undo) : array {
 
         $total    = count($steps);
@@ -194,6 +195,7 @@ class Proposal_Set_Review extends View {
 
     }
 
+    /** @return array{tone: string, label: string} */
     protected function describe_step_state (array $step, array $review, bool $live, bool $undone) : array {
 
         $after = array_map('strval', array_map(fn ($position) => $position + 1, (array) ($step['after'] ?? [])));
@@ -269,6 +271,7 @@ class Proposal_Set_Review extends View {
 
     }
 
+    /** @return array{label: string, items: list<string>, extras: list<string>} */
     protected function describe_consequence (array $consequence) : array {
 
         $items  = array_map(fn ($item) => is_scalar($item) ? (string) $item : (string) ($item['title'] ?? $item['label'] ?? ''), (array) ($consequence['items'] ?? []));

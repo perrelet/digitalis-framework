@@ -41,7 +41,7 @@ class Settings_Page extends Admin_Page {
     protected $icon       = 'dashicons-admin-settings';
     protected $position   = 30;
 
-    public function callback() {
+    public function callback(): void {
         ?>
         <h1><?= esc_html($this->title) ?></h1>
         <p>Settings page content here.</p>
@@ -78,7 +78,7 @@ class Dashboard_Page extends Admin_Page {
     protected $slug  = 'dashboard';
     protected $title = 'Dashboard';
 
-    public function callback() {
+    public function callback(): void {
         echo new Dashboard_View([
             'user'  => User::current(),
             'stats' => $this->get_stats(),
@@ -104,7 +104,7 @@ class Settings_Page extends Admin_Page {
     protected $capability = 'manage_options';
 
     // Switch-on, not the constructor: a constructor only configures
-    public function run() {
+    public function run(): void {
         // Register ACF options page attached to this menu
         if (function_exists('acf_add_options_page')) {
             acf_add_options_page([
@@ -116,7 +116,7 @@ class Settings_Page extends Admin_Page {
         }
     }
 
-    public function callback() {
+    public function callback(): void {
         // ACF renders the form automatically
     }
 }
@@ -144,7 +144,7 @@ class Advanced_Settings extends Admin_Sub_Page {
     protected $capability = 'manage_options';
     protected $position   = 10;
 
-    public function callback() {
+    public function callback(): void {
         ?>
         <h1><?= esc_html($this->title) ?></h1>
         <form method="post" action="options.php">
@@ -220,7 +220,7 @@ class Plugin_Logs_Page extends Logs_Page {
     protected $menu_title = 'Logs';
     protected $capability = 'manage_options';
 
-    protected function filter_logs (&$logs) {
+    protected function filter_logs (&$logs) : void {
 
         parent::filter_logs($logs); // the PHP error log
 
@@ -318,7 +318,7 @@ The page reads a log as entries. A line that opens with a time starts an entry, 
 A row's `theme` names the rule sets to merge, in order; a row without one takes `['basic']`, and a `Log` instance that exports variables takes `['basic', 'php']`. `get_syntax_rules()` answers, per theme:
 
 ```php
-public function get_syntax_rules () {
+public function get_syntax_rules () : array {
 
     $rules = parent::get_syntax_rules();
 
@@ -424,7 +424,7 @@ class Projects_Table extends Posts_Table {
 
     protected $post_type = 'project';
 
-    public function columns(&$columns) {
+    public function columns(&$columns): void {
         // Insert after title
         $this->insert_column(['account' => 'Account'], 'title');
         $this->insert_column(['status' => 'Status'], 'account');
@@ -436,7 +436,7 @@ class Projects_Table extends Posts_Table {
         $this->append_column(['priority' => 'Priority']);
     }
 
-    public function sortable(&$columns) {
+    public function sortable(&$columns): void {
         $columns['account']  = 'account';
         $columns['priority'] = 'priority';
     }
@@ -516,7 +516,7 @@ class Projects_Table extends Posts_Table {
 
     protected $post_type = 'project';
 
-    public function row_actions (&$actions, Project $project) {
+    public function row_actions (&$actions, Project $project) : void {
         $actions['archive'] = sprintf(
             '<a href="%s">Archive</a>',
             esc_url(add_query_arg([
@@ -553,7 +553,7 @@ class Projects_Table extends Posts_Table {
     ];
 
     // Or via method
-    public function filters() {
+    public function filters(): array {
         return [
             'priority' => [
                 'type'           => 'meta',
@@ -623,7 +623,7 @@ namespace Lattice;
 
 class Accounts_Table extends Users_Table {
 
-    public function columns(&$columns) {
+    public function columns(&$columns): void {
         $this->insert_column(['company' => 'Company'], 'email');
         $this->insert_column(['projects' => 'Projects'], 'company');
     }
@@ -649,7 +649,7 @@ Same as Posts Table. Override `row_actions()` — the user model is injected via
 ```php
 class Accounts_Table extends Users_Table {
 
-    public function row_actions (&$actions, Account $user) {
+    public function row_actions (&$actions, Account $user) : void {
         $actions['impersonate'] = sprintf(
             '<a href="%s">Login as user</a>',
             esc_url(add_query_arg(['user_id' => $user->get_id()], admin_url('admin-post.php')))
@@ -668,7 +668,7 @@ class Accounts_Table extends Users_Table {
         'user_taxonomy'  => 'taxonomy',
     ];
 
-    public function filters() {
+    public function filters(): array {
         return [
             'has_projects' => [
                 'type'           => 'field',
@@ -716,7 +716,7 @@ class Categories_Table extends Terms_Table {
 
     protected $slug = 'category';  // Taxonomy slug
 
-    public function columns(&$columns) {
+    public function columns(&$columns): void {
         $this->insert_column(['icon' => 'Icon'], 'name');
     }
 
@@ -778,7 +778,7 @@ class Premium_Box extends Meta_Box {
     protected $title  = 'Premium Options';
     protected $screen = 'product';
 
-    public function condition() {
+    public function condition(): bool {
         global $post;
         if (!$post) return false;
 
@@ -840,7 +840,7 @@ namespace Lattice;
 
 class Project_Fields extends Feature {
 
-    public function run() {
+    public function run(): void {
         add_action('acf/include_fields', [$this, 'register_fields']);
     }
 
@@ -912,7 +912,7 @@ namespace Lattice;
 
 class ACF_Config extends Feature {
 
-    public function run() {
+    public function run(): void {
         add_action('acf/include_fields', [$this, 'include_fields']);
     }
 
@@ -1139,7 +1139,7 @@ class CTA_Block extends ACF_Block {
         'button_url'  => ['label' => 'Button URL', 'type' => 'url'],
     ];
 
-    public function view($params = []) {
+    public function view($params = []): string {
         return "
             <div class='cta-block'>
                 <h2>{$params['heading']}</h2>
@@ -1168,7 +1168,7 @@ class Latest_Post_Block extends ACF_Block {
         'post'   => ['type' => 'post_object', 'return_format' => 'id'],
     ];
 
-    public function params (&$params) {
+    public function params (&$params) : void {
 
         if (($params['source'] ?? '') !== 'latest') return;
 
@@ -1218,7 +1218,7 @@ namespace Lattice;
 
 class Theme_Options extends Feature {
 
-    public function run() {
+    public function run(): void {
         if (!function_exists('acf_add_options_page')) return;
 
         acf_add_options_page([
@@ -1291,7 +1291,7 @@ class Header_View extends View {
         'phone' => null,
     ];
 
-    public function params(&$p) {
+    public function params(&$p): void {
         $p['logo']  = $p['logo'] ?: get_field('site_logo', 'option');
         $p['phone'] = $p['phone'] ?: get_field('header_phone', 'option');
     }
@@ -1332,8 +1332,8 @@ protected $position   = 30;
 ### Posts Table Column Methods
 
 ```php
-public function columns(&$columns) { }           // Modify columns
-public function sortable(&$columns) { }          // Mark sortable
+public function columns(&$columns): void { }           // Modify columns
+public function sortable(&$columns): void { }          // Mark sortable
 public function column_{name}($model) { }        // Render cell
 public function sort_column_{name}($qv) { }      // Sort handler
 ```

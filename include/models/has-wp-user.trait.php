@@ -287,6 +287,7 @@ trait Has_WP_User {
 
     //
 
+    /** @return list<Comment> */
     public function get_comments (array $args = []) : array {
     
         $args['user_id'] = $this->get_id();

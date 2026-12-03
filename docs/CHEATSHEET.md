@@ -154,7 +154,7 @@ class Project_Post_Type extends Post_Type {
     protected $model_class  = Project::class;   // Auto-instantiate model on singular requests
 
     // Optional: tighten the supports (register() reads get_supports(), so a supports key set in get_args() is overwritten)
-    protected function get_supports ($supports) {
+    protected function get_supports ($supports) : array|false {
         return ['title', 'editor', 'thumbnail', 'excerpt'];   // false or [] registers none
     }
 }
@@ -216,12 +216,12 @@ class Invoice_View extends View {
     protected static $injections = ['order' => Order::class, 'user' => User::class];
     protected static $required   = ['order'];
 
-    public function condition() {
+    public function condition(): bool {
         return $this['order'] instanceof Order
             && $this['user']->can('view_invoice', $this['order']->get_id());
     }
 
-    public function view() {
+    public function view(): void {
         ?>
         <div class="invoice">
             <h1><?= esc_html($this['title']) ?></h1>
@@ -259,7 +259,7 @@ class Project_Card extends View {
 
     protected static $required = ['project'];
 
-    public function params(&$p) {
+    public function params(&$p): void {
         parent::params($p);  // First here because nothing below feeds it; last when the parent reads params you set.
         $p['account']      = $p['project']->get_account();
         $p['status_class'] = 'status-' . $p['project']->get_status();
@@ -288,19 +288,19 @@ class Widget extends View {
         'classes' => ['widget'],
     ];
 
-    public function before_first() {
+    public function before_first(): void {
         wp_enqueue_style('widget-styles');
         wp_enqueue_script('widget-scripts');
     }
 
-    public function before() {
+    public function before(): void {
         if ($this['wrapper']) {
             $classes = implode(' ', (array) $this['classes']);
             echo "<div class='{$classes}'>";
         }
     }
 
-    public function after() {
+    public function after(): void {
         if ($this['wrapper']) {
             echo "</div>";
         }
@@ -350,12 +350,12 @@ class Alert extends Component {
         'message' => '',
     ];
 
-    public function params(&$p) {
+    public function params(&$p): void {
         parent::params($p);
         $this['element']->add_class("alert-{$p['type']}");
     }
 
-    public function view() {
+    public function view(): void {
         echo $this['element']->open();
         echo esc_html($this['message']);
         echo $this['element']->close();
@@ -389,7 +389,7 @@ class Card extends Component {
         'footer_classes' => ['card-footer'],
     ];
 
-    public function view() {
+    public function view(): void {
         echo $this['element']->open();
 
         if ($this['title']) {
@@ -648,7 +648,7 @@ class Settings_Page extends Admin_Page {
     protected $icon       = 'dashicons-admin-settings';
     protected $position   = 30;
 
-    public function callback () {
+    public function callback () : void {
         ?>
         <h1><?= esc_html($this->title) ?></h1>
         <!-- Page content -->
@@ -671,7 +671,7 @@ class Advanced_Settings extends Admin_Sub_Page {
     protected $title      = 'Advanced Settings';
     protected $menu_title = 'Advanced';
 
-    public function callback () {
+    public function callback () : void {
         // ...
     }
 }
@@ -690,7 +690,7 @@ class Projects_Table extends Posts_Table {
 
     // Mutate the columns list by reference — no `get_columns()` method.
     // Use insert_column / append_column / prepend_column / remove_column.
-    public function columns (&$columns) {
+    public function columns (&$columns) : void {
         $this->insert_column(['account' => 'Account'], 'title');
         $this->insert_column(['status'  => 'Status'],  'account');
         $this->remove_column('date');
@@ -1102,11 +1102,11 @@ class Republish_Projects extends Post_Iterator {
 
     // For Post_Iterator, get_items() defaults to a Project::query() — override
     // to refine the query.
-    public function get_items () {
+    public function get_items () : array {
         return Project::query(['post_status' => 'draft', 'posts_per_page' => -1]);
     }
 
-    public function process_item ($project) {
+    public function process_item ($project) : ?bool {
         $project->save(['post_status' => 'publish']);
         return true;   // false marks the item as failed
     }
@@ -1127,7 +1127,7 @@ class Import_Accounts extends CSV_Iterator {
     protected $batch_size = 50;
 
     // CSV_Iterator yields one $row (array, keyed by header) per call.
-    public function process_item ($row) {
+    public function process_item ($row) : ?bool {
         $user_id = wp_insert_user([
             'user_login' => $row['email'],
             'user_email' => $row['email'],
@@ -1155,8 +1155,8 @@ class Nightly_Sync extends Post_Iterator {
     protected $cron       = true;                // Enable cron scheduling
     protected $cron_time  = '02:00:00';          // Local start time
 
-    public function get_items () { /* … */ }
-    public function process_item ($item) { /* … */ }
+    public function get_items () : array { /* … */ }
+    public function process_item ($item) : ?bool { /* … */ }
 }
 ```
 

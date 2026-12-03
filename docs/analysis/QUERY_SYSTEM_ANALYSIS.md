@@ -243,11 +243,11 @@ class Featured_Posts_Profile extends Query_Profile {
     protected $priority  = 20;
     protected $post_type = 'project';   // only apply to this post type
 
-    public function condition ($wp_query) {
+    public function condition ($wp_query) : bool {
         return $this->is_multiple($wp_query); // only on listings
     }
 
-    public function apply ($query_vars, $wp_query, &$mods) {
+    public function apply ($query_vars, $wp_query, &$mods) : void {
 
         // Modify query vars
         $query_vars->merge([
@@ -409,7 +409,7 @@ Sort_By_Priority_Profile::get_instance();
 
 ```php
 class Project extends Post {
-    public static function query ($args = [], &$query = null) {
+    public static function query ($args = [], &$query = null) : array {
         $qv = new Query_Vars(['post_type' => 'project']);
         $qv->merge(static::get_query_vars($args), true);
         $query = $qv->make_query();
@@ -430,7 +430,7 @@ $qv->upsert_meta_query('status', [
 
 ### SQL joins via profile mods
 ```php
-public function apply ($query_vars, $wp_query, &$mods) {
+public function apply ($query_vars, $wp_query, &$mods) : void {
     $mods[] = function ($clauses, $wp_query) {
         global $wpdb;
         $clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS pm ON pm.post_id = {$wpdb->posts}.ID AND pm.meta_key = 'priority'";

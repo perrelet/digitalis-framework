@@ -104,6 +104,7 @@ class Term extends WP_Model {
 
     //
 
+    /** @return list<static> */
     public static function query_post ($post) : array {
     
         if (is_object($post) && method_exists($post, 'get_id')) $post = $post->get_id();
@@ -120,6 +121,7 @@ class Term extends WP_Model {
 
     }
 
+    /** @return list<static> */
     public static function query (array $args = [], &$query = null) : array {
 
         $args = wp_parse_args($args, [

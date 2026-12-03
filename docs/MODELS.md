@@ -245,12 +245,12 @@ class Project extends Post {
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_id()` | `int` | Post ID |
+| `get_id()` | `int\|string\|null` | Post ID |
 | `get_title()` | `string` | Post title |
 | `get_slug()` | `string` | Post name/slug |
 | `get_content($apply_filters)` | `string` | Post content |
 | `get_excerpt($force_trim)` | `string` | Post excerpt |
-| `get_status()` | `string` | Post status |
+| `get_status()` | `string\|false` | Post status |
 | `get_post_type()` | `string` | Post type |
 | `get_guid()` | `string` | Post GUID |
 
@@ -269,20 +269,20 @@ class Project extends Post {
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_url()` | `string` | Permalink |
-| `get_permalink()` | `string` | Permalink (alias) |
-| `get_edit_url()` | `string` | Admin edit URL |
-| `get_archive_url()` | `string` | Post type archive URL |
-| `get_template_slug()` | `string` | WordPress page template slug |
+| `get_url()` | `string\|false` | Permalink |
+| `get_permalink()` | `string\|false` | Permalink (alias) |
+| `get_edit_url()` | `?string` | Admin edit URL |
+| `get_archive_url()` | `string\|false` | Post type archive URL |
+| `get_template_slug()` | `string\|false` | WordPress page template slug |
 
 ### Dates
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_date($format)` | `string` | Formatted publish date |
-| `get_date_modified($format)` | `string` | Formatted modified date |
-| `get_post_datetime($field)` | `DateTime` | DateTime object |
-| `get_post_timestamp($field)` | `int` | Unix timestamp |
+| `get_date($format)` | `string\|int\|false` | Formatted publish date |
+| `get_date_modified($format)` | `false\|int\|string` | Formatted modified date |
+| `get_post_datetime($field)` | `DateTimeImmutable\|false` | DateTime object |
+| `get_post_timestamp($field)` | `int\|false` | Unix timestamp |
 | `set_date($date)` | `$this` | Set publish date |
 
 ### Author
@@ -290,7 +290,7 @@ class Project extends Post {
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `get_author_id()` | `int` | Author user ID |
-| `get_author()` | `User` | Author User instance |
+| `get_author()` | `?User` | Author User instance |
 | `set_author_id($id)` | `$this` | Set author by ID |
 | `set_author($user)` | `$this` | Set author by User instance |
 
@@ -302,9 +302,9 @@ class Project extends Post {
 | `has_image()` | `bool` | Alias for has_thumbnail |
 | `get_thumbnail($size, $attr)` | `string` | Featured image HTML |
 | `get_image($size)` | `string` | Alias for get_thumbnail |
-| `get_thumbnail_url($size)` | `string` | Featured image URL |
-| `get_image_url($size)` | `string` | Alias for get_thumbnail_url |
-| `get_thumbnail_id()` | `int` | Attachment ID, a staged one first |
+| `get_thumbnail_url($size)` | `string\|false` | Featured image URL |
+| `get_image_url($size)` | `string\|false` | Alias for get_thumbnail_url |
+| `get_thumbnail_id()` | `int\|false` | Attachment ID, a staged one first |
 | `stage_thumbnail_id($id)` | `$this` | Stage the featured image (`0` removes it) for `save()` |
 | `get_attachments($mime)` | `array` | Attached media |
 
@@ -314,10 +314,10 @@ class Project extends Post {
 |--------|---------|-------------|
 | `get_terms($tax_or_term)` | `WP_Term[]\|Term[]` | Terms for a taxonomy — **return type depends on the argument**, see below |
 | `has_term($term, $tax)` | `bool` | Has specific term |
-| `set_terms($terms, $tax)` | `array\|WP_Error` | Replace terms, written at once |
+| `set_terms($terms, $tax)` | `WP_Error\|array\|false` | Replace terms, written at once |
 | `get_term_ids($tax)` | `int[]` | Term IDs, staged ones first |
 | `stage_terms($ids, $tax)` | `$this` | Stage a taxonomy's terms for `save()`, which writes them before `wp_after_insert_post` |
-| `add_terms($terms, $tax)` | `array\|WP_Error` | Add terms |
+| `add_terms($terms, $tax)` | `WP_Error\|array\|false` | Add terms |
 | `remove_terms($terms, $tax)` | `bool\|WP_Error` | Remove terms |
 
 > ⚠️ `set_terms(5)` and `add_terms(5)` on a flat taxonomy create a term *named* "5" (WordPress's `wp_set_post_terms()` reads a scalar as a list of names); pass `[5]` to assign term 5.
@@ -345,16 +345,16 @@ class Project extends Post {
 |--------|---------|-------------|
 | `is_revisions_enabled()` | `bool` | Revisions enabled |
 | `get_revisions()` | `array` | Revision instances |
-| `get_revision_count()` | `int` | Number of revisions |
-| `get_latest_revision()` | `Revision` | Most recent revision |
-| `get_revisions_url()` | `string` | Admin revisions URL |
+| `get_revision_count()` | `?int` | Number of revisions |
+| `get_latest_revision()` | `?Revision` | Most recent revision |
+| `get_revisions_url()` | `?string` | Admin revisions URL |
 
 ### Comments
 
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `get_comments($args)` | `array` | Comment instances |
-| `get_comment_count($args)` | `int` | Comment count |
+| `get_comment_count($args)` | `array\|int\|string` | Comment count |
 | `get_comment_count_text($zero, $one, $more)` | `string` | Comment count as text (`get_comments_number_text()`) |
 | `is_comments_open()` | `bool` | Comments allowed |
 | `get_comments_url()` | `string` | Comments anchor URL |
@@ -497,18 +497,18 @@ class Account extends User {
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_id()` | `int` | User ID |
-| `get_username()` | `string` | Login name |
-| `get_email()` | `string` | Email address |
+| `get_id()` | `int\|string\|null` | User ID |
+| `get_username()` | `string\|false\|null` | Login name |
+| `get_email()` | `string\|false\|null` | Email address |
 | `get_display_name()` | `string` | Display name |
 | `get_first_name()` | `string` | First name |
 | `get_last_name()` | `string` | Last name |
 | `get_full_name()` | `string` | First + Last name |
-| `get_nicename()` | `string` | URL-friendly name |
+| `get_nicename()` | `string\|false\|null` | URL-friendly name |
 | `get_nick_name()` | `string` | Nickname |
 | `get_description()` | `string` | Biographical info |
-| `get_user_url()` | `string` | Website URL |
-| `get_registered_date()` | `string` | Registration date |
+| `get_user_url()` | `string\|false\|null` | Website URL |
+| `get_registered_date()` | `string\|false\|null` | Registration date |
 
 ### Basic Setters
 
@@ -539,24 +539,24 @@ class Account extends User {
 |--------|---------|-------------|
 | `get_url()` | `string` | Author archive URL |
 | `get_edit_url()` | `string` | Admin edit URL |
-| `get_avatar_url($args)` | `string` | Avatar image URL |
-| `get_avatar($size)` | `string` | Avatar HTML |
+| `get_avatar_url($args)` | `string\|false` | Avatar image URL |
+| `get_avatar($size)` | `string\|false` | Avatar HTML |
 
 ### Password
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_password()` | `string` | Hashed password |
+| `get_password()` | `string\|false\|null` | Hashed password |
 | `set_password($pass)` | `$this` | Set new password |
-| `get_password_reset_key()` | `string` | Reset key |
-| `is_password_reset_allowed()` | `bool` | Can reset |
+| `get_password_reset_key()` | `WP_Error\|string\|null` | Reset key |
+| `is_password_reset_allowed()` | `WP_Error\|bool` | Can reset |
 
 ### User Options
 
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `get_option($option)` | `mixed` | User option value |
-| `update_option($opt, $val)` | `bool` | Set user option |
+| `update_option($opt, $val)` | `int\|bool` | Set user option |
 | `delete_option($option)` | `bool` | Delete user option |
 
 ### Comments
@@ -564,13 +564,13 @@ class Account extends User {
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `get_comments($args)` | `array` | User's comments |
-| `get_comment_count($args)` | `int` | Comment count |
+| `get_comment_count($args)` | `array\|int` | Comment count |
 
 ### Misc
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_posts_count($type)` | `int` | Posts by user |
+| `get_posts_count($type)` | `string` | Posts by user |
 | `get_sites($all)` | `array` | Multisite blogs |
 | `is_site_member($blog)` | `bool` | Member of blog |
 | `is_spammer()` | `bool` | Marked as spam |
@@ -610,7 +610,7 @@ Override `get_query_vars()` or `get_admin_query_vars()` to inject default args:
 class Account extends User {
     protected static $role = 'account';
 
-    public static function get_query_vars ($args = []) {
+    public static function get_query_vars ($args = []) : array {
         return array_merge(['orderby' => 'display_name'], $args);
     }
 }
@@ -635,11 +635,11 @@ class Account extends User {
 |--------|---------|-------------|
 | `is($type)` | `bool` | `wp_attachment_is()` check (e.g. `'image'`, `'audio'`) |
 | `is_image()` | `bool` | Is an image attachment |
-| `get_path($unfiltered)` | `string` | Absolute file path |
+| `get_path($unfiltered)` | `false\|string` | Absolute file path |
 | `get_file_name($unfiltered)` | `string` | File name (basename) |
 | `get_file_extension($unfiltered)` | `string` | File extension |
-| `get_file_url()` | `string` | URL to the raw file |
-| `get_mime_type()` | `string` | MIME type |
+| `get_file_url()` | `false\|string` | URL to the raw file |
+| `get_mime_type()` | `false\|string` | MIME type |
 | `set_mime_type($mime_type)` | `$this` | Set MIME type |
 
 ### Image Data
@@ -647,21 +647,21 @@ class Account extends User {
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `get_image($size, $attr, $icon)` | `string` | `<img>` HTML |
-| `get_image_url($size, $icon)` | `string` | Image URL for a given size |
+| `get_image_url($size, $icon)` | `false\|string` | Image URL for a given size |
 | `get_image_src($size, $icon)` | `array\|false` | `[url, w, h, resized]` — result is cached per instance |
 | `get_image_width($size, $icon)` | `int\|null` | Image width |
 | `get_image_height($size, $icon)` | `int\|null` | Image height |
 | `get_image_is_resized($size, $icon)` | `bool\|null` | Whether image was resized |
 | `get_image_srcset($size, $image_meta)` | `string\|false` | `srcset` attribute value |
 | `get_image_sizes($size, $image_meta)` | `string\|false` | `sizes` attribute value |
-| `get_attachment_thumbnail()` | `string` | Thumbnail URL |
+| `get_attachment_thumbnail()` | `false\|string` | Thumbnail URL |
 
 ### Metadata & Alt
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_caption()` | `string` | Attachment caption |
-| `get_alt_text()` | `string` | Image alt text (`_wp_attachment_image_alt` meta) |
+| `get_caption()` | `false\|string` | Attachment caption |
+| `get_alt_text()` | `mixed` | Image alt text (`_wp_attachment_image_alt` meta) |
 | `set_alt_text($alt_text)` | `$this` | Set image alt text |
 | `get_metadata($unfiltered)` | `array\|false` | `wp_get_attachment_metadata()` |
 | `update_metadata($data)` | `int\|bool` | `wp_update_attachment_metadata()` |
@@ -684,13 +684,13 @@ class Project_Category extends Term {
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_id()` | `int` | Term ID |
+| `get_id()` | `int\|string\|null` | Term ID |
 | `get_name()` | `string` | Term name |
 | `get_slug()` | `string` | Term slug |
 | `get_description()` | `string` | Term description |
 | `get_taxonomy()` | `string` | Taxonomy name |
 | `get_count()` | `int` | Post count |
-| `get_term_group()` | `int` | Term group |
+| `get_term_group()` | `int\|string` | Term group |
 | `get_term_taxonomy_id()` | `int` | Term taxonomy ID |
 
 ### Basic Setters
@@ -719,8 +719,8 @@ class Project_Category extends Term {
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_url()` | `string` | Term archive URL |
-| `get_feed($feed)` | `string` | Term feed URL |
+| `get_url()` | `WP_Error\|string` | Term archive URL |
+| `get_feed($feed)` | `string\|false` | Term feed URL |
 
 ### CRUD
 
@@ -794,7 +794,7 @@ $order->get_payment_method();
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_wc_order()` | `WC_Order` | Underlying WC_Order |
+| `get_wc_order()` | `WC_Order\|WC_Order_Refund\|false` | Underlying WC_Order |
 | `is_dirty()` | `bool` | The wrapped object holds unsaved edits: props, meta adds, updates and deletions, item deletion queues and new or edited loaded items |
 | `reload()` | | Clears WooCommerce's caches for the id and loads the order again; keeps the old object when the read fails, and an unsaved model keeps its object |
 
@@ -876,7 +876,7 @@ $customer->get_shipping_address_1();
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `get_customer()` | `WC_Customer` | Underlying WC_Customer |
-| `get_orders($args)` | `array` | Customer's orders |
+| `get_orders($args)` | `array\|object` | Customer's orders |
 | `has_ordered($product_id)` | `WC_Order\|false` | Has purchased product |
 | `get_first_name()` | `string` | First name (falls back to billing) |
 | `get_last_name()` | `string` | Last name (falls back to billing) |
@@ -945,9 +945,9 @@ $new  = Milestone::create(['parent' => $project, 'data' => [...]]);
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_parent()` | `Model` | Parent Post/User/Term instance |
+| `get_parent()` | `?Model` | Parent Post/User/Term instance |
 | `get_index()` | `int\|null` | 0-based row position; null until saved |
-| `get_selector()` | `string` | This row's repeater field name |
+| `get_selector()` | `?string` | This row's repeater field name |
 
 ### State
 
@@ -1005,9 +1005,9 @@ Available on Post, User, and Term via `WP_Model`:
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_wp_post()` | `WP_Post` | (Post) Underlying WP_Post |
+| `get_wp_post()` | `?WP_Post` | (Post) Underlying WP_Post |
 | `get_wp_user()` | `WP_User\|false` | (User) Underlying WP_User, `false` when the lookup failed |
-| `get_wp_term()` | `WP_Term` | (Term) Underlying WP_Term |
+| `get_wp_term()` | `?WP_Term` | (Term) Underlying WP_Term |
 
 ---
 
@@ -1025,17 +1025,17 @@ Every accessor short-circuits on `get_field_id()`, the provider's id for the mod
 | `get_field($selector)` | `mixed` | Field value |
 | `get_fields()` | `array` | All field values |
 | `esc_field($selector)` | `string` | Escaped field value |
-| `get_field_object($selector)` | `array` | Full field config |
-| `get_field_objects()` | `array` | All field configs |
-| `field_has_rows($selector)` | `bool` | Repeater has rows |
+| `get_field_object($selector)` | `mixed` | Full field config |
+| `get_field_objects()` | `mixed` | All field configs |
+| `field_has_rows($selector)` | `?bool` | Repeater has rows |
 
 ### Writing Fields
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `update_field($selector, $value)` | `bool` | Update field |
+| `update_field($selector, $value)` | `mixed` | Update field |
 | `update_fields($data)` | `void` | Update multiple fields |
-| `delete_field($selector)` | `bool` | Delete field |
+| `delete_field($selector)` | `mixed` | Delete field |
 
 ### Repeater Fields
 
@@ -1089,17 +1089,17 @@ Available on Post, User, and Term.
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `get_meta($key, $single)` | `mixed` | Meta value |
-| `get_all_meta()` | `array` | All meta values |
+| `get_all_meta()` | `mixed` | All meta values |
 
 ### Writing Meta
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `add_meta($key, $value, $unique)` | `int\|false` | Add meta |
-| `add_unique_meta($key, $value)` | `int\|false` | Add unique meta |
-| `update_meta($key, $value)` | `int\|bool` | Update meta |
+| `add_meta($key, $value, $unique)` | `int\|false\|null` | Add meta |
+| `add_unique_meta($key, $value)` | `int\|false\|null` | Add unique meta |
+| `update_meta($key, $value)` | `int\|bool\|null` | Update meta |
 | `update_metas($data)` | `void` | Update multiple |
-| `delete_meta($key, $value)` | `bool` | Delete meta |
+| `delete_meta($key, $value)` | `?bool` | Delete meta |
 
 ### Usage Example
 

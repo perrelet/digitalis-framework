@@ -89,6 +89,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 |------|-------|-----|
 | admin | 🎛️ | the control panel |
 | alias | 🥸 | a disguise |
+| annotated | ✍️ | a note written in the margin |
 | arguments | 🥊 | the other argument |
 | blank | 🕳️ | a hole, never a white square |
 | BOM | 💣 | the other bomb |
@@ -128,6 +129,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | level | 🪜 | a ladder, one rung at a time |
 | lifecycle | 🦋 | a butterfly's life cycle |
 | lines | 🎣 | fishing lines |
+| list | 📋 | a clipboard list |
 | locals | 🍻 | the local |
 | log | 🪵 | the other log |
 | map | 🗺️ | literal |

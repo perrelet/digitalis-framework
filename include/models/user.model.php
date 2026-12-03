@@ -112,6 +112,7 @@ class User extends WP_Model {
 
     }
 
+    /** @return list<static> */
     public static function query (array $args = [], &$query = null) : array {
 
         $args = (is_admin() && !wp_doing_ajax()) ? static::get_admin_query_vars($args) : static::get_query_vars($args);

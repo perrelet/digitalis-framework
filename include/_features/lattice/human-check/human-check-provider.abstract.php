@@ -29,6 +29,7 @@ abstract class Human_Check_Provider {
 
     }
 
+    /** @return array{outcome: string, action: ?string, hostname: ?string, codes: list<mixed>} */
     protected function answer (string $outcome, array $codes = [], ?string $action = null, ?string $hostname = null) : array {
 
         return ['outcome' => $outcome, 'action' => $action, 'hostname' => $hostname, 'codes' => array_values($codes)];

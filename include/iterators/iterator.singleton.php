@@ -932,6 +932,7 @@ abstract class Iterator extends Singleton {
     }
 
     // The times are the record's or null for a run that predates them.
+    /** @return array{processed: int, skipped: int, failed: int} */
     public function get_counts () : array {
 
         $store = $this->get_store();
@@ -1334,6 +1335,7 @@ abstract class Iterator extends Singleton {
     }
 
     // The page's read: who holds the run and whether the lock is stale, never the token.
+    /** @return array{run_by: string, taken_at: mixed, seen_at: mixed, stale: bool}|null */
     public function get_lock () : ?array {
 
         if (!$lock = $this->read_lock()) return null;

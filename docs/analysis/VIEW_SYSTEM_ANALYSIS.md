@@ -38,7 +38,7 @@ class Invoice_View extends View {
         'user'  => User::class,
     ];
 
-    public function condition() {
+    public function condition(): bool {
         return $this['user']->can('view_invoice', $this['order']);
     }
 }
@@ -96,7 +96,7 @@ Choose between inline markup or templates based on complexity:
 
 ```php
 // Simple views - inline
-public function view() {
+public function view(): void {
     echo "<div>{$this['message']}</div>";
 }
 
@@ -222,13 +222,13 @@ foreach ($items as $item) {
 
 ```php
 // WRONG - breaks parent's param transformations
-public function params(&$p) {
+public function params(&$p): void {
     $p['total'] = $p['order']->get_total();
     // Missing parent::params($p)!
 }
 
 // CORRECT
-public function params(&$p) {
+public function params(&$p): void {
     $p['total'] = $p['order']->get_total();
     parent::params($p);
 }
@@ -242,7 +242,7 @@ protected static $defaults = [
     'items' => null,  // Should be []
 ];
 
-public function view() {
+public function view(): void {
     foreach ($this['items'] as $item) { }  // Error if null
 }
 ```
@@ -251,7 +251,7 @@ public function view() {
 
 ```php
 // DANGEROUS - infinite recursion
-public function params(&$p) {
+public function params(&$p): void {
     // Calls another view that calls back to this one
     $p['preview'] = (string) new My_View(['item' => $p['item']]);
 }
@@ -271,12 +271,12 @@ protected static $defaults = ['this' => '...'];  // Bad!
 
 ```php
 // WRONG - assumes 'optional' exists
-public function view() {
+public function view(): void {
     if ($this['optional']) { }  // Returns null, not false
 }
 
 // CORRECT - explicit check
-public function view() {
+public function view(): void {
     if ($this->has_param('optional') && $this['optional']) { }
 }
 ```
@@ -347,7 +347,7 @@ echo $this->esc('url', 'url');
 ```php
 protected $validation_errors = [];
 
-public function validate() {
+public function validate(): bool {
     $this->validation_errors = [];
 
     if (!$this->required()) {
@@ -366,7 +366,7 @@ public function get_validation_errors() {
 ### Add Debug Mode
 
 ```php
-public function print($return = false) {
+public function print($return = false): ?string {
     if (defined('LATTICE_VIEW_DEBUG') && LATTICE_VIEW_DEBUG) {
         error_log(sprintf(
             "View: %s rendering with params: %s",
@@ -381,7 +381,7 @@ public function print($return = false) {
 ### Cached Inheritance Resolution
 
 ```php
-protected static function get_defaults() {
+protected static function get_defaults(): array {
     static $cache = [];
     $key = static::class;
 
@@ -396,7 +396,7 @@ protected static function get_defaults() {
 ### Theme Override Support
 
 ```php
-public function get_template_path() {
+public function get_template_path(): string {
     // Check theme first
     $theme_path = get_stylesheet_directory() . '/lattice/' . static::$template . '.php';
     if (file_exists($theme_path)) {
@@ -431,7 +431,7 @@ Allow parent views to define content slots:
 class Card extends View {
     protected static $slots = ['header', 'body', 'footer'];
 
-    public function view() {
+    public function view(): void {
         echo '<div class="card">';
         $this->slot('header');
         $this->slot('body');
@@ -459,7 +459,7 @@ protected static $components = [
     'footer' => Footer_View::class,
 ];
 
-public function view() {
+public function view(): void {
     echo $this->component('header', ['title' => $this['title']]);
     echo $this['content'];
     echo $this->component('footer');

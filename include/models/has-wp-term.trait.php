@@ -180,6 +180,7 @@ trait Has_WP_Term {
     
     }
 
+    /** @return list<static> */
     public function get_children () : array {
 
         return $this->remember('children', fn () => static::query(['parent' => $this->get_id()]));

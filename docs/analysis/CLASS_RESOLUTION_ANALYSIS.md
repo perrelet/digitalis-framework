@@ -171,7 +171,7 @@ Stack traces through resolution logic are harder to follow. When things go wrong
 
 ```php
 // SLOW - Multiple queries per validation
-public static function validate_id($id) {
+public static function validate_id($id): bool {
     $post = get_post($id);
     $account = get_field('project_account', $id);
     $terms = wp_get_post_terms($id, 'project_type');
@@ -203,7 +203,7 @@ class Document extends Post {
 
 ```php
 // DANGEROUS - causes infinite recursion
-public static function validate_id($id) {
+public static function validate_id($id): bool {
     // This calls get_instance() which calls validate_id()...
     $account = Account::get_instance($id);
     return $account->is_valid();
@@ -271,7 +271,7 @@ $posts = Post::query([
 ```php
 protected static $validation_cache = [];
 
-public static function validate_id($id) {
+public static function validate_id($id): bool {
     $key = static::class . ':' . $id;
 
     if (!isset(self::$validation_cache[$key])) {
@@ -287,7 +287,7 @@ public static function validate_id($id) {
 ```php
 protected static $resolution_cache = [];
 
-public static function get_class_name($id, $auto_resolve = null) {
+public static function get_class_name($id, $auto_resolve = null): string {
     $key = static::class . ':' . $id;
 
     if (isset(self::$resolution_cache[$key])) {
@@ -304,7 +304,7 @@ public static function get_class_name($id, $auto_resolve = null) {
 ### Add Debug Logging
 
 ```php
-public static function get_class_name($id, $auto_resolve = null) {
+public static function get_class_name($id, $auto_resolve = null): string {
     if (defined('LATTICE_DEBUG_RESOLUTION') && LATTICE_DEBUG_RESOLUTION) {
         error_log(sprintf(
             "Resolution: %s::get_class_name(%d) - checking %d subclasses",
