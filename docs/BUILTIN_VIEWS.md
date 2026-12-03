@@ -15,7 +15,10 @@ Complete documentation of all views, components, and fields shipped with Lattice
   - [Modals](#modals)
 - [Built-in Features](#built-in-features)
   - [Turn_Off_Emojicons](#turn_off_emojicons)
+  - [Page_Loader](#page_loader)
+  - [ACF\Focal_Point](#acffocal_point)
 - [Core Views](#core-views)
+  - [ACF_AJAX_Form](#acf_ajax_form)
   - [Debug](#debug)
   - [Archive](#archive)
   - [Iterator_UI](#iterator_ui)
@@ -162,9 +165,29 @@ class Turn_Off_Emojicons extends \Lattice\WP\Turn_Off_Emojicons {}
 
 There are no configuration options — instantiation is all that is required.
 
+### Page_Loader
+
+**Namespace:** `Lattice\Page_Loader`
+**Load:** `load_feature('lattice/page-loader', [...])`
+
+A full-screen loader on `wp_body_open`. A View draws it (`$view`, default `Page_Loader_View`), with `content` in place of the spinner, and the settings (`entry_speed`, `exit_speed`, `failsafe_speed`, `backstop_speed`...) are params a subclass's `params()` may change per request. The exit loader shows on `beforeunload` unless the click was a non-web link, a file extension or `data-page-loader="off"`; `lattice.page_loader.leave` and `lattice.page_loader.return` fire on `document`. A speed of 0 is none: hide the loader with speeds, never `condition()`. One per page (id `page-loader`).
+
+### ACF\Focal_Point
+
+**Namespace:** `Lattice\ACF\Focal_Point`
+**Load:** `load_feature('acf/acf-focal-point.feature.php')`
+
+A focal point per image attachment. Hard-cropped sizes are cut around it whenever WordPress cuts them (upload, regenerate, missing sizes: the point is lent to core's own cutting, only for its own picture) and when it is set (from the edited file once edited, else the original, upright). A framed size's URLs carry `fp`, a hash of its cut, since re-cut files keep core's names. An Edit Image save clears the point, so a stale form never writes it back. Soft-cropped sizes get `--focal-x` and `--focal-y`, read as `object-position: var(--focal-x, 50%) var(--focal-y, 50%)`. Per-attachment hooks register once however many configurations load.
+
 ---
 
 ## Core Views
+
+### ACF_AJAX_Form
+
+**Namespace:** `Lattice\ACF_AJAX_Form` (`include/integrations/acf/`)
+
+`acf_form()` submitted by AJAX. Params: `id` (the form's id and selector), `acf_form` (passed to `acf_form()`), `acf_ajax_options` (`form_selector`, `invalid_message`, `success_message`), `featured_image` (prepends the `post-featured-image` field group, which `\Lattice\ACF\Featured_Image_Group::load()` registers), `dynamically_load` (runs ACF's field setup on the form once drawn, for a form inserted after page load) and `extra_fields_before` / `extra_fields_after` (ACF fields drawn around the form's own; their validation is yours, through `acf/validate_save_post`). It draws nothing without ACF.
 
 ### Debug
 

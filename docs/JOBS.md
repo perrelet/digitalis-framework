@@ -21,6 +21,7 @@ Durable background work that runs on any WordPress host: a kind of work is a cla
 - [Seeing It](#seeing-it)
 - [Iterators](#iterators)
 - [What It Spans](#what-it-spans)
+- [Recurring and once-only work](#recurring-and-once-only-work)
 - [Limits](#limits)
 
 ---
@@ -257,9 +258,29 @@ The record stays the run: the page reads status, index, counts and log from it, 
 | Chained | Dispatch the next in the finishing step |
 | Fan-out | Dispatch many in a step |
 | Fan-in | Dispatch children keyed with the parent's id and `next('spawned', 0)`; then snooze while `Child::find($key)` answers for any. It sees finished, not whether each succeeded |
-| Recurring | A `Cron_Scheduler` task that dispatches with a key |
+| Recurring | A `Cron_Scheduler` task ([below](#recurring-and-once-only-work)) that dispatches with a key |
 | A batch processor's background | An `Iterator`'s Run in background: [Iterators](#iterators) |
 | Throttled, lightly | The job checks and snoozes. Bulk work should be one job of many steps, not many throttled rows |
+
+---
+
+## Recurring and once-only work
+
+Two singletons outside the job queue. A `Cron_Scheduler` subclass declares WordPress cron tasks, each a method of its own named by its key:
+
+```php
+class Reports extends \Lattice\Cron_Scheduler {
+    protected $timezone = 'Europe/London';   // default: the site's
+    protected $tasks    = [
+        'send_digest' => ['schedule' => 'daily', 'time' => '06:30:00'],
+    ];
+    public function send_digest () : void { /* ... */ }
+}
+```
+
+Each task is scheduled at the next occurrence of its `time` (`H:i:s`; anything else is a strict report and the task is not scheduled) and rescheduled when its entry changes or its event is missing; `schedules()` adds intervals through `cron_schedules`, and `unschedule_tasks()` clears them all. For heavy work the task dispatches a job.
+
+`Task_Handler` runs a callback once per version, synchronously on `admin_init`: `Task_Handler::get_instance()->add_task('backfill_slugs', $callback, 2)` runs it on the next admin request and again only when the version changes. A callback that throws is logged and tried again on the next request.
 
 ---
 

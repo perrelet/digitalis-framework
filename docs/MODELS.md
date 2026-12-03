@@ -15,6 +15,7 @@ Quick reference for model classes and their available methods.
 - [Term Model](#term-model)
 - [Order Model](#order-model)
 - [WooCommerce Customers](#woocommerce-customers)
+- [Options Model](#options-model)
 - [ACF_Row Model](#acf_row-model)
 - [Shared Methods](#shared-methods)
 - [Custom Fields](#custom-fields)
@@ -42,6 +43,19 @@ $posts = Post::query(['meta_query' => [['key' => 'status', 'value' => 'active']]
 
 // ✅ The chain
 $posts = Post::where()->where_meta('status', 'active')->limit(10)->get();
+```
+
+### `Project::query()`, not `get_posts()` and kin
+
+**Wrong assumption:** `get_posts()`, `get_users()`, `get_terms()` or a bare `WP_Query` is fine inside a model-backed plugin.
+**Reality:** they return raw WordPress objects; `Post::query()`, `User::query()` and `Term::query()` (or the `where()` chain) return model instances, a `list<static>` of the class you call it on. Call WordPress directly only when raw ids or objects are what the caller needs.
+
+```php
+// ❌ Raw WP_Post objects
+$posts = get_posts(['post_type' => 'project']);
+
+// ✅ Project instances
+$posts = Project::query();
 ```
 
 ### `query()` is for fresh queries — use `get_from_main_query()` for the main loop's posts
@@ -183,7 +197,7 @@ $user = User::get_instance();        // Current logged-in user
 $term = Term::get_instance();        // Current queried term
 ```
 
-`get_instance()` answers the view held for that class and id, else a new view of the record another class already holds, else reads the record from storage. Within a request one class gets one object per id: two finds of `Project::get_instance(42)` are the same object, and `Post`, `Project` and any other view of post 42 share its record. It returns `null` when no object has that id, when the id fails the class's `validate_id()` or when the model was deleted in this request, by the framework or anyone else. Validation runs on a fresh resolution only: a view already held is returned, and `new Post($id)` skips it. An unsaved model (`create()`) is never kept: nothing finds it until its first save gives it an id. A model wrapping a WooCommerce object follows saves: after another object saves its id, a clean model reloads, and a dirty one keeps its edits with a notice (see [Order Model](#order-model)).
+`get_instance()` answers the view held for that class and id, else a new view of the record another class already holds, else reads the record from storage. Within a request one class gets one object per id: two finds of `Project::get_instance(42)` are the same object, and `Post`, `Project` and any other view of post 42 share its record. It returns `null` when no object has that id, when the id fails the class's `validate_id()` or when the model was deleted in this request, by the framework or anyone else. Validation runs on a fresh resolution only: a view already held is returned, and `new Post($id)` skips it. An unsaved model (`create($data)`, which builds the class you call it on, never a resolved subclass, and refuses an id: a stored model is found with `get_instance()`) is never kept: nothing finds it until its first save gives it an id. A model wrapping a WooCommerce object follows saves: after another object saves its id, a clean model reloads, and a dirty one keeps its edits with a notice (see [Order Model](#order-model)).
 
 ### Records and views
 
@@ -895,6 +909,26 @@ $orders = $customer->get_orders([
 
 ---
 
+## Options Model
+
+`Options` (on `Model`) proxies WordPress options and the ACF options page. It has one instance, id `0` (`extract_id()` always answers `0` and `validate_id()` accepts only it), and nothing builds it for you: the static methods reach it through `get_instance()`. Subclass it to namespace a plugin's options: `protected static $prefix` is put before every option name and `protected static $acf_prefix` before every field selector.
+
+```php
+class Settings extends \Lattice\Options {
+    protected static $prefix     = 'my_plugin_';
+    protected static $acf_prefix = 'my_plugin_';
+}
+
+Settings::get('mode', 'live');     // get_option('my_plugin_mode', 'live')
+Settings::update('mode', 'test');  // also add() and delete()
+Settings::get_field('logo');       // the options page's my_plugin_logo field
+Settings::update_field('logo', 12);
+```
+
+It uses `Has_Fields`, its `get_wp_meta_type()` is `'option'` and its field provider id is `'option'`; it is the parent object of an options page's repeater rows (`ACF_Row` subclasses, below).
+
+---
+
 ## ACF_Row Model
 
 Wraps a single row of an ACF repeater field as a Model instance. Lets you attach typed methods to row data and persist changes through the framework rather than passing raw arrays around.
@@ -1080,6 +1114,23 @@ $project->field_add_row('milestones', [
     'date'  => '2024-01-01',
 ]);
 ```
+
+### Bidirectional relationships
+
+`ACF\Bidirectional_Relationship` (a `Feature`, under `include/integrations/acf/`) keeps two ACF relationship fields in sync across posts, users and terms: subclass it in your `include/` and the autoloader switches it on.
+
+```php
+class Event_Speakers extends \Lattice\ACF\Bidirectional_Relationship {
+    protected $key_1       = 'speakers';   // on events
+    protected $key_2       = 'events';     // on users
+    protected $type_1      = 'post';       // 'post', 'user' or 'term'
+    protected $type_2      = 'user';
+    protected $post_type_1 = ['event'];
+    protected $limit_2     = 3;            // saving an event refuses a speaker who has three
+}
+```
+
+Each side takes `$key_n`, `$type_n`, `$post_type_n`, `$taxonomy_n` and `$limit_n` (how many partners a record on side n may hold, checked when the other side's field validates; `false` for none); `$allow_self` lets a record relate to itself and `$force_add` writes every value on each save, not only the added ones. A `'post'` side may be a WooCommerce order: HPOS orders resolve through `Order::get_instance()`, and a deletion is caught on `woocommerce_before_delete_order`. `lattice.relationship.sync` refuses one record's sync, as Proposals does for its drafts, and `Bidirectional_Relationship::suppress()` and `restore()` pause every sync (they nest). A partner's write is not a save: `lattice.relationship.partner_updated` follows each ([HOOKS.md](./HOOKS.md)).
 
 ---
 

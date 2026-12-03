@@ -486,6 +486,7 @@ Fired with WordPress's own `apply_filters()` and `do_action()`, so the names are
 | `lattice.view.controls` | Filter | `$controls`, `$class` | A view's controls inside an editor |
 | `lattice.post.duplicate.exclude_meta` | Filter | `$keys`, `$post` | Meta keys kept off every copy `Post::duplicate()` makes |
 | `lattice.relationship.partner_updated` | Action | `$type`, `$id`, `$key`, `$relationship` | After `ACF\Bidirectional_Relationship` writes a partner's meta, which is not a save: a sync that adds or removes the id, or a deletion's cleanup; a partner whose list already agrees is neither written nor announced |
+| `lattice.relationship.sync` | Filter | `$sync`, `$type`, `$id`, `$relationship` | Return `false` to refuse one record's sync |
 | `lattice.keywords.collected` | Filter | `$keywords`, `$model` | Keywords before `Has_Keywords` writes them |
 | `lattice.keywords.updated` | Action | `$model`, `$keywords` | After the keywords are written |
 | `lattice.resources.allow` | Filter | `$allowed`, `$user`, `$resource`, `$operation` | Refuse an operation on a resource; it can never grant one |
@@ -788,6 +789,7 @@ class ACF_Customizations extends Feature {
 | `lattice.keywords.collected` | Filter | The keyword string before `Has_Keywords` filters it (`$keywords, $model`) |
 | `lattice.keywords.updated` | Action | After `Has_Keywords` writes the excerpt (`$model, $keywords`) |
 | `lattice.relationship.partner_updated` | Action | After `Bidirectional_Relationship` writes a partner's field, in a sync or a deletion's cleanup, never for a partner whose list already agrees (`$type, $id, $key, $relationship`); `Excerpt_Keywords` rebuilds the partner's keywords on it |
+| `lattice.relationship.sync` | Filter | Return `false` to refuse one record's sync (`$sync, $type, $id, $relationship`) |
 | `lattice.resources.*`, `lattice.journal.keep_days` | Filter | The resources layer's policy hooks: see [Lattice Hooks](#lattice-hooks) and [RESOURCES.md](./RESOURCES.md#policy) |
 | `lattice.iterator.runner`, `lattice.iterator.log_directory` | Filter | The Iterator's background driver (`$runner, $iterator`) and its log directory (`$directory, $iterator`) |
 | `lattice.jobs.ended`, `lattice.jobs.budget`, `lattice.jobs.keep_days` | Action, Filter | The Jobs feature's: after a job ends (`$job, $state`), the worker's seconds (`$budget`), the prune's days (`$days`); see [JOBS.md](./JOBS.md) |

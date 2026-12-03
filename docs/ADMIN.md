@@ -13,6 +13,7 @@ Reference for admin pages, tables, meta boxes, and ACF integration.
 - [Posts Table](#posts-table)
 - [Users Table](#users-table)
 - [Terms Table](#terms-table)
+- [WC Orders Table](#wc-orders-table)
 - [Meta Boxes](#meta-boxes)
 - [ACF Field Groups](#acf-field-groups)
 - [ACF Blocks](#acf-blocks)
@@ -729,6 +730,22 @@ class Categories_Table extends Terms_Table {
 
 ---
 
+## WC Orders Table
+
+Custom columns, filters and query changes on WooCommerce's orders screen. `WC_Orders_Table` (on `Screen_Table`) answers on `woocommerce_page_wc-orders`, so its columns show on the HPOS screen only, each cell handed the order. Its filters and `query_vars(Query_Vars $query_vars): Query_Vars` cover both storages (the HPOS query arguments and the `shop_order` main query), so a filter is written once.
+
+```php
+class Orders_Table extends WC_Orders_Table {
+
+    public function query_vars ($query_vars) : Query_Vars {
+        if ($region = sanitize_key($_GET['region'] ?? '')) $query_vars->upsert_meta_query('region', ['key' => 'region', 'value' => $region]);
+        return $query_vars;
+    }
+}
+```
+
+---
+
 ## Meta Boxes
 
 Add custom meta boxes to post edit screens.
@@ -1158,6 +1175,8 @@ class CTA_Block extends ACF_Block {
 rather than `render()` whenever the block needs a value the editor didn't type —
 a model resolved from something other than the picker, a derived label, a param
 the view expects under a different name.
+
+Beside the fields, `$params` carries `block`, `content`, `is_preview`, `wp_block` and `context`. In the editor preview (`is_preview`), `render()` makes every link inert (`href` becomes `data-href`) and draws a placeholder where the view renders nothing; a `render()` override loses both.
 
 ```php
 class Latest_Post_Block extends ACF_Block {

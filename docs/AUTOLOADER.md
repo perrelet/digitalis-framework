@@ -141,6 +141,23 @@ Common parent class identifiers used in file names:
 | `taxonomy` | `Lattice\Taxonomy` | `event-category.taxonomy.php` |
 | `order-status` | `Lattice\Order_Status` | `estimate.order-status.php` |
 | `woo-account-page` | `Lattice\Woo_Account_Page` | `orders.woo-account-page.php` |
+| `user-taxonomy` | `Lattice\User_Taxonomy` | `skill.user-taxonomy.php` |
+| `post-status` | `Lattice\Post_Status` | `archived.post-status.php` |
+| `user-role` | `Lattice\User_Role` | `editor-in-chief.user-role.php` |
+| `acf-block` | `Lattice\ACF_Block` | `hero.acf-block.php` |
+| `shortcode` | `Lattice\Shortcode` | `price.shortcode.php` |
+| `layout` | `Lattice\Layout` | `site.layout.php` |
+| `page-view` | `Lattice\Page_View` | `event-single.page-view.php` |
+| `job` | `Lattice\Job` | `import-feed.job.php` |
+| `iterator` | `Lattice\Iterator` | `rebuild-index.iterator.php` |
+| `post-iterator` | `Lattice\Post_Iterator` | `resave-events.post-iterator.php` |
+| `user-iterator` | `Lattice\User_Iterator` | `sync-members.user-iterator.php` |
+| `csv-iterator` | `Lattice\CSV_Iterator` | `import-contacts.csv-iterator.php` |
+| `order-iterator` | `Lattice\Order_Iterator` | `backfill-totals.order-iterator.php` |
+| `product-iterator` | `Lattice\Product_Iterator` | `reprice.product-iterator.php` |
+| `admin-page` | `Lattice\Admin_Page` | `settings.admin-page.php` |
+| `command` | `Lattice\Command` | `reindex.command.php` |
+| `query-profile` | `Lattice\Query_Profile` | `events-upcoming.query-profile.php` |
 
 ---
 

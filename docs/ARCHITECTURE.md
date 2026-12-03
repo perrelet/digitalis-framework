@@ -376,7 +376,7 @@ Auto-specificity sums: context weight + 1 per set `$post_type`/`$taxonomy`/`$ter
 | `author`, `taxonomy`, `page`, `search` | 30 | Narrow |
 | `front_page`, `404` | 40 | Most specific |
 
-Specificity uses the best *matched* context weight — a view declaring `['home', 'archive']` that matches via `archive` gets weight 10, not 20. `$priority` defaults to `null` (auto-specificity). Setting it to any integer overrides auto-specificity entirely.
+Specificity uses the best *matched* context weight: a view declaring `['home', 'archive']` that matches via `archive` gets weight 10, not 20. The resolver matches a request through `get_context()`, `get_post_type()`, `get_taxonomy()` and `get_term()`; specificity reads the properties themselves. `$priority` defaults to `null` (auto-specificity). Setting it to any integer, `0` included, overrides auto-specificity entirely.
 
 All properties accept strings or arrays: `$context = ['home', 'archive']`, `$post_type = ['post', 'page']`.
 

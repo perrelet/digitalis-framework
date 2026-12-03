@@ -82,6 +82,10 @@ A resource answering `is_named_only()` is reached only by rules naming it, never
 
 A set is its account's and the scoped password's that wrote it; the journal names the password behind every change (`credential`, and `credential_name` as it was named then).
 
+## API-only application passwords
+
+`load_feature('wp/api-only-application-passwords')` (`API_Only_Application_Passwords`, independent of `lattice/credentials`) makes an application password authenticate the API's own requests and never a sign-in form: `wp_signon()` inside a REST request (a plugin's login form, say) treats it as a wrong password. A wrong one is refused even on a site where nothing asks for the user before core's check (without WooCommerce, REST ran it as nobody), and reported to WP Fail2Ban Redux where that plugin runs.
+
 ## Limits
 
 - Removing the code makes a scoped password a full one, so a way back revokes them first.

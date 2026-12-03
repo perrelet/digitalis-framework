@@ -14,6 +14,8 @@ Reference for utility classes, traits, and helper patterns.
 - [Is_Stashable Trait](#is_stashable-trait)
 - [Autoloader Trait](#autoloader-trait)
 - [Plugins](#plugins)
+- [Transients](#transients)
+- [Markup](#markup)
 - [Quick Reference](#quick-reference)
 
 ---
@@ -886,6 +888,30 @@ Plugins::active();                                  // the basenames, e.g. ['woo
 ```
 
 The list is WordPress's own: `wp_get_active_and_valid_plugins()` plus `wp_get_active_network_plugins()` on multisite, so a plugin that is active in the option but deleted, paused in recovery mode, or any plugin during `wp_installing()` is inactive here as it is for WordPress (`is_plugin_active()` says yes to those). The list is computed on first use and kept for the request, per blog (after `switch_to_blog()` it is that blog's option, what `is_plugin_active()` answered there, not what this request loaded) and per recovery-mode state (a paused plugin is skipped only once recovery mode has initialised, which an mu-plugin's first call precedes, so the list is read again after that), and never while `wp_installing()`, when WordPress loads nothing: a plugin activated mid-request is seen on the next one, which is when WordPress loads it. Forward slashes; a trailing slash never matches.
+
+---
+
+## Transients
+
+WordPress transients under one prefix: subclass it and set `protected static $prefix`, and every key you pass is prefixed.
+
+```php
+class Cache extends \Lattice\Transients {
+    protected static $prefix = 'my_plugin_';
+}
+
+Cache::set('feed', $items, HOUR_IN_SECONDS); // set_transient('my_plugin_feed', ...)
+Cache::get('feed');                         // the value, or false when missing or expired
+Cache::delete('feed');
+```
+
+---
+
+## Markup
+
+What kses does to markup, on unslashed values of any shape (a form's field keys, a resource's names). `keep_value($filtered, $sent, $stored)` answers the value as sent where it was sent back exactly as stored, so an account without `unfiltered_html` keeps a trusted account's markup it left alone, and `$filtered` otherwise; a row may match any stored row, so moved and deleted rows still match. `count($value)` counts the elements and attributes in every string, block attributes' strings included, and `subtract($before, $after)` names what kses took (an element that goes takes its attributes with it). `Stored_Markup`, `Proposals` and change sets use them.
+
+Like every `Utility`, it is pure-static: the base's constructor and clone are private.
 
 ---
 

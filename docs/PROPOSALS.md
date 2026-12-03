@@ -163,7 +163,7 @@ Proposals answers the resources layer's policy hooks, so a draft is not a record
 
 ## Trusted Markup
 
-A proposal lets an account edit content another account wrote. WordPress filters the title, excerpt and content (kses) as whoever saves them, and ACF's wp-admin form filters field values the same way (`wp_kses_post_deep()`). `wp/stored-markup` keeps a column or ACF value that a save sends back unchanged, so a field the author leaves alone keeps a trusted account's markup (an `iframe`, an `onclick`, a script). A field they edit is filtered whole as their account, so its markup is gone from the draft, and approving carries that loss to the live record.
+A proposal lets an account edit content another account wrote. WordPress filters the title, excerpt and content (kses) as whoever saves them, and ACF's wp-admin form filters field values the same way (`wp_kses_post_deep()`). `wp/stored-markup` keeps a column or ACF value that a save sends back unchanged, so a field the author leaves alone keeps a trusted account's markup (an `iframe`, an `onclick`, a script). A field they edit is filtered whole as their account, so its markup is gone from the draft, and approving carries that loss to the live record. It loads alone with `load_feature('wp/stored-markup')`, and takes ACF's values as sent from `$_REQUEST['acf']` (`$_POST['acf']` holds them filtered).
 
 Proposals counts the elements and attributes the author's account can't keep, in those columns, in ACF values and in block attributes' strings:
 
