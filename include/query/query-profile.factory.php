@@ -32,13 +32,13 @@ class Query_Profile extends Registrant {
 
     }
 
-    public function get_priority () {
+    public function get_priority () : int {
     
         return $this->priority;
     
     }
 
-    public function should_apply (WP_Query $wp_query) {
+    public function should_apply (WP_Query $wp_query) : bool {
     
         if (!$this->matches_profile($wp_query)) return false;
         if ($this->is_suppressed($wp_query))    return false;
@@ -48,13 +48,13 @@ class Query_Profile extends Registrant {
     
     }
 
-    public function condition (WP_Query $wp_query) {
+    public function condition (WP_Query $wp_query) : bool {
 
         return true;
 
     }
 
-    public function apply (Query_Vars $query_vars, WP_Query $wp_query, array &$mods) {
+    public function apply (Query_Vars $query_vars, WP_Query $wp_query, array &$mods) : void {
 
         /* $query_vars->merge([
             'meta_query' => [
@@ -88,7 +88,7 @@ class Query_Profile extends Registrant {
 
     }
 
-    protected function check_mode (WP_Query $wp_query) {
+    protected function check_mode (WP_Query $wp_query) : bool {
     
         $selection_mode = $this->get_stamp($wp_query)['selection_mode'] ?? 'implicit';
 
@@ -109,7 +109,7 @@ class Query_Profile extends Registrant {
     
     }
 
-    protected function matches_profile (WP_Query $wp_query) {
+    protected function matches_profile (WP_Query $wp_query) : bool {
 
         if ($this->post_type) {
 
@@ -131,7 +131,7 @@ class Query_Profile extends Registrant {
 
     }
 
-    protected function matches_post_status (WP_Query $wp_query) {
+    protected function matches_post_status (WP_Query $wp_query) : bool {
 
         if (!$this->post_status)                                                return true;
         if (!$post_status = array_filter((array) $wp_query->get('post_status'))) return true;
@@ -142,7 +142,7 @@ class Query_Profile extends Registrant {
 
     }
 
-    protected function matches_set (?string $value, array $rules) {
+    protected function matches_set (?string $value, array $rules) : bool {
 
         if (!$rules) return true;
 
@@ -161,7 +161,7 @@ class Query_Profile extends Registrant {
 
     }
 
-    protected function is_selected (WP_Query $wp_query) {
+    protected function is_selected (WP_Query $wp_query) : bool {
 
         if (!$this->can_be_selected($wp_query)) return false;
 
@@ -169,7 +169,7 @@ class Query_Profile extends Registrant {
 
     }
 
-    protected function is_suppressed (WP_Query $wp_query) {
+    protected function is_suppressed (WP_Query $wp_query) : bool {
 
         if (!$this->can_be_selected($wp_query)) return false;
 
@@ -178,19 +178,19 @@ class Query_Profile extends Registrant {
     }
 
 
-    protected function can_be_selected (WP_Query $wp_query) {
+    protected function can_be_selected (WP_Query $wp_query) : bool {
 
         return (bool) ($this->get_stamp($wp_query)['allow_profile_select'] ?? false);
 
     }
 
-    protected function in_profiles (WP_Query $wp_query) {
+    protected function in_profiles (WP_Query $wp_query) : bool {
 
         return in_array(static::class, (array) $wp_query->get('_profiles'));
 
     }
 
-    protected function get_stamp (WP_Query $wp_query) {
+    protected function get_stamp (WP_Query $wp_query) : array {
 
         $stamp = $wp_query->get(Query_Manager::STAMP_KEY);
 
@@ -198,25 +198,25 @@ class Query_Profile extends Registrant {
 
     }
 
-    protected function get_role (WP_Query $wp_query) {
+    protected function get_role (WP_Query $wp_query) : ?string {
 
         return $this->get_stamp($wp_query)['role'] ?? null;
 
     }
 
-    protected function get_context (WP_Query $wp_query) {
+    protected function get_context (WP_Query $wp_query) : ?string {
 
         return $this->get_stamp($wp_query)['context'] ?? null;
 
     }
 
-    protected function is_multiple (WP_Query $wp_query) {
+    protected function is_multiple (WP_Query $wp_query) : bool {
 
         return (bool) ($this->get_stamp($wp_query)['multiple'] ?? false);
 
     }
 
-    protected function has_post_type (WP_Query $wp_query, string $post_type) {
+    protected function has_post_type (WP_Query $wp_query, string $post_type) : bool {
 
         return Query_Vars::compare_post_type($wp_query, $post_type);
 

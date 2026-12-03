@@ -33,13 +33,13 @@ class Query_Manager extends Singleton {
     }
 
     // Read when asked: REST_REQUEST is defined at parse_request, after the manager is built.
-    public function get_context () {
+    public function get_context () : string {
 
         return $this->detect_context();
 
     }
 
-    public function register (Query_Profile $profile) {
+    public function register (Query_Profile $profile) : static {
 
         $this->profiles[] = $profile;
         $this->sorted     = false;
@@ -48,7 +48,7 @@ class Query_Manager extends Singleton {
 
     }
 
-    protected function sort () {
+    protected function sort () : void {
 
         if ($this->sorted) return;
 
@@ -60,7 +60,7 @@ class Query_Manager extends Singleton {
 
     }
 
-    public function pre_get_posts (WP_Query $wp_query) {
+    public function pre_get_posts (WP_Query $wp_query) : void {
 
         if (!$this->is_main($wp_query)) return;
 
@@ -94,7 +94,7 @@ class Query_Manager extends Singleton {
 
     }
 
-    public function posts_clauses (array $clauses, WP_Query $wp_query) {
+    public function posts_clauses (array $clauses, WP_Query $wp_query) : array {
 
         // Permanent posts_clauses hook: applies only when the query's stamp carries an id ($stamp['id']) AND mods have been registered for that id.
 
@@ -107,7 +107,7 @@ class Query_Manager extends Singleton {
 
     }
 
-    public function posts_results (array $posts, WP_Query $wp_query) {
+    public function posts_results (array $posts, WP_Query $wp_query) : array {
 
         // Cleanup so we don't retain mods for the rest of the request. posts_results runs after SQL, before objects are returned.
 
@@ -118,7 +118,7 @@ class Query_Manager extends Singleton {
 
     }
 
-    public function apply (WP_Query $wp_query) {
+    public function apply (WP_Query $wp_query) : array {
 
         if ($this->is_applied($wp_query)) return [new Query_Vars($wp_query->query_vars), []];
 
@@ -151,7 +151,7 @@ class Query_Manager extends Singleton {
 
     }
 
-    public function execute (WP_Query $wp_query, array $stamp_merge = []) {
+    public function execute (WP_Query $wp_query, array $stamp_merge = []) : array {
 
         if (Strict::enabled() && $this->is_applied($wp_query)) Strict::fail(static::class, 'execute() received a WP_Query whose stamp says profiles were already applied (a second execute() on the same object, or query_vars copied from an executed query), so this run skips every profile.', "Drop the stamp after copying vars from an executed query (\$qv->remove(Query_Manager::STAMP_KEY) or unset(\$wp_query->query_vars[Query_Manager::STAMP_KEY])), or build a fresh query with make_query().");
 
@@ -173,7 +173,7 @@ class Query_Manager extends Singleton {
 
     //
 
-    protected function stamp_context (WP_Query $wp_query, string $query_role, array $merge = []) {
+    protected function stamp_context (WP_Query $wp_query, string $query_role, array $merge = []) : void {
 
         $existing = $wp_query->get(self::STAMP_KEY);
         if (!is_array($existing)) $existing = [];
@@ -189,7 +189,7 @@ class Query_Manager extends Singleton {
 
     }
 
-    protected function get_stamp (WP_Query $wp_query) {
+    protected function get_stamp (WP_Query $wp_query) : array {
 
         $stamp = $wp_query->get(self::STAMP_KEY);
 
@@ -197,25 +197,25 @@ class Query_Manager extends Singleton {
 
     }
 
-    protected function set_stamp (WP_Query $wp_query, array $stamp) {
+    protected function set_stamp (WP_Query $wp_query, array $stamp) : void {
 
         $wp_query->set(self::STAMP_KEY, $stamp);
 
     }
 
-    protected function merge_stamp (WP_Query $wp_query, array $merge) {
+    protected function merge_stamp (WP_Query $wp_query, array $merge) : void {
 
         $this->set_stamp($wp_query, array_merge($this->get_stamp($wp_query), $merge));
 
     }
 
-    protected function get_query_id (WP_Query $wp_query) {
+    protected function get_query_id (WP_Query $wp_query) : ?string {
 
         return $this->get_stamp($wp_query)['id'] ?? null;
 
     }
 
-    protected function ensure_query_id (WP_Query $wp_query) {
+    protected function ensure_query_id (WP_Query $wp_query) : string {
 
         $stamp = $this->get_stamp($wp_query);
 
@@ -228,19 +228,19 @@ class Query_Manager extends Singleton {
 
     }
 
-    protected function is_applied (WP_Query $wp_query) {
+    protected function is_applied (WP_Query $wp_query) : bool {
 
         return array_key_exists('applied', $this->get_stamp($wp_query)); // One apply per query object, even when no profile matched.
 
     }
 
-    protected function mark_applied (WP_Query $wp_query, array $applied) {
+    protected function mark_applied (WP_Query $wp_query, array $applied) : void {
 
         $this->merge_stamp($wp_query, ['applied' => $applied]);
 
     }
 
-    protected function detect_context () {
+    protected function detect_context () : string {
 
         if (defined('WP_CLI') && WP_CLI)                         return 'cli';
         if (function_exists('wp_doing_cron') && wp_doing_cron()) return 'cron';
@@ -251,13 +251,13 @@ class Query_Manager extends Singleton {
 
     }
 
-    protected function is_multiple (WP_Query $wp_query) {
+    protected function is_multiple (WP_Query $wp_query) : bool {
 
         return Query_Vars::is_multiple($wp_query);
 
     }
 
-    protected function is_main (WP_Query $wp_query) {
+    protected function is_main (WP_Query $wp_query) : bool {
 
         return $wp_query->is_main_query();
     
@@ -266,14 +266,14 @@ class Query_Manager extends Singleton {
     // Strict
 
     // Registered by load.php, not the constructor: the manager is built lazily by the first profile, and a site whose profiles never register would never build it.
-    public static function strict_hooks () {
+    public static function strict_hooks () : void {
 
         add_action('pre_get_posts', [self::class, 'strict_main_selection'], PHP_INT_MAX);
         add_action('wp_loaded',     fn () => self::get_instance()->strict_audit_profiles());
 
     }
 
-    public static function strict_main_selection (WP_Query $wp_query) {
+    public static function strict_main_selection (WP_Query $wp_query) : void {
 
         if (!$wp_query->is_main_query()) return;
 
@@ -286,7 +286,7 @@ class Query_Manager extends Singleton {
     }
 
     // Registered profiles are in $this->profiles; anything declared but absent never applies. A profile registered after wp_loaded is the known false positive.
-    public function strict_audit_profiles () {
+    public function strict_audit_profiles () : void {
 
         $registered = array_map(fn ($profile) => $profile::class, $this->profiles);
 

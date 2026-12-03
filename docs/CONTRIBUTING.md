@@ -139,6 +139,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | precedence | 🥇 | first place |
 | prefix | ⏮️ | what comes before |
 | proposals | 💍 | the other proposal |
+| query | ❓ | a question, what a query asks |
 | record | 💿 | the other record |
 | reflection | 🪞 | literal, and the API |
 | refused | 🙅 | literal |

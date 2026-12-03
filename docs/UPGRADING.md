@@ -191,6 +191,7 @@ Every framework method declares its return type, and an override declares the sa
 | A `Field_Group` whose `fields` param was not an array rendered no fields | `get_fields()` answers an array, so another value is a `TypeError` |
 | A field's `options` that was not an array passed through a `Field_Group` with no `get_field_options()` override | `get_field_options()` answers an array, so another value is a `TypeError`: resolve it in the override |
 | An `Archive` loader (`'loader_type' => 'callback'` or `'html'`) that answered or was a non-string (`null`, a View) was printed as text | `get_loader()` answers a string, so another value is a `TypeError`: answer a string (`(string) new My_View([...])`) |
+| A `Query_Vars` whose `meta_query` or `tax_query` var held a value other than an array or `null` handed it back from `get_meta_query()` and `get_tax_query()`, and `find_meta_query_path()` and `find_tax_query_path()` answered `null` | The getters answer an array (`[]` for a missing or `null` var), so such a value is a `TypeError`: set those vars to arrays, as WordPress reads them |
 
 ### View injection
 

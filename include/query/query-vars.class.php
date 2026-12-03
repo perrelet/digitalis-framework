@@ -18,19 +18,19 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function get_vars () {
+    public function get_vars () : array {
 
         return $this->query;
 
     }
 
-    public function to_array () {
+    public function to_array () : array {
 
         return $this->get_vars();
 
     }
 
-    public function set_vars (array $query_vars) {
+    public function set_vars (array $query_vars) : static {
     
         $this->query = wp_parse_args($query_vars, [
             'meta_query' => [],
@@ -41,50 +41,50 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
     
     }
 
-    public function get (int|string $key, mixed $default = null) {
+    public function get (int|string $key, mixed $default = null) : mixed {
 
         return $this->query[$key] ?? $default;
 
     }
 
-    public function set (int|string $key, mixed $value) {
+    public function set (int|string $key, mixed $value) : static {
 
         $this->query[$key] = $value;
         return $this;
 
     }
 
-    public function has (int|string $key) {
+    public function has (int|string $key) : bool {
     
         return array_key_exists($key, $this->query);
     
     }
 
-    public function remove (int|string $key) {
+    public function remove (int|string $key) : static {
 
         unset($this->query[$key]);
         return $this;
     
     }
 
-    public function get_var (int|string $key, mixed $default = null) { return $this->get($key, $default); }
-    public function set_var (int|string $key, mixed $value)          { return $this->set($key, $value);   }
-    public function has_var (int|string $key)                  { return $this->has($key);   }
-    public function unset_var (int|string $key)                { return $this->remove($key);        }
+    public function get_var (int|string $key, mixed $default = null) : mixed { return $this->get($key, $default); }
+    public function set_var (int|string $key, mixed $value) : static         { return $this->set($key, $value);   }
+    public function has_var (int|string $key) : bool                         { return $this->has($key);   }
+    public function unset_var (int|string $key) : static                     { return $this->remove($key);        }
 
-    public function get_meta_query () {
+    public function get_meta_query () : array {
 
         return $this->query['meta_query'] ?? [];
 
     }
 
-    public function get_tax_query () {
+    public function get_tax_query () : array {
 
         return $this->query['tax_query'] ?? [];
 
     }
 
-    public function add_meta_query (array $meta_query) {
+    public function add_meta_query (array $meta_query) : static {
 
         $this->query['meta_query'] = self::merge_clauses($this->query['meta_query'] ?? [], [$meta_query]);
 
@@ -92,7 +92,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function add_tax_query (array $tax_query) {
+    public function add_tax_query (array $tax_query) : static {
 
         $this->query['tax_query'] = self::merge_clauses($this->query['tax_query'] ?? [], [$tax_query]);
 
@@ -100,21 +100,21 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function clear_meta_query () {
+    public function clear_meta_query () : static {
 
         $this->query['meta_query'] = [];
         return $this;
 
     }
 
-    public function clear_tax_query () {
+    public function clear_tax_query () : static {
 
         $this->query['tax_query'] = [];
         return $this;
 
     }
 
-    public function overwrite (array $query) {
+    public function overwrite (array $query) : static {
 
         if (!$query) return $this;
         foreach ($query as $key => $value) $this->set($key, $value);
@@ -122,7 +122,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
         
     }
 
-    protected function should_merge (mixed $value, bool $allow_empty) {
+    protected function should_merge (mixed $value, bool $allow_empty) : bool {
 
         if ($value === null)                   return $allow_empty;
         if ($value === '')                     return $allow_empty;
@@ -132,7 +132,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function merge (array $query, bool $allow_empty = false) {
+    public function merge (array $query, bool $allow_empty = false) : static {
 
         if (!$query) return $this;
 
@@ -147,7 +147,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function merge_var (int|string $key, mixed $value, bool $allow_empty = false) {
+    public function merge_var (int|string $key, mixed $value, bool $allow_empty = false) : static {
 
         if (!$this->should_merge($value, $allow_empty)) return $this;
         
@@ -223,7 +223,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function get_stamp () {
+    public function get_stamp () : array {
 
         $stamp = $this->get(Query_Manager::STAMP_KEY);
 
@@ -232,7 +232,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
     }
 
     // Falls through to PHP's own errors so a typo is never hidden. Note is_callable([$qv, x]) is now true for any x.
-    public function __call (string $name, array $args) {
+    public function __call (string $name, array $args) : void {
 
         if (in_array($name, ['find_meta_query', 'find_tax_query'], true)) {
 
@@ -248,7 +248,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     //
 
-    protected function compare (mixed $v1, mixed $v2, string $operator = '=') {
+    protected function compare (mixed $v1, mixed $v2, string $operator = '=') : bool {
 
         $operator = strtoupper(trim($operator));
 
@@ -272,7 +272,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function find_path (mixed $haystack, mixed $match_value, int|string $key = 'key', string $compare = '=') {
+    public function find_path (mixed $haystack, mixed $match_value, int|string $key = 'key', string $compare = '=') : ?array {
 
         if (!is_array($haystack)) return null;
         if (array_key_exists($key, $haystack)) return $this->compare($match_value, $haystack[$key], $compare) ? [] : null;
@@ -298,19 +298,19 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function find_meta_query_path (mixed $match_value, int|string $key = 'key', string $compare = '=') {
+    public function find_meta_query_path (mixed $match_value, int|string $key = 'key', string $compare = '=') : ?array {
 
         return $this->find_path($this->get_meta_query(), $match_value, $key, $compare);
 
     }
 
-    public function find_tax_query_path (mixed $match_value, int|string $key = 'taxonomy', string $compare = '=') {
+    public function find_tax_query_path (mixed $match_value, int|string $key = 'taxonomy', string $compare = '=') : ?array {
 
         return $this->find_path($this->get_tax_query(), $match_value, $key, $compare);
 
     }
 
-    protected function &get_by_path (?array &$arr, array $path) {
+    protected function &get_by_path (?array &$arr, array $path) : mixed {
 
         $ref = &$arr;
         foreach ($path as $p) $ref = &$ref[$p];
@@ -318,19 +318,19 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function &get_meta_block (array $path) {
+    public function &get_meta_block (array $path) : mixed {
     
         return $this->get_by_path($this->query['meta_query'], $path);
     
     }
 
-    public function &get_tax_block (array $path) {
+    public function &get_tax_block (array $path) : mixed {
     
         return $this->get_by_path($this->query['tax_query'], $path);
     
     }
 
-    public function upsert_meta_query (mixed $match_value, array $new_block, int|string $match_key = 'key', string $compare = '=') {
+    public function upsert_meta_query (mixed $match_value, array $new_block, int|string $match_key = 'key', string $compare = '=') : static {
 
         $path = $this->find_meta_query_path($match_value, $match_key, $compare);
 
@@ -346,7 +346,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function upsert_tax_query (mixed $match_value, array $new_block, int|string $match_key = 'taxonomy', string $compare = '=') {
+    public function upsert_tax_query (mixed $match_value, array $new_block, int|string $match_key = 'taxonomy', string $compare = '=') : static {
 
         $path = $this->find_tax_query_path($match_value, $match_key, $compare);
 
@@ -364,7 +364,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     //
 
-    public function make_query (array $overrides = []) {
+    public function make_query (array $overrides = []) : WP_Query {
 
         $wp_query = new WP_Query();
         $wp_query->query_vars = array_merge($this->to_array(), $overrides);
@@ -374,7 +374,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     // Property Overloading
 
-    public function &__get ($key) {
+    public function &__get ($key) : mixed {
 
         if (array_key_exists($key, $this->query)) return $this->query[$key]; // Terinaries, null coalesce, etc cause `Only variable references should be returned by reference`
 
@@ -383,19 +383,19 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public function __set ($key, $value) {
+    public function __set ($key, $value) : void {
 
         $this->set($key, $value);
 
     }
 
-    public function __unset ($key) {
+    public function __unset ($key) : void {
 
         $this->remove($key);
 
     }
 
-    public function __isset ($key) {
+    public function __isset ($key) : bool {
 
         return $this->has($key);
 
@@ -475,7 +475,7 @@ class Query_Vars implements \ArrayAccess, \IteratorAggregate, \JsonSerializable,
 
     }
 
-    public static function is_multiple (?WP_Query $wp_query = null) {
+    public static function is_multiple (?WP_Query $wp_query = null) : bool {
 
         if (is_null($wp_query)) global $wp_query;
         if (!($wp_query instanceof WP_Query)) return false;
