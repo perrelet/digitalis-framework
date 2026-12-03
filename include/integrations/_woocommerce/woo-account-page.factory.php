@@ -34,43 +34,43 @@ class Woo_Account_Page extends Registrant {
 
     protected static $current_endpoint;
 
-    public static function get_page ($slug) {
+    public static function get_page ($slug) : ?Woo_Account_Page {
 
         return isset(self::$pages[$slug]) ? self::$pages[$slug] : null;
 
     }
 
-    public static function get_current_page () {
+    public static function get_current_page () : ?Woo_Account_Page {
     
         return static::get_page(static::get_current_endpoint());
     
     }
 
-    public static function remove_page ($slug) {
+    public static function remove_page ($slug) : void {
 
         self::$removed_pages[$slug] = $slug;
 
     }
 
-    public static function hide_page ($slug) {
+    public static function hide_page ($slug) : void {
 
         self::$hidden_pages[$slug] = $slug;
 
     }
 
-    public static function rename_page ($slug, $title) {
+    public static function rename_page ($slug, $title) : void {
 
         self::$renamed_pages[$slug] = $title;
 
     }
 
-    public static function position_page ($slug, $position) {
+    public static function position_page ($slug, $position) : void {
 
         self::$page_positions[$slug] = $position;
 
     }
 
-    public static function get_current_endpoint () {
+    public static function get_current_endpoint () : string {
 
         if (is_null(self::$current_endpoint)) self::$current_endpoint = WC()->query->get_current_endpoint();
         return self::$current_endpoint;
@@ -79,14 +79,14 @@ class Woo_Account_Page extends Registrant {
 
     //
 
-    public static function run_once () {
+    public static function run_once () : void {
 
         add_filter('woocommerce_get_query_vars',     [static::class, 'get_query_vars_static']);
         add_filter('woocommerce_account_menu_items', [static::class, 'account_menu_items_static'], PHP_INT_MAX - 1);
 
     }
 
-    public static function strict_audit (string $class) {
+    public static function strict_audit (string $class) : void {
 
         $reflection = new \ReflectionClass($class);
 
@@ -134,14 +134,14 @@ class Woo_Account_Page extends Registrant {
 
     // OVERRIDE
 
-    protected function render_before () {}
-    protected function render () {}
-    protected function render_after () {}
-    protected function render_no_access () {}
+    protected function render_before () : void {}
+    protected function render () : void {}
+    protected function render_after () : void {}
+    protected function render_no_access () : void {}
 
     // INTERNAL
 
-    protected function add_child ($page) {
+    protected function add_child ($page) : void {
 
         $this->children[$page->get_slug()] = $page;
 
@@ -149,19 +149,19 @@ class Woo_Account_Page extends Registrant {
 
     // GETTERS
 
-    public function get_slug () {
+    public function get_slug () : ?string {
 
         return $this->slug;
 
     }
 
-    public function get_endpoint () {
+    public function get_endpoint () : ?string {
 
         return $this->endpoint;
 
     }
 
-    public function get_url ($value = '', $permalink = null) {
+    public function get_url ($value = '', $permalink = null) : string {
 
         if (is_null($permalink)) $permalink = wc_get_page_permalink('myaccount');
     
@@ -169,55 +169,55 @@ class Woo_Account_Page extends Registrant {
     
     }
 
-    public function get_title () {
+    public function get_title () : string {
 
         return $this->title;
 
     }
 
-    public function get_position () {
+    public function get_position () : int|float {
 
         return $this->position;
 
     }
 
-    public function get_icon () {
+    public function get_icon () : ?string {
 
         return $this->icon;
 
     }
 
-    public function get_capability () {
+    public function get_capability () : string|bool|null {
 
         return $this->capability;
 
     }
 
-    public function get_parent () {
+    public function get_parent () : string|false {
 
         return $this->parent;
 
     }
 
-    public function get_parent_page () {
+    public function get_parent_page () : Woo_Account_Page|false|null {
 
         return $this->parent ? self::get_page($this->parent) : false;
 
     }
 
-    public function get_children () {
+    public function get_children () : array {
 
         return $this->children;
 
     }
 
-    public function get_child ($slug) {
+    public function get_child ($slug) : ?Woo_Account_Page {
 
         return isset($this->children[$slug]) ? $this->children[$slug] : null;
 
     }
 
-    public function get_collapsable () {
+    public function get_collapsable () : bool {
 
         return $this->collapsable;
 
@@ -225,25 +225,25 @@ class Woo_Account_Page extends Registrant {
 
     // STATE
 
-    public function is_active () {
+    public function is_active () : bool {
 
         return (bool) $this->active;
 
     }
 
-    public function is_hidden () {
+    public function is_hidden () : bool {
 
         return (bool) $this->hidden;
 
     }
 
-    public function is_protected () {
+    public function is_protected () : bool {
 
         return (bool) $this->get_capability();
 
     }
 
-    public function can_access ($user = null) {
+    public function can_access ($user = null) : bool {
 
         if (!$this->is_protected()) return true; 
 
@@ -253,20 +253,20 @@ class Woo_Account_Page extends Registrant {
 
     }
 
-    public function get_user_permission ($user) {
+    public function get_user_permission ($user) : bool {
 
         return $user->can($this->get_capability());
 
     }
 
-    public function is_current () {
+    public function is_current () : bool {
 
         if (!is_account_page()) return false;
         return (self::get_current_endpoint() == ($this->slug == 'dashboard' ? false : $this->slug));
 
     }
 
-    public function is_open () {
+    public function is_open () : bool {
 
         if ($this->is_current()) return true;
 
@@ -283,13 +283,13 @@ class Woo_Account_Page extends Registrant {
 
     // HOOKS
 
-	public function add_endpoints () {
+	public function add_endpoints () : void {
 
         if ($this->active) add_rewrite_endpoint($this->endpoint, EP_ROOT | EP_PAGES);
 
 	}
 
-    public function maybe_add_permission_notice () {
+    public function maybe_add_permission_notice () : void {
 
         if (!$this->is_current()) return;
 
@@ -297,7 +297,7 @@ class Woo_Account_Page extends Registrant {
 
     }
 
-    public function get_query_vars ($vars) {
+    public function get_query_vars ($vars) : mixed {
 
         if ($this->active) $vars[$this->slug] = $this->endpoint;
 
@@ -307,7 +307,7 @@ class Woo_Account_Page extends Registrant {
 
     // STATIC HOOKS
 
-    public static function get_query_vars_static ($vars) {
+    public static function get_query_vars_static ($vars) : mixed {
 
         if (self::$removed_pages) foreach (self::$removed_pages as $slug) if (isset($vars[$slug])) unset($vars[$slug]);
         
@@ -321,7 +321,7 @@ class Woo_Account_Page extends Registrant {
 
     }
 
-    public static function account_menu_items_static ($old_items) {
+    public static function account_menu_items_static ($old_items) : array {
 
         $positions = [];
 
@@ -367,7 +367,7 @@ class Woo_Account_Page extends Registrant {
 
     }
 
-    public function maybe_render_content () {
+    public function maybe_render_content () : void {
 
         if (!$this->is_current()) {
 

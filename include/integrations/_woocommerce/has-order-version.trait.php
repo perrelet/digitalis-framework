@@ -11,7 +11,7 @@ trait Has_Order_Version {
 
     use Has_Version;
 
-    public function get_woo_version () {
+    public function get_woo_version () : string {
 
         return $this->get_wc_order()->get_version();
 

@@ -57,7 +57,7 @@ class Order_Item extends Model {
 
     }
 
-    public static function exists ($item_id) {
+    public static function exists ($item_id) : bool {
 
         global $wpdb;
 
@@ -99,62 +99,62 @@ class Order_Item extends Model {
 
     }
 
-    public function get_item () {
+    public function get_item () : WC_Order_Item_Product {
 
         return $this->item;
 
     }
 
-    public function get_item_id () {
+    public function get_item_id () : int {
 
         return $this->item->get_id();
 
     }
 
-    public function get_group_id () { // !!! Eventropy
+    public function get_group_id () : mixed { // !!! Eventropy
 
         return $this->get_item()->get_meta('_group', true);
 
     }
 
-    public function get_customer_id () {
+    public function get_customer_id () : ?int {
 
         return (($wc_order = $this->get_order()) && method_exists($wc_order, 'get_customer_id')) ? $wc_order->get_customer_id() : null; // Refunded orders dont have get_customer_id method
 
     }
 
-    public function get_order_status () {
+    public function get_order_status () : ?string {
 
         return ($wc_order = $this->get_order()) ? $wc_order->get_status() : null;
 
     }
 
-    public function get_date ($event = 'created', $format = 'Y-m-d H:i:s') {
+    public function get_date ($event = 'created', $format = 'Y-m-d H:i:s') : string|\WC_DateTime|null {
 
         if (!method_exists($this, $getter = "get_date_{$event}") || !$date = $this->$getter()) return null; // an unknown event would reach __call and the item, which has no such method
         return $format ? $date->format($format) : $date;
 
     }
 
-    public function get_date_completed () {
+    public function get_date_completed () : ?\WC_DateTime {
 
         return ($wc_order = $this->get_order()) ? $wc_order->get_date_completed() : null;
 
     }
 
-    public function get_date_created () {
+    public function get_date_created () : ?\WC_DateTime {
 
         return ($wc_order = $this->get_order()) ? $wc_order->get_date_created() : null;
 
     }
 
-    public function get_date_modified () {
+    public function get_date_modified () : ?\WC_DateTime {
 
         return ($wc_order = $this->get_order()) ? $wc_order->get_date_modified() : null;
 
     }
 
-    public function get_date_paid () {
+    public function get_date_paid () : ?\WC_DateTime {
 
         return ($wc_order = $this->get_order()) ? $wc_order->get_date_paid() : null;
 
@@ -162,7 +162,7 @@ class Order_Item extends Model {
 
     //
 
-    public function get_siblings ($product_type = false) { // !!! Eventropy
+    public function get_siblings ($product_type = false) : array { // !!! Eventropy
 
         if (!$group_id = $this->get_group_id()) return [];
 

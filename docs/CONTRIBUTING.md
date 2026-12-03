@@ -120,6 +120,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | hook | 🪝 | literal |
 | inherited | 🧬 | genes: a blood type is inherited |
 | injection | 💉 | literal |
+| integration | 🧩 | a jigsaw piece |
 | iterator | 🔁 | literal |
 | keeps / kept | 🏰 | the castle keep |
 | key | 🔑 | literal |

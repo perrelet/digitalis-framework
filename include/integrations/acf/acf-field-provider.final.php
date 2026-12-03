@@ -7,7 +7,7 @@ namespace Lattice;
 final class ACF_Field_Provider implements Field_Provider {
 
     // Registers itself when the sweep walks this file, so core calls no ACF function; Custom_Fields::register() later replaces it.
-    public static function static_init () {
+    public static function static_init () : void {
 
         Custom_Fields::register(new static);
 

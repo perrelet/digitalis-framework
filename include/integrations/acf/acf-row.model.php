@@ -60,13 +60,13 @@ class ACF_Row extends Model {
 
     }
 
-    protected static function format_id ($type, $selector, $parent_id, $index) {
+    protected static function format_id ($type, $selector, $parent_id, $index) : string {
 
         return 'acf:' . $type . ':' . $selector . ':' . (int) $parent_id . ':' . (int) $index;
 
     }
 
-    protected static function parse_id ($id) {
+    protected static function parse_id ($id) : ?array {
 
         if (!is_string($id))           return null;
         if (strpos($id, 'acf:') !== 0) return null;
@@ -83,7 +83,7 @@ class ACF_Row extends Model {
 
     }
 
-    protected static function extract_parent_info ($parent) {
+    protected static function extract_parent_info ($parent) : ?array {
 
         if (!($parent instanceof Model))                 return null;
         if (!method_exists($parent, 'get_wp_meta_type')) return null;
@@ -95,7 +95,7 @@ class ACF_Row extends Model {
 
     }
 
-    protected static function get_parent_class ($type) {
+    protected static function get_parent_class ($type) : ?string {
 
         return [
             'post'   => Post::class,
@@ -108,7 +108,7 @@ class ACF_Row extends Model {
 
     // Querying
 
-    public static function query_for ($parent, $criteria = []) {
+    public static function query_for ($parent, $criteria = []) : array {
 
         if (!static::$repeater || !$parent instanceof Model || !method_exists($parent, 'get_field_rows')) return [];
 
@@ -120,7 +120,7 @@ class ACF_Row extends Model {
 
     }
 
-    protected static function matches_criteria ($instance, $criteria) {
+    protected static function matches_criteria ($instance, $criteria) : bool {
 
         if (!$criteria) return true;
 
@@ -168,37 +168,37 @@ class ACF_Row extends Model {
 
     // Accessors
 
-    public function get_parent () {
+    public function get_parent () : ?Model {
 
         return $this->parent;
 
     }
 
-    public function get_index () {
+    public function get_index () : ?int {
 
         return $this->index;
 
     }
 
-    public function get_selector () {
+    public function get_selector () : ?string {
 
         return $this->selector;
 
     }
 
-    public function get_data () {
+    public function get_data () : array {
 
-        return $this->data;
+        return is_array($this->data) ? $this->data : []; // ACF answers false for an empty repeater, and (array) false is [false]
 
     }
 
-    public function get_field ($key) {
+    public function get_field ($key) : mixed {
 
         return $this->data[$key] ?? null;
 
     }
 
-    public function set_field ($key, $value) {
+    public function set_field ($key, $value) : static {
 
         $this->touch_record();
 
@@ -209,7 +209,7 @@ class ACF_Row extends Model {
 
     }
 
-    public function set_fields ($data) {
+    public function set_fields ($data) : static {
 
         if ($data) foreach ($data as $key => $value) $this->set_field($key, $value);
 
@@ -217,25 +217,25 @@ class ACF_Row extends Model {
 
     }
 
-    public function update_field ($key, $value) {
+    public function update_field ($key, $value) : static|false {
 
         return $this->set_field($key, $value)->save();
 
     }
 
-    public function update_fields ($data) {
+    public function update_fields ($data) : static|false {
 
         return $this->set_fields($data)->save();
 
     }
 
-    public function is_dirty () {
+    public function is_dirty () : bool {
 
         return $this->dirty;
 
     }
 
-    public function is_saved () {
+    public function is_saved () : bool {
 
         return !$this->is_new() && !$this->dirty;
 
@@ -243,7 +243,7 @@ class ACF_Row extends Model {
 
     // CRUD
 
-    public function save () {
+    public function save () : static|false {
 
         $this->touch_record();
 
@@ -277,7 +277,7 @@ class ACF_Row extends Model {
 
     }
 
-    public function delete () {
+    public function delete () : bool {
 
         if (!$this->parent)                         return false;
         if (is_null($this->index))                  return false;
@@ -294,11 +294,11 @@ class ACF_Row extends Model {
         Registry::remove('record', static::get_record_storage() . '@' . get_current_blog_id(), $this->id);
         $this->index = null;
 
-        return $result;
+        return $result ?? false;
 
     }
 
-    public function reload () {
+    public function reload () : static {
 
         $this->touch_record();
 

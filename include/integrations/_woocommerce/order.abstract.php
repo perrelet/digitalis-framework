@@ -52,7 +52,7 @@ class Order extends Model {
 
     }
 
-    public static function query ($args = [], &$results = null) {
+    public static function query ($args = [], &$results = null) : array {
     
         $query   = new WC_Order_Query($args);
         $results = $query->get_orders();
@@ -89,23 +89,23 @@ class Order extends Model {
 
     }
 
-    public function get_wc_order () {
+    public function get_wc_order () : WC_Order|\WC_Order_Refund|false {
     
         return $this->wc_order;
     
     }
 
-    public function get_field_id () {
+    public function get_field_id () : int|string|null {
 
         return $this->get_id();
 
     }
 
     // WC_Order::save() catches its own exceptions and answers the id either way; only the after-save hook tells.
-    public function save () {
+    public function save () : int|WP_Error {
 
         $order = $this->get_wc_order();
-        $type  = (fn () => $this->object_type)->call($order);
+        $type  = (fn () => $this->object_type)->call($order); // @phpstan-ignore property.protected (the closure runs bound to the order)
         $hook  = "woocommerce_after_{$type}_object_save";
         $saved = false;
         $watch = function ($object) use ($order, &$saved) { if ($object === $order) $saved = true; };

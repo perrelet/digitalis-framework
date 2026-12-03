@@ -69,7 +69,7 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
     }
 
-    public function sync_condition ($values, $updated_selector, $field) {
+    public function sync_condition ($values, $updated_selector, $field) : bool {
 
         return true;
 
@@ -83,7 +83,7 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
     }
 
-    public function validate ($valid, $values, $field, $input_name) {
+    public function validate ($valid, $values, $field, $input_name) : mixed {
 
         if (($_REQUEST['action'] ?? false) != 'acf/validate_save_post') return $valid;
         if ($valid !== true)                                            return $valid;
@@ -126,7 +126,7 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
     }
 
-    public function sync ($values, $updated_selector, $field) {
+    public function sync ($values, $updated_selector, $field) : mixed {
 
         $field_name     = $field['name'];
         $sync_field_key = ($field_name == $this->key_1) ? $this->key_2 : $this->key_1;
@@ -222,31 +222,31 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
     }
 
-    public function on_post_deleted ($post_id, $post = null) {
+    public function on_post_deleted ($post_id, $post = null) : void {
 
         $this->cleanup_for('post', $post_id, ['post_type' => $post ? $post->post_type : null]);
 
     }
 
-    public function on_order_deleted ($order_id, $order = null) {
+    public function on_order_deleted ($order_id, $order = null) : void {
 
         $this->cleanup_for('post', $order_id, ['post_type' => $order ? $order->get_type() : null]);
 
     }
 
-    public function on_user_deleted ($user_id, $reassign = null, $user = null) {
+    public function on_user_deleted ($user_id, $reassign = null, $user = null) : void {
 
         $this->cleanup_for('user', $user_id);
 
     }
 
-    public function on_term_deleted ($term_id, $tt_id, $taxonomy) {
+    public function on_term_deleted ($term_id, $tt_id, $taxonomy) : void {
 
         $this->cleanup_for('term', $term_id, ['taxonomy' => $taxonomy]);
 
     }
 
-    protected function cleanup_for ($deleted_type, $deleted_id, $context = []) {
+    protected function cleanup_for ($deleted_type, $deleted_id, $context = []) : void {
 
         foreach ([1, 2] as $side) {
 
@@ -278,7 +278,7 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
     }
 
-    protected function strip_reference ($partner_type, $key, int $deleted_id) {
+    protected function strip_reference ($partner_type, $key, int $deleted_id) : void {
 
         global $wpdb;
 
@@ -354,7 +354,7 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
     }
 
-    public function check_global_flag ($action) {
+    public function check_global_flag ($action) : bool {
 
         $global_flag = "{$action}_" . static::class;
         if (isset($GLOBALS[$global_flag]) && $GLOBALS[$global_flag]) return false;
@@ -364,14 +364,14 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
     }
 
-    public function release_global_flag ($action) {
+    public function release_global_flag ($action) : void {
 
         $global_flag = "{$action}_" . static::class;
         $GLOBALS[$global_flag] = false;
 
     }
 
-    public function get_request_selector () {
+    public function get_request_selector () : int|string|false {
 
         if (!empty($_REQUEST['_acf_post_id'])) return sanitize_text_field(wp_unslash($_REQUEST['_acf_post_id']));
         if (isset($_REQUEST['post_id']))       return (int) $_REQUEST['post_id'];
@@ -381,7 +381,7 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
     }
 
-    protected function denormalize ($values, $field) {
+    protected function denormalize ($values, $field) : mixed {
 
         // If the field definition couldn't be resolved (e.g. acf_get_field()
         // returned false for a name that didn't map, including name collisions)
@@ -408,7 +408,7 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
     }
 
-    protected function log ($msg) {
+    protected function log ($msg) : void {
 
         if (is_string($this->log)) {
 
@@ -438,7 +438,7 @@ class Object_Type {
 
     }
 
-    public function selector ($id) {
+    public function selector ($id) : int|string {
 
         if ($this->type === 'user') return "user_{$id}";
         if ($this->type === 'term') return "term_{$id}";
@@ -484,17 +484,17 @@ class Object_Type {
 
     }
 
-    protected function resolve_post_type ($id) {
+    protected function resolve_post_type ($id) : string|false {
 
         $post_type = get_post_type($id);
 
         if ($post_type && $post_type !== 'shop_order_placehold') return $post_type;
 
-        return ($order = $this->get_order($id)) ? $order->get_type() : $post_type;
+        return ($order = $this->get_order($id)) ? $order->get_wc_order()->get_type() : $post_type;
 
     }
 
-    protected function get_order ($id) {
+    protected function get_order ($id) : ?Order {
 
         return function_exists('wc_get_order') ? Order::get_instance($id) : null;
 
@@ -509,7 +509,7 @@ class Object_Type {
 
         if ($title = get_the_title($id)) return $title;
 
-        return ($order = $this->get_order($id)) ? '#' . $order->get_order_number() : 'Unknown Post';
+        return ($order = $this->get_order($id)) ? '#' . $order->get_wc_order()->get_order_number() : 'Unknown Post';
 
     }
 

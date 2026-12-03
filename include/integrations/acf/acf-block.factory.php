@@ -41,7 +41,7 @@ class ACF_Block extends Registrant {
 
     }
 
-    public function register () {
+    public function register () : void {
 
         $block = wp_parse_args($this->block, [
             'name'              => $this->slug,
@@ -53,13 +53,13 @@ class ACF_Block extends Registrant {
         
     }
 
-    public function get_fields () {
+    public function get_fields () : array {
     
         return $this->fields;
     
     }
 
-    public function include_fields () {
+    public function include_fields () : void {
 
         $this->field_key_map = [];
 
@@ -94,7 +94,7 @@ class ACF_Block extends Registrant {
 
     }
 
-    protected function prepare_field ($key, &$field, $path = '') {
+    protected function prepare_field ($key, &$field, $path = '') : void {
 
         if (!is_array($field)) $field = [
             'label' => $field,
@@ -156,7 +156,7 @@ class ACF_Block extends Registrant {
 
     }
 
-    protected function resolve_field_name ($key, $field) {
+    protected function resolve_field_name ($key, $field) : int|string {
 
         if (isset($field['name']))                                    return $field['name'];
         if (is_string($key))                                          return $key;
@@ -166,7 +166,7 @@ class ACF_Block extends Registrant {
 
     }
 
-    protected function rewrite_conditional_logic (&$field) {
+    protected function rewrite_conditional_logic (&$field) : void {
 
         if (isset($field['conditional_logic']) && is_array($field['conditional_logic'])) {
 
@@ -206,7 +206,7 @@ class ACF_Block extends Registrant {
 
     }
 
-    public function render ($block, $content = '', $is_preview = false, $post_id = 0, $wp_block = false, $context = false) {
+    public function render ($block, $content = '', $is_preview = false, $post_id = 0, $wp_block = false, $context = false) : void {
 
         $params = wp_parse_args([
             'block'      => $block,
@@ -250,9 +250,9 @@ class ACF_Block extends Registrant {
 
     }
 
-    public function params (&$params) {}
+    public function params (&$params) : void {}
 
-    public function view ($params = []) {
+    public function view ($params = []) : string {
 
         return '';
 
@@ -261,7 +261,7 @@ class ACF_Block extends Registrant {
     // Make <a> inert in the editor preview by swapping href → data-href, which
     // kills every navigation channel (onclick only stops plain left-click).
     // Idempotent via the (?<!data-) lookbehind; safe to call on subclass $html.
-    protected function preview_neutralize_links ($html) {
+    protected function preview_neutralize_links ($html) : ?string {
 
         return preg_replace('/(<a\b[^>]*?)(?<!data-)href=/i', '$1data-href=', $html);
 
@@ -270,7 +270,7 @@ class ACF_Block extends Registrant {
     // Editor-only placeholder so a View that renders nothing isn't a zero-height,
     // unselectable void in the canvas. Frontend stays empty. Styled via
     // .acf-block-empty-preview (+ -title / -hint children); slug on data-block.
-    protected function preview_empty_placeholder () {
+    protected function preview_empty_placeholder () : string {
 
         $title = $this->block['title'] ?? $this->slug;
 

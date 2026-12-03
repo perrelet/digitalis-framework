@@ -35,19 +35,19 @@ abstract class Product_Type extends Plugin_Integration {
 
     }
 
-    public function install_product () {
+    public function install_product () : void {
 
         if (!get_term_by('slug', $this->slug, 'product_type')) wp_insert_term($this->slug, 'product_type');
 
     }
     
-    public function load_product () {
+    public function load_product () : void {
 
         if ($this->class_path) include $this->class_path;
 
     }
 
-    public function product_class ($class_name, $product_type) {
+    public function product_class ($class_name, $product_type) : mixed {
 
         if ($product_type == $this->slug) return $this->class_name;
         
@@ -55,7 +55,7 @@ abstract class Product_Type extends Plugin_Integration {
 
     }
 
-    public function product_selector ($types) {
+    public function product_selector ($types) : array {
 
         $types[$this->slug] = __($this->name, $this->text_domain);
 
@@ -63,7 +63,7 @@ abstract class Product_Type extends Plugin_Integration {
 
     }
 
-    public function data_stores ($stores) {
+    public function data_stores ($stores) : array {
 
         $stores['product-' . $this->slug] = $this->data_store;
     

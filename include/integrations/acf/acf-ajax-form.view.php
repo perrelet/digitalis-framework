@@ -42,7 +42,7 @@ class ACF_AJAX_Form extends View {
     
     }
 
-    protected function get_fields_html ($fields) {
+    protected function get_fields_html ($fields) : string|false {
     
         ob_start(); 
         acf_render_fields($fields);

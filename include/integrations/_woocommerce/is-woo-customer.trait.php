@@ -15,7 +15,7 @@ trait Is_Woo_Customer {
 
     protected $customer;
 
-    public function __call ($name, $arguments) {
+    public function __call ($name, $arguments) : mixed {
 
         if (preg_match('/^(set|add|update|delete|remove)_/', (string) $name)) $this->touch_record();
 
@@ -23,7 +23,7 @@ trait Is_Woo_Customer {
     
     }
 
-    public function get_customer () {
+    public function get_customer () : WC_Customer {
 
         if (is_null($this->customer)) {
 
@@ -43,7 +43,7 @@ trait Is_Woo_Customer {
 
     }
 
-    public function get_orders ($args = []) {
+    public function get_orders ($args = []) : array|object {
 
         $args = wp_parse_args($args, [
             'status' => 'paid',
@@ -60,7 +60,7 @@ trait Is_Woo_Customer {
 
     }
 
-    public function has_ordered ($product_id) {
+    public function has_ordered ($product_id) : \WC_Order|false {
 
         if ($orders = $this->get_orders()) foreach ($orders as $order) {
             

@@ -34,7 +34,7 @@ class ACF_Option_Pages extends Singleton {
 
     }
 
-    public function acf_init () {
+    public function acf_init () : void {
 
         if (!$this->page) return;
         if (!$parent = acf_add_options_page($this->prepare($this->page))) return;
@@ -48,7 +48,7 @@ class ACF_Option_Pages extends Singleton {
 
     }
 
-    protected function prepare ($args) {
+    protected function prepare ($args) : array {
 
         return array_filter(array_merge($this->defaults, $args), fn ($v) => !is_null($v));
 

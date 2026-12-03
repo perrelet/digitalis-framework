@@ -11,7 +11,7 @@ use WC_Data;
 // A model over a WC_Data object, held in the property static::WC_DATA names.
 trait Has_WC_Data {
 
-    public function __call ($name, $args) {
+    public function __call ($name, $args) : mixed {
 
         // Views of one order share its edits; the notice names the view that made them.
         if (preg_match('/^(set|add|update|delete|remove)_/', (string) $name)) {
@@ -42,7 +42,7 @@ trait Has_WC_Data {
     }
 
     // WC_Data::delete() zeroes the object's id even when it only trashes, a deleted item's read throws and an unsaved id reads as an empty item.
-    public function reload () {
+    public function reload () : void {
 
         if (static::is_uuid($this->id)) return;
 

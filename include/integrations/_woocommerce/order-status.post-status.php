@@ -46,7 +46,7 @@ abstract class Order_Status extends Post_Status {
     
     }
 
-    public function register_order_status ($order_statuses) {
+    public function register_order_status ($order_statuses) : array {
 
         $order_statuses[$this->slug] = $this->args;
 
@@ -84,7 +84,7 @@ abstract class Order_Status extends Post_Status {
     
     }
 
-    public function wc_order_is_editable ($allow_edit, $order) {
+    public function wc_order_is_editable ($allow_edit, $order) : mixed {
     
         if ($order->get_status() == str_replace('wc-', '', $this->slug)) return true;
 
@@ -92,7 +92,7 @@ abstract class Order_Status extends Post_Status {
     
     }
 
-    public function order_is_pending_statuses ($statuses) {
+    public function order_is_pending_statuses ($statuses) : array {
     
         $statuses[] = str_replace('wc-', '', $this->slug);
 
@@ -100,7 +100,7 @@ abstract class Order_Status extends Post_Status {
     
     }
 
-    public function order_is_paid_statuses ($statuses) {
+    public function order_is_paid_statuses ($statuses) : array {
     
         $statuses[] = str_replace('wc-', '', $this->slug);
 
