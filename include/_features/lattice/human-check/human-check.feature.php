@@ -32,7 +32,7 @@ class Lattice_Human_Check extends Feature {
 
     }
 
-    public function add_rule ($rule, $name) {
+    public function add_rule ($rule, $name) : mixed {
 
         if (empty($rule[static::KEYWORD])) return $rule;
 
@@ -105,7 +105,7 @@ class Lattice_Human_Check extends Feature {
 
     }
 
-    public function verify (string $action, string $token) {
+    public function verify (string $action, string $token) : bool|WP_Error {
 
         if (!preg_match('/^[A-Za-z0-9_-]{1,32}$/', $action)) {
 

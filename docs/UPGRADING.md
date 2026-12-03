@@ -197,6 +197,7 @@ Every framework method declares its return type, and an override declares the sa
 | An iterator's `process_post()`, `process_user()`, `process_row()`, `process_order()` or `process_product()` that returned nothing counted the item done | It still does: the item hooks answer `?bool`, the bases return `null` and the script writes `return null;` where an override ends without a value; only `false` fails the item |
 | `ACF_Row::delete()` with no field store answered `null` | `false`, as for a row it cannot find: `delete()` answers a bool |
 | An `ACF_Row` found by an id whose repeater is empty held `false` as its data, and one whose selector names a field that is not a repeater held the item at its index in that field's value | `get_data()` answers an array: `[]` where the data is not one |
+| `Account::save()` on an account with no WordPress user answered its unsaved id | A `WP_Error` (`not_saved`): `save()` answers an int or a `WP_Error` |
 
 ### View injection
 

@@ -17,7 +17,7 @@ class Scroll_Classes extends Feature {
 
     }
 
-    public function enqueue () {
+    public function enqueue () : void {
 
         $handle = 'lattice-scroll-classes';
 

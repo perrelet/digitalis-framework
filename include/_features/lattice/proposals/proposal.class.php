@@ -393,7 +393,7 @@ class Proposal {
 
     }
 
-    protected static function filter (string $name, $value) {
+    protected static function filter (string $name, $value) : mixed {
 
         if (isset(static::FILTERED[$name])) return wp_kses((string) $value, static::FILTERED[$name][1]);
 

@@ -33,7 +33,7 @@ class Options_Page extends Model {
 
     }
 
-    public function get_field_id () {
+    public function get_field_id () : int|string {
 
         return $this->get_page()['post_id'] ?? 'options';
 
@@ -46,7 +46,7 @@ class Options_Page extends Model {
     }
 
     // ACF writes each field as it is updated.
-    public function save () {
+    public function save () : static {
 
         return $this;
 

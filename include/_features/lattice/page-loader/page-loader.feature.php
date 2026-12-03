@@ -29,7 +29,7 @@ class Page_Loader extends Feature {
 
     }
 
-    public function render_loader () {
+    public function render_loader () : void {
 
         echo new $this->view([
             'content'        => $this->content,
@@ -45,7 +45,7 @@ class Page_Loader extends Feature {
 
     }
 
-    public function enqueue () {
+    public function enqueue () : void {
 
         wp_enqueue_script('lattice-page-loader', plugin_dir_url(__FILE__) . 'page-loader.js', [], null, true);
 

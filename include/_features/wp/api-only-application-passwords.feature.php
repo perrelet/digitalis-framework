@@ -25,7 +25,7 @@ class API_Only_Application_Passwords extends Feature {
 
     }
 
-    public function settle_user ($result) {
+    public function settle_user ($result) : mixed {
 
         get_current_user_id();
 
@@ -33,14 +33,14 @@ class API_Only_Application_Passwords extends Feature {
 
     }
 
-    public function refuse_sign_in ($is_api_request) {
+    public function refuse_sign_in ($is_api_request) : bool {
 
         return $is_api_request && !did_action('wp_authenticate');
 
     }
 
     // The API's Basic authentication fires no wp_login_failed, whose other listeners expect a login form (LearnDash redirects), so WP Fail2Ban Redux is told directly. Only a request REST refuses counts: another plugin's Basic keys fail here first and can still succeed.
-    public function report_refusal ($result) {
+    public function report_refusal ($result) : mixed {
 
         if (is_wp_error($result) && in_array($result->get_error_code(), static::WRONG_CREDENTIALS, true) && class_exists('WP_Fail2Ban_Redux')) \WP_Fail2Ban_Redux::get_instance()->wp_login_failed(sanitize_user((string) ($_SERVER['PHP_AUTH_USER'] ?? '')));
 

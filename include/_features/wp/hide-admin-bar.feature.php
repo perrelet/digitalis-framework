@@ -14,7 +14,7 @@ class Hide_Admin_Bar extends \Lattice\Feature {
 
     }
 
-    public function style () {
+    public function style () : void {
 
         if (!is_admin_bar_showing()) return;
 

@@ -40,7 +40,7 @@ class Lattice_Change_Sets extends Feature {
 
     }
 
-    public function erase_record ($resource, $record_id) {
+    public function erase_record ($resource, $record_id) : void {
 
         global $wpdb;
 
@@ -51,7 +51,7 @@ class Lattice_Change_Sets extends Feature {
     }
 
     // A create holds no record id, so the person is found by the email fields it holds; nested fields are not looked in.
-    public function erase_person ($email) {
+    public function erase_person ($email) : void {
 
         global $wpdb;
 
@@ -144,7 +144,7 @@ class Lattice_Change_Sets extends Feature {
     }
 
     // The shortest period wins.
-    public function expire_sets () {
+    public function expire_sets () : void {
 
         global $wpdb;
 
@@ -157,7 +157,7 @@ class Lattice_Change_Sets extends Feature {
     }
 
     // After the journal's own, so a set never outlives none of its rows. Every action raises updated_at, so its rows are older still.
-    public function prune_sets () {
+    public function prune_sets () : void {
 
         try {
 
@@ -185,7 +185,7 @@ class Lattice_Change_Sets extends Feature {
 
     }
 
-    public function mark_broken ($post_id) {
+    public function mark_broken ($post_id) : void {
 
         global $wpdb;
 
@@ -224,7 +224,7 @@ class Lattice_Change_Sets extends Feature {
     }
 
     // What a set's reader sees of its rows, whatever they may list: those on records its steps name. Its own they may list already.
-    public function answer_journal_read ($named, $set_id) {
+    public function answer_journal_read ($named, $set_id) : mixed {
 
         $resource = $this->get_resource();
         $set      = $resource->find((int) $set_id);

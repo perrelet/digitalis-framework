@@ -16,26 +16,26 @@ class Options_Page_Record extends Options_Page {
 
     }
 
-    public function get_meta ($key) {
+    public function get_meta ($key) : mixed {
 
         return get_option($this->get_option_name($key));
 
     }
 
-    public function add_meta ($key, $value, $unique = false) {
+    public function add_meta ($key, $value, $unique = false) : bool {
 
         return add_option($this->get_option_name($key), $value, '', false);
 
     }
 
-    public function delete_meta ($key, $value = '') {
+    public function delete_meta ($key, $value = '') : bool {
 
         return delete_option($this->get_option_name($key));
 
     }
 
     // update_option has no compare-and-swap.
-    public function update_meta ($key, $value, $prev = null) {
+    public function update_meta ($key, $value, $prev = null) : bool {
 
         global $wpdb;
 

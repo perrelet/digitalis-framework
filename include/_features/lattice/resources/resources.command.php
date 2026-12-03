@@ -29,13 +29,13 @@ class Resources_Command extends Command {
 
     }
 
-    public function guide ($args, $assoc) {
+    public function guide ($args, $assoc) : void {
 
         $this->answer(Resources::get_instance()->guide());
 
     }
 
-    public function journal ($args, $assoc) {
+    public function journal ($args, $assoc) : void {
 
         $this->answer(Resources::get_instance()->journal([
             'resource'  => (string) ($assoc['resource'] ?? ''),
@@ -48,7 +48,7 @@ class Resources_Command extends Command {
 
     }
 
-    public function undo ($args, $assoc) {
+    public function undo ($args, $assoc) : void {
 
         $this->answer(Resources::get_instance()->undo((int) $args[0], $this->get_input($assoc), 'cli'));
 

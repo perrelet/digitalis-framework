@@ -40,7 +40,7 @@ class Proposals_Table extends Posts_Table {
     }
 
     // data-parent lets proposals.js nest the row.
-    public function add_states ($states, $wp_post) {
+    public function add_states ($states, $wp_post) : mixed {
 
         if (!$model = Proposal::find_model($wp_post->ID)) return $states;
 

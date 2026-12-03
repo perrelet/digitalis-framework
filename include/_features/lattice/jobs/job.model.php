@@ -120,7 +120,7 @@ class Job extends Model {
 
     }
 
-    public static function get_global_id () {
+    public static function get_global_id () : ?int {
 
         return self::$current?->get_id();
 
@@ -134,7 +134,7 @@ class Job extends Model {
 
     // Steps
 
-    public function on_end ($state) {}
+    public function on_end ($state) : void {}
 
     public static function get_current () : ?Job {
 
@@ -169,7 +169,7 @@ class Job extends Model {
 
     }
 
-    public function get_cursor () {
+    public function get_cursor () : mixed {
 
         $this->assert_saved();
 
@@ -195,7 +195,7 @@ class Job extends Model {
 
     }
 
-    public function cancel (string $why = '') {
+    public function cancel (string $why = '') : ?string {
 
         $this->assert_saved();
 
@@ -234,7 +234,7 @@ class Job extends Model {
 
     // Dispatch
 
-    public static function dispatch (array $args = [], $at = null, ?string $key = null, $expires = null, bool $now = false) {
+    public static function dispatch (array $args = [], $at = null, ?string $key = null, $expires = null, bool $now = false) : ?static {
 
         if (!static::$type)                    throw new LogicException(static::class . ' declares no $type.');
         if (strlen(static::$type) > 64)        throw new LogicException(static::class . ' declares a $type over 64 characters.');
@@ -398,7 +398,7 @@ class Job extends Model {
 
     }
 
-    public static function find (string $key) {
+    public static function find (string $key) : ?static {
 
         if (!static::$type) throw new LogicException('find() needs a job class with a $type.');
 
@@ -910,7 +910,7 @@ class Job extends Model {
 
     }
 
-    protected function write_end (string $state, string $condition, string $sets = '') {
+    protected function write_end (string $state, string $condition, string $sets = '') : int|bool {
 
         global $wpdb;
 
@@ -937,7 +937,7 @@ class Job extends Model {
 
     }
 
-    protected function update (string $sets, array $set_args, string $where, array $where_args) {
+    protected function update (string $sets, array $set_args, string $where, array $where_args) : int|bool {
 
         global $wpdb;
 
@@ -946,7 +946,7 @@ class Job extends Model {
     }
 
     // A truthy answer commits. Nested, it joins the one under way.
-    protected static function transaction (callable $work, int $tries = 3) {
+    protected static function transaction (callable $work, int $tries = 3) : mixed {
 
         global $wpdb;
 

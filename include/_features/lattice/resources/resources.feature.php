@@ -42,13 +42,13 @@ class Lattice_Resources extends Feature {
 
     protected ?array $last_save = null;
 
-    public function add_exporter ($exporters) {
+    public function add_exporter ($exporters) : array {
 
         return $exporters + ['lattice-journal' => ['exporter_friendly_name' => 'Changes to records about you', 'callback' => [Resources::get_instance(), 'export_personal_data']]];
 
     }
 
-    public function add_eraser ($erasers) {
+    public function add_eraser ($erasers) : array {
 
         return $erasers + ['lattice-journal' => ['eraser_friendly_name' => 'Changes to records about you', 'callback' => [Resources::get_instance(), 'erase_personal_data']]];
 
@@ -89,7 +89,7 @@ class Lattice_Resources extends Feature {
 
     }
 
-    public function register_commands () {
+    public function register_commands () : void {
 
         Resources_Command::register();
 
@@ -120,7 +120,7 @@ class Lattice_Resources extends Feature {
 
     // Version
 
-    public function raise_version ($post_id) {
+    public function raise_version ($post_id) : void {
 
         if ($this->is_autosave() || $this->is_preview($post_id) || Resources::get_instance()->is_writing($post_id)) return;
 
@@ -130,7 +130,7 @@ class Lattice_Resources extends Feature {
 
     }
 
-    public function print_version ($wp_post) {
+    public function print_version ($wp_post) : void {
 
         [, $model] = $this->find($wp_post->ID);
 
@@ -139,7 +139,7 @@ class Lattice_Resources extends Feature {
     }
 
     // post.php checks the nonce only after this.
-    public function claim_from_editor () {
+    public function claim_from_editor () : void {
 
         if (!isset($_POST[static::VERSION_FIELD])) return;
 
@@ -186,7 +186,7 @@ class Lattice_Resources extends Feature {
     }
 
     // Relationship sync writes the partner's meta without saving it.
-    public function raise_partner_version ($type, $id) {
+    public function raise_partner_version ($type, $id) : void {
 
         if (($type !== 'post') || Resources::get_instance()->is_writing($id)) return;
 
@@ -199,7 +199,7 @@ class Lattice_Resources extends Feature {
 
     }
 
-    public function exclude_version ($keys, $post) {
+    public function exclude_version ($keys, $post) : mixed {
 
         return method_exists($post, 'get_version_key') ? [...$keys, $post::get_version_key(), Resources::SET_KEY] : $keys;
 
@@ -207,7 +207,7 @@ class Lattice_Resources extends Feature {
 
     // Journal
 
-    public function take_before ($post_id) {
+    public function take_before ($post_id) : void {
 
         if ($this->is_autosave() || Resources::get_instance()->is_writing()) return;
 
@@ -224,7 +224,7 @@ class Lattice_Resources extends Feature {
 
     }
 
-    public function settle_save ($post_id, $wp_post, $update) {
+    public function settle_save ($post_id, $wp_post, $update) : void {
 
         $this->last_save = null;
 
@@ -266,7 +266,7 @@ class Lattice_Resources extends Feature {
 
     }
 
-    public function note_deletion ($post_id) {
+    public function note_deletion ($post_id) : void {
 
         [$resource, $model] = $this->find($post_id);
 
@@ -290,7 +290,7 @@ class Lattice_Resources extends Feature {
     }
 
     // WordPress restores the fields after this post's save.
-    public function settle_restore ($post_id) {
+    public function settle_restore ($post_id) : void {
 
         $save = (($this->last_save['post_id'] ?? 0) === (int) $post_id) ? $this->last_save : null;
 
@@ -316,7 +316,7 @@ class Lattice_Resources extends Feature {
     // Options pages
 
     // Every options page saves under one ACF id; wp-admin names the page.
-    public function take_page_before ($post_id) {
+    public function take_page_before ($post_id) : void {
 
         global $plugin_page;
 
@@ -337,13 +337,13 @@ class Lattice_Resources extends Feature {
 
     }
 
-    public function print_page_version ($page) {
+    public function print_page_version ($page) : void {
 
         if ($model = Resources::get_instance()->get_resource_for_page((string) ($page['menu_slug'] ?? ''))?->find($page['menu_slug'])) $this->print_version_field($model);
 
     }
 
-    public function settle_page_save ($post_id, $slug) {
+    public function settle_page_save ($post_id, $slug) : void {
 
         $before = $this->before[$slug] ?? null;
 
@@ -369,7 +369,7 @@ class Lattice_Resources extends Feature {
 
     }
 
-    public function prune_journal () {
+    public function prune_journal () : void {
 
         Journal::get_instance()->prune();
 

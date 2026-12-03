@@ -26,7 +26,7 @@ class System_Emails extends \Lattice\Feature {
 
     }
 
-    public function redirect ($email) {
+    public function redirect ($email) : mixed {
 
         $email['to'] = $this->address;
 

@@ -112,6 +112,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | every / variadic | ♾️ | all of them |
 | factory | 🏭 | literal |
 | fallback | 🪂 | a parachute |
+| feature | 🎬 | a feature film |
 | file | 📄 | literal |
 | floor | 💃 | a dance floor |
 | get | 🫳 | a grabbing hand, not a page |

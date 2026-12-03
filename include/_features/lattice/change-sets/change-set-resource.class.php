@@ -274,7 +274,7 @@ class Change_Set_Resource extends Model_Resource {
 
     }
 
-    public function act_set_steps ($set, array $input, $change) {
+    public function act_set_steps ($set, array $input, $change) : mixed {
 
         $prepared = $this->prepare_steps($set, $input['steps']);
 
@@ -452,7 +452,7 @@ class Change_Set_Resource extends Model_Resource {
     }
 
     // A mask stands for the value this step holds, and for no other. mask_held() masks some values whole, which a field's unmask() passes straight through.
-    protected function unmask_held (Model_Resource $target, string $field, $sent, $raw) {
+    protected function unmask_held (Model_Resource $target, string $field, $sent, $raw) : mixed {
 
         if (Resource_Field::is_mask($sent)) return (Resource_Field::mask_value($raw) === $sent) ? $raw : $sent;
 
@@ -475,7 +475,7 @@ class Change_Set_Resource extends Model_Resource {
 
     }
 
-    public function act_apply_set ($set, array $input, string $via) {
+    public function act_apply_set ($set, array $input, string $via) : mixed {
 
         if (trim($set->get_purpose()) === '') return $this->invalid(['Say what it is for before applying it.']);
         if (!$set->get_steps())               return $this->invalid(['It holds no steps.']);
@@ -487,7 +487,7 @@ class Change_Set_Resource extends Model_Resource {
     }
 
     // What seen must hold, whoever is walking it: $seen['version'] was the set's as they looked, $seen['steps'] each step's.
-    public function walk_set ($set, $seen, string $why, string $via, string $action) {
+    public function walk_set ($set, $seen, string $why, string $via, string $action) : array|WP_Error {
 
         if ($refusal = $this->check_seen($set, $seen, 'steps')) return $refusal;
 
@@ -595,7 +595,7 @@ class Change_Set_Resource extends Model_Resource {
 
     }
 
-    public function act_undo_set ($set, array $input, string $via) {
+    public function act_undo_set ($set, array $input, string $via) : mixed {
 
         if (!empty($input['dry_run'])) return ['dry_run' => true, 'version' => $set->get_version(), 'rows' => Resources::get_instance()->preview_undo($set)];
 
@@ -634,7 +634,7 @@ class Change_Set_Resource extends Model_Resource {
 
     }
 
-    public function act_withdraw_set ($set, array $input, $change) {
+    public function act_withdraw_set ($set, array $input, $change) : mixed {
 
         return $this->close($set, Change_Set::WITHDRAWN) ? $set : new WP_Error('not_saved', 'It could not be closed, and nothing was changed.');
 
@@ -684,7 +684,7 @@ class Change_Set_Resource extends Model_Resource {
 
     }
 
-    public function act_settle_step ($set, array $input, $change) {
+    public function act_settle_step ($set, array $input, $change) : mixed {
 
         $position = (int) $input['position'];
         $step     = $set->get_steps()[$position];
@@ -797,7 +797,7 @@ class Change_Set_Resource extends Model_Resource {
 
     }
 
-    public function act_rebase_set ($set, array $input, $change) {
+    public function act_rebase_set ($set, array $input, $change) : mixed {
 
         $rebase = $this->prepare_rebase($set);
 

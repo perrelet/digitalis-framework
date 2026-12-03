@@ -14,7 +14,7 @@ final class HTML_REST_URL {
 
     }
 
-    public function get_path (string $path = '') {
+    public function get_path (string $path = '') : string {
     
         $url   = $this->get_url($path);
         $parts = wp_parse_url($url);
@@ -27,7 +27,7 @@ final class HTML_REST_URL {
     
     }
 
-    public function get_url (string $path = '', ?int $blog_id = null, string $scheme = 'rest') {
+    public function get_url (string $path = '', ?int $blog_id = null, string $scheme = 'rest') : string {
 
         $url = get_rest_url($blog_id, $path, $scheme);
 
@@ -47,7 +47,7 @@ final class HTML_REST_URL {
 
     }
 
-    protected function unparse_url (array $parts) {
+    protected function unparse_url (array $parts) : string {
 
         $scheme   = isset($parts['scheme']) ? $parts['scheme'] . '://' : '';
         $user     = $parts['user'] ?? '';

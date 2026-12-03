@@ -48,13 +48,13 @@ class Lattice_Jobs extends Feature {
 
     }
 
-    public function register_commands () {
+    public function register_commands () : void {
 
         Jobs_Command::register();
 
     }
 
-    public function iterator_runner ($runner, $iterator) {
+    public function iterator_runner ($runner, $iterator) : mixed {
 
         return $runner ?? Iterator_Job_Runner::get_instance();
 
@@ -62,7 +62,7 @@ class Lattice_Jobs extends Feature {
 
     // An Iterator's run ended as a job: one mark in its file, and for a failure, or a cancel that was not the page's Stop, one
     // line in the record's errors, since the page reads the record and find() reads open rows only.
-    public function iterator_ended ($job, $state) {
+    public function iterator_ended ($job, $state) : void {
 
         if (!$job instanceof Iterator_Job) return;
 
@@ -79,7 +79,7 @@ class Lattice_Jobs extends Feature {
 
     }
 
-    public function print_notices () {
+    public function print_notices () : void {
 
         if (!current_user_can('manage_options')) return;
 

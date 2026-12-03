@@ -47,13 +47,13 @@ class Jobs_Tick extends Cron_Scheduler {
 
     }
 
-    public function tick () {
+    public function tick () : void {
 
         Jobs_Worker::get_instance()->tick();
 
     }
 
-    public function prune () {
+    public function prune () : void {
 
         Jobs_Worker::get_instance()->prune();
 

@@ -275,13 +275,13 @@ final class Resource_Field {
 
     }
 
-    public static function mask_value ($value) {
+    public static function mask_value ($value) : mixed {
 
         return in_array($value, [null, '', []], true) ? '' : (static::is_mask($value) ? $value : '[set ' . substr(wp_hash(maybe_serialize($value)), 0, 8) . ']');
 
     }
 
-    public function mask ($value) {
+    public function mask ($value) : mixed {
 
         if ($this->is_secret()) return static::mask_value($value);
 
@@ -290,7 +290,7 @@ final class Resource_Field {
     }
 
     // A mask sent back is the value it stands for.
-    public function unmask ($sent, $raw) {
+    public function unmask ($sent, $raw) : mixed {
 
         if ($this->is_secret()) return ($sent === $this->mask($raw)) ? $raw : $sent;
 
@@ -298,7 +298,7 @@ final class Resource_Field {
 
     }
 
-    protected function map_rows ($value, callable $map) {
+    protected function map_rows ($value, callable $map) : mixed {
 
         if (!is_array($value)) return $value;
 
@@ -322,7 +322,7 @@ final class Resource_Field {
     // Markup
 
     // As wp-admin would store it, through wp_kses_post(), which leaves numbers, dates and ids as they are. An exact choice keeps its & for the check that follows.
-    public function filter ($value) {
+    public function filter ($value) : mixed {
 
         if ($this->is_secret() && in_array($this->type, static::PLAIN_SECRETS, true)) return $value;
 
@@ -343,7 +343,7 @@ final class Resource_Field {
     }
 
     // For measuring against what was sent: a write leaves out what it does not name in terms and groups, and read() leaves out a row's empty flags.
-    public function comparable ($value, $sent = null) {
+    public function comparable ($value, $sent = null) : mixed {
 
         if (!is_array($value)) return $value;
 
@@ -388,7 +388,7 @@ final class Resource_Field {
     }
 
     // ACF keys raw rows by field key, and a flexible row's layout by acf_fc_layout.
-    public function from_raw ($raw) {
+    public function from_raw ($raw) : mixed {
 
         $rows = is_array($raw) ? $raw : [];
 
@@ -401,7 +401,7 @@ final class Resource_Field {
 
     }
 
-    public function to_raw ($value) {
+    public function to_raw ($value) : mixed {
 
         $rows = is_array($value) ? $value : [];
 

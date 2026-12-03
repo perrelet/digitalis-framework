@@ -100,7 +100,7 @@ class Lattice_Login extends Feature {
 
     // Forms
 
-    public function refuse_htmx ($enabled, $form) {
+    public function refuse_htmx ($enabled, $form) : mixed {
 
         return ($form instanceof Login_Form || $form instanceof Lost_Password_Form || $form instanceof Reset_Password_Form) ? false : $enabled;
 
@@ -115,7 +115,7 @@ class Lattice_Login extends Feature {
     }
 
     // Asks core, so its checks and hooks run; swap_reset_message() points its link here.
-    public function send_reset_link (WP_User $wp_user) {
+    public function send_reset_link (WP_User $wp_user) : bool|\WP_Error {
 
         $this->sending = true;
 
@@ -132,7 +132,7 @@ class Lattice_Login extends Feature {
     }
 
     // The first point with a key: core's send_retrieve_password_email runs before it exists. An empty message sends nothing.
-    public function swap_reset_message ($message, $key, $user_login, $wp_user) {
+    public function swap_reset_message ($message, $key, $user_login, $wp_user) : mixed {
 
         if (!$this->sending) return $message;
 
@@ -193,7 +193,7 @@ class Lattice_Login extends Feature {
     }
 
     // The key leaves the address before anything draws, so no history or Referer keeps it.
-    public function land_reset () {
+    public function land_reset () : void {
 
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') return;
 
@@ -261,7 +261,7 @@ class Lattice_Login extends Feature {
 
     }
 
-    protected function end_request () {
+    protected function end_request () : void {
 
         exit;
 

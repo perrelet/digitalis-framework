@@ -66,7 +66,7 @@ class Proposals_Admin extends Feature {
 
     // Assets
 
-    public function enqueue_assets ($hook) {
+    public function enqueue_assets ($hook) : void {
 
         $screen = get_current_screen();
 
@@ -81,7 +81,7 @@ class Proposals_Admin extends Feature {
 
     }
 
-    public function enqueue_status () {
+    public function enqueue_status () : void {
 
         if (!($wp_post = get_post()) || !($proposal = Proposal::find($wp_post->ID))) return;
 
@@ -92,7 +92,7 @@ class Proposals_Admin extends Feature {
 
     // Editors
 
-    public function print_submitbox ($wp_post) {
+    public function print_submitbox ($wp_post) : void {
 
         if (!$proposal = Proposal::find($wp_post->ID)) return;
 
@@ -102,7 +102,7 @@ class Proposals_Admin extends Feature {
 
     // Handlers
 
-    public function handle_propose () {
+    public function handle_propose () : void {
 
         $post_id = (int) ($_GET['post_id'] ?? 0);
 
@@ -128,7 +128,7 @@ class Proposals_Admin extends Feature {
 
     }
 
-    public function handle_approve () {
+    public function handle_approve () : void {
 
         $proposal = $this->take_proposal('approve', 'approve_proposals');
 
@@ -149,7 +149,7 @@ class Proposals_Admin extends Feature {
 
     }
 
-    public function handle_reject () {
+    public function handle_reject () : void {
 
         $proposal = $this->take_proposal('reject', 'approve_proposals');
 
@@ -160,7 +160,7 @@ class Proposals_Admin extends Feature {
     }
 
     // delete_post decides: reviewers discard any, authors withdraw their own.
-    public function handle_delete () {
+    public function handle_delete () : void {
 
         $proposal = $this->take_proposal('delete');
 
@@ -172,7 +172,7 @@ class Proposals_Admin extends Feature {
 
     }
 
-    public function handle_set_act () {
+    public function handle_set_act () : void {
 
         $set_id = absint($_REQUEST['set_id'] ?? 0);
         $action = sanitize_key($_REQUEST['act'] ?? '');
@@ -241,7 +241,7 @@ class Proposals_Admin extends Feature {
 
     // Notices
 
-    public function print_notices () {
+    public function print_notices () : void {
 
         $user = get_current_user_id();
 

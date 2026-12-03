@@ -14,7 +14,7 @@ class Change_Sets_Cleanup extends Cron_Scheduler {
         ],
     ];
 
-    public function withdraw_idle () {
+    public function withdraw_idle () : void {
 
         global $wpdb;
 

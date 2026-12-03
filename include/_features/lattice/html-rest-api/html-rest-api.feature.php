@@ -29,13 +29,13 @@ class HTML_REST_API extends Feature {
 
     }
 
-    protected function get_rewrite_regex () {
+    protected function get_rewrite_regex () : string {
     
         return '^' . preg_quote($this->rest_prefix, '#') . '/(.*)?';
     
     }
 
-    public function add_rewrite_rules () {
+    public function add_rewrite_rules () : void {
     
         add_rewrite_rule(
             $this->get_rewrite_regex(),
@@ -45,7 +45,7 @@ class HTML_REST_API extends Feature {
     
     }
 
-    public function rest_authentication_errors ($result) {
+    public function rest_authentication_errors ($result) : mixed {
 
         if (!empty($result))             return $result;
         if (!$this->is_html_rest_path()) return $result;
@@ -71,7 +71,7 @@ class HTML_REST_API extends Feature {
 
     }
 
-    protected function get_base_path () {
+    protected function get_base_path () : string {
 
         // Mirrors add_rewrite_rules(): patterns are relative to the home path, so on a
         // subdirectory install the prefix does not sit at the root.
@@ -90,7 +90,7 @@ class HTML_REST_API extends Feature {
 
     }
 
-    public function rest_pre_serve_request ($served, $result, $request, $wp_rest_server) {
+    public function rest_pre_serve_request ($served, $result, $request, $wp_rest_server) : mixed {
 
         if ($served || !$this->is_html_rest_path()) return $served;
 
@@ -163,13 +163,13 @@ class HTML_REST_API extends Feature {
 
     }
 
-    public function get_path (string $path = '') {
+    public function get_path (string $path = '') : string {
 
         return $this->url_builder->get_path($path);
 
     }
 
-    public function get_url (string $path = '', ?int $blog_id = null, string $scheme = 'rest') {
+    public function get_url (string $path = '', ?int $blog_id = null, string $scheme = 'rest') : string {
 
         return $this->url_builder->get_url($path, $blog_id, $scheme);
 

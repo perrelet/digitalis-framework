@@ -233,7 +233,7 @@ abstract class User_Resource extends Model_Resource implements Holds_People {
 
     }
 
-    public function act_send_password_reset ($model, array $input, Resource_Change $change) {
+    public function act_send_password_reset ($model, array $input, Resource_Change $change) : mixed {
 
         $model->stage('reset', true);
 
@@ -251,7 +251,7 @@ abstract class User_Resource extends Model_Resource implements Holds_People {
 
     }
 
-    public function act_delete ($model, array $input, Resource_Change $change) {
+    public function act_delete ($model, array $input, Resource_Change $change) : mixed {
 
         if (!function_exists('wp_delete_user')) require_once ABSPATH . 'wp-admin/includes/user.php';
 

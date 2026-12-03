@@ -13,7 +13,7 @@ final class Iterator_Job extends Job {
     protected static $tries      = 3;
     protected static $expires_in = null;
 
-    public function handle (string $iterator) {
+    public function handle (string $iterator) : void {
 
         if (!class_exists($iterator) || !is_subclass_of($iterator, Iterator::class)) $this->cancel("{$iterator} is not an iterator.");
 

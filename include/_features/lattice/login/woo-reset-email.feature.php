@@ -25,7 +25,7 @@ class Login_Woo_Reset_Email extends Feature {
 
     }
 
-    public function send_reset ($sent, $wp_user, $link, $key) {
+    public function send_reset ($sent, $wp_user, $link, $key) : mixed {
 
         if ($sent) return $sent;
 

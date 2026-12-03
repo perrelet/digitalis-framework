@@ -31,7 +31,7 @@ class Dev_Role_Command extends Command {
      *     wp lattice dev grant jamie
      *     wp lattice dev grant jamie@example.com
      */
-    public function grant ($args, $assoc_args) {
+    public function grant ($args, $assoc_args) : void {
 
         $user = $this->resolve($args[0]);
         $user->update_meta($this->meta_key, 1);
@@ -52,7 +52,7 @@ class Dev_Role_Command extends Command {
      *
      *     wp lattice dev revoke 1
      */
-    public function revoke ($args, $assoc_args) {
+    public function revoke ($args, $assoc_args) : void {
 
         $user = $this->resolve($args[0]);
         $user->delete_meta($this->meta_key);
@@ -68,7 +68,7 @@ class Dev_Role_Command extends Command {
      *
      *     wp lattice dev list
      */
-    public function list ($args, $assoc_args) {
+    public function list ($args, $assoc_args) : void {
 
         $users = User::query([
             'meta_key'   => $this->meta_key,

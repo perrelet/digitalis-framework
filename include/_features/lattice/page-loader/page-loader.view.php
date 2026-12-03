@@ -77,13 +77,13 @@ class Page_Loader_View extends View {
 
     }
 
-    public function get_content () {
+    public function get_content () : string {
 
         return $this['content'] ? (string) $this['content'] : '<div class="page-loader-spinner"></div>';
 
     }
 
-    protected function get_spinner_css () {
+    protected function get_spinner_css () : string {
 
         $file = __DIR__ . '/spinners/' . basename($this['spinner']) . '.css';
 

@@ -16,7 +16,7 @@ class ACF_Names extends Feature {
 
     }
 
-    public function get_field_label ($label, $field, $context) {
+    public function get_field_label ($label, $field, $context) : mixed {
 
         if (!current_user_can('administrator')) return $label;
 

@@ -75,7 +75,7 @@ class Proposals extends Feature {
 
     }
 
-    public function load_after_resources () {
+    public function load_after_resources () : void {
 
         if ($this->get_post_types()) Stored_Markup::get_instance();
 
@@ -83,13 +83,13 @@ class Proposals extends Feature {
 
     }
 
-    public function answer_cleanup_days ($days) {
+    public function answer_cleanup_days ($days) : mixed {
 
         return apply_filters('lattice.proposal.cleanup_days', $days);
 
     }
 
-    public function load_admin () {
+    public function load_admin () : void {
 
         Proposals_Admin::get_instance();
         Proposals_Table::declare(['post_type' => $this->get_post_types()]);
@@ -121,7 +121,7 @@ class Proposals extends Feature {
 
     }
 
-    public function grant_admin_caps ($allcaps) {
+    public function grant_admin_caps ($allcaps) : mixed {
 
         if ($this->admins_approve && !empty($allcaps['manage_options'])) $allcaps['approve_proposals'] = true;
 
@@ -131,7 +131,7 @@ class Proposals extends Feature {
 
     // Guards
 
-    public function block_publish ($data, $postarr) {
+    public function block_publish ($data, $postarr) : mixed {
 
         if (!in_array($data['post_status'] ?? '', ['publish', 'future', 'private'], true) || !Proposal::find_model((int) ($postarr['ID'] ?? 0))?->is_proposal()) return $data;
 
@@ -145,7 +145,7 @@ class Proposals extends Feature {
 
     }
 
-    public function note_submitted ($new_status, $old_status, $wp_post) {
+    public function note_submitted ($new_status, $old_status, $wp_post) : void {
 
         if (($new_status !== 'pending') || ($old_status === 'pending') || !($proposal = Proposal::find($wp_post->ID))) return;
 
@@ -156,13 +156,13 @@ class Proposals extends Feature {
     }
 
     // The first insert is the live record's copy, unfiltered: nobody has saved it yet.
-    public function note_saver ($post_id, $wp_post, $update) {
+    public function note_saver ($post_id, $wp_post, $update) : void {
 
         if ($update && !wp_is_post_revision($post_id) && ($draft = Proposal::find_model($post_id))?->is_proposal()) $draft->set_proposal_saved_by(get_current_user_id());
 
     }
 
-    public function forget_record ($post_id) {
+    public function forget_record ($post_id) : void {
 
         if (!$model = Proposal::find_model($post_id)) return;
 
@@ -171,32 +171,32 @@ class Proposals extends Feature {
 
     }
 
-    public function release_record ($post_id) {
+    public function release_record ($post_id) : void {
 
         if (($draft = Proposal::find_model($post_id))?->is_proposal()) Proposal::find_model($draft->get_proposed_for_id())?->release_open_proposal($draft->get_id());
 
     }
 
-    public function relink ($post_id) {
+    public function relink ($post_id) : void {
 
         if (($draft = Proposal::find_model($post_id))?->is_proposal() && ($original = Proposal::find_model($draft->get_proposed_for_id())) && !$original->get_open_proposal()) $original->set_open_proposal_id($draft->get_id());
 
     }
 
-    public function skip_draft_sync ($sync, $type, $id) {
+    public function skip_draft_sync ($sync, $type, $id) : bool {
 
         return $sync && !(($type === 'post') && Proposal::find_model((int) $id)?->is_proposal());
 
     }
 
-    public function exclude_meta ($keys) {
+    public function exclude_meta ($keys) : array {
 
         return [...(array) $keys, ...array_values(Proposal::META)];
 
     }
 
     // Field groups located by which record this is follow the live record. The editor posts the draft's own parent.
-    public function match_original ($result, $rule, $screen, $field_group) {
+    public function match_original ($result, $rule, $screen, $field_group) : mixed {
 
         if (!($draft = Proposal::find_model($screen['post_id'] ?? 0))?->is_proposal()) return $result;
 
@@ -208,7 +208,7 @@ class Proposals extends Feature {
 
     // Resources: a draft is not a record
 
-    public function hide_drafts ($args, $resource) {
+    public function hide_drafts ($args, $resource) : mixed {
 
         if (!in_array($resource->get_post_type(), $this->get_post_types(), true)) return $args;
 
@@ -220,7 +220,7 @@ class Proposals extends Feature {
 
     }
 
-    public function refuse_drafts ($reason, $resource, $model) {
+    public function refuse_drafts ($reason, $resource, $model) : mixed {
 
         if ($reason || !($draft = $this->find_draft($resource, $model))) return $reason;
 
@@ -230,7 +230,7 @@ class Proposals extends Feature {
 
     }
 
-    public function journal_drafts ($journal, $resource, $model) {
+    public function journal_drafts ($journal, $resource, $model) : bool {
 
         return $journal && !$this->find_draft($resource, $model);
 

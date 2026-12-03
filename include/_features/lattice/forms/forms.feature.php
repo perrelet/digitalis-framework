@@ -46,7 +46,7 @@ class Lattice_Forms extends Feature {
     }
 
     // Before parse_request, so a field named `s` never becomes a query.
-    public function set_aside_post ($parse) {
+    public function set_aside_post ($parse) : mixed {
 
         if ((($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') || !isset($_POST[static::FIELD])) return $parse;
 
@@ -60,7 +60,7 @@ class Lattice_Forms extends Feature {
 
     }
 
-    public function restore_rest_post ($wp) {
+    public function restore_rest_post ($wp) : void {
 
         if (!$this->body || empty($wp->query_vars['rest_route'])) return;
 
@@ -69,7 +69,7 @@ class Lattice_Forms extends Feature {
 
     }
 
-    public function dispatch_post () {
+    public function dispatch_post () : void {
 
         if (!$this->body) return;
 
@@ -155,7 +155,7 @@ class Lattice_Forms extends Feature {
 
     }
 
-    protected function keep_answer (string $id, WP_REST_Response $response) {
+    protected function keep_answer (string $id, WP_REST_Response $response) : void {
 
         $data = $response->get_data();
 
@@ -212,7 +212,7 @@ class Lattice_Forms extends Feature {
 
     }
 
-    protected function end_request () {
+    protected function end_request () : void {
 
         exit;
 
@@ -224,7 +224,7 @@ class Lattice_Forms extends Feature {
 
     }
 
-    public function bind_form ($p, $form) {
+    public function bind_form ($p, $form) : mixed {
 
         if (empty($p['route'])) return $p;
 

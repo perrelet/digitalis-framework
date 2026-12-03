@@ -75,7 +75,7 @@ class Account extends User {
 
     }
 
-    protected function save_staged () {
+    protected function save_staged () : int|\WP_Error {
 
         if (($update = $this->build_update_data()) && is_wp_error($saved = wp_update_user($update))) return $saved;
 
@@ -98,7 +98,7 @@ class Account extends User {
 
         $this->set_wp_user(get_user_by('id', $this->get_id()));
 
-        return $this->get_id();
+        return is_int($id = $this->get_id()) ? $id : new \WP_Error('not_saved', 'The account has no WordPress user, so nothing was saved.');
 
     }
 

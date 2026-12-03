@@ -204,7 +204,7 @@ class Proposal_Set_Resource extends Change_Set_Resource {
 
     }
 
-    public function act_submit_proposal ($set, array $input, $change) {
+    public function act_submit_proposal ($set, array $input, $change) : mixed {
 
         if ($problems = $this->check_ready($set)) return $this->invalid($problems);
 
@@ -239,7 +239,7 @@ class Proposal_Set_Resource extends Change_Set_Resource {
 
     }
 
-    public function act_approve_proposal ($set, array $input, string $via) {
+    public function act_approve_proposal ($set, array $input, string $via) : mixed {
 
         if (!empty($input['dry_run'])) return ['dry_run' => true, 'version' => $set->get_version(), 'steps' => Resources::get_instance()->preview_set($set)];
 
@@ -252,7 +252,7 @@ class Proposal_Set_Resource extends Change_Set_Resource {
 
     }
 
-    public function act_reject_proposal ($set, array $input, $change) {
+    public function act_reject_proposal ($set, array $input, $change) : mixed {
 
         if (!$set->send_back($input['note'] ?? null)) return new WP_Error('not_saved', 'It could not be sent back, and nothing was changed.');
 
@@ -270,7 +270,7 @@ class Proposal_Set_Resource extends Change_Set_Resource {
 
     }
 
-    public function act_rebase_proposal ($set, array $input, $change) {
+    public function act_rebase_proposal ($set, array $input, $change) : mixed {
 
         return $this->act_rebase_set($set, $input, $change);
 

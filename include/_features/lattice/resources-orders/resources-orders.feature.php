@@ -138,7 +138,7 @@ class Lattice_Resources_Orders extends Feature {
     // Version
 
     // Ahead of handle_order_update(), so a refused save has written nothing.
-    public function claim_from_editor () {
+    public function claim_from_editor () : void {
 
         $stale = null;
 
@@ -164,7 +164,7 @@ class Lattice_Resources_Orders extends Feature {
 
     }
 
-    public function print_version ($order_id) {
+    public function print_version ($order_id) : void {
 
         $this->guard(function () use ($order_id) {
 
@@ -176,7 +176,7 @@ class Lattice_Resources_Orders extends Feature {
 
     }
 
-    public function exclude_version ($data) {
+    public function exclude_version ($data) : mixed {
 
         foreach (Resources::get_instance()->get_resources() as $resource) if ($resource instanceof Order_Model_Resource) unset($data[($resource->get_model_class())::get_version_key()]);
 
@@ -188,7 +188,7 @@ class Lattice_Resources_Orders extends Feature {
 
     // Saves
 
-    public function take_save_before ($order) {
+    public function take_save_before ($order) : void {
 
         $this->guard(function () use ($order) {
 
@@ -202,7 +202,7 @@ class Lattice_Resources_Orders extends Feature {
 
     }
 
-    public function note_save ($order) {
+    public function note_save ($order) : void {
 
         $this->guard(function () use ($order) {
 
@@ -224,7 +224,7 @@ class Lattice_Resources_Orders extends Feature {
 
     }
 
-    public function take_item_before ($item) {
+    public function take_item_before ($item) : void {
 
         $this->guard(function () use ($item) {
 
@@ -236,7 +236,7 @@ class Lattice_Resources_Orders extends Feature {
 
     }
 
-    public function take_item_deletion_before ($item_id) {
+    public function take_item_deletion_before ($item_id) : void {
 
         $this->guard(function () use ($item_id) {
 
@@ -251,7 +251,7 @@ class Lattice_Resources_Orders extends Feature {
     }
 
     // An HPOS trash is a direct update, not a save.
-    public function take_trash_before ($order_id) {
+    public function take_trash_before ($order_id) : void {
 
         $this->guard(function () use ($order_id) {
 
@@ -263,7 +263,7 @@ class Lattice_Resources_Orders extends Feature {
 
     }
 
-    public function note_trash ($order_id) {
+    public function note_trash ($order_id) : void {
 
         $this->guard(function () use ($order_id) {
 
@@ -276,14 +276,14 @@ class Lattice_Resources_Orders extends Feature {
     }
 
     // Fires before the restore, whose own save raises the version.
-    public function take_untrash_before ($order_id) {
+    public function take_untrash_before ($order_id) : void {
 
         $this->take_trash_before($order_id);
 
     }
 
     // A forced delete only.
-    public function note_deletion ($order_id) {
+    public function note_deletion ($order_id) : void {
 
         $this->guard(function () use ($order_id) {
 
@@ -317,7 +317,7 @@ class Lattice_Resources_Orders extends Feature {
     // Settling
 
     // Touches before an action are not the action's.
-    public function start_action () {
+    public function start_action () : void {
 
         $this->settle();
 
@@ -325,7 +325,7 @@ class Lattice_Resources_Orders extends Feature {
 
     }
 
-    public function settle_action () {
+    public function settle_action () : void {
 
         $this->settle();
 
@@ -334,7 +334,7 @@ class Lattice_Resources_Orders extends Feature {
     }
 
     // Every order touched since the last settle: one row each, with the version it settles at.
-    public function settle () {
+    public function settle () : void {
 
         $touched = $this->touched;
 

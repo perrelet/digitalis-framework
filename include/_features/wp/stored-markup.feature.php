@@ -21,7 +21,7 @@ class Stored_Markup extends Feature {
     }
 
     // $data arrives slashed.
-    public function keep_columns ($data, $postarr, $unsanitized, $update) {
+    public function keep_columns ($data, $postarr, $unsanitized, $update) : mixed {
 
         if (!$update || !($stored = get_post((int) ($postarr['ID'] ?? 0), ARRAY_A))) return $data;
 
@@ -32,7 +32,7 @@ class Stored_Markup extends Feature {
     }
 
     // ACF filters $_POST['acf'] before any hook; $_REQUEST keeps what the form sent. The form's save is its record's first: later ones carry code's values.
-    public function keep_fields ($post_id) {
+    public function keep_fields ($post_id) : void {
 
         if (acf_allow_unfiltered_html() || isset($this->kept[$post_id]) || !is_array($_POST['acf'] ?? null) || !is_array($_REQUEST['acf'] ?? null) || ((string) ($_REQUEST['_acf_post_id'] ?? '') !== (string) $post_id)) return;
 

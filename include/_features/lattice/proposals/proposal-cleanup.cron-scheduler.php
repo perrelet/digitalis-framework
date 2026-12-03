@@ -14,7 +14,7 @@ class Proposal_Cleanup extends Cron_Scheduler {
         ],
     ];
 
-    public function delete_abandoned () {
+    public function delete_abandoned () : void {
 
         if (!$types = Proposal::get_post_types()) return;
 

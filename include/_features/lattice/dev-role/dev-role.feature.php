@@ -23,13 +23,13 @@ class Dev_Role extends Feature {
 
     }
 
-    public function register_commands () {
+    public function register_commands () : void {
 
         Dev_Role_Command::register($this->meta_key);
 
     }
 
-    public function grant_cap ($caps, $req, $args, $wp_user) {
+    public function grant_cap ($caps, $req, $args, $wp_user) : mixed {
 
         if (User::get_instance($wp_user->ID)?->get_meta($this->meta_key)) {
             $caps[$this->cap] = true;

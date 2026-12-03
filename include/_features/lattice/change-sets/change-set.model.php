@@ -40,7 +40,7 @@ class Change_Set extends Model implements Step_List {
     }
 
     // A change set has no fields: Has_Unsaved_Copies falls back to a parent accessor Model lacks.
-    public function get_field (string $selector, bool $format_value = true, bool $escape_html = false) {
+    public function get_field (string $selector, bool $format_value = true, bool $escape_html = false) : mixed {
 
         return $this->unsaved_values[$selector] ?? null;
 
@@ -120,7 +120,7 @@ class Change_Set extends Model implements Step_List {
 
     }
 
-    public function get_field_id () {
+    public function get_field_id () : int|string|null {
 
         return null;
 
@@ -198,7 +198,7 @@ class Change_Set extends Model implements Step_List {
 
     }
 
-    public function save () {
+    public function save () : object {
 
         global $wpdb;
 
@@ -276,7 +276,7 @@ class Change_Set extends Model implements Step_List {
 
     // Where Has_Version keeps its count
 
-    public function get_meta ($key) {
+    public function get_meta ($key) : int {
 
         global $wpdb;
 
@@ -284,13 +284,13 @@ class Change_Set extends Model implements Step_List {
 
     }
 
-    public function add_meta ($key, $value, $unique = false) {
+    public function add_meta ($key, $value, $unique = false) : bool {
 
         return $this->update_meta($key, $value, 0);
 
     }
 
-    public function update_meta ($key, $value, $prev = null) {
+    public function update_meta ($key, $value, $prev = null) : bool {
 
         global $wpdb;
 
@@ -300,7 +300,7 @@ class Change_Set extends Model implements Step_List {
 
     }
 
-    public function delete_meta ($key, $value = '') {
+    public function delete_meta ($key, $value = '') : bool {
 
         return $this->update_meta($key, 0);
 

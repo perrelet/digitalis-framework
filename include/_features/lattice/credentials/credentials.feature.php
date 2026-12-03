@@ -55,13 +55,13 @@ class Lattice_Credentials extends Feature {
 
     }
 
-    public function register_commands () {
+    public function register_commands () : void {
 
         Credentials_Command::register();
 
     }
 
-    public function forget ($user_id, $item) {
+    public function forget ($user_id, $item) : void {
 
         Credentials::get_instance()->clear_entry((int) $user_id, (string) ($item['uuid'] ?? ''));
 
@@ -70,7 +70,7 @@ class Lattice_Credentials extends Feature {
     // Authenticating
 
     // A refusal here leaves the request with nobody, before any plugin code sees the account.
-    public function refuse_password ($error, $wp_user, $item, $password) {
+    public function refuse_password ($error, $wp_user, $item, $password) : void {
 
         $entry = Credentials::get_instance()->get_entry((int) $wp_user->ID, (string) ($item['uuid'] ?? ''));
 
@@ -87,7 +87,7 @@ class Lattice_Credentials extends Feature {
 
     }
 
-    public function note_password ($wp_user, $item) {
+    public function note_password ($wp_user, $item) : void {
 
         Credentials::get_instance()->note_current((int) $wp_user->ID, (string) ($item['uuid'] ?? ''), (string) ($item['name'] ?? ''));
 
@@ -109,20 +109,20 @@ class Lattice_Credentials extends Feature {
 
     // Dispatching
 
-    public function gate_dispatch ($response, $handler, $request) {
+    public function gate_dispatch ($response, $handler, $request) : mixed {
 
         return $this->refuse_route($request) ?? $response;
 
     }
 
     // An answer given before dispatch (a cache, a plugin answering early, core's OPTIONS) never reaches the gate above. Here and not on rest_post_dispatch, which internal dispatches never see.
-    public function gate_answer ($result, $server, $request) {
+    public function gate_answer ($result, $server, $request) : mixed {
 
         return empty($result) ? $result : ($this->refuse_route($request) ?? $result);
 
     }
 
-    public function refuse_session ($send) {
+    public function refuse_session ($send) : mixed {
 
         return Credentials::get_instance()->get_current() ? false : $send;
 
@@ -147,7 +147,7 @@ class Lattice_Credentials extends Feature {
     // Every capability, primitive ones asked with an id included (WooCommerce asks delete_users), passes through map_meta_cap, and WordPress maps the application password ones to edit_user.
     const ACCOUNT_CAPS = ['edit_user', 'promote_user', 'delete_user', 'remove_user', 'add_users', 'create_users', 'edit_users', 'promote_users', 'delete_users', 'remove_users'];
 
-    public function limit_meta_caps ($caps, $cap, $user_id, $args) {
+    public function limit_meta_caps ($caps, $cap, $user_id, $args) : mixed {
 
         if (!($current = Credentials::get_instance()->get_current()) || ((int) $user_id !== $current['user_id'])) return $caps;
 
@@ -161,7 +161,7 @@ class Lattice_Credentials extends Feature {
 
     }
 
-    public function limit_roles ($roles) {
+    public function limit_roles ($roles) : mixed {
 
         return (Credentials::get_instance()->get_current() && !$this->is_layer_checking()) ? [] : $roles;
 
@@ -169,7 +169,7 @@ class Lattice_Credentials extends Feature {
 
     // Storage: a backstop for code that changes an account without asking a capability.
 
-    public function guard_meta ($check, $user_id, $key, $value) {
+    public function guard_meta ($check, $user_id, $key, $value) : mixed {
 
         global $wpdb;
 
@@ -187,7 +187,7 @@ class Lattice_Credentials extends Feature {
     }
 
     // By its row, the key it holds and, on an update, the key it would take.
-    public function guard_meta_by_mid ($check, $meta_id, $value = null, $key = null) {
+    public function guard_meta_by_mid ($check, $meta_id, $value = null, $key = null) : mixed {
 
         if (!Credentials::get_instance()->get_current()) return $check;
 
@@ -200,7 +200,7 @@ class Lattice_Credentials extends Feature {
     }
 
     // Fired with the new password before it is written, and a user sync listens here.
-    public function guard_reset ($wp_user, $password) {
+    public function guard_reset ($wp_user, $password) : void {
 
         if (Credentials::get_instance()->get_current()) $this->stop('This password may not reset a password.');
 
@@ -213,19 +213,19 @@ class Lattice_Credentials extends Feature {
 
     }
 
-    public function guard_option ($value, $option, $old) {
+    public function guard_option ($value, $option, $old) : mixed {
 
         return (Credentials::get_instance()->get_current() && $this->is_guarded_option((string) $option) && ($value !== $old)) ? $this->stop('This password may not change roles or policies.') : $value;
 
     }
 
-    public function guard_added_option ($option) {
+    public function guard_added_option ($option) : void {
 
         if (Credentials::get_instance()->get_current() && $this->is_guarded_option((string) $option)) $this->stop('This password may not change roles or policies.');
 
     }
 
-    public function guard_user_data ($data, $update, $user_id, $userdata) {
+    public function guard_user_data ($data, $update, $user_id, $userdata) : mixed {
 
         if (!Credentials::get_instance()->get_current()) return $data;
 
@@ -246,7 +246,7 @@ class Lattice_Credentials extends Feature {
     }
 
     // wp_set_password() writes before it tells anyone, so the old hash goes back before any other listener hears of it.
-    public function guard_password ($password, $user_id, $old_user_data) {
+    public function guard_password ($password, $user_id, $old_user_data) : void {
 
         global $wpdb;
 
@@ -263,7 +263,7 @@ class Lattice_Credentials extends Feature {
 
     }
 
-    public function guard_delete ($user_id, $reassign) {
+    public function guard_delete ($user_id, $reassign) : void {
 
         if (!Credentials::get_instance()->get_current()) return;
 
@@ -273,7 +273,7 @@ class Lattice_Credentials extends Feature {
 
     }
 
-    public function refuse_reset ($allow, $user_id) {
+    public function refuse_reset ($allow, $user_id) : mixed {
 
         if (!Credentials::get_instance()->get_current()) return $allow;
 
@@ -328,7 +328,7 @@ class Lattice_Credentials extends Feature {
 
     }
 
-    public function gate_ability ($result, $name, $input, $ability) {
+    public function gate_ability ($result, $name, $input, $ability) : mixed {
 
         if (!($current = Credentials::get_instance()->get_current()) || ($result !== true)) return $result;
 

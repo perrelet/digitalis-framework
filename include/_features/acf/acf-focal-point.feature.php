@@ -51,7 +51,7 @@ class Focal_Point extends Feature {
 
     // FIELDS
 
-    public function register_fields () {
+    public function register_fields () : void {
 
         acf_add_local_field_group([
             'key'                   => $this->group_key,
@@ -73,7 +73,7 @@ class Focal_Point extends Feature {
 
     }
 
-    protected function build_field ($axis, $label, $hint) {
+    protected function build_field ($axis, $label, $hint) : array {
 
         return [
             'key'          => "field_focal_{$axis}",
@@ -92,7 +92,7 @@ class Focal_Point extends Feature {
     }
 
     // min/max go unvalidated on the media modal's ajax save (form-attachment.php:194)
-    public function clamp_value ($value, $post_id = 0, $field = []) {
+    public function clamp_value ($value, $post_id = 0, $field = []) : mixed {
 
         $value = is_numeric($value) ? max(0, min(100, (float) $value)) : $value;
 
@@ -128,7 +128,7 @@ class Focal_Point extends Feature {
 
     // RENDER
 
-    public function add_focal_style ($attr, $attachment, $size) {
+    public function add_focal_style ($attr, $attachment, $size) : mixed {
 
         if (!$style = $this->get_focal_style(Attachment::get_instance($attachment->ID), $size)) return $attr;
 
@@ -138,7 +138,7 @@ class Focal_Point extends Feature {
 
     }
 
-    public function get_focal_style ($attachment, $size = 'full') {
+    public function get_focal_style ($attachment, $size = 'full') : string {
 
         if (!$attachment instanceof Attachment)   return '';
         if (!is_string($size))                    return '';
@@ -154,7 +154,7 @@ class Focal_Point extends Feature {
     }
 
     // a hard-cropped derivative is already centred on the focal point, so it carries the residual instead
-    protected function resolve_axes ($attachment, $size, $focal) {
+    protected function resolve_axes ($attachment, $size, $focal) : array {
 
         $sizes = wp_get_registered_image_subsizes();
 
@@ -176,7 +176,7 @@ class Focal_Point extends Feature {
 
     // CROP
 
-    public function recrop_sizes ($post_id) {
+    public function recrop_sizes ($post_id) : void {
 
         if (is_numeric($post_id) && wp_attachment_is_image((int) $post_id)) static::recrop((int) $post_id);
 
@@ -246,7 +246,7 @@ class Focal_Point extends Feature {
 
     // LENDING
 
-    public function lend_for_sizes ($sizes, $image_meta = [], $attachment_id = 0) {
+    public function lend_for_sizes ($sizes, $image_meta = [], $attachment_id = 0) : mixed {
 
         static::lend((int) $attachment_id, (array) $image_meta);
 
@@ -255,7 +255,7 @@ class Focal_Point extends Feature {
     }
 
     // Also asked by REST responses with nothing to cut.
-    public function lend_for_missing ($sizes, $image_meta = [], $attachment_id = 0) {
+    public function lend_for_missing ($sizes, $image_meta = [], $attachment_id = 0) : mixed {
 
         $sizes ? static::lend((int) $attachment_id, (array) $image_meta) : static::$lent = null;
 
@@ -263,7 +263,7 @@ class Focal_Point extends Feature {
 
     }
 
-    public function stop_lending ($sizes) {
+    public function stop_lending ($sizes) : mixed {
 
         static::$lent = null;
 
@@ -284,7 +284,7 @@ class Focal_Point extends Feature {
     }
 
     // No end can tell a full cut from a partial one, so only the recrop stamps the guard.
-    public function end_cut ($metadata, $attachment_id = 0, $context = '') {
+    public function end_cut ($metadata, $attachment_id = 0, $context = '') : mixed {
 
         $id = (int) $attachment_id;
 
@@ -304,7 +304,7 @@ class Focal_Point extends Feature {
 
     }
 
-    public function resize_dimensions ($output, $orig_w, $orig_h, $dest_w, $dest_h, $crop) {
+    public function resize_dimensions ($output, $orig_w, $orig_h, $dest_w, $dest_h, $crop) : mixed {
 
         if (!$crop || !$lent = static::$lent) return $output;
 
@@ -325,7 +325,7 @@ class Focal_Point extends Feature {
     // EDITING
 
     // Before the edited file is written, so Edit Image's own cutting goes centred.
-    public function clear_on_edit ($override, $filename = '', $image = null, $mime_type = '', $post_id = 0) {
+    public function clear_on_edit ($override, $filename = '', $image = null, $mime_type = '', $post_id = 0) : mixed {
 
         $id = (int) $post_id;
 
@@ -342,7 +342,7 @@ class Focal_Point extends Feature {
 
     // ADDRESSES
 
-    public function version_image_src ($image, $attachment_id = 0, $size = '', $icon = false) {
+    public function version_image_src ($image, $attachment_id = 0, $size = '', $icon = false) : mixed {
 
         if (is_array($image) && !empty($image[0])) $image[0] = static::version_url($image[0], (int) $attachment_id);
 
@@ -350,7 +350,7 @@ class Focal_Point extends Feature {
 
     }
 
-    public function version_srcset ($sources, $size_array = [], $image_src = '', $image_meta = [], $attachment_id = 0) {
+    public function version_srcset ($sources, $size_array = [], $image_src = '', $image_meta = [], $attachment_id = 0) : mixed {
 
         if (is_array($sources)) foreach ($sources as $width => $source) $sources[$width]['url'] = static::version_url($source['url'], (int) $attachment_id, is_array($image_meta) ? $image_meta : null);
 
@@ -358,7 +358,7 @@ class Focal_Point extends Feature {
 
     }
 
-    public function version_content_image ($filtered_image, $context = '', $attachment_id = 0) {
+    public function version_content_image ($filtered_image, $context = '', $attachment_id = 0) : mixed {
 
         if (!$attachment_id || !preg_match('/ src="([^"]+)"/', $filtered_image, $match)) return $filtered_image;
 
@@ -370,7 +370,7 @@ class Focal_Point extends Feature {
     }
 
     // The media library builds its size URLs by hand.
-    public function version_for_js ($response, $attachment = null, $meta = null) {
+    public function version_for_js ($response, $attachment = null, $meta = null) : mixed {
 
         if (!empty($response['sizes']) && $attachment) foreach ($response['sizes'] as $size => $data) if (!empty($data['url'])) $response['sizes'][$size]['url'] = static::version_url($data['url'], (int) $attachment->ID, is_array($meta) ? $meta : null);
 
@@ -402,7 +402,7 @@ class Focal_Point extends Feature {
 
     }
 
-    protected static function get_cropped_sizes () {
+    protected static function get_cropped_sizes () : array {
 
         return array_filter(wp_get_registered_image_subsizes(), fn ($dims) => !empty($dims['crop']));
 
@@ -411,7 +411,7 @@ class Focal_Point extends Feature {
     // GEOMETRY
 
     // Core's crop maths (media.php:611), so repositioned derivatives keep core's dimensions.
-    public static function calculate_crop ($orig_w, $orig_h, $dest_w, $dest_h) {
+    public static function calculate_crop ($orig_w, $orig_h, $dest_w, $dest_h) : array {
 
         $new_w = min($dest_w, $orig_w);
         $new_h = min($dest_h, $orig_h);
@@ -421,7 +421,7 @@ class Focal_Point extends Feature {
 
     }
 
-    public static function calculate_geometry ($orig_w, $orig_h, $dest_w, $dest_h, $focal) {
+    public static function calculate_geometry ($orig_w, $orig_h, $dest_w, $dest_h, $focal) : array {
 
         [$crop_w, $crop_h, $new_w, $new_h] = static::calculate_crop($orig_w, $orig_h, $dest_w, $dest_h);
 
@@ -432,7 +432,7 @@ class Focal_Point extends Feature {
 
     }
 
-    public static function resolve_axis ($focal_pct, $orig, $crop) {
+    public static function resolve_axis ($focal_pct, $orig, $crop) : array {
 
         $ideal  = round(static::to_pixels($focal_pct, $orig) - ($crop / 2));
         $offset = max(0, min($orig - $crop, $ideal));
@@ -446,7 +446,7 @@ class Focal_Point extends Feature {
     }
 
     // null means emit nothing, so the pattern's own default survives
-    public static function calculate_residual ($focal_pct, $orig, $crop) {
+    public static function calculate_residual ($focal_pct, $orig, $crop) : int|float|null {
 
         $axis = static::resolve_axis($focal_pct, $orig, $crop);
 
@@ -457,7 +457,7 @@ class Focal_Point extends Feature {
 
     }
 
-    protected static function to_pixels ($focal_pct, $length) {
+    protected static function to_pixels ($focal_pct, $length) : float|int {
 
         return $focal_pct / 100 * $length;
 

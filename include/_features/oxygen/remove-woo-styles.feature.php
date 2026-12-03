@@ -17,7 +17,7 @@ class Remove_Woo_Styles extends Feature {
 
     }
 
-    public function remove_woo_styles () {
+    public function remove_woo_styles () : void {
             
         global $wp_filter;
 
@@ -36,7 +36,7 @@ class Remove_Woo_Styles extends Feature {
 
     }
 
-    public function OxyWooCommerce__filter_global_settings( $css ) {
+    public function OxyWooCommerce__filter_global_settings( $css ) : mixed {
 
         // remove variables definitions
         $css = preg_replace('%\/\*STRIP START\*\/(.*?)\/\*STRIP END\*\/%s', '', $css);

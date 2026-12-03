@@ -13,7 +13,7 @@ class Product_Gallery_Fallback extends \Lattice\Feature {
 
     }
 
-    public function product_get_image_id ($image_id, $product) {
+    public function product_get_image_id ($image_id, $product) : mixed {
 
         if (!$image_id) return $product->get_gallery_image_ids()[0] ?? null;
 
@@ -21,7 +21,7 @@ class Product_Gallery_Fallback extends \Lattice\Feature {
 
     }
 
-    public function single_product_image_thumbnail_html ($html, $attachment_id) {
+    public function single_product_image_thumbnail_html ($html, $attachment_id) : mixed {
     
         static $ids;
         if (!$ids) $ids = [];

@@ -20,7 +20,7 @@ class Jobs_Command extends Command {
         'uninstall' => ['Clear the events, ready to remove the feature.', '[--drop]'],
     ];
 
-    public function list_jobs ($args, $assoc) {
+    public function list_jobs ($args, $assoc) : void {
 
         if (!Jobs_Schema::is_current()) $this->fail('The jobs table is not current.');
 
@@ -31,13 +31,13 @@ class Jobs_Command extends Command {
 
     }
 
-    public function get ($args, $assoc) {
+    public function get ($args, $assoc) : void {
 
         $this->answer($this->find($args[0])->get_row());
 
     }
 
-    public function run ($args, $assoc) {
+    public function run ($args, $assoc) : void {
 
         $worker = Jobs_Worker::get_instance();
 
@@ -57,13 +57,13 @@ class Jobs_Command extends Command {
 
     }
 
-    public function cancel ($args, $assoc) {
+    public function cancel ($args, $assoc) : void {
 
         WP_CLI::success((string) $this->find($args[0])->cancel((string) ($assoc['why'] ?? '')));
 
     }
 
-    public function retry ($args, $assoc) {
+    public function retry ($args, $assoc) : void {
 
         if (!$this->find($args[0])->retry()) $this->fail('Refused.');
 
@@ -71,7 +71,7 @@ class Jobs_Command extends Command {
 
     }
 
-    public function pause ($args, $assoc) {
+    public function pause ($args, $assoc) : void {
 
         Jobs_Worker::get_instance()->pause();
 
@@ -79,13 +79,13 @@ class Jobs_Command extends Command {
 
     }
 
-    public function resume ($args, $assoc) {
+    public function resume ($args, $assoc) : void {
 
         WP_CLI::success(sprintf('Resumed; %d discarded.', Jobs_Worker::get_instance()->resume(!empty($assoc['discard']))));
 
     }
 
-    public function uninstall ($args, $assoc) {
+    public function uninstall ($args, $assoc) : void {
 
         Jobs_Worker::get_instance()->uninstall(!empty($assoc['drop']));
 

@@ -6,37 +6,37 @@ namespace Lattice;
 
 trait Has_Keywords {
 
-    public function get_keyword_substitutions () {
+    public function get_keyword_substitutions () : array {
 
         return [];
 
     }
 
-    public function get_keyword_preserve_chars () {
+    public function get_keyword_preserve_chars () : string {
 
         return '';
 
     }
 
-    public function get_keyword_min_length () {
+    public function get_keyword_min_length () : int {
 
         return 2;
 
     }
 
-    public function get_keyword_stop_words () {
+    public function get_keyword_stop_words () : array {
 
         return ['the','a','an','and','or','but','is','are','was','were','be','to','of','in','for','on','with','at','by','it','this','that','from','as','not','has','have','had','its','can','will','do','does','did'];
 
     }
 
-    public function collect_keywords () {
+    public function collect_keywords () : array|string {
 
         return [];
 
     }
 
-    public function generate_keywords () {
+    public function generate_keywords () : string {
 
         $keywords = $this->collect_keywords();
         $keywords = is_array($keywords) ? implode(' ', array_filter(array_map([$this, 'stringify_keyword'], $keywords))) : (string) $keywords;
@@ -46,14 +46,14 @@ trait Has_Keywords {
 
     }
 
-    protected function stringify_keyword ($value) {
+    protected function stringify_keyword ($value) : string {
 
         if (is_array($value)) return implode(' ', array_filter(array_map([$this, 'stringify_keyword'], $value)));
         return (string) $value;
 
     }
 
-    public function update_keywords () {
+    public function update_keywords () : void {
 
         $keywords = $this->generate_keywords();
         if ($keywords === get_post_field('post_excerpt', $this->get_id(), 'raw')) return;
@@ -69,7 +69,7 @@ trait Has_Keywords {
 
     }
 
-    public function filter_keywords ($text) {
+    public function filter_keywords ($text) : string {
 
         // The /u regexes below answer null for one bad byte, which blanked the whole excerpt; WP recommends mbstring but polyfills only mb_strlen/mb_substr without it.
         if (function_exists('mb_scrub')) $text = mb_scrub($text, 'UTF-8');
@@ -100,7 +100,7 @@ trait Has_Keywords {
 
     }
 
-    public function get_keywords () {
+    public function get_keywords () : string {
 
         return (string) $this->wp_post->post_excerpt;
 

@@ -23,7 +23,7 @@ class Credentials_Command {
 
     }
 
-    public function list_scoped ($args, $assoc) {
+    public function list_scoped ($args, $assoc) : void {
 
         $user = isset($args[0]) ? $this->find_user($args[0]) : null;
 
@@ -31,7 +31,7 @@ class Credentials_Command {
 
     }
 
-    public function show ($args, $assoc) {
+    public function show ($args, $assoc) : void {
 
         [$user, $uuid] = $this->find_password($args);
 
@@ -43,7 +43,7 @@ class Credentials_Command {
 
     }
 
-    public function set ($args, $assoc) {
+    public function set ($args, $assoc) : void {
 
         [$user, $uuid] = $this->find_password($args);
 
@@ -73,7 +73,7 @@ class Credentials_Command {
 
     }
 
-    public function clear ($args, $assoc) {
+    public function clear ($args, $assoc) : void {
 
         [$user, $uuid] = $this->find_password($args);
 
@@ -83,7 +83,7 @@ class Credentials_Command {
 
     }
 
-    public function ask ($args, $assoc) {
+    public function ask ($args, $assoc) : void {
 
         [$user, $uuid] = $this->find_password($args);
 
@@ -109,7 +109,7 @@ class Credentials_Command {
 
     }
 
-    public function explain ($args, $assoc) {
+    public function explain ($args, $assoc) : void {
 
         [$user, $uuid] = $this->find_password($args);
 
@@ -119,7 +119,7 @@ class Credentials_Command {
 
     }
 
-    public function shared ($args, $assoc) {
+    public function shared ($args, $assoc) : void {
 
         $api = Credentials::get_instance();
 

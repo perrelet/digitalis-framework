@@ -9,7 +9,7 @@ final class Job_End extends Job {
     protected static $type       = 'lattice/job-end';
     protected static $expires_in = null;
 
-    public function handle (int $job, string $state) {
+    public function handle (int $job, string $state) : void {
 
         $ended = Job::get_instance($job);
 

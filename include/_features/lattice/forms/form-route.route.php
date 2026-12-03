@@ -107,7 +107,7 @@ class Form_Route extends Route {
 
     }
 
-    public function check_rules (WP_REST_Request $request) {
+    public function check_rules (WP_REST_Request $request) : bool|WP_Error {
 
         $permission = $this->permission_wrap($request);
 
@@ -162,7 +162,7 @@ class Form_Route extends Route {
     }
 
     // Null falls through to the default.
-    public function sanitize_arg ($value, WP_REST_Request $request, string $name) {
+    public function sanitize_arg ($value, WP_REST_Request $request, string $name) : mixed {
 
         $rule = $this->get_rules($request)[$name] ?? [];
 
@@ -185,7 +185,7 @@ class Form_Route extends Route {
 
     }
 
-    protected function check_costly (WP_REST_Request $request) {
+    protected function check_costly (WP_REST_Request $request) : bool|WP_Error {
 
         $values   = Form_Rules::get_submitted($request);
         $problems = [];
