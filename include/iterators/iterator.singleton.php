@@ -98,28 +98,28 @@ abstract class Iterator extends Singleton {
     protected $buffer = [];       // every line since the last store write, appended to the file in one write per tick
     protected $log_handle = false; // false until resolved, then ?Log
 
-    public function get_items () { return []; }
+    public function get_items () : array { return []; }
 
-    public function process_item ($item) {
+    public function process_item ($item) : ?bool {
 
         return true;
     
     }
 
     // null is "unknown": the bar runs indeterminate and the run completes when a batch answers nothing.
-    public function get_total_items () {
+    public function get_total_items () : ?int {
 
         return null;
 
     }
 
-    public function get_item_id ($item) {
+    public function get_item_id ($item) : mixed {
 
         return $this->index;
 
     }
 
-    public function cron_condition () {
+    public function cron_condition () : bool {
     
         return $this->cron;
     
@@ -185,7 +185,7 @@ abstract class Iterator extends Singleton {
     public function get_start_action () : string { return $this->get_option_key() . '_start'; }
 
     // An unregistered schedule is a declaration error: core answers false, nothing fires, and a run would do one batch and stop.
-    protected function schedule_event ($timestamp, $schedule, $action) {
+    protected function schedule_event ($timestamp, $schedule, $action) : bool {
 
         if (!isset(wp_get_schedules()[$schedule])) {
 
@@ -205,7 +205,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public static function strict_audit (string $class) {
+    public static function strict_audit (string $class) : void {
 
         $reflection = new \ReflectionClass($class);
 
@@ -228,7 +228,7 @@ abstract class Iterator extends Singleton {
 
     //
 
-    public function ajax () {
+    public function ajax () : void {
 
         if (!wp_verify_nonce($_REQUEST['nonce'] ?? '', "iterator_{$this->key}")) wp_send_json_error('Iterator Expired.', 403);
         if (!current_user_can($this->capability))                          wp_send_json_error('Unauthorized Access.', 403);
@@ -368,7 +368,7 @@ abstract class Iterator extends Singleton {
     // its first step, after this request). A live UI lock, an open run or a refused dispatch leaves the record as it was and
     // writes one file line and one error_log line, as does a site without a runner: a $cron iterator declares a background the
     // site has not loaded.
-    public function cron_start () {
+    public function cron_start () : void {
 
         if (!$runner = $this->get_runner()) $refused = 'Cron start needs the lattice/jobs feature; nothing ran.';
         elseif ($job = $this->open_job())   $refused = 'Cron start refused: ' . $this->job_refusal($job)['message'];
@@ -396,7 +396,7 @@ abstract class Iterator extends Singleton {
 
     // Run in background: the run continues from where it stands as a job. Refused on a complete run, without a runner (the page's
     // button says so), while a run is open and under a live UI lock.
-    public function background () {
+    public function background () : array {
 
         $status = $this->get_status();
 
@@ -502,7 +502,7 @@ abstract class Iterator extends Singleton {
 
     //
 
-    public function iterate ($return_store = false) {
+    public function iterate ($return_store = false) : array {
 
         $results = [
             'processed' => [],
@@ -520,6 +520,7 @@ abstract class Iterator extends Singleton {
 
         // A retry tick serves the queued ids and leaves the index, the status and the run's own tests alone.
         $this->retrying = is_array($this->store['retry'] ?? null) && $this->store['retry'];
+        $ids            = [];
 
         if ($this->retrying) {
 
@@ -652,7 +653,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    protected function finish_tick ($tick, $results, $count, $return_store) {
+    protected function finish_tick ($tick, $results, $count, $return_store) : array {
 
         $this->store['updated_at'] = time();
         $this->store['elapsed']    = round($this->get_elapsed() + (microtime(true) - $tick), 3);
@@ -693,7 +694,7 @@ abstract class Iterator extends Singleton {
     }
 
     // An id the run met before counts again when its retry succeeds; failed stays a set.
-    protected function move_retried (array $results) {
+    protected function move_retried (array $results) : void {
 
         $gone = array_merge($results['processed'], $results['skipped']);
         $have = array_diff(is_array($this->store['failed'] ?? null) ? $this->store['failed'] : [], $gone);
@@ -704,20 +705,20 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function is_retry () {
+    public function is_retry () : bool {
 
         return $this->retrying;
 
     }
 
     // Opt-in: a subclass that can serve items by id implements this (and a stable get_item_id()); the base cannot.
-    public function get_items_by_id (array $ids) {
+    public function get_items_by_id (array $ids) : ?array {
 
         return null;
 
     }
 
-    public function get_item_url ($id) {
+    public function get_item_url ($id) : ?string {
 
         return null;
 
@@ -725,7 +726,7 @@ abstract class Iterator extends Singleton {
 
     // Both methods must be the subclass's: the base id is the index, which a retry tick freezes, so every retried item
     // would carry one id and the record could never clear.
-    public function supports_retry () {
+    public function supports_retry () : bool {
 
         foreach (['get_items_by_id', 'get_item_id'] as $method) {
 
@@ -737,7 +738,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function get_failed_items () {
+    public function get_failed_items () : array {
 
         $failed = $this->get_store()['failed'] ?? null;
         $failed = is_array($failed) ? array_values($failed) : [];
@@ -749,7 +750,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function retry () {
+    public function retry () : array {
 
         $failed = $this->get_store()['failed'] ?? null;
 
@@ -760,7 +761,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function dismiss () {
+    public function dismiss () : array {
 
         $this->get_store();
 
@@ -772,13 +773,13 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function on_start () {
+    public function on_start () : void {
     
         $this->log('Starting process.', true);
     
     }
 
-    protected function on_batch_complete ($count, $results) {
+    protected function on_batch_complete ($count, $results) : void {
 
         if ($this->batch_size > 1) {
 
@@ -788,7 +789,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    protected function on_complete () {
+    protected function on_complete () : void {
 
         $this->log('Process complete 🚀', true);
 
@@ -796,13 +797,13 @@ abstract class Iterator extends Singleton {
 
     //
 
-    public function get_menu_slug () {
+    public function get_menu_slug () : string {
     
         return $this->menu_slug ? $this->menu_slug : $this->get_option_key();
     
     }
 
-    public function add_admin_page () {
+    public function add_admin_page () : void {
 
         add_submenu_page(
             $this->parent_menu_slug,
@@ -815,7 +816,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function render_admin_page () {
+    public function render_admin_page () : void {
 
         $this->warm_up();
 
@@ -828,7 +829,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function get_ui_options () {
+    public function get_ui_options () : array {
 
         return $this->ui_options;
 
@@ -868,13 +869,13 @@ abstract class Iterator extends Singleton {
 
     // The iterator's own screen (the CSV intake state included) gets the stylesheet in the head; a host rendering the controller
     // elsewhere gets it from the footer. The script stays with the controller, whose root it boots on.
-    public function maybe_enqueue_assets () {
+    public function maybe_enqueue_assets () : void {
 
         if (($_GET['page'] ?? 0) == $this->get_menu_slug()) $this->enqueue_style();
 
     }
 
-    public function enqueue_style () {
+    public function enqueue_style () : void {
 
         wp_enqueue_style('lattice-tokens',   LATTICE_URI . 'assets/css/admin-tokens.css', [], LATTICE_VERSION);
 
@@ -895,7 +896,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function render_controller () {
+    public function render_controller () : void {
 
         $this->enqueue_style();
 
@@ -913,14 +914,14 @@ abstract class Iterator extends Singleton {
 
     //
 
-    public function warm_up () {
+    public function warm_up () : void {
 
         $this->get_store();
         $this->index = (int) $this->store['index'];
 
     }
 
-    public function get_progress () {
+    public function get_progress () : float {
     
         $total = $this->get_total_option();
 
@@ -931,7 +932,7 @@ abstract class Iterator extends Singleton {
     }
 
     // The times are the record's or null for a run that predates them.
-    public function get_counts () {
+    public function get_counts () : array {
 
         $store = $this->get_store();
 
@@ -1007,7 +1008,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function format_time (int $timestamp, string $format = 'H:i') {
+    public function format_time (int $timestamp, string $format = 'H:i') : string {
 
         return (new DateTime('@' . $timestamp))->setTimezone(new DateTimeZone((string) $this->get_timezone()))->format($format);
 
@@ -1050,7 +1051,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function get_status () {
+    public function get_status () : string {
 
         $status = $this->get_store()['status'] ?? null;
 
@@ -1059,13 +1060,13 @@ abstract class Iterator extends Singleton {
     }
 
     // The run record: `total` absent = never computed, null = computed and unknown, int = known.
-    public function has_total () {
+    public function has_total () : bool {
 
         return array_key_exists('total', $this->get_store());
 
     }
 
-    public function get_total () {
+    public function get_total () : ?int {
 
         $total = $this->get_store()['total'] ?? null;
 
@@ -1074,7 +1075,7 @@ abstract class Iterator extends Singleton {
     }
 
     // Writes bare rather than through update_store(), which would store a null $index from the AJAX total task and re-merge this request's log.
-    public function refresh_total () {
+    public function refresh_total () : ?int {
 
         $this->get_index();
 
@@ -1086,7 +1087,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    protected function normalise_total ($total) {
+    protected function normalise_total ($total) : ?int {
 
         return is_numeric($total) ? (int) $total : null;
 
@@ -1094,7 +1095,7 @@ abstract class Iterator extends Singleton {
 
     // The base property's keys and the keys get_default_store() declares are per-run; anything else in the store (a CSV
     // upload, a consumer's settings) survives.
-    public function reset_progress () {
+    public function reset_progress () : array {
 
         $this->get_store();
 
@@ -1109,7 +1110,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function is_complete () {
+    public function is_complete () : bool {
 
         return $this->get_status() === 'complete';
 
@@ -1125,7 +1126,7 @@ abstract class Iterator extends Singleton {
     }
 
     // Start's first call: a retry queue a stopped chain left behind would otherwise be drained at a frozen index.
-    public function get_total_items_wrap () {
+    public function get_total_items_wrap () : ?int {
 
         $this->get_store();
         $this->store['retry'] = [];
@@ -1134,13 +1135,13 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function get_default_store () {
+    public function get_default_store () : array {
 
         return $this->default_store;
 
     }
 
-    public function get_store () {
+    public function get_store () : array {
 
         if (is_null($this->store)) {
 
@@ -1158,7 +1159,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function update_store () {
+    public function update_store () : bool {
 
         $this->get_store();
 
@@ -1189,7 +1190,7 @@ abstract class Iterator extends Singleton {
     }
 
     // The total lived in its own autoloaded option until the run record; a store without a status key predates it.
-    protected function migrate_store (array &$store) {
+    protected function migrate_store (array &$store) : void {
 
         $legacy = get_option($this->get_option_key('total'), false);
         if ($legacy !== false) delete_option($this->get_option_key('total'));
@@ -1225,10 +1226,10 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function pre_get_store (&$store) {}
-    public function pre_update_store (&$store) {}
+    public function pre_get_store (&$store) : void {}
+    public function pre_update_store (&$store) : void {}
 
-    public function get_index () {
+    public function get_index () : int {
     
         if (is_null($this->index)) $this->warm_up();
 
@@ -1236,13 +1237,13 @@ abstract class Iterator extends Singleton {
     
     }
 
-    public function get_total_option () {
+    public function get_total_option () : ?int {
 
         return $this->has_total() ? $this->get_total() : $this->refresh_total();
     
     }
 
-    public function set_total_option ($total) {
+    public function set_total_option ($total) : void {
 
         $this->get_index();
 
@@ -1254,7 +1255,7 @@ abstract class Iterator extends Singleton {
 
     // A background run is open: pending, queued or leased. The name is the page's and the docs'; "cron" is what WordPress calls
     // the thing that fires the tick.
-    public function is_doing_cron () {
+    public function is_doing_cron () : bool {
 
         return $this->open_job() !== null;
 
@@ -1264,7 +1265,7 @@ abstract class Iterator extends Singleton {
 
     // The page's run lock is its own row, iterator_{key} lock: {run, run_by, taken_at, seen_at, window}, taken over only when stale
     // (the row helpers below). run_by is always ui: a background run is a job, not a lock holder.
-    public function take_lock (bool $retry = true) {
+    public function take_lock (bool $retry = true) : string|false {
 
         $token = bin2hex(random_bytes(8));
         $now   = time();
@@ -1468,13 +1469,13 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function get_timezone () {
+    public function get_timezone () : string {
     
         return $this->timezone;
     
     }
 
-    public function get_batch_size () {
+    public function get_batch_size () : int {
 
         return $this->batch_size;
 
@@ -1502,7 +1503,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function set_batch_size ($batch_size) {
+    public function set_batch_size ($batch_size) : void {
 
         $this->batch_size = $batch_size;
 
@@ -1510,9 +1511,9 @@ abstract class Iterator extends Singleton {
 
     //
 
-    public function get_key ()         { return $this->key;         }
-    public function get_title ()       { return $this->title;       }
-    public function get_description () { return $this->description; }
+    public function get_key () : string                { return $this->key;         }
+    public function get_title () : string              { return $this->title;       }
+    public function get_description () : string|false { return $this->description; }
 
     // The shell's lookup: a class name goes to its singleton, a key to the registry the constructors fill. Null is unknown or
     // not loaded; `declared()` tells the two apart. The class match is case-exact: PHP's is not, and a key is often its class's
@@ -1565,7 +1566,7 @@ abstract class Iterator extends Singleton {
     //
 
     // Stop on a background run: the runner cancels the job. `cancelled` ends it now, `requested` before its next step, null is nothing open.
-    public function stop_cron () {
+    public function stop_cron () : array {
 
         $outcome = $this->get_runner()?->cancel($this);
 
@@ -1577,7 +1578,7 @@ abstract class Iterator extends Singleton {
 
     // The chain's end, after the stopped batch has landed: the server knows the run stopped and the page says so. Only the
     // driver's token releases; a page without one changes nothing here.
-    public function stop () {
+    public function stop () : array {
 
         $released = $this->holds_lock();
         if ($released) $this->release_lock();
@@ -1586,7 +1587,7 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function reset () {
+    public function reset () : array {
 
         if ($job = $this->open_job()) return $this->job_refusal($job);
         if (!$this->check_lock())     return $this->lock_refusal() + ['refused' => true];
@@ -1603,14 +1604,14 @@ abstract class Iterator extends Singleton {
 
     }
 
-    public function skip_item ($item = null) {
+    public function skip_item ($item = null) : void {
 
         if (is_null($item)) $item = $this->index;
         $this->store['skip'][] = is_int($item) ? $item : $this->get_item_id($item);
 
     }
 
-    public function skip_items ($items = []) {
+    public function skip_items ($items = []) : void {
 
         if ($items) foreach ($items as $item) $this->skip_item($item);
 
@@ -1618,19 +1619,19 @@ abstract class Iterator extends Singleton {
 
     //
     
-    protected function log ($msg = '', $global = false) {
+    protected function log ($msg = '', $global = false) : void {
 
         $this->log[] = $this->line(print_r($msg, true), $global);
 
     }
 
-    protected function error ($msg = '', $global = false) {
+    protected function error ($msg = '', $global = false) : void {
 
         $this->errors[] = $this->line("Error: " . print_r($msg, true), $global);
 
     }
 
-    protected function line ($msg, $global = false) {
+    protected function line ($msg, $global = false) : string {
 
         $msg  = wp_kses(print_r($msg, true), static::LOG_TAGS);
         $line = $this->stamp() . ($this->is_dry_run() ? '[dry run] ' : '');

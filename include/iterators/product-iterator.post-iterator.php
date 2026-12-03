@@ -13,17 +13,17 @@ abstract class Product_Iterator extends Iterator {
         'plural'    => 'products',
     ];
 
-    public function process_product ($product) {}
+    public function process_product ($product) : ?bool { return null; }
 
     //
 
-    public function get_query_vars ($vars) {
+    public function get_query_vars ($vars) : array {
 
         return $vars;
 
     }
 
-    public function get_default_query_vars () {
+    public function get_default_query_vars () : array {
 
         return [
             'limit'   => $this->batch_size,
@@ -34,7 +34,7 @@ abstract class Product_Iterator extends Iterator {
 
     }
 
-    public function get_items () {
+    public function get_items () : array {
 
         $query = new WC_Product_Query($this->get_query_vars($this->get_default_query_vars()));
 
@@ -42,7 +42,7 @@ abstract class Product_Iterator extends Iterator {
 
     }
 
-    public function get_total_items () {
+    public function get_total_items () : ?int {
 
         $args = wp_parse_args([
             'limit'    => 1, // the paginated result's total; one row is fetched instead of every id
@@ -57,13 +57,13 @@ abstract class Product_Iterator extends Iterator {
 
     }
 
-    public function get_item_id ($item) {
+    public function get_item_id ($item) : mixed {
 
         return $item->get_id();
 
     }
 
-    public function process_item ($item) {
+    public function process_item ($item) : ?bool {
 
         return $this->process_product($item);
 

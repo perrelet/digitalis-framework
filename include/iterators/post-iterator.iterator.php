@@ -16,17 +16,17 @@ abstract class Post_Iterator extends Iterator {
         'plural'    => 'posts',
     ];
 
-    public function get_query_vars ($vars) {
+    public function get_query_vars ($vars) : array {
 
         return $vars;
 
     }
 
-    public function process_post ($wp_post) {}
+    public function process_post ($wp_post) : ?bool { return null; }
 
     //
 
-    public function get_default_query_vars () {
+    public function get_default_query_vars () : array {
 
         return [
             'post_type'      => $this->post_type,
@@ -39,7 +39,7 @@ abstract class Post_Iterator extends Iterator {
 
     }
 
-    public function get_items () {
+    public function get_items () : array {
 
         $query = new WP_Query($this->get_query_vars($this->get_default_query_vars()));
 
@@ -47,7 +47,7 @@ abstract class Post_Iterator extends Iterator {
 
     }
 
-    public function get_total_items () {
+    public function get_total_items () : int {
 
         $args = wp_parse_args([
             'posts_per_page' => 1, // found_posts is the total; one row is fetched instead of every id
@@ -61,7 +61,7 @@ abstract class Post_Iterator extends Iterator {
     }
 
     // The id keys are applied last, so a subclass's get_query_vars() still shapes the rest of the query.
-    public function get_items_by_id (array $ids) {
+    public function get_items_by_id (array $ids) : array {
 
         if (!$ids) return [];
 
@@ -71,7 +71,7 @@ abstract class Post_Iterator extends Iterator {
 
     }
 
-    public function get_item_url ($id) {
+    public function get_item_url ($id) : ?string {
 
         $url = get_edit_post_link((int) $id, 'raw');
 
@@ -79,13 +79,13 @@ abstract class Post_Iterator extends Iterator {
 
     }
 
-    public function get_item_id ($item) {
+    public function get_item_id ($item) : mixed {
 
         return $item->ID;
 
     }
 
-    public function process_item ($item) {
+    public function process_item ($item) : ?bool {
 
         return static::inject([$this, 'process_post'], [$item, $item]);
 

@@ -48,11 +48,11 @@ abstract class CSV_Iterator extends Iterator {
         UPLOAD_ERR_EXTENSION  => 'A PHP extension blocked the upload.',
     ];
 
-    public function process_row ($row) {}
+    public function process_row ($row) : ?bool { return null; }
 
     //
 
-    public function get_items () {
+    public function get_items () : array {
 
         if (!$handle = $this->open_csv()) {
 
@@ -89,7 +89,7 @@ abstract class CSV_Iterator extends Iterator {
 
     }
 
-    public function get_total_items () {
+    public function get_total_items () : int {
 
         // warm_up() also reloads the index, which would rewind a batch in progress.
         if (!$this->file) $this->warm_up();
@@ -104,13 +104,13 @@ abstract class CSV_Iterator extends Iterator {
 
     }
 
-    public function get_item_id ($item) {
+    public function get_item_id ($item) : mixed {
 
         return $this->index + 1;
 
     }
 
-    public function process_item ($item) {
+    public function process_item ($item) : ?bool {
 
         return $this->process_row($item);
 
@@ -118,7 +118,7 @@ abstract class CSV_Iterator extends Iterator {
 
     //
 
-    protected function open_csv () {
+    protected function open_csv () : mixed {
 
         if (!$this->file || !is_file($this->file)) return false;
         if (!$handle = fopen($this->file, 'r'))    return false;
@@ -139,7 +139,7 @@ abstract class CSV_Iterator extends Iterator {
     }
 
     // Skips rows with no content: blank lines and spreadsheet padding like ",,,,".
-    protected function read_row ($handle) {
+    protected function read_row ($handle) : array|false {
 
         while (($row = fgetcsv($handle, 0, $this->delimiter, $this->enclosure, $this->escape)) !== false) {
 
@@ -153,7 +153,7 @@ abstract class CSV_Iterator extends Iterator {
 
     }
 
-    protected function key_row ($row) {
+    protected function key_row ($row) : array {
 
         if (!$this->headers) return $row;
 
@@ -175,7 +175,7 @@ abstract class CSV_Iterator extends Iterator {
 
     }
 
-    protected function notice ($message, $type = 'error') {
+    protected function notice ($message, $type = 'error') : void {
     
         add_action('admin_notices', function () use ($message, $type){
 
@@ -185,7 +185,7 @@ abstract class CSV_Iterator extends Iterator {
     
     }
 
-    public function maybe_upload_csv () {
+    public function maybe_upload_csv () : void {
 
         if (!$csv = ($_FILES['csv'] ?? 0)) return;
         if (!isset($csv['tmp_name']))      return;
@@ -201,7 +201,7 @@ abstract class CSV_Iterator extends Iterator {
     
     }
 
-    protected function validate_upload ($csv) {
+    protected function validate_upload ($csv) : bool|string {
 
         $path = $csv['tmp_name'];
 
@@ -218,7 +218,7 @@ abstract class CSV_Iterator extends Iterator {
 
     }
 
-    protected function upload_csv () {
+    protected function upload_csv () : void {
 
         $csv       = $_FILES['csv'];
         $file_path = trailingslashit($this->upload_dir) . $this->key . '.csv';
@@ -254,7 +254,7 @@ abstract class CSV_Iterator extends Iterator {
     
     }
 
-    public function warm_up () {
+    public function warm_up () : void {
 
         parent::warm_up();
 
@@ -266,7 +266,7 @@ abstract class CSV_Iterator extends Iterator {
 
     }
 
-    public function get_fields () {
+    public function get_fields () : array {
 
         return [
             new Field\Hidden([
@@ -282,7 +282,7 @@ abstract class CSV_Iterator extends Iterator {
 
     }
 
-    public function get_submit_field () {
+    public function get_submit_field () : Field\Submit {
     
         return new Field\Submit([
             'text'    => 'Upload',
@@ -291,13 +291,13 @@ abstract class CSV_Iterator extends Iterator {
     
     }
 
-    public function validate_fields () {
+    public function validate_fields () : bool|string {
 
         return true;
     
     }
 
-    public function render_controller () {
+    public function render_controller () : void {
 
         if (!$this->file) {
 
@@ -334,7 +334,7 @@ abstract class CSV_Iterator extends Iterator {
 
     }
 
-    protected function get_csv_info_rows () {
+    protected function get_csv_info_rows () : array {
     
         $rows = [];
         if ($file_name = $this->store['file']['name'] ?? 0) $rows[] = ['File:', $file_name];
@@ -343,7 +343,7 @@ abstract class CSV_Iterator extends Iterator {
     
     }
 
-    public function reset_progress () {
+    public function reset_progress () : array {
 
         parent::reset_progress();
 
@@ -354,7 +354,7 @@ abstract class CSV_Iterator extends Iterator {
 
     }
 
-    public function reset () {
+    public function reset () : array {
 
         $path     = $this->get_store()['file']['path'] ?? '';
         $response = parent::reset();

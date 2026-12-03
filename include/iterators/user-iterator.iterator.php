@@ -13,7 +13,7 @@ abstract class User_Iterator extends Iterator {
         'plural'    => 'users',
     ];
 
-    public function get_default_query_vars () {
+    public function get_default_query_vars () : array {
 
         return [
             'number'    => $this->batch_size,
@@ -24,13 +24,13 @@ abstract class User_Iterator extends Iterator {
 
     }
 
-    public function get_query_vars ($vars) {
+    public function get_query_vars ($vars) : array {
 
         return $vars;
 
     }
 
-    public function get_items () {
+    public function get_items () : array {
 
         $query = new WP_User_Query($this->get_query_vars($this->get_default_query_vars()));
 
@@ -38,7 +38,7 @@ abstract class User_Iterator extends Iterator {
 
     }
 
-    public function get_total_items () {
+    public function get_total_items () : ?int {
 
         $args = wp_parse_args([
             'number'      => 1,
@@ -51,7 +51,7 @@ abstract class User_Iterator extends Iterator {
 
     }
 
-    public function get_items_by_id (array $ids) {
+    public function get_items_by_id (array $ids) : array {
 
         if (!$ids) return [];
 
@@ -61,7 +61,7 @@ abstract class User_Iterator extends Iterator {
 
     }
 
-    public function get_item_url ($id) {
+    public function get_item_url ($id) : ?string {
 
         $url = get_edit_user_link((int) $id);
 
@@ -69,18 +69,18 @@ abstract class User_Iterator extends Iterator {
 
     }
 
-    public function get_item_id ($item) {
+    public function get_item_id ($item) : mixed {
 
         return $item->ID;
 
     }
 
-    public function process_item ($item) {
+    public function process_item ($item) : ?bool {
 
         return static::inject([$this, 'process_user'], [$item, $item]);
 
     }
 
-    public function process_user ($wp_user) {}
+    public function process_user ($wp_user) : ?bool { return null; }
 
 }
