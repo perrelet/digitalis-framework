@@ -14,13 +14,13 @@ abstract class User_Role extends Singleton {
 
     protected $_caps;
 
-    protected function filter_caps (array &$caps) {
+    protected function filter_caps (array &$caps) : void {
     
         // ...
     
     }
 
-    protected function &get_caps () {
+    protected function &get_caps () : array {
 
         if (is_null($this->_caps)) {
 
@@ -46,7 +46,7 @@ abstract class User_Role extends Singleton {
 
     }
 
-    public function register () {
+    public function register () : void {
 
         remove_role($this->slug);
         add_role($this->slug, $this->singular, $this->get_caps());

@@ -28,7 +28,7 @@ class User_Taxonomy extends Taxonomy {
 
     }
 
-    public function taxonomy_page() {
+    public function taxonomy_page() : void {
 
         if (!($this->taxonomy instanceof WP_Taxonomy)) return;
 
@@ -41,7 +41,7 @@ class User_Taxonomy extends Taxonomy {
 
     }
 
-    public function taxonomy_columns (array $columns) {
+    public function taxonomy_columns (array $columns) : array {
 
         unset($columns['posts']);
 
@@ -51,7 +51,7 @@ class User_Taxonomy extends Taxonomy {
 
     }
 
-    public function taxonomy_column (?string $output, string $column, int $term_id) {
+    public function taxonomy_column (?string $output, string $column, int $term_id) : ?string {
 
         switch ($column) {
 
@@ -70,7 +70,7 @@ class User_Taxonomy extends Taxonomy {
 
     }
 
-    public function filter_users_by_term (WP_User_Query $query) {
+    public function filter_users_by_term (WP_User_Query $query) : void {
 
         global $pagenow;
         if (!is_admin() || 'users.php' !== $pagenow) return;
@@ -90,7 +90,7 @@ class User_Taxonomy extends Taxonomy {
 
     }
 
-    public function highlight_menu_item (?string $parent_file) {
+    public function highlight_menu_item (?string $parent_file) : ?string {
 
         global $submenu_file;
         if ($submenu_file === "edit-tags.php?taxonomy={$this->slug}") $parent_file = 'users.php';

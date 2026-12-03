@@ -143,6 +143,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | record | 💿 | the other record |
 | reflection | 🪞 | literal, and the API |
 | refused | 🙅 | literal |
+| registrar | 🏫 | a school's registrar |
 | render | 🖼️ | a rendering |
 | request | 🙏 | literal |
 | retired | 🪦 | laid to rest |

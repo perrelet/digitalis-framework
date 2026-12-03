@@ -19,7 +19,7 @@ abstract class Order_Status extends Post_Status {
     protected $is_pending = false;
     protected $is_paid    = false;
 
-    protected function filter_args (&$args) {
+    protected function filter_args (&$args) : void {
 
         // ...
     
@@ -56,7 +56,7 @@ abstract class Order_Status extends Post_Status {
 
     protected $wc_order_statuses = null;
 
-    public function add_to_ui () {
+    public function add_to_ui () : void {
 
         add_filter('wc_order_statuses', function ($order_statuses) {
 

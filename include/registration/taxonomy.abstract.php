@@ -25,7 +25,7 @@ abstract class Taxonomy extends Singleton {
 
     }
 
-    public function register () {
+    public function register () : void {
 
         $args            = $this->get_args($this->get_default_args());
         $args['rewrite'] = $this->get_rewrite($this->get_default_rewrite());
@@ -41,25 +41,25 @@ abstract class Taxonomy extends Singleton {
 
     }
 
-    protected function get_args (array $args) {
+    protected function get_args (array $args) : array {
 
         return $args;
 
     }
 
-    protected function get_rewrite (array|false $rewrite) {
+    protected function get_rewrite (array|false $rewrite) : array|bool {
 
         return $rewrite;
 
     }
 
-    protected function get_labels (array $labels) {
+    protected function get_labels (array $labels) : array {
 
         return $labels;
 
     }
 
-    protected function get_default_args () {
+    protected function get_default_args () : array {
 
         return [
             'hierarchical'              => true,
@@ -74,7 +74,7 @@ abstract class Taxonomy extends Singleton {
 
     }
 
-    protected function get_default_rewrite () {
+    protected function get_default_rewrite () : array {
 
         return [
             'slug'          => $this->slug,
@@ -83,7 +83,7 @@ abstract class Taxonomy extends Singleton {
 
     }
 
-    protected function get_default_labels () {
+    protected function get_default_labels () : array {
 
         // The noun is the consumer's ($text_domain); the scaffolding around it is the framework's ('lattice').
         $singular = __($this->singular, $this->text_domain);
@@ -114,7 +114,7 @@ abstract class Taxonomy extends Singleton {
 
     }
 
-    public function get_taxonomy () {
+    public function get_taxonomy () : \WP_Taxonomy|\WP_Error|null {
     
         return $this->taxonomy;
     

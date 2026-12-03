@@ -69,7 +69,7 @@ abstract class Post_Type extends Singleton {
 
     }
 
-    public function register () {
+    public function register () : void {
 
         $args               = $this->get_args($this->get_default_args());
         $args['rewrite']    = $this->get_rewrite($this->get_default_rewrite());
@@ -103,7 +103,7 @@ abstract class Post_Type extends Singleton {
         
     }
 
-    public function instantiate_model () {
+    public function instantiate_model () : void {
 
         global $wp_query;
 
@@ -123,7 +123,7 @@ abstract class Post_Type extends Singleton {
 
     //
 
-    protected function remove_support (string $support) {
+    protected function remove_support (string $support) : void {
 
         $this->removed_supports[] = $support;
 
@@ -131,39 +131,39 @@ abstract class Post_Type extends Singleton {
 
     //
 
-    protected function filter_args (array &$args) {}
+    protected function filter_args (array &$args) : void {}
 
-    protected function get_args (array $args) {
+    protected function get_args (array $args) : array {
 
         return $args;
 
     }
 
-    protected function get_rewrite (array|false $rewrite) {
+    protected function get_rewrite (array|false $rewrite) : array|bool {
 
         return $rewrite;
 
     }
 
-    protected function get_supports (array|false $supports) {
+    protected function get_supports (array|false $supports) : array|false {
 
         return $supports;
 
     }
    
-    protected function get_labels (array $labels) {
+    protected function get_labels (array $labels) : array {
 
         return $labels;
 
     }
 
-    protected function plural () {
+    protected function plural () : string {
     
         return $this->plural ? $this->plural : $this->singular . 's';
     
     }
 
-    protected function get_default_args () {
+    protected function get_default_args () : array {
 
         return [
             'description'           => __($this->plural(), $this->text_domain),
@@ -183,7 +183,7 @@ abstract class Post_Type extends Singleton {
 
     }
 
-    protected function get_default_rewrite () {
+    protected function get_default_rewrite () : array|false {
 
         return Hook::filter(['lattice', 'post_type', static::class, 'rewrite'],
         [
@@ -195,7 +195,7 @@ abstract class Post_Type extends Singleton {
 
     }
 
-    protected function get_default_supports () {
+    protected function get_default_supports () : array|false {
 
         return Hook::filter(['lattice', 'post_type', static::class, 'supports'],
         [
@@ -209,7 +209,7 @@ abstract class Post_Type extends Singleton {
 
     }
 
-    protected function get_default_labels () {
+    protected function get_default_labels () : array {
 
         // The noun is the consumer's ($text_domain); the scaffolding around it is the framework's ('lattice').
         $singular = __($this->singular, $this->text_domain);
@@ -237,7 +237,7 @@ abstract class Post_Type extends Singleton {
 
     //
 
-    public function call_model (string $method, mixed $default = [], array $args = []) {
+    public function call_model (string $method, mixed $default = [], array $args = []) : mixed {
 
         $call = false;
 
@@ -249,19 +249,19 @@ abstract class Post_Type extends Singleton {
         
     }
 
-    public function query_vars () {
+    public function query_vars () : array {
 
         return $this->call_model('get_query_vars', []);
 
     }
 
-    public static function get_query_vars () {
+    public static function get_query_vars () : array {
 
         return [];
 
     }
 
-    public function main_query_wrap (WP_Query $query) {
+    public function main_query_wrap (WP_Query $query) : void {
 
         if ($this->is_own_main_query($query) && Query_Vars::is_multiple($query)) {
 
@@ -271,7 +271,7 @@ abstract class Post_Type extends Singleton {
 
     }
 
-    public function main_query (WP_Query $wp_query) {
+    public function main_query (WP_Query $wp_query) : void {
 
         $qv = new Query_Vars($wp_query->query_vars);
         $qv->merge($this->query_vars(), true);
@@ -281,19 +281,19 @@ abstract class Post_Type extends Singleton {
 
     // Admin Query
 
-    public function admin_query_vars () {
+    public function admin_query_vars () : array {
 
         return $this->call_model('get_admin_query_vars', []);
 
     }
 
-    public static function get_admin_query_vars () {
+    public static function get_admin_query_vars () : array {
 
         return [];
 
     }
 
-    public function admin_query_wrap (WP_Query $query) {
+    public function admin_query_wrap (WP_Query $query) : void {
 
         if (!$this->is_main_admin_query($query)) return;
 
@@ -301,7 +301,7 @@ abstract class Post_Type extends Singleton {
 
     }
 
-    public function admin_query (WP_Query $wp_query) {
+    public function admin_query (WP_Query $wp_query) : void {
 
         $qv = new Query_Vars($wp_query->query_vars);
         $qv->merge($this->admin_query_vars(), true);
@@ -311,7 +311,7 @@ abstract class Post_Type extends Singleton {
 
     //
 
-    public function ajax_query_wrap () {
+    public function ajax_query_wrap () : mixed {
 
         global $wp, $wp_query;
         $wp->parse_request();
@@ -326,7 +326,7 @@ abstract class Post_Type extends Singleton {
 
     //
 
-    public function filter_post_data_wrap (array $data, array $postarr, array|object $unsanitized_postarr, bool $update) {
+    public function filter_post_data_wrap (array $data, array $postarr, array|object $unsanitized_postarr, bool $update) : array {
     
         if ($data['post_type'] !== $this->slug) return $data;
 
@@ -336,7 +336,7 @@ abstract class Post_Type extends Singleton {
     
     }
 
-    public function after_insert_wrap (int $post_id, WP_Post $post, bool $update, ?WP_Post $post_before) {
+    public function after_insert_wrap (int $post_id, WP_Post $post, bool $update, ?WP_Post $post_before) : void {
 
         if (wp_is_post_revision($post_id) || wp_is_post_autosave($post_id)) return;
 
@@ -350,7 +350,7 @@ abstract class Post_Type extends Singleton {
 
     }
 
-    public function after_delete_wrap (int $post_id, WP_Post $post) {
+    public function after_delete_wrap (int $post_id, WP_Post $post) : void {
     
         if ($post->post_type !== $this->slug) return;
 
@@ -360,13 +360,13 @@ abstract class Post_Type extends Singleton {
 
     //
 
-    public function register_query_vars_wrap (array $vars) {
+    public function register_query_vars_wrap (array $vars) : array {
 
         return $this->call_model('register_query_vars', $vars, [$vars]);
 
     }
 
-    public function register_query_vars (array $vars) {
+    public function register_query_vars (array $vars) : array {
 
         return $vars;
 
@@ -378,13 +378,13 @@ abstract class Post_Type extends Singleton {
 
     }
 
-    protected function is_main_admin_query (WP_Query $query) {
+    protected function is_main_admin_query (WP_Query $query) : bool {
 
         return ($this->is_admin_archive() && $query->is_main_query() && isset($query->query_vars['post_type']) && ($query->query_vars['post_type'] === $this->slug));
 
     }
 
-    protected function is_admin_archive () {
+    protected function is_admin_archive () : bool {
 
         global $pagenow, $post_type;
 

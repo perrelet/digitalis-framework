@@ -26,13 +26,13 @@ abstract class Post_Status extends Singleton {
     protected $post_status;
     protected $_args;
 
-    protected function filter_args (array &$args) {
+    protected function filter_args (array &$args) : void {
     
         // ...
     
     }
 
-    public function &get_args () {
+    public function &get_args () : array {
 
         if (is_null($this->_args)) {
 
@@ -79,61 +79,61 @@ abstract class Post_Status extends Singleton {
     
     }
 
-    public function get_slug () {
+    public function get_slug () : string {
 
         return $this->slug;
 
     }
 
-    public function get_post_types () {
+    public function get_post_types () : array {
 
         return $this->post_types;
 
     }
 
-    public function get_singular () {
+    public function get_singular () : string {
 
         return $this->singular;
 
     }
 
-    public function get_plural () {
+    public function get_plural () : string {
 
         return $this->plural;
 
     }
 
-    public function get_text_domain () {
+    public function get_text_domain () : string {
 
         return $this->text_domain;
 
     }
 
-    public function get_position () {
+    public function get_position () : int|string|false {
 
         return $this->position;
 
     }
 
-    public function get_register () {
+    public function get_register () : bool {
 
         return $this->register;
 
     }
 
-    public function get_add_to_ui () {
+    public function get_add_to_ui () : bool {
 
         return $this->add_to_ui;
 
     }
 
-    public function register () {
+    public function register () : void {
 
         $this->post_status = register_post_status($this->get_slug(), $this->args);
 
     }
 
-    public function add_to_ui () {
+    public function add_to_ui () : void {
 
         add_action('admin_footer-post.php', function () {
 
