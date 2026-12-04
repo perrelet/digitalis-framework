@@ -70,7 +70,7 @@ Run `wp lattice classmap` after every deploy, as the request type you want cache
 ### `~dirname/` loads only when the matching plugin is active
 
 > **Wrong assumption:** the leading tilde is naming flavour; the directory always loads.
-> **Reality:** The autoloader strips the `~` and asks `Plugins::is_active()` (UTILITIES.md), which matches the remainder against the directory names of the plugins WordPress itself is loading on this request (`wp_get_active_and_valid_plugins()`, plus `wp_get_active_network_plugins()` on multisite, read once per request; no directory scan, and a plugin that is active but deleted or paused in recovery mode, and any plugin during `wp_installing()`, counts as inactive, as it does for WordPress). `~woocommerce/` loads only if WooCommerce is active; if the plugin is absent or deactivated, the entire directory is silently ignored: no fatal, no missing-class noise.
+> **Reality:** The autoloader strips the `~` and asks `Plugins::is_active()` (UTILITIES.md), which matches the remainder against the directory names of the plugins WordPress itself is loading on this request (`wp_get_active_and_valid_plugins()`, plus `wp_get_active_network_plugins()` on multisite, read once per request; no directory scan, and a plugin that is active but deleted or paused in recovery mode, and any plugin during `wp_installing()`, count as inactive, as it does for WordPress). `~woocommerce/` loads only if WooCommerce is active; if the plugin is absent or deactivated, the entire directory is silently ignored: no fatal, no missing-class noise.
 
 ### `hello()` and `static_init()` fire after include — no instance required
 

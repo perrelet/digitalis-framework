@@ -614,7 +614,7 @@ class Projects_Table extends Posts_Table {
     // DI automatically resolves $project from post_id
     public function column_account (Project $project) {
         $account = $project->get_account();
-        return $account ? $account->get_display_name() : '—';
+        echo $account ? esc_html($account->get_display_name()) : '—';
     }
 }
 ```

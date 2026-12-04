@@ -231,7 +231,7 @@ class Invoice_View extends View {
 
     protected static $defaults   = ['title' => 'Invoice'];
     protected static $injections = ['order' => Order::class, 'user' => User::class];
-    protected static $required   = ['order'];
+    protected static $required   = ['order', 'user'];
 
     public function condition () : bool {
         return $this['order'] instanceof Order
@@ -637,7 +637,7 @@ echo new Table([
         },
         'account' => function($project) {
             $account = $project->get_account();
-            return $account ? $account->get_display_name() : '—';
+            return $account ? esc_html($account->get_display_name()) : '—';
         },
         'status' => function($project) {
             $status = $project->get_status();

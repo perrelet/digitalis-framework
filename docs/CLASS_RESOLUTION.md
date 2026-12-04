@@ -578,7 +578,7 @@ class Projects_Table extends Posts_Table {
     public function column_account (Project $project) {
         // Injection gives us Project, not generic Post
         $account = $project->get_account();
-        return $account?->get_display_name() ?? '';
+        echo esc_html($account?->get_display_name() ?? '');
     }
 }
 

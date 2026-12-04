@@ -374,7 +374,7 @@ class Projects_Table extends Posts_Table {
 
         if ($account) {
             $url = $account->get_edit_url();
-            $label = $account->get_display_name();
+            $label = esc_html($account->get_display_name());
             echo "<a href='{$url}'>{$label}</a>";
         }
     }
@@ -390,7 +390,7 @@ class Users_Table extends Screen_Table {
     // Receives User instance, not user_id
     public function column_account ($output, User $user) {
         $account = $user->get_account();
-        return $account ? $account->get_display_name() : '—';
+        return $account ? esc_html($account->get_display_name()) : '—';
     }
 }
 ```
