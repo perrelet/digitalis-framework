@@ -94,6 +94,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | blank | 🕳️ | a hole, never a white square |
 | BOM | 💣 | the other bomb |
 | boundary | 🚧 | literal |
+| bracket | 🗜️ | a clamp, shared with clamps |
 | bump | 🐫 | a hump |
 | cache | 💰 | cash |
 | calls | 📞 | the other call |
@@ -185,6 +186,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | skipped | 🪢 | a skipping rope |
 | split | 🍌 | a banana split |
 | stale | 🍞 | stale bread |
+| string | 🧵 | a thread |
 | style | 💇 | a hairstyle |
 | table | 🏓 | table tennis |
 | templates | 📐 | a drafting template |

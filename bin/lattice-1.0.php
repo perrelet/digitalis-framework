@@ -269,8 +269,8 @@ function hook_sites (array $t): array {
     $depth = 0;
     foreach ($t as $i => $tok) {
         $text = tok_text($tok);
-        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
-        if ($text === '}') { $depth--; if ($in_get_hooks !== null && $depth < $in_get_hooks) $in_get_hooks = null; }
+        if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
+        if ($tok === '}') { $depth--; if ($in_get_hooks !== null && $depth < $in_get_hooks) $in_get_hooks = null; }
         if (is_tok($tok, [T_FUNCTION]) && tok_text($t[sig($t, $i, 1)] ?? '') === 'get_hooks') $in_get_hooks = $depth + 1;
         if ($in_get_hooks !== null && is_tok($tok, [T_CONSTANT_ENCAPSED_STRING]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_DOUBLE_ARROW])) {
             $sites[] = [$i, 'get_hooks', false];
@@ -304,8 +304,8 @@ function rule_names (array $t, array $lines, array &$out, array &$rewrites, arra
     for ($i = 0; $i < count($t); $i++) {
         $tok  = $t[$i];
         $text = tok_text($tok);
-        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
-        if ($text === '}') $depth--;
+        if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
+        if ($tok === '}') $depth--;
 
         if (is_tok($tok, [T_NAMESPACE])) {
             $j = sig($t, $i, 1);
@@ -500,9 +500,8 @@ function class_index (string $root, string $deps, string $framework, array $more
         $stack   = [];
         $pending = null;
         foreach ($t as $i => $tok) {
-            $text = tok_text($tok);
-            if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $text === '{') { $stack[] = [$pending, $depth]; $pending = null; } }
-            if ($text === '}') { if ($stack && end($stack)[1] === $depth) array_pop($stack); $depth--; }
+            if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $tok === '{') { $stack[] = [$pending, $depth]; $pending = null; } }
+            if ($tok === '}') { if ($stack && end($stack)[1] === $depth) array_pop($stack); $depth--; }
             if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
             $body = $stack && end($stack)[1] === $depth ? end($stack)[0] : null;
             if ($body !== null && is_tok($tok, [T_FUNCTION]) && ($signature = method_signature($t, $i))) {
@@ -593,9 +592,8 @@ function is_class_swap_name (string $name): bool {
 function names_at (array $t, int $upto): array {
     [$ns, $uses, $depth, $top] = ['', [], 0, 0];
     for ($i = 0; $i < $upto; $i++) {
-        $text = tok_text($t[$i]);
-        if ($text === '{' || is_tok($t[$i], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
-        if ($text === '}') $depth--;
+        if ($t[$i] === '{' || is_tok($t[$i], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
+        if ($t[$i] === '}') $depth--;
         if (is_tok($t[$i], [T_NAMESPACE]) && is_tok($t[$j = sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { [$ns, $uses, $top] = [$t[$j][1], [], tok_text($t[sig($t, $j, 1)] ?? '') === '{' ? $depth + 1 : $depth]; }
         if (!is_tok($t[$i], [T_USE]) || $depth !== $top || tok_text($t[sig($t, $i, 1)] ?? '') === '(') continue;
         for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
@@ -833,13 +831,13 @@ function call_args (array $t, int $open): array {
     $depth = 0;
     $start = $open + 1;
     for ($i = $open; $i < count($t); $i++) {
-        $text = tok_text($t[$i]);
-        if (in_array($text, ['(', '[', '{'], true) || is_tok($t[$i], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
-        if (in_array($text, [')', ']', '}'], true)) {
+        // A piece of an interpolated string can read ) or ] alone, so a bracket is matched as its own token.
+        if (in_array($t[$i], ['(', '[', '{'], true) || is_tok($t[$i], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES, T_ATTRIBUTE])) $depth++;
+        if (in_array($t[$i], [')', ']', '}'], true)) {
             $depth--;
             if ($depth === 0) { if (trim(tokens_text($t, $start, $i - 1, [])) !== '') $args[] = [$start, $i - 1]; return [$args, $i]; }
         }
-        if ($text === ',' && $depth === 1) { $args[] = [$start, $i - 1]; $start = $i + 1; }
+        if ($t[$i] === ',' && $depth === 1) { $args[] = [$start, $i - 1]; $start = $i + 1; }
     }
     return [$args, count($t) - 1];
 }
@@ -854,9 +852,9 @@ function tokens_text (array $t, int $from, int $to, array $out): string {
 function is_ternary_else (array $t, int $colon): bool {
     for ($depth = 0, $i = $colon - 1; $i >= 0; $i--) {
         $text = tok_text($t[$i]);
-        if (in_array($text, [')', ']'], true)) $depth++;
-        elseif (in_array($text, ['(', '['], true)) { if ($depth-- === 0) return false; }
-        elseif ($depth === 0 && in_array($text, [';', '{', '}'], true) || is_tok($t[$i], [T_OPEN_TAG, T_CASE, T_DEFAULT])) return false;
+        if (in_array($t[$i], [')', ']'], true)) $depth++;
+        elseif (in_array($t[$i], ['(', '['], true)) { if ($depth-- === 0) return false; }
+        elseif ($depth === 0 && in_array($t[$i], [';', '{', '}'], true) || is_tok($t[$i], [T_OPEN_TAG, T_CASE, T_DEFAULT])) return false;
         elseif ($depth === 0 && $text === '?') return true;
     }
     return false;
@@ -871,8 +869,8 @@ function rule_render (array $t, array $lines, array &$out, array &$rewrites, arr
     for ($i = 0; $i < count($t); $i++) {
         $tok  = $t[$i];
         $text = tok_text($tok);
-        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $text === '{') { $classes[] = [$pending, $depth]; $pending = null; } }
-        if ($text === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
+        if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $tok === '{') { $classes[] = [$pending, $depth]; $pending = null; } }
+        if ($tok === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
         if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
         if (is_tok($tok, [T_USE]) && !$classes && tok_text($t[sig($t, $i, 1)] ?? '') !== '(') {
             for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
@@ -925,7 +923,7 @@ function rule_render (array $t, array $lines, array &$out, array &$rewrites, arr
         $prev   = tok_text($t[$before] ?? '');
         $controlled = false;
         if ($prev === ')') {
-            for ($d = 0, $q = $before; $q >= 0; $q--) { $v = tok_text($t[$q]); if ($v === ')') $d++; if ($v === '(' && --$d === 0) break; }
+            for ($d = 0, $q = $before; $q >= 0; $q--) { $v = $t[$q]; if ($v === ')') $d++; if ($v === '(' && --$d === 0) break; }
             $controlled = is_tok($t[sig($t, $q, -1)] ?? null, [T_IF, T_ELSEIF, T_FOREACH, T_FOR, T_WHILE]);
         }
         $label = $prev === ':' && !is_ternary_else($t, $before);
@@ -958,9 +956,8 @@ function array_entries (array $t, int $open): array {
         if ($first < 0 || $first > $to) continue;
         $arrow = null;
         for ($depth = 0, $k = $first; $k <= $last; $k++) {
-            $text = tok_text($t[$k]);
-            if (in_array($text, ['(', '[', '{'], true) || is_tok($t[$k], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
-            elseif (in_array($text, [')', ']', '}'], true)) $depth--;
+            if (in_array($t[$k], ['(', '[', '{'], true) || is_tok($t[$k], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES, T_ATTRIBUTE])) $depth++;
+            elseif (in_array($t[$k], [')', ']', '}'], true)) $depth--;
             elseif ($depth === 0 && is_tok($t[$k], [T_DOUBLE_ARROW])) { $arrow = $k; break; }
         }
         $keyed = $arrow !== null && sig($t, $first, 1) === $arrow;
@@ -1009,8 +1006,8 @@ function rule_fields (array $t, array $lines, array &$out, array &$rewrites, arr
     for ($i = 0; $i < count($t); $i++) {
         $tok  = $t[$i];
         $text = tok_text($tok);
-        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $braces[] = $text === '{' ? ($pending ?? 'block') : 'block'; $pending = null; continue; }
-        if ($text === '}') { array_pop($braces); continue; }
+        if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $braces[] = $tok === '{' ? ($pending ?? 'block') : 'block'; $pending = null; continue; }
+        if ($tok === '}') { array_pop($braces); continue; }
         if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
         if (is_tok($tok, [T_USE]) && !$braces || is_tok($tok, [T_USE]) && $braces === ['block'] && $ns !== '') {
             for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{' && tok_text($t[$j]) !== '('; $j = sig($t, $j, 1)) {
@@ -1029,12 +1026,12 @@ function rule_fields (array $t, array $lines, array &$out, array &$rewrites, arr
 
         $prev = sig($t, $i, -1);
         if (is_tok($tok, [T_ATTRIBUTE])) { $stack[] = ['open' => $i, 'array' => false, 'start' => $i]; continue; }
-        if ($text === '[' || $text === '(') {
-            $is_array = $text === '[' ? !is_tok($t[$prev] ?? null, [T_VARIABLE, T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_CONSTANT_ENCAPSED_STRING]) && !in_array(tok_text($t[$prev] ?? ''), [']', ')', '}'], true) : is_tok($t[$prev] ?? null, [T_ARRAY]);
-            $stack[] = ['open' => $i, 'array' => $is_array, 'start' => $is_array && $text === '(' ? $prev : $i];
+        if ($tok === '[' || $tok === '(') {
+            $is_array = $tok === '[' ? !is_tok($t[$prev] ?? null, [T_VARIABLE, T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_CONSTANT_ENCAPSED_STRING]) && !in_array(tok_text($t[$prev] ?? ''), [']', ')', '}'], true) : is_tok($t[$prev] ?? null, [T_ARRAY]);
+            $stack[] = ['open' => $i, 'array' => $is_array, 'start' => $is_array && $tok === '(' ? $prev : $i];
             continue;
         }
-        if (($text === ']' || $text === ')') && $stack) {
+        if (($tok === ']' || $tok === ')') && $stack) {
             $frame = array_pop($stack);
             if (!$frame['array']) continue;
             $arrays[$frame['start']] = $frame + ['close' => $i, 'parent' => $stack ? end($stack)['start'] : null, 'init' => $init !== null, 'ns' => $ns, 'uses' => $uses];
@@ -1066,7 +1063,7 @@ function rule_fields (array $t, array $lines, array &$out, array &$rewrites, arr
         $eq = sig($t, $a['start'], -1);
         if (tok_text($t[$eq] ?? '') !== '=') return null;
         $q = sig($t, $eq, -1);
-        while (tok_text($t[$q] ?? '') === ']') { for ($d = 0; $q >= 0; $q--) { $v = tok_text($t[$q]); if ($v === ']') $d++; if ($v === '[' && --$d === 0) break; } $q = sig($t, $q, -1); }
+        while (tok_text($t[$q] ?? '') === ']') { for ($d = 0; $q >= 0; $q--) { $v = $t[$q]; if ($v === ']') $d++; if ($v === '[' && --$d === 0) break; } $q = sig($t, $q, -1); }
         return is_tok($t[$q] ?? null, [T_VARIABLE]) && $q !== sig($t, $eq, -1) ? $t[$q][1] : null;
     };
     $field_vars = [];
@@ -1169,8 +1166,8 @@ function rule_lifecycle (array $t, array $lines, array &$out, array &$rewrites, 
     for ($i = 0; $i < count($t); $i++) {
         $tok  = $t[$i];
         $text = tok_text($tok);
-        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $text === '{') { $classes[] = [$pending, $depth]; $pending = null; } }
-        if ($text === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
+        if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $tok === '{') { $classes[] = [$pending, $depth]; $pending = null; } }
+        if ($tok === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
         if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
         if (is_tok($tok, [T_USE]) && !$classes && tok_text($t[sig($t, $i, 1)] ?? '') !== '(') {
             for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
@@ -1265,9 +1262,8 @@ function rule_tables (array $t, array $lines, array &$out, array &$rewrites, arr
     };
     for ($i = 0; $i < count($t); $i++) {
         $tok  = $t[$i];
-        $text = tok_text($tok);
-        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $text === '{') { $classes[] = [$pending, $depth]; $pending = null; } }
-        if ($text === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
+        if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $tok === '{') { $classes[] = [$pending, $depth]; $pending = null; } }
+        if ($tok === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
         if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
         if (is_tok($tok, [T_USE]) && !$classes && tok_text($t[sig($t, $i, 1)] ?? '') !== '(') {
             for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
@@ -1333,9 +1329,8 @@ function injection_sites (array $t): array {
     $sites   = [];
     for ($i = 0; $i < count($t); $i++) {
         $tok  = $t[$i];
-        $text = tok_text($tok);
-        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $text === '{') { $classes[] = [$pending, $depth]; $pending = null; } }
-        if ($text === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
+        if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $tok === '{') { $classes[] = [$pending, $depth]; $pending = null; } }
+        if ($tok === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
         if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
         if (is_tok($tok, [T_USE]) && !$classes && tok_text($t[sig($t, $i, 1)] ?? '') !== '(') {
             for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
@@ -1353,7 +1348,7 @@ function injection_sites (array $t): array {
         if (!is_tok($tok, [T_VARIABLE]) || !in_array($tok[1], ['$defaults', '$skip_inject', '$injections'], true)) continue;
         $next = tok_text($t[sig($t, $i, 1)] ?? '');
         if (is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON])) {
-            for ($k = sig($t, $i, 1); tok_text($t[$k] ?? '') === '['; $k = sig($t, $k, 1)) for ($level = 0; $k < count($t); $k++) { $e = tok_text($t[$k]); if ($e === '[') $level++; elseif ($e === ']' && --$level === 0) break; }
+            for ($k = sig($t, $i, 1); tok_text($t[$k] ?? '') === '['; $k = sig($t, $k, 1)) for ($level = 0; $k < count($t); $k++) { $e = $t[$k]; if ($e === '[') $level++; elseif ($e === ']' && --$level === 0) break; }
             $writes = tok_text($t[$k] ?? '') === '=' || is_tok($t[$k] ?? null, [T_PLUS_EQUAL, T_COALESCE_EQUAL, T_CONCAT_EQUAL, T_MINUS_EQUAL]);
             if ($tok[1] === '$defaults' && $writes && $classes) $sites[] = ['assign', end($classes)[0], $i];
             continue;
@@ -1367,7 +1362,7 @@ function injection_sites (array $t): array {
         while (is_tok($t[$start - 1] ?? null, [T_WHITESPACE, T_PUBLIC, T_PROTECTED, T_PRIVATE, T_STATIC, T_VAR, T_ARRAY])) $start--;
         $start = sig($t, $start - 1, 1);
         for ($end = $i, $level = 0; $end < count($t); $end++) {
-            $e = tok_text($t[$end]);
+            $e = $t[$end];
             if (in_array($e, ['(', '['], true)) $level++;
             elseif (in_array($e, [')', ']'], true)) $level--;
             elseif ($e === ',' && $level === 0) $shared = true;
@@ -1673,8 +1668,8 @@ function plan_copies (string $root, array $files, array $index, string $framewor
             if (is_tok($tok, [T_COMMENT, T_DOC_COMMENT])) { $comments[] = [$relative, $lines[$i], $text]; continue; }
             if (is_tok($tok, [T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE])) { $strings .= "$text\n"; continue; }
             if ($skip) continue;
-            if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
-            if ($text === '}') $depth--;
+            if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
+            if ($tok === '}') $depth--;
             if ($text === ';') $import = false;
             if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) {
                 $ns       = $t[sig($t, $i, 1)][1];
@@ -2101,9 +2096,9 @@ function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrit
     for ($i = 0; $i < count($t); $i++) {
         $tok  = $t[$i];
         $text = tok_text($tok);
-        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) {
+        if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) {
             $depth++;
-            if ($pending !== null && $text === '{') {
+            if ($pending !== null && $tok === '{') {
                 $classes[] = [$pending, $depth];
                 foreach (['key_prefix' => "'digitalis_'", 'namespace' => "'digitalis/v1'"] as $prop => $value) {
                     if (!isset($plan[$prop][strtolower($pending)])) continue;
@@ -2115,7 +2110,7 @@ function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrit
                 $pending = null;
             }
         }
-        if ($text === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
+        if ($tok === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
         if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
         if (is_tok($tok, [T_USE]) && !$classes && tok_text($t[sig($t, $i, 1)] ?? '') !== '(') {
             for ($j = sig($t, $i, 1); $j > 0 && tok_text($t[$j]) !== ';' && tok_text($t[$j]) !== '{'; $j = sig($t, $j, 1)) {
@@ -2306,7 +2301,7 @@ function body_returns (array $t, int $open, int $end): array {
     $yield = false;
     for ($k = $open + 1; $k < $end; $k++) {
         if (is_tok($t[$k], [T_FUNCTION]) || (is_tok($t[$k], [T_CLASS]) && is_tok($t[sig($t, $k, -1)] ?? null, [T_NEW]))) {
-            for ($b = $k; $b < $end && tok_text($t[$b]) !== '{'; $b++);
+            for ($b = $k; $b < $end && $t[$b] !== '{'; $b++);
             $k = match_close($t, $b);
             continue;
         }
@@ -2433,8 +2428,8 @@ function declared_types (array $t): array {
     $ns = ''; $uses = []; $depth = 0; $stack = []; $pending = null; $types = [];
     foreach ($t as $i => $tok) {
         $text = tok_text($tok);
-        if ($text === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $text === '{') { $stack[] = [$pending, $depth]; $pending = null; } }
-        if ($text === '}') { if ($stack && end($stack)[1] === $depth) array_pop($stack); $depth--; }
+        if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) { $depth++; if ($pending !== null && $tok === '{') { $stack[] = [$pending, $depth]; $pending = null; } }
+        if ($tok === '}') { if ($stack && end($stack)[1] === $depth) array_pop($stack); $depth--; }
         if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
         $body = $stack && end($stack)[1] === $depth ? end($stack)[0] : null;
         if ($body !== null && is_tok($tok, [T_FUNCTION]) && ($signature = method_signature($t, $i))) $types[$body]['methods'][] = $signature;
