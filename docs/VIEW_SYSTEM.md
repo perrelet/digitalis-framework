@@ -551,7 +551,7 @@ Template file receives extracted parameters:
 <div class="invoice">
     <h1><?= esc_html($title) ?></h1>
     <p>Order #<?= (int) $order->get_id() ?></p>
-    <p>Customer: <?= $user->get_name() ?></p>
+    <p>Customer: <?= esc_html($user->get_display_name()) ?></p>
 </div>
 ```
 
@@ -1305,7 +1305,7 @@ class Box_Link extends Widget {
 ```php
 class Account_Switcher extends View {
     public function condition () : bool {
-        return User::get_instance()->has_multiple_accounts();
+        return User::get_instance()?->has_multiple_accounts() ?? false;
     }
 
     public function view () : void {
@@ -1314,7 +1314,7 @@ class Account_Switcher extends View {
 
         $options = [];
         foreach ($accounts as $acc) {
-            $options[$acc->get_id()] = $acc->get_name();
+            $options[$acc->get_id()] = $acc->get_display_name();
         }
 
         echo "<form method='post' class='account-switcher'>";

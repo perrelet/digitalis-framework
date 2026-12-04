@@ -652,12 +652,12 @@ class Invoice_Route extends Route {
         'id' => ['required' => true, 'type' => 'integer', 'class' => Order::class],
     ];
 
-    public function permission (WP_REST_Request $request) : bool|\WP_Error {
-        return is_user_logged_in();
+    public function permission (WP_REST_Request $request, ?Order $order = null) : bool|\WP_Error {
+        return $order && (User::get_instance()?->can('view_order', $order->get_id()) ?? false);
     }
 
     public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
-        return $this->respond($order->to_array());
+        return $this->respond($order->get_data());
     }
 }
 ```

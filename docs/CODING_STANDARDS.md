@@ -334,7 +334,7 @@ $concat = $str1 . ' ' . $str2;
 
 // After commas
 $array = [1, 2, 3, 4];
-function example ($a, $b, $c) {}
+function sum ($a, $b, $c) {}
 
 // No space before semicolons
 $value = 42;

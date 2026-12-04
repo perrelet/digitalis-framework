@@ -460,7 +460,7 @@ class Event extends \Eventropy\Event {
 }
 
 \Eventropy\Event::get_instance($id);          // a SOMM\Event
-Lattice\Call::get_class_name(\Eventropy\Event::class); // 'SOMM\Event'
+\Lattice\Call::get_class_name(\Eventropy\Event::class); // 'SOMM\Event'
 ```
 
 - **Its own declaration only.** A subclass of `SOMM\Event` inherits the property but replaces nothing unless it declares `$replaces` too. No framework base declares it.
@@ -548,13 +548,25 @@ class Account extends User {
 ```php
 // In a REST route
 class Project_Route extends Route {
+
+    protected $namespace = 'my-plugin/v1';
+    protected $route     = 'projects/(?P<id>\d+)';
+
+    protected $args = [
+        'id' => ['required' => true, 'type' => 'integer', 'class' => Project::class],
+    ];
+
+    public function permission (WP_REST_Request $request, ?Project $project = null) : bool {
+        return $project && (User::get_instance()?->can('view_project', $project->get_id()) ?? false);
+    }
+
     public function callback (WP_REST_Request $request, ?Project $project = null) : mixed {
         // $project is already the correct type
         $account = $project->get_account();  // Returns Account instance
 
         return [
-            'project' => $project->to_array(),
-            'account' => $account->to_array(),
+            'project' => ['id' => $project->get_id(), 'title' => $project->get_title()],
+            'account' => $account ? ['id' => $account->get_id(), 'name' => $account->get_display_name()] : null,
         ];
     }
 }
@@ -566,7 +578,7 @@ class Projects_Table extends Posts_Table {
     public function column_account (Project $project) {
         // Injection gives us Project, not generic Post
         $account = $project->get_account();
-        return $account->get_name();
+        return $account?->get_display_name() ?? '';
     }
 }
 
@@ -582,7 +594,7 @@ class Project_Card extends View {
         ?>
         <div class="project-card">
             <h3><?= $project->get_title() ?></h3>
-            <p>Account: <?= $project->get_account()->get_name() ?></p>
+            <p>Account: <?= esc_html($project->get_account()?->get_display_name() ?? '') ?></p>
         </div>
         <?php
     }

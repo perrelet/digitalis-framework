@@ -158,7 +158,11 @@ A View resolves the params it lists in `$injections`, and only those; a `$defaul
 ### Basic Example
 
 ```php
-namespace Digitalis_Co;
+namespace My_Plugin;
+
+use Lattice\Order;
+use Lattice\User;
+use Lattice\View;
 
 class Invoice_View extends View {
     protected static $defaults = [
@@ -298,7 +302,7 @@ class Order_Route extends Route {
 
     public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
         // Same $order instance
-        return $order->to_array();
+        return $order->get_data();
     }
 }
 ```
@@ -319,8 +323,10 @@ If injection fails (model not found), the framework returns a `WP_Error`:
 ### Full Route Example
 
 ```php
-namespace Digitalis_Co;
+namespace My_Plugin;
 
+use Lattice\Order;
+use Lattice\User;
 use WP_REST_Request;
 
 class Approve_Estimate_Route extends Order_Route {
@@ -329,7 +335,7 @@ class Approve_Estimate_Route extends Order_Route {
     public function permission (WP_REST_Request $request, ?Order $order = null) : bool|\WP_Error {
         $user = User::get_instance();
 
-        if (!$order?->is_estimate()) return false;
+        if (!$order || $order->get_status() !== 'estimate') return false;
         if (!$user?->can('approve_estimate', $order->get_id())) return false;
 
         return true;
@@ -368,7 +374,7 @@ class Projects_Table extends Posts_Table {
 
         if ($account) {
             $url = $account->get_edit_url();
-            $label = $account->get_name();
+            $label = $account->get_display_name();
             echo "<a href='{$url}'>{$label}</a>";
         }
     }
@@ -384,7 +390,7 @@ class Users_Table extends Screen_Table {
     // Receives User instance, not user_id
     public function column_account ($output, User $user) {
         $account = $user->get_account();
-        return $account ? $account->get_name() : '—';
+        return $account ? $account->get_display_name() : '—';
     }
 }
 ```
@@ -425,7 +431,7 @@ class Project_Details_Meta_Box extends Meta_Box {
     public function render (Project $project, $args) {
         $account = $project->get_account();
         ?>
-        <p><strong>Account:</strong> <?= $account->get_name() ?></p>
+        <p><strong>Account:</strong> <?= esc_html($account?->get_display_name() ?? '') ?></p>
         <p><strong>Status:</strong> <?= $project->get_status() ?></p>
         <?php
     }

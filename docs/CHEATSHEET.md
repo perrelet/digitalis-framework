@@ -243,7 +243,7 @@ class Invoice_View extends View {
         <div class="invoice">
             <h1><?= esc_html($this['title']) ?></h1>
             <p>Order #<?= $this['order']->get_id() ?></p>
-            <p>Customer: <?= esc_html($this['user']->get_name()) ?></p>
+            <p>Customer: <?= esc_html($this['user']->get_display_name()) ?></p>
         </div>
         <?php
     }
@@ -292,7 +292,7 @@ class Project_Card extends View {
 <article class="project-card <?= $status_class ?>">
     <h3><?= esc_html($project->get_title()) ?></h3>
     <?php if ($account): ?>
-        <p class="account"><?= esc_html($account->get_name()) ?></p>
+        <p class="account"><?= esc_html($account->get_display_name()) ?></p>
     <?php endif; ?>
 </article>
 ```
@@ -637,7 +637,7 @@ echo new Table([
         },
         'account' => function($project) {
             $account = $project->get_account();
-            return $account ? $account->get_name() : '—';
+            return $account ? $account->get_display_name() : '—';
         },
         'status' => function($project) {
             $status = $project->get_status();
@@ -728,7 +728,7 @@ class Projects_Table extends Posts_Table {
     public function column_account (Project $project) {
         $account = $project->get_account();
         if ($account) {
-            echo "<a href='{$account->get_edit_url()}'>{$account->get_name()}</a>";
+            echo "<a href='{$account->get_edit_url()}'>" . esc_html($account->get_display_name()) . '</a>';
         } else {
             echo '—';
         }
@@ -801,11 +801,11 @@ class Project_Route extends Route {
 
     // $project injected from route param 'id'
     public function permission (\WP_REST_Request $request, ?Project $project = null) : bool {
-        return $project && User::get_instance()->can('view_project', $project->get_id());
+        return $project && (User::get_instance()?->can('view_project', $project->get_id()) ?? false);
     }
 
     public function callback (\WP_REST_Request $request, ?Project $project = null) : array {
-        return $project->to_array();
+        return ['id' => $project->get_id(), 'title' => $project->get_title()];
     }
 }
 ```
@@ -825,7 +825,7 @@ class Create_Project_Route extends Route {
     ];
 
     public function permission (\WP_REST_Request $request) : bool {
-        return User::get_instance()->can('create_projects');
+        return User::get_instance()?->can('create_projects') ?? false;
     }
 
     public function callback (\WP_REST_Request $request) : array {

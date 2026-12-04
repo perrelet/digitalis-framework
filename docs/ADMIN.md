@@ -457,7 +457,7 @@ class Projects_Table extends Posts_Table {
     public function column_account (Project $project) {
         if ($account = $project->get_account()) {
             $url = $account->get_edit_url();
-            echo "<a href='{$url}'>{$account->get_name()}</a>";
+            echo "<a href='{$url}'>" . esc_html($account->get_display_name()) . '</a>';
         } else {
             echo '—';
         }
@@ -785,7 +785,7 @@ class Project_Details_Box extends Meta_Box {
     public function render ($post, $args) {
         $project = Project::get_instance($post->ID);
         ?>
-        <p><strong>Account:</strong> <?= esc_html($project->get_account()?->get_name() ?: '—') ?></p>
+        <p><strong>Account:</strong> <?= esc_html($project->get_account()?->get_display_name() ?: '—') ?></p>
         <p><strong>Status:</strong> <?= esc_html($project->get_field('project_status')) ?></p>
         <p><strong>Created:</strong> <?= esc_html($project->get_date('F j, Y')) ?></p>
         <?php

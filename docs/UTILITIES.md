@@ -593,7 +593,7 @@ class My_Handler {
     public function process (Project $project, User $user) {
         // $project and $user are automatically resolved
         echo $project->get_title();
-        echo $user->get_name();
+        echo esc_html($user->get_display_name());
     }
 }
 
@@ -614,7 +614,7 @@ class Projects_Table extends Posts_Table {
     // DI automatically resolves $project from post_id
     public function column_account (Project $project) {
         $account = $project->get_account();
-        return $account ? $account->get_name() : '—';
+        return $account ? $account->get_display_name() : '—';
     }
 }
 ```

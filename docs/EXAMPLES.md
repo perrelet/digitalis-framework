@@ -151,7 +151,7 @@ class Member extends User {
             // Account-level permissions
             case 'view_projects':
             case 'view_invoices':
-                return $this->has_account();
+                return (bool) $this->get_account();
 
             // Order-specific permissions
             case 'approve_estimate':
@@ -159,10 +159,6 @@ class Member extends User {
 
             case 'view_invoice':
                 return $this->owns_order($context);
-
-            // Project permissions
-            case 'edit_project':
-                return $this->can_edit_project($context);
 
             // Admin permissions
             case 'manage_account':

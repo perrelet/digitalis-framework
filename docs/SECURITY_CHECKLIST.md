@@ -224,6 +224,7 @@ namespace My_Plugin;
 
 use Lattice\User;
 
+// owns_order(), is_account_admin() and get_account(): EXAMPLES.md's Member
 class Member extends User {
 
     public function can (string $capability, mixed ...$args) : bool {
@@ -231,7 +232,7 @@ class Member extends User {
 
         switch ($capability) {
             case 'view_account_orders':
-                return $this->has_account();
+                return (bool) $this->get_account();
 
             case 'edit_order':
                 return $this->owns_order($context) || parent::can('manage_woocommerce');

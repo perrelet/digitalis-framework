@@ -547,11 +547,11 @@ class Order_Route extends Route {
 
     // $order is automatically injected from request param
     public function permission (WP_REST_Request $request, ?Order $order = null) : bool|\WP_Error {
-        return User::get_instance()->can('view_order', $order->get_id());
+        return $order && (User::get_instance()?->can('view_order', $order->get_id()) ?? false);
     }
 
     public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
-        return $order->to_array();
+        return $order->get_data();
     }
 }
 ```
@@ -565,7 +565,7 @@ class Projects_Table extends Posts_Table {
     // $project is injected from post_id via Project::get_instance($post_id)
     public function column_account (Project $project) {
         $account = $project->get_account();
-        echo "<a href='{$account->get_edit_url()}'>{$account->get_name()}</a>";
+        echo "<a href='{$account->get_edit_url()}'>" . esc_html($account->get_display_name()) . '</a>';
     }
 }
 ```
@@ -1004,7 +1004,7 @@ class Invoice_Route extends Route {
 
         return new \WP_REST_Response([
             'pdf_url' => $order->get_invoice_url(),
-            'order'   => $order->to_array(),
+            'order'   => $order->get_data(),
         ]);
     }
 }
