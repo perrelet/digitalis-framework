@@ -909,7 +909,7 @@ class Order_Status_Estimate extends Order_Status {
     protected $slug     = 'estimate';
     protected $singular = 'Estimate';
     protected $plural   = 'Estimates';
-    protected $position = 'pending';
+    protected $position = 'wc-pending';
     protected $before   = true;
     protected $args     = ['label' => 'Estimate'];
 }

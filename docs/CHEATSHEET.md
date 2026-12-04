@@ -762,7 +762,7 @@ class Projects_Route extends Route {
     protected $route     = 'projects';
 
     public function permission (\WP_REST_Request $request) : bool {
-        return User::get_instance()->can('view_projects');
+        return User::get_instance()?->can('view_projects') ?? false;
     }
 
     public function callback (\WP_REST_Request $request) : array {
@@ -913,7 +913,7 @@ class Order_Status_Estimate extends Order_Status {
     protected $plural   = 'Estimates';
 
     // WC list positioning — index or slug to insert before/after.
-    protected $position = 'pending';
+    protected $position = 'wc-pending';
     protected $before   = true;
 
     // Label flows through $args — the framework wires it into WC's status list.

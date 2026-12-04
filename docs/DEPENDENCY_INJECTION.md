@@ -329,8 +329,8 @@ class Approve_Estimate_Route extends Order_Route {
     public function permission (WP_REST_Request $request, ?Order $order = null) : bool|\WP_Error {
         $user = User::get_instance();
 
-        if (!$order->is_estimate()) return false;
-        if (!$user->can('approve_estimate', $order->get_id())) return false;
+        if (!$order?->is_estimate()) return false;
+        if (!$user?->can('approve_estimate', $order->get_id())) return false;
 
         return true;
     }

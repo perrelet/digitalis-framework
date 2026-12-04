@@ -591,7 +591,7 @@ $order = Order::get_instance($id) ?? throw new Not_Found_Exception("Order {$id} 
 
 ### Error Logging
 
-A site logs through the framework's `Log` ([UTILITIES.md](./UTILITIES.md#log-service)), never a logger of its own:
+A site logs through the framework's `Log` ([UTILITIES.md](./UTILITIES.md#log-service)):
 
 ```php
 use Lattice\Log;
@@ -657,7 +657,7 @@ foreach ($posts as $post) {
 
 // Good: prime the user cache once
 $posts = Post::query(['posts_per_page' => 100]);
-cache_users(array_map(fn ($post) => $post->get_author_id(), $posts)); // 1 query
+cache_users(array_map(fn ($post) => $post->get_author_id(), $posts)); // two queries: the users and their meta
 
 foreach ($posts as $post) {
     $author = $post->get_author(); // read from the cache

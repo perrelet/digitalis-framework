@@ -163,6 +163,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | nailed | 🐌 | s-nailed |
 | namespace | 🌌 | outer space: the space in the name |
 | nested | 🪆 | nesting dolls |
+| nits | 🪮 | the nit comb |
 | nonce | 🎟️ | a single-use ticket |
 | noted | 🎵 | a musical note |
 | order (WooCommerce) | 🧾 | a receipt |
@@ -204,6 +205,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | specifier | 👓 | specs |
 | split | 🍌 | a banana split |
 | stale | 🍞 | stale bread |
+| stream | 🌊 | a stream of water |
 | string | 🧵 | a thread |
 | style | 💇 | a hairstyle |
 | swept | 🧹 | a broom, for swept only: elsewhere it decorates (The Shortcuts) |

@@ -1242,7 +1242,7 @@ namespace My_Plugin;
 use Lattice\User;
 use Lattice\Woo_Account_Page;
 
-// Custom account page with icon and access control
+// Custom account page with an icon
 class Dashboard_Account_Page extends Woo_Account_Page {
     protected $slug     = 'dashboard';
     protected $title    = 'Dashboard';
@@ -1287,6 +1287,8 @@ class Order_Status_Approved extends Order_Status {
     protected $slug     = 'approved';
     protected $singular = 'Approved';
     protected $plural   = 'Approved';
+    protected $position = 'wc-processing';
+    protected $before   = true;
     protected $args     = ['label' => 'Approved'];
 }
 
