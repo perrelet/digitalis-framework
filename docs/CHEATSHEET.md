@@ -203,6 +203,7 @@ class Account_Role extends User_Role {
 
     protected $caps = [
         'read'             => true,
+        'view_projects'    => true,
         'edit_projects'    => true,
         'publish_projects' => true,
     ];

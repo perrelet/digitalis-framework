@@ -87,6 +87,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 
 | Word | Emoji | Why |
 |------|-------|-----|
+| account | 🏦 | a bank account |
 | added | ➕ | literal |
 | admin | 🎛️ | the control panel |
 | alias | 🥸 | a disguise |
@@ -167,6 +168,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | order (WooCommerce) | 🧾 | a receipt |
 | overrides | 🎢 | over-rides |
 | pace | 🐎 | a horse's pace |
+| pages | 📟 | a pager |
 | patched | 🎃 | a pumpkin patch |
 | pinned | 🤼 | a wrestler's pin |
 | precedence | 🥇 | first place |
@@ -213,6 +215,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | timing | 🥁 | a drummer's timing |
 | trio | 🔱 | three prongs |
 | types | 🩸 | blood types |
+| unlocked | 🔓 | literal |
 | updater | 🆙 | the up button |
 | upgrade | ⬆️ | literal |
 | user | 👤 | literal |

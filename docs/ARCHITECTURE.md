@@ -951,6 +951,8 @@ use Lattice\User;
 
 class Member extends User {
 
+    protected static $role = 'member';  // Required for resolution: can_access() then asks this can()
+
     // Custom capability checks
     public function can (string $capability, mixed ...$args) : bool {
         $object_id = $args[0] ?? null;
