@@ -87,6 +87,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 
 | Word | Emoji | Why |
 |------|-------|-----|
+| added | ➕ | literal |
 | admin | 🎛️ | the control panel |
 | alias | 🥸 | a disguise |
 | annotated | ✍️ | a note written in the margin |
@@ -137,6 +138,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | hierarchy | 🐔 | the pecking order |
 | hook | 🪝 | literal |
 | house | 🏠 | literal |
+| import | 🚢 | goods shipped in |
 | inherited | 🧬 | genes: a blood type is inherited |
 | injection | 💉 | literal |
 | integration | 🧩 | a jigsaw piece |

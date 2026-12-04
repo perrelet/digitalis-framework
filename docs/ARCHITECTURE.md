@@ -985,6 +985,7 @@ namespace My_Plugin;
 
 use Lattice\Order;
 use Lattice\Route;
+use Lattice\User;
 
 class Invoice_Route extends Route {
     protected $namespace = 'my-plugin/v1';
