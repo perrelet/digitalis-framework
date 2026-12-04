@@ -436,9 +436,13 @@ class Project_Details_Meta_Box extends Meta_Box {
 
 ```php
 // In Meta_Box
-public function render_wrap($object, $args): void {
-    if (is_callable($this->callback)) {
-        static::inject($this->callback, [$object, $args]);
+public function render_wrap (\WP_Post $wp_post, $callback_args) : void {
+    if ($this->view) {
+        $view_class = is_string($this->view) ? Call::get_class_name($this->view) : $this->view;
+        echo new $view_class(['wp_post' => $wp_post] + (array) ($callback_args['args'] ?? []));
+    } else {
+        if (is_null($this->callback))     $this->callback = [$this, 'render'];
+        if (is_callable($this->callback)) static::inject($this->callback, [$wp_post, $callback_args]);
     }
 }
 ```

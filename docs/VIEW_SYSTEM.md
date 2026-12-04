@@ -748,7 +748,7 @@ For access control validation:
 
 ```php
 public function permission(): bool {
-    $user = User::current();
+    $user = User::get_instance();
     return $user && $user->can('view_invoices');
 }
 ```
@@ -781,7 +781,7 @@ class Invoice_View extends View {
     protected static $required = ['order', 'user'];
 
     public function permission(): bool {
-        return $this['user']->has_capability('view_invoices');
+        return $this['user']->can('view_invoices');
     }
 
     public function condition(): bool {

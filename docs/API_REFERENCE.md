@@ -1250,7 +1250,7 @@ class Dashboard_Account_Page extends Woo_Account_Page {
     protected $position = 5;
 
     protected function render () : void {
-        $user = User::current();
+        if (!$user = User::get_instance()) return;
         $account = $user->get_account();
 
         // Render dashboard widgets
@@ -1307,8 +1307,9 @@ class Order_Status_Handler extends Feature {
             'post_title'  => 'Project for Order #' . $order_id,
             'post_status' => 'publish',
         ]);
+        $project->save();  // a new model writes no meta until its first save
 
-        $project->set_meta('_order_id', $order_id);
+        $project->update_meta('_order_id', $order_id);
         $account->add_project($project);
     }
 }
@@ -1330,14 +1331,14 @@ class Project_Status_Route extends Route {
     protected $view       = Project_Status_View::class;
 
     public function permission(\WP_REST_Request $request): bool {
-        return User::current()?->can('edit_project', $request->get_param('id'));
+        return User::get_instance()?->can('edit_project', $request->get_param('id')) ?? false;
     }
 
     public function handle(\WP_REST_Request $request): mixed {
         $project = Project::get_instance($request->get_param('id'));
         $new_status = sanitize_text_field($request->get_param('status'));
 
-        $project->set_meta('_status', $new_status);
+        $project->update_meta('_status', $new_status);
 
         // Returns rendered HTML for HTMX swap
         return (string) new Project_Status_View([
@@ -1413,13 +1414,13 @@ class Order_Actions_View extends View {
 
     public function print(bool $return = false): string {
         $order = $this['order'];
-        $user = User::current();
+        $user = User::get_instance();
 
         ob_start();
         ?>
         <div class="order-actions">
             <?php if ($this['show_approve'] && $order->get_status() === 'estimate'): ?>
-                <?php if ($user->can('approve_estimate', $order->get_id())): ?>
+                <?php if ($user?->can('approve_estimate', $order->get_id())): ?>
                     <button
                         hx-post="/wp-json/my-plugin/v1/estimate/<?= $order->get_id() ?>/approve"
                         hx-swap="outerHTML"
@@ -1475,8 +1476,8 @@ class Sync_Projects_Iterator extends Iterator {
 
         // Sync with external system
         $external_status = $this->fetch_external_status($project);
-        $project->set_meta('_external_status', $external_status);
-        $project->set_meta('_last_synced', current_time('mysql'));
+        $project->update_meta('_external_status', $external_status);
+        $project->update_meta('_last_synced', current_time('mysql'));
 
         return true;
     }

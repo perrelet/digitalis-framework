@@ -920,7 +920,6 @@ class Order_Status_Estimate extends Order_Status {
 ```php
 namespace My_Plugin;
 
-use Lattice\User;
 use Lattice\Woo_Account_Page;
 
 class Projects_Account_Page extends Woo_Account_Page {
@@ -932,9 +931,8 @@ class Projects_Account_Page extends Woo_Account_Page {
 
     // Render page content
     protected function render () : void {
-        $user = User::current();
-        $account = $user->get_account();
-        $projects = $account->get_projects();
+        $account = Member::get_instance()?->get_account();
+        $projects = $account?->get_projects() ?? [];
 
         echo new Account_Projects_View([
             'projects' => $projects,
@@ -993,7 +991,7 @@ class Invoice_Route extends Route {
     protected $route     = 'invoice/(?P<id>\d+)';
 
     public function permission(\WP_REST_Request $request): bool {
-        $user = Member::current();
+        $user = User::get_instance();
         $order_id = $request->get_param('id');
         return $user && $user->can('view_invoice', $order_id);
     }

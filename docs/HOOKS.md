@@ -557,7 +557,7 @@ class Project extends Post {
         $this->set_status('completed');
         $this->save();
 
-        do_action('my-plugin/project/completed', $this, User::current());
+        do_action('my-plugin/project/completed', $this, User::get_instance());
     }
 }
 

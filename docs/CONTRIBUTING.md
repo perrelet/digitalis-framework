@@ -152,6 +152,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | locals | 🍻 | the local |
 | log | 🪵 | the other log |
 | map | 🗺️ | literal |
+| missing | 👻 | a ghost: called, and nobody there |
 | model | 💃 | a catwalk model |
 | module | 🛰️ | a space module |
 | moved / moves | 🚚 | a removal van |
@@ -179,6 +180,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | renamed | 🍾 | a ship's christening |
 | render | 🖼️ | a rendering |
 | request | 🙏 | literal |
+| rerouted | 🔀 | the switchboard's arrows |
 | restated | 📣 | stated aloud |
 | retired | 🪦 | laid to rest |
 | returns | 🪃 | a boomerang returns |

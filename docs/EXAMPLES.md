@@ -18,7 +18,6 @@ Create a modern account dashboard with widget grid:
 <?php
 namespace My_Plugin;
 
-use Lattice\User;
 use Lattice\Woo_Account_Page;
 
 class Dashboard_Account_Page extends Woo_Account_Page {
@@ -29,7 +28,7 @@ class Dashboard_Account_Page extends Woo_Account_Page {
     protected $position = 5;
 
     protected function render () : void {
-        $user = User::current();
+        if (!$user = Member::get_instance()) return;
         $account = $user->get_account();
 
         // Get summary data
@@ -108,12 +107,12 @@ class Estimate_Approval extends Feature {
     public function on_approved($order_id): void {
         $order = Order::get_instance($order_id);
         $account = $order->get_account();
-        $user = User::current();
+        $user = User::get_instance();
 
         // Log who approved
         $order->add_order_note(sprintf(
             'Estimate approved by %s',
-            $user->get_display_name()
+            $user?->get_display_name() ?? 'a guest'
         ));
 
         // Create project from approved estimate
@@ -121,10 +120,11 @@ class Estimate_Approval extends Feature {
             'post_title'  => 'Project #' . $order_id,
             'post_status' => 'publish',
         ]);
+        $project->save();  // a new model writes no fields until its first save
 
         // Link project to order and account
-        $project->set_field('project_order', $order_id);
-        $project->set_field('project_account', $account->get_id());
+        $project->update_field('project_order', $order_id);
+        $project->update_field('project_account', $account->get_id());
 
         // Trigger notification
         do_action('digitalis_estimate_approved', $order, $project);
@@ -225,7 +225,6 @@ namespace My_Plugin;
 
 use Lattice\Order;
 use Lattice\Route;
-use Lattice\User;
 use Lattice\View;
 
 class Approve_Estimate_Route extends Route {
@@ -236,7 +235,7 @@ class Approve_Estimate_Route extends Route {
     protected $view       = Order_Status_Badge::class;
 
     public function permission(\WP_REST_Request $request): bool {
-        $user = User::current();
+        $user = Member::get_instance();
         $order_id = $request->get_param('id');
         return $user && $user->can('approve_estimate', $order_id);
     }
@@ -484,8 +483,8 @@ $events = Event::query(['numberposts' => 10]);
 
 // Create and save
 $event = Event::create(['post_title' => 'New Event']);
-$event->set_meta('_event_date', '2024-06-15');
 $event->save();
+$event->update_meta('_event_date', '2024-06-15');
 
 // Render view
 echo new Event_Card(['event' => $event]);
@@ -494,8 +493,8 @@ echo new Event_Card(['event' => $event]);
 $html = (string) new Event_Card(['event' => $event]);
 
 // Check custom permission
-$user = User::current();
-if ($user->can('approve_estimate', $order_id)) { ... }
+$user = Member::get_instance();
+if ($user?->can('approve_estimate', $order_id)) { ... }
 
 // Get option with default
 $value = get_option('my_option', 'default');

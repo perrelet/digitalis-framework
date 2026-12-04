@@ -211,7 +211,7 @@ if (!current_user_can('edit_post', $post_id)) {
 }
 
 // Custom capability check with the Lattice User model
-$user = User::current();
+$user = User::get_instance();
 if (!$user || !$user->can('approve_estimate', $order_id)) {
     wp_die('Permission denied.');
 }
@@ -234,14 +234,14 @@ class Member extends User {
                 return $this->has_account();
 
             case 'edit_order':
-                return $this->owns_order($context) || current_user_can('manage_woocommerce');
+                return $this->owns_order($context) || parent::can('manage_woocommerce');
 
             case 'delete_project':
                 // Only account admins can delete
                 return $this->is_account_admin();
 
             default:
-                return current_user_can($capability);
+                return parent::can($capability, ...$args);
         }
     }
 }
@@ -416,8 +416,8 @@ class Secure_Route extends Route {
         }
 
         // Check capability
-        $user = User::current();
-        return $user->can('edit_item', $request->get_param('id'));
+        $user = User::get_instance();
+        return $user && $user->can('edit_item', $request->get_param('id'));
     }
 
     public function get_args(): array {

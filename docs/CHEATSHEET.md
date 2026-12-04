@@ -128,8 +128,8 @@ $term = Term::get_instance($id);
 // Multiple instances
 $projects = Project::get_instances([1, 2, 3]);
 
-// Current user
-$user = User::current();
+// Current user (null when logged out)
+$user = User::get_instance();
 
 // Force specific class (skip resolution)
 $post = Post::get_instance($id, false);
@@ -875,7 +875,6 @@ class Project_Card_Shortcode extends Shortcode {
 ```php
 namespace My_Plugin;
 
-use Lattice\User;
 use Lattice\Woo_Account_Page;
 
 class Projects_Account_Page extends Woo_Account_Page {
@@ -887,7 +886,7 @@ class Projects_Account_Page extends Woo_Account_Page {
     protected $capability = 'view_projects';  // can_access() asks the user's can()
 
     protected function render () : void {
-        $projects = User::get_instance()->get_account()->get_projects();
+        $projects = Account::get_instance()?->get_projects() ?? [];
 
         foreach ($projects as $project) {
             echo new Project_Card(['project' => $project]);

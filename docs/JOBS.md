@@ -76,7 +76,7 @@ class Reindex_Posts extends \Lattice\Job {
 
     public function handle () {
 
-        if (!$this->get_cursor()) $this->set_total(Post::count_all());
+        if (!$this->get_cursor()) $this->set_total((int) wp_count_posts()->publish);
 
         $post = $this->post_after($this->get_cursor());
 

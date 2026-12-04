@@ -481,20 +481,13 @@ $results = $wpdb->get_results(
 
 ```php
 class Admin_Action extends Feature {
-    public function delete_item(int $id): bool {
-        // Always check capabilities
-        if (!current_user_can('delete_posts')) {
+    public function delete_item (int $id) : bool {
+        // Always check capabilities: the meta capability weighs ownership (delete_posts or delete_others_posts)
+        if (!current_user_can('delete_post', $id)) {
             return false;
         }
 
-        // Additional ownership check
-        $post = get_post($id);
-        if ($post->post_author !== get_current_user_id()
-            && !current_user_can('delete_others_posts')) {
-            return false;
-        }
-
-        return wp_delete_post($id, true);
+        return wp_delete_post($id, true) instanceof \WP_Post;
     }
 }
 ```
@@ -683,16 +676,15 @@ class Customer extends User {
 // Bad - N+1 query problem
 $posts = Post::query(['posts_per_page' => 100]);
 foreach ($posts as $post) {
-    $author = User::get_instance($post->post_author); // 100 queries!
+    $author = User::get_instance($post->get_author_id()); // 100 queries!
 }
 
-// Good - Eager load authors
+// Good: prime the user cache once
 $posts = Post::query(['posts_per_page' => 100]);
-$author_ids = array_unique(wp_list_pluck($posts, 'post_author'));
-$authors = User::get_instances($author_ids); // 1 query
+cache_users(array_map(fn ($post) => $post->get_author_id(), $posts)); // 1 query
 
 foreach ($posts as $post) {
-    $author = $authors[$post->post_author] ?? null;
+    $author = $post->get_author(); // read from the cache
 }
 ```
 

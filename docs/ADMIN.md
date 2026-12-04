@@ -83,7 +83,7 @@ class Dashboard_Page extends Admin_Page {
 
     public function callback(): void {
         echo new Dashboard_View([
-            'user'  => User::current(),
+            'user'  => User::get_instance(),
             'stats' => $this->get_stats(),
         ]);
     }
