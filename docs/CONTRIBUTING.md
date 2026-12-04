@@ -139,6 +139,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | module | 🛰️ | a space module |
 | moved / moves | 🚚 | a removal van |
 | nailed | 🐌 | s-nailed |
+| nonce | 🎟️ | a single-use ticket |
 | noted | 🎵 | a musical note |
 | order (WooCommerce) | 🧾 | a receipt |
 | pace | 🐎 | a horse's pace |
@@ -178,6 +179,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | vended | 🏪 | a shop |
 | version | 🏷️ | a label |
 | view | 🏞️ | a view |
+| widened | 🏏 | a cricket wide, out of reach |
 | Woo | 🛒 | the shop |
 
 ### Examples

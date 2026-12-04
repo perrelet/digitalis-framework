@@ -140,7 +140,7 @@ class Route extends Registrant {
 
     }
 
-    public function get_require_nonce () : bool {
+    public function get_require_nonce () : bool|int {
 
         return $this->require_nonce;
 
