@@ -91,6 +91,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | added | ➕ | literal |
 | admin | 🎛️ | the control panel |
 | alias | 🥸 | a disguise |
+| analysis | 🛋️ | the analyst's couch |
 | annotated | ✍️ | a note written in the margin |
 | applied | 🧴 | a lotion applied |
 | arguments | 🥊 | the other argument |
@@ -184,7 +185,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | prose | 🖋️ | literal |
 | query | ❓ | a question, what a query asks |
 | reads | 🔮 | a reading |
-| record | 💿 | the other record |
+| record / records | 💿 | the other record |
 | reflection | 🪞 | literal, and the API |
 | refused | 🙅 | literal |
 | registrar | 🏫 | a school's registrar |

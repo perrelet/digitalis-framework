@@ -90,6 +90,8 @@ Design rationale and trade-off analysis. Human reference only: not required for 
 | [analysis/CLASS_RESOLUTION_ANALYSIS.md](./analysis/CLASS_RESOLUTION_ANALYSIS.md) | Model resolution pros/cons/pitfalls |
 | [analysis/VIEW_SYSTEM_ANALYSIS.md](./analysis/VIEW_SYSTEM_ANALYSIS.md) | View system design analysis |
 | [analysis/QUERY_SYSTEM_ANALYSIS.md](./analysis/QUERY_SYSTEM_ANALYSIS.md) | Query_Vars, Query_Manager & Query_Profile analysis |
+| [analysis/AUTOLOADER_ANALYSIS.md](./analysis/AUTOLOADER_ANALYSIS.md) | The 0.4 loader's design, kept as a record |
+| [analysis/DEPENDENCY_INJECTION_ANALYSIS.md](./analysis/DEPENDENCY_INJECTION_ANALYSIS.md) | Injection pros, cons and proposals |
 
 ---
 

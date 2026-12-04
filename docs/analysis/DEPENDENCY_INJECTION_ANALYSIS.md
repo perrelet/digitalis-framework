@@ -1,3 +1,5 @@
+> **Human reference only.** Design rationale, trade-off analysis and improvement candidates, several never built. Not required for day-to-day coding: the reference is [DEPENDENCY_INJECTION.md](../DEPENDENCY_INJECTION.md).
+
 # Lattice Dependency Injection: Comprehensive Analysis
 
 A detailed technical analysis of Lattice's lightweight dependency injection system.
