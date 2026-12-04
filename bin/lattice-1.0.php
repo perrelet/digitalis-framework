@@ -2307,7 +2307,7 @@ function body_returns (array $t, int $open, int $end): array {
         }
         if (is_tok($t[$k], [T_YIELD, T_YIELD_FROM])) $yield = true;
         if (!is_tok($t[$k], [T_RETURN])) continue;
-        if (tok_text($t[sig($t, $k, 1)]) === ';') $bare[] = $k; else $value = true;
+        if (tok_text($t[sig($t, $k, 1)]) === ';' || is_tok($t[sig($t, $k, 1)], [T_CLOSE_TAG])) $bare[] = $k; else $value = true;
     }
     return [$bare, $value, $yield];
 }

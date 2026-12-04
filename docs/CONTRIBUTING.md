@@ -91,6 +91,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | alias | 🥸 | a disguise |
 | annotated | ✍️ | a note written in the margin |
 | arguments | 🥊 | the other argument |
+| bare | 🐻 | a bear |
 | blank | 🕳️ | a hole, never a white square |
 | BOM | 💣 | the other bomb |
 | boundary | 🚧 | literal |
@@ -189,6 +190,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | string | 🧵 | a thread |
 | style | 💇 | a hairstyle |
 | table | 🏓 | table tennis |
+| tag | 🔖 | literal, since 🏷️ is the version's label |
 | templates | 📐 | a drafting template |
 | theme | 🎨 | literal |
 | tick | 🪳 | the other tick |
