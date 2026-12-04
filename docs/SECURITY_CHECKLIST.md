@@ -222,9 +222,11 @@ if (!$user || !$user->can('approve_estimate', $order_id)) {
 ```php
 namespace Lattice;
 
-class User extends \Lattice\User {
+class Member extends User {
 
-    public function can(string $capability, $context = null): bool {
+    public function can(string $capability, mixed ...$args): bool {
+        $context = $args[0] ?? null;
+
         switch ($capability) {
             case 'view_account_orders':
                 return $this->has_account();

@@ -150,12 +150,14 @@ namespace Lattice;
 /**
  * Extended User model with custom permissions
  */
-class User extends \Lattice\User {
+class Member extends User {
 
     /**
      * Check custom capabilities
      */
-    public function can(string $capability, $context = null): bool {
+    public function can(string $capability, mixed ...$args): bool {
+        $context = $args[0] ?? null;
+
         switch ($capability) {
             // Account-level permissions
             case 'view_projects':
@@ -178,7 +180,7 @@ class User extends \Lattice\User {
                 return $this->is_account_admin();
 
             default:
-                return parent::can($capability, $context);
+                return parent::can($capability, ...$args);
         }
     }
 

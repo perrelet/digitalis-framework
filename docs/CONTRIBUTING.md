@@ -116,10 +116,12 @@ The house dialect: pick from it first, and add a word when you coin one.
 | dropped | 💧 | a drop |
 | ETA | 🛬 | arrivals |
 | every / variadic | ♾️ | all of them |
+| example | 🔬 | a specimen |
 | factory | 🏭 | literal |
 | fallback | 🪂 | a parachute |
 | feature | 🎬 | a feature film |
 | file | 📄 | literal |
+| fixed | 🩹 | a plaster over the hurt |
 | floor | 💃 | a dance floor |
 | get | 🫳 | a grabbing hand, not a page |
 | guard | 💂 | a guardsman |
@@ -146,6 +148,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | nonce | 🎟️ | a single-use ticket |
 | noted | 🎵 | a musical note |
 | order (WooCommerce) | 🧾 | a receipt |
+| overrides | 🎢 | over-rides |
 | pace | 🐎 | a horse's pace |
 | patched | 🎃 | a pumpkin patch |
 | pinned | 🤼 | a wrestler's pin |

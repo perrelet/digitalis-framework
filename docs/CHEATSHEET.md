@@ -76,13 +76,13 @@ class Account extends User {
         ]);
     }
 
-    public function can(string $cap, $object_id = null): bool {
+    public function can(string $cap, mixed ...$args): bool {
         switch ($cap) {
             case 'view_project':
-                $project = Project::get_instance($object_id);
+                $project = Project::get_instance($args[0] ?? null);
                 return $project && $project->get_account()?->get_id() === $this->get_id();
             default:
-                return parent::can($cap, $object_id);
+                return parent::can($cap, ...$args);
         }
     }
 }

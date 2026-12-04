@@ -941,10 +941,12 @@ class Projects_Account_Page extends Woo_Account_Page {
 ```php
 namespace Lattice;
 
-class User extends \Lattice\User {
+class Member extends User {
 
     // Custom capability checks
-    public function can(string $capability, $object_id = null): bool {
+    public function can(string $capability, mixed ...$args): bool {
+        $object_id = $args[0] ?? null;
+
         switch ($capability) {
             case 'view_projects':
                 return $this->has_account();
@@ -957,7 +959,7 @@ class User extends \Lattice\User {
                 return $this->is_account_admin();
 
             default:
-                return parent::can($capability, $object_id);
+                return parent::can($capability, ...$args);
         }
     }
 
@@ -978,7 +980,7 @@ class Invoice_Route extends Route {
     protected $route     = 'invoice/(?P<id>\d+)';
 
     public function permission(\WP_REST_Request $request): bool {
-        $user = User::current();
+        $user = Member::current();
         $order_id = $request->get_param('id');
         return $user && $user->can('view_invoice', $order_id);
     }

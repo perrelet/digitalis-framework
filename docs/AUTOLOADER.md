@@ -322,6 +322,8 @@ Use this trait for classes that should auto-instantiate via `get_instance()`.
 | `'method_name'` | `ClassName::method_name()` |
 | `array` | `ClassName::declare($array)` |
 
+The trait types the method `string|false`, so a `Factory` or `Singleton` subclass answers `false` or a method name; `true` and an array come from a class without the trait or from the [instantiation filters](#filters).
+
 ### Examples
 
 ```php
@@ -346,12 +348,10 @@ class My_Singleton extends Singleton {
     }
 }
 
-// Factory with arguments
-class My_Factory extends Factory {
-    public static function get_auto_instantiation(): string|false {
-        return ['config' => 'value'];  // My_Factory::declare(['config' => 'value'])
-    }
-}
+// Factory with arguments, through the class's filter
+add_filter('lattice.instantiate.my_plugin.my_factory', function($instantiation, $path) {
+    return ['config' => 'value'];  // My_Plugin\My_Factory::declare(['config' => 'value'])
+}, 10, 2);
 ```
 
 ### Abstract Class Protection
