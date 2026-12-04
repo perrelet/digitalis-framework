@@ -11,7 +11,7 @@ How a framework script is written, loaded and wired to the page it drives.
 - [The Shape](#the-shape)
 - [Reading Order](#reading-order)
 - [Loading](#loading)
-- [Framework modules](#framework-modules)
+- [Framework Modules](#framework-modules)
 - [Configuration](#configuration)
 - [The DOM Contract](#the-dom-contract)
 - [Without the Script](#without-the-script)
@@ -113,7 +113,7 @@ The module id is `@lattice/{name}`, which is also the name another module would 
 
 A component drawn on the front end, which an htmx swap can bring in from another URL, prints its module tag beside its root instead (`wp_get_script_tag(['type' => 'module', 'src' => …])`): an enqueued module prints only in a full page's footer, and the browser runs a module once per URL however many tags name it (`Field\Human_Check`).
 
-## Framework modules
+## Framework Modules
 
 A module's URL is its identity, query string included: one file under two URLs runs as two modules, each with its own classes and statics. A relative import also reaches the framework copy inside the importing plugin, which on a site carrying several copies may be one that stood down.
 

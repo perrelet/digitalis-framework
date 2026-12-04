@@ -94,6 +94,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | bare | 🐻 | a bear |
 | blank | 🕳️ | a hole, never a white square |
 | BOM | 💣 | the other bomb |
+| boot | 🥾 | literal |
 | boundary | 🚧 | literal |
 | bracket | 🗜️ | a clamp, shared with clamps |
 | bump | 🐫 | a hump |
@@ -185,6 +186,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | rule | 👑 | a ruler's crown |
 | save | 🛟 | a lifesaver |
 | script | 📜 | literal |
+| sentence | ⚖️ | a judge's sentence |
 | serve | 🎾 | a tennis serve |
 | service | 🛎️ | a service bell |
 | shared | 🤝 | literal |

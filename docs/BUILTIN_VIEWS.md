@@ -496,7 +496,7 @@ try { boot({"ajax_url":"...","action":"...","archive_id":"...","selectors":{...}
 </script>
 ```
 
-The second import is the framework's own `query.js` from the copy that loaded (`LATTICE_URI`), at `LATTICE_VERSION`, passed to `boot()` as its second argument. On the default `module_url` both imports name one URL, so the page holds one module.
+The second import is the framework's own `query.js` from the copy that loaded (`LATTICE_URI`), passed to `boot()` as its second argument. It is at `LATTICE_VERSION`, except on the default `module_url`, where it is the boot URL itself at its own `module_version`, so the page holds one module.
 
 The script is rendered inline on every render of the view, not deferred through the WP enqueue system. This means it works in HTMX/HTML REST API responses without requiring a full page load.
 
