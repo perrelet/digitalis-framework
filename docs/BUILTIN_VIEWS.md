@@ -454,7 +454,7 @@ Abstract field group for AJAX-powered archive filtering. Renders filter fields a
 | `archive_id` | `string` | `'lattice-archive'` | Target archive ID |
 | `selectors` | `array` | (auto-generated) | DOM selectors |
 | `module_url` | `string` | (framework URL) | ES module URL for the query boot function |
-| `module_version` | `string\|null` | `null` | Version appended as `?ver=` on the module URL |
+| `module_version` | `string\|null` | `LATTICE_VERSION` | Version appended as `?ver=` on the module URL |
 | `action` | `string` | `'query_[post_type]'` | AJAX action passed to the module |
 | `js_params` | `array` | `[]` | Extra params merged into the boot call |
 | `fields` | `array` | `[]` | Filter fields |
@@ -491,9 +491,12 @@ class Product_Filters extends Query_Filters {
 ```html
 <script type="module" data-version="...">
 import boot from "/path/to/query.js?ver=...";
-try { boot({"ajax_url":"...","action":"...","archive_id":"...","selectors":{...}}); } catch (e) { console.error(e); }
+import * as lattice from "/path/to/query.js?ver=...";
+try { boot({"ajax_url":"...","action":"...","archive_id":"...","selectors":{...}}, lattice); } catch (e) { console.error(e); }
 </script>
 ```
+
+The second import is the framework's own `query.js` from the copy that loaded (`LATTICE_URI`), at `LATTICE_VERSION`, passed to `boot()` as its second argument. On the default `module_url` both imports name one URL, so the page holds one module.
 
 The script is rendered inline on every render of the view, not deferred through the WP enqueue system. This means it works in HTMX/HTML REST API responses without requiring a full page load.
 
@@ -511,7 +514,7 @@ The script is rendered inline on every render of the view, not deferred through 
 
 ##### `module_url`: framework default vs. site-side boot module
 
-`query.js` exports both a `default` boot function (which instantiates a plain `LatticeQuery`) and the named `LatticeQuery` class. The PHP boot script emits `import boot from "..."` (default-import semantics), so two setups both work:
+`query.js` exports both a `default` boot function (which instantiates a plain `LatticeQuery`) and the named `LatticeQuery` class. The PHP boot script emits `import boot from "..."` (default-import semantics) and calls `boot(params, lattice)`, where `lattice` is the framework's `query.js` module (`{ default, LatticeQuery }`), so two setups both work:
 
 **Simple — use the framework default.** Leave `module_url` at its default and the bundled boot function handles instantiation:
 
@@ -521,13 +524,11 @@ class Product_Filters extends Query_Filters {
 }
 ```
 
-**Customisable — ship a site-side boot module.** Import the named class, subclass it for project-wide overrides, and re-export `default`:
+**Customisable — ship a site-side boot module.** Take the class from `boot()`'s second argument, subclass it for project-wide overrides and export `default`:
 
 ```js
 // assets/js/post-query.js
-import { LatticeQuery } from "../../lattice/modules/query.js";
-
-export default function boot (params) {
+export default function boot (params, { LatticeQuery }) {
 
     class Post_Query extends LatticeQuery {}
 
@@ -546,6 +547,8 @@ class Product_Filters extends Query_Filters {
 ```
 
 The empty subclass is the customisation hook — override `success()`, `request_items()`, etc. on `Post_Query` to change ajax behaviour across every archive on the site without touching the framework. Use the site-side module when you anticipate that kind of override; the framework default is fine for vanilla cases.
+
+A site-side module never imports `query.js` by path ([SCRIPTS.md](./SCRIPTS.md#framework-modules)): a relative path reaches the plugin's own framework copy, which may not be the copy that loaded, and a second URL loads a second copy.
 
 ##### `child_classes['items']` must keep the `items` class
 

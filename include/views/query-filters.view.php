@@ -79,9 +79,19 @@ abstract class Query_Filters extends Field_Group {
         if (!$url = $this->get_module_url()) return null;
 
         $js  = "import boot from " . json_encode($url) . ";";
-        $js .= "try { boot(" . json_encode($this->get_js_params()) . "); } catch (e) { console.error(e); }";
+        $js .= "import * as lattice from " . json_encode($this->get_framework_module_url($url)) . ";";
+        $js .= "try { boot(" . json_encode($this->get_js_params()) . ", lattice); } catch (e) { console.error(e); }";
 
         return $js;
+
+    }
+
+    // The loaded copy at its own version: a consumer's relative import reaches its own copy, which may have stood down.
+    private function get_framework_module_url (string $url) : string {
+
+        $file = LATTICE_URI . 'modules/query.js';
+
+        return str_starts_with($url, $file . '?') || $url === $file ? $url : add_query_arg('ver', rawurlencode(LATTICE_VERSION), $file);
 
     }
 
