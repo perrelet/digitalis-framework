@@ -8,8 +8,8 @@ Quick navigation to all framework documentation.
 
 | Document | Use When |
 |----------|----------|
-| [../AGENTS.md](../AGENTS.md) | Starting an AI-assisted session - full framework primer |
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | Making commits - emoji selection guide |
+| [../AGENTS.md](../AGENTS.md) | The primer: what Lattice is, the contract, the code style and when to open each doc |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Changing the framework: commits, boundaries, gates |
 | [ANTIPATTERNS.md](./ANTIPATTERNS.md) | Patterns that look right but aren't - read before writing framework code |
 | [CONVENTIONS.md](./CONVENTIONS.md) | Preferred syntax where multiple valid forms exist |
 | [UPGRADING.md](./UPGRADING.md) | Moving a consumer onto a new framework version - the first strict boot |
@@ -155,11 +155,11 @@ Design rationale and trade-off analysis. Human reference only — not required f
 
 ```
 framework/
-├── AGENTS.md              # AI agent primer (start here for LLM sessions)
-├── CLAUDE.md              # Claude Code entry point → AGENTS.md
+├── AGENTS.md              # The primer, the one mandatory read
+├── CLAUDE.md              # Claude Code entry point: AGENTS.md and CONTRIBUTING.md
 ├── include/
-│   ├── core/              # App, Model, Factory, Singleton, the autoloader, strict mode
-│   ├── models/            # Post, User, Term, Comment, Options, the field provider
+│   ├── core/              # App, Factory, Singleton, the autoloader, strict mode
+│   ├── models/            # Model, Post, User, Term, Comment, Options, the field provider
 │   ├── views/             # Built-in views
 │   │   ├── components/
 │   │   └── fields/
