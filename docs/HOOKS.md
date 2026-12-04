@@ -177,29 +177,33 @@ $value = $this->apply_filters_ref_array('my_filter', [$value, $context]);
 
 ### Auto-Named Filters with `filter_value()`
 
-Automatically generates a hook name from the calling method:
+Automatically generates a hook name from the class and the calling method:
 
 ```php
+namespace My_Plugin;
+
+use Lattice\Feature;
+
 class My_Feature extends Feature {
 
     public function get_items() {
         $items = ['a', 'b', 'c'];
 
-        // Hook name: lattice.my_feature.get_items
+        // Hook name: my_plugin.my_feature.get_items
         return $this->filter_value($items);
     }
 
     public function get_limit() {
         $limit = 10;
 
-        // Hook name: lattice.my_feature.get_limit
+        // Hook name: my_plugin.my_feature.get_limit
         // Additional args passed to filter
         return $this->filter_value($limit, $this->context);
     }
 }
 
 // External code can filter:
-add_filter('lattice.my_feature.get_items', function($items) {
+add_filter('my_plugin.my_feature.get_items', function($items) {
     $items[] = 'd';
     return $items;
 });

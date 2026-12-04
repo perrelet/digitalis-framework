@@ -577,50 +577,26 @@ class Database_Migration {
 Use typed exceptions:
 
 ```php
-namespace Lattice\Exceptions;
+namespace My_Plugin;
 
-class ValidationException extends \Exception {}
-class NotFoundException extends \Exception {}
-class PermissionException extends \Exception {}
+use Lattice\Order;
 
-// Usage
-class Order extends Model {
-    public static function get_instance($id): ?static {
-        $order = wc_get_order($id);
+class Validation_Exception extends \Exception {}
+class Not_Found_Exception extends \Exception {}
+class Permission_Exception extends \Exception {}
 
-        if (!$order) {
-            throw new NotFoundException("Order {$id} not found");
-        }
-
-        return parent::get_instance($id);
-    }
-}
+// Usage: a find answers null for a missing record, so the caller decides to throw
+$order = Order::get_instance($id) ?? throw new Not_Found_Exception("Order {$id} not found");
 ```
 
 ### Error Logging
 
-```php
-class Logger {
-    public static function error(string $message, array $context = []): void {
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log(sprintf(
-                '[Lattice Error] %s | Context: %s',
-                $message,
-                wp_json_encode($context)
-            ));
-        }
-    }
+A site logs through the framework's `Log` ([UTILITIES.md](./UTILITIES.md#log-service)), never a logger of its own:
 
-    public static function debug(string $message, array $context = []): void {
-        if (defined('WP_DEBUG') && WP_DEBUG && defined('WP_DEBUG_LOG') && WP_DEBUG_LOG) {
-            error_log(sprintf(
-                '[Lattice Debug] %s | Context: %s',
-                $message,
-                wp_json_encode($context)
-            ));
-        }
-    }
-}
+```php
+use Lattice\Log;
+
+Log::w('Order sync failed: ' . wp_json_encode($context), 'my-plugin.log');
 ```
 
 ---

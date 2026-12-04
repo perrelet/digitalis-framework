@@ -929,7 +929,7 @@ Marks emit as `data-current='true'` / `data-ancestor='true'` on the `<li>` and `
 `Lattice\Nav_Menu` (wraps `nav_menu` term) and `Lattice\Nav_Menu_Item` (wraps `nav_menu_item` post) provide the model layer. `Nav_Menu_Item::get_instance($id)` auto-decorates via `wp_setup_nav_menu_item()` through the `Has_WP_Post::prepare_wp_post()` hook. Subclass `Nav_Menu_Item` and override `as_menu_item_params()` to surface ACF / project-specific fields onto each item:
 
 ```php
-class My_Nav_Menu_Item extends Lattice\Nav_Menu_Item {
+class My_Nav_Menu_Item extends \Lattice\Nav_Menu_Item {
     public function as_menu_item_params () : array {
         $item = parent::as_menu_item_params();
         $item['icon'] = $this->get_field('icon');

@@ -90,6 +90,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | admin | 🎛️ | the control panel |
 | alias | 🥸 | a disguise |
 | annotated | ✍️ | a note written in the margin |
+| applied | 🧴 | a lotion applied |
 | arguments | 🥊 | the other argument |
 | bare | 🐻 | a bear |
 | blank | 🕳️ | a hole, never a white square |
@@ -186,7 +187,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | returns | 🪃 | a boomerang returns |
 | rewritten / written | ✍️ | literal |
 | route | 🛣️ | literal |
-| rule | 👑 | a ruler's crown |
+| rule / rules | 👑 | a ruler's crown |
 | save | 🛟 | a lifesaver |
 | script | 📜 | literal |
 | sentence | ⚖️ | a judge's sentence |

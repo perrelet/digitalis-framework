@@ -327,6 +327,11 @@ The trait types the method `string|false`, so a `Factory` or `Singleton` subclas
 ### Examples
 
 ```php
+namespace My_Plugin;
+
+use Lattice\Post;
+use Lattice\Singleton;
+
 // No auto-instantiation (default for most classes)
 class My_Model extends Post {
     public static function get_auto_instantiation(): string|false {

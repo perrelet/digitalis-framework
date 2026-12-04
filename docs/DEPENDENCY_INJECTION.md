@@ -326,7 +326,7 @@ use WP_REST_Request;
 class Approve_Estimate_Route extends Order_Route {
     protected $route = 'approve-estimate';
 
-    public function permission(WP_REST_Request $request, Order $order = null): bool|\WP_Error {
+    public function permission(WP_REST_Request $request, ?Order $order = null): bool|\WP_Error {
         $user = User::get_instance();
 
         if (!$order->is_estimate()) return false;
@@ -460,7 +460,7 @@ class My_Service extends Factory {
     protected $logger;
     protected $config;
 
-    public function __construct(Logger $logger, Config $config = null) {
+    public function __construct(Logger $logger, ?Config $config = null) {
         $this->logger = $logger;
         $this->config = $config ?? new Config();
     }

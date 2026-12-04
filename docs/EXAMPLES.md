@@ -127,7 +127,7 @@ class Estimate_Approval extends Feature {
         $project->update_field('project_account', $account->get_id());
 
         // Trigger notification
-        do_action('digitalis_estimate_approved', $order, $project);
+        do_action('my-plugin/estimate/approved', $order, $project);
     }
 }
 ```
