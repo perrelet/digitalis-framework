@@ -320,30 +320,22 @@ Automatically sync relationships between models:
 <?php
 namespace Lattice;
 
-/**
- * Set up bidirectional relationships
- */
-class Setup_Relationships extends Feature {
+// One subclass per pair, each in its own file under include/; the autoloader switches them on.
+class Account_Projects extends ACF\Bidirectional_Relationship {
+    protected $key_1 = 'account_projects';  // on accounts
+    protected $key_2 = 'project_account';   // on projects
+}
 
-    public function run(): void {
-        // Account <-> Projects relationship
-        Bidirectional_Relationship::create([
-            'field_a' => 'account_projects',    // Field on Account CPT
-            'field_b' => 'project_account',     // Field on Project CPT
-        ]);
+class Account_Users extends ACF\Bidirectional_Relationship {
+    protected $key_1  = 'account_users';    // on accounts
+    protected $key_2  = 'user_account';     // on users
+    protected $type_2 = 'user';
+}
 
-        // Account <-> Users relationship
-        Bidirectional_Relationship::create([
-            'field_a' => 'account_users',       // Field on Account CPT
-            'field_b' => 'user_account',        // Field on User (user_*)
-        ]);
-
-        // Project <-> Team Members relationship
-        Bidirectional_Relationship::create([
-            'field_a' => 'project_team',        // Field on Project CPT
-            'field_b' => 'user_projects',       // Field on User (user_*)
-        ]);
-    }
+class Project_Team extends ACF\Bidirectional_Relationship {
+    protected $key_1  = 'project_team';     // on projects
+    protected $key_2  = 'user_projects';    // on users
+    protected $type_2 = 'user';
 }
 ```
 
@@ -538,9 +530,9 @@ if (!$data) {
     set_transient('my_cache', $data, HOUR_IN_SECONDS);
 }
 
-// ACF bidirectional relationship
-Bidirectional_Relationship::create([
-    'field_a' => 'account_projects',
-    'field_b' => 'project_account',
-]);
+// ACF bidirectional relationship: a subclass in include/
+class Account_Projects extends ACF\Bidirectional_Relationship {
+    protected $key_1 = 'account_projects';
+    protected $key_2 = 'project_account';
+}
 ```

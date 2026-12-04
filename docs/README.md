@@ -141,13 +141,13 @@ Design rationale and trade-off analysis. Human reference only — not required f
 - Order models and `Is_Woo_Customer`: [MODELS.md](./MODELS.md#order-model); declared only once `woocommerce_loaded` fires, see [UPGRADING.md](./UPGRADING.md#woocommerce)
 
 ### Iterators & Batch Processing
-- Quick patterns: [CHEATSHEET.md](./CHEATSHEET.md#iterators-batch-processing)
+- Quick patterns: [CHEATSHEET.md](./CHEATSHEET.md#iterators)
 
 ### Shortcodes
 - Quick patterns: [CHEATSHEET.md](./CHEATSHEET.md#shortcodes)
 
 ### Database (Custom Tables)
-- Schema, Migration, Table: [CHEATSHEET.md](./CHEATSHEET.md#database)
+- Schema, Migration, Table: [DATABASE.md](./DATABASE.md)
 
 ---
 

@@ -80,7 +80,7 @@ Run `wp lattice classmap` after every deploy, as the request type you want cache
 ### Manual `require` causes redeclaration errors
 
 > **Wrong assumption:** you need to manually `include` or `require` files in `include/` to use their classes.
-> **Reality:** The autoloader recursively includes all `.php` files during `App::boot() → load() → autoload()`. Explicitly including an already-loaded file triggers a "Cannot redeclare class" fatal error.
+> **Reality:** The autoloader recursively includes all `.php` files during `App::boot() → load() → autoload()`. A `require` or `include` of a file the walk already loaded is a "Cannot redeclare class" fatal; a `require_once` of the same path is a silent no-op. Either way the file needs no include.
 
 ### `new ClassName()` builds an inert copy
 
@@ -90,7 +90,7 @@ Run `wp lattice classmap` after every deploy, as the request type you want cache
 ### WIP classes in `include/` auto-instantiate and run on every request
 
 > **Wrong assumption:** dropping a work-in-progress class file in `include/` makes it "available for later use."
-> **Reality:** A concrete class in `include/` whose `get_auto_instantiation()` asks for it is instantiated during plugin bootstrap (every `Singleton` and `Factory` subclass does by default; a `Model`, a `Service` and a class without the method do not): the instance is kept, its hooks register and `run()` is called on every request. Use `_dirname/` for scratch work (entirely skipped) or `.abstract.` suffix to load the class without instantiation.
+> **Reality:** A concrete class in `include/` whose `get_auto_instantiation()` asks for it is instantiated during plugin bootstrap (every `Singleton` and `Factory` subclass does by default; a `Model`, a `Service`, a `$named` class and a class without the method do not): the instance is kept on every request, and a `Singleton` or `Registrant` also registers its hooks and calls `run()`. Use `_dirname/` for scratch work (entirely skipped) or `.abstract.` suffix to load the class without instantiation.
 
 ---
 
@@ -230,19 +230,19 @@ Directories starting with `_` are **skipped** during recursive autoloading.
 include/
 ├── models/          # ✓ Autoloaded
 ├── features/        # ✓ Autoloaded
-├── _admin/          # ✗ Skipped (load separately)
+├── _admin/          # ✗ Skipped by the sweep; load_admin() walks it on admin requests
 ├── _templates/      # ✗ Skipped (not PHP classes)
-└── _cli/            # ✗ Skipped (load conditionally)
+└── _cli/            # ✗ Skipped by the sweep; load_cli() walks it under WP-CLI
 ```
 
 The App's own context directories (`_admin`, `_cli`, `_cron`, `_ajax`, `_rest`) are optional: `load_admin()` to `load_rest()` walk each only when it exists. An explicit `autoload()` path that is not a directory is a mistake and reports ([Strict Reports from the Autoloader](#strict-reports-from-the-autoloader)).
 
-**Loading skipped directories:**
+**Loading another skipped directory** (`$this->path` is the App file's directory):
 
 ```php
 public function load_admin(): void {
-    // Explicitly load admin directory
-    $this->autoload($this->path . 'include/_admin');
+    parent::load_admin();
+    $this->autoload($this->path . '_reports');
 }
 ```
 

@@ -794,15 +794,17 @@ my-plugin/
 
 | Pattern | Behavior |
 |---------|----------|
-| `name.php` | Loaded, no auto-instantiation |
-| `name.post.php` | Loaded, extends Post |
-| `name.feature.php` | Loaded, extends Feature, auto-instantiated |
-| `name.abstract.php` | Loaded, not instantiated |
-| `name.trait.php` | Loaded first (before classes) |
-| `name.interface.php` | Loaded, an interface |
-| `name.final.php` | Loaded, no auto-instantiation (naming only) |
-| `_folder/` | Skipped entirely |
+| `name.php` | Loaded; its class is read from the file |
+| `name.post.php` | Loaded; the suffix tells the reader it extends `Post` |
+| `name.feature.php` | Loaded; the suffix tells the reader it extends `Feature` |
+| `name.abstract.php` | Loaded, never instantiated |
+| `name.trait.php` | Loaded; a trait, resolved on demand like any parent |
+| `name.interface.php` | Loaded; an interface |
+| `name.final.php` | Loaded; naming only |
+| `_folder/` | Skipped by the sweep; the App walks `_admin/`, `_cli/`, `_cron/`, `_ajax/` and `_rest/` on those requests |
 | `~plugin-name/` | Only loaded if plugin active |
+
+Only `.abstract.`, `_folder/` and `~plugin-name/` change behaviour. Any other suffix is for the reader: a concrete class is instantiated or not by what it extends, whatever its file is called ([AUTOLOADER.md](./AUTOLOADER.md#auto-instantiation)).
 
 ### Load Order
 

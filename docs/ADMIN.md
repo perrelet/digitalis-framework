@@ -517,7 +517,7 @@ class Projects_Table extends Posts_Table {
 
     protected $post_type = 'project';
 
-    public function row_actions (&$actions, Project $project) : void {
+    public function row_actions (&$actions, ?Project $project = null) : void {
         $actions['archive'] = sprintf(
             '<a href="%s">Archive</a>',
             esc_url(add_query_arg([
@@ -650,7 +650,7 @@ Same as Posts Table. Override `row_actions()` — the user model is injected via
 ```php
 class Accounts_Table extends Users_Table {
 
-    public function row_actions (&$actions, Account $user) : void {
+    public function row_actions (&$actions, ?Account $user = null) : void {
         $actions['impersonate'] = sprintf(
             '<a href="%s">Login as user</a>',
             esc_url(add_query_arg(['user_id' => $user->get_id()], admin_url('admin-post.php')))

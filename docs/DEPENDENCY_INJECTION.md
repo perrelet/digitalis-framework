@@ -335,7 +335,7 @@ class Approve_Estimate_Route extends Order_Route {
         return true;
     }
 
-    public function callback(WP_REST_Request $request, Order $order = null): mixed {
+    public function callback(WP_REST_Request $request, ?Order $order = null): mixed {
         $user = User::get_instance();
 
         $order->set_status('approved', "Approved by {$user->get_display_name()}");

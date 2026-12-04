@@ -16,72 +16,29 @@ Lattice is a modern, object-oriented PHP framework built on top of WordPress. It
 ```
 framework/
 ├── include/
-│   ├── objects/           # Core abstract base classes
-│   │   ├── Model.abstract.php
-│   │   ├── Service.abstract.php
-│   │   ├── Feature.abstract.php
-│   │   ├── Integration.abstract.php
-│   │   ├── App.abstract.php
-│   │   └── Request_Resolver.singleton.php
-│   │
-│   ├── patterns/          # Design pattern implementations
-│   │   ├── Design_Pattern.abstract.php
-│   │   ├── Creational.abstract.php
-│   │   ├── Singleton.abstract.php
-│   │   └── Factory.abstract.php
-│   │
-│   ├── traits/            # Reusable trait mixins
-│   │   ├── Has_WP_Hooks.trait.php
-│   │   ├── Has_Meta.trait.php
-│   │   ├── Has_Models.trait.php
-│   │   ├── Dependency_Injection.trait.php
-│   │   └── Resolvable.trait.php
-│   │
-│   ├── utils/             # Utility classes
-│   │   ├── Utility.abstract.php
-│   │   ├── Call.utility.php
-│   │   └── List_Utility.utility.php
-│   │
-│   ├── wordpress/         # WordPress entity models
-│   │   ├── WP_Model.abstract.php
-│   │   ├── Post.class.php
-│   │   ├── User.class.php
-│   │   ├── Term.class.php
-│   │   ├── Post_Type.abstract.php
-│   │   ├── Taxonomy.abstract.php
-│   │   └── Query_Vars.class.php
-│   │
+│   ├── core/              # App, Registrant, Factory, Singleton and their traits; the autoloader, the registry, strict mode; Call, Markup, Plugins, Transients
+│   ├── models/            # Model, WP_Model, Post, Page, Attachment, User, Term, Comment, Options, the field provider and the Has_* traits
+│   ├── views/             # View, Component, Element, Attributes, Layout, Page_View, Header, Footer, Modals, archives, Shortcode
+│   │   ├── components/    # UI components
+│   │   └── fields/        # Form field classes
+│   ├── routing/           # Route, Request_Resolver, Request_Description, REST_URL_Builder
+│   ├── query/             # Query_Vars, Query_Manager, Query_Profile, the where() builders
+│   ├── registration/      # Post_Type, Taxonomy, User_Taxonomy, Post_Status, User_Role
+│   ├── hooks/             # Feature, Integration, Plugin_Integration
+│   ├── services/          # Service, Log, Visitor, Cron_Scheduler, Task_Handler
+│   ├── admin/             # Admin_Page, Admin_Sub_Page, Meta_Box, the list tables, Profile_Section
+│   ├── iterators/         # Iterator and its post, user, CSV, order and product kin
+│   ├── db/                # Schema, Table, Migration and their runners
 │   ├── integrations/
 │   │   ├── acf/           # ACF: the field provider, rows, blocks, option pages, the AJAX form, the bidirectional relationship feature
 │   │   └── _woocommerce/  # Declared only after woocommerce_loaded (outside the sweep): Order, Order_Item, Order_Status, Product_Type, Woo_Account_Page, Is_Woo_Customer, Has_Order_Version, Has_WC_Data
-│   │
-│   ├── views/             # View rendering system
-│   │   ├── View.abstract.php
-│   │   ├── Route.abstract.php
-│   │   ├── Layout.view.php
-│   │   ├── Page_View.view.php
-│   │   ├── Header.component.php
-│   │   ├── Footer.component.php
-│   │   ├── Modals.component.php
-│   │   ├── components/    # UI components
-│   │   └── fields/        # Form field classes
-│   │
-│   ├── admin/             # Admin interface classes
-│   │   ├── Admin_Page.abstract.php
-│   │   ├── Admin_Sub_Page.abstract.php
-│   │   ├── Admin_Table.abstract.php
-│   │   └── Meta_Box.feature.php
-│   │
-│   ├── iterators/         # Batch processing
-│   │   ├── Iterator.abstract.php
-│   │   ├── CSV_Iterator.abstract.php
-│   │   ├── Post_Iterator.abstract.php
-│   │   └── User_Iterator.abstract.php
-│   │
-│   └── features/          # Optional features
-│
+│   ├── _features/         # The opt-in library, loaded with load_feature(): acf, lattice, oxygen, woo, wp
+│   ├── _cli/              # wp lattice commands
+│   └── functions.php
 ├── templates/             # PHP template files
 ├── assets/                # Static assets (CSS, JS, images)
+├── bin/                   # Development tools: boundaries, variance, the 1.0 script
+├── tests/                 # PHPUnit suite
 └── load.php               # Bootstrap entry point
 ```
 
@@ -341,7 +298,7 @@ Theme index.php → App::render()
 
 ### App Coordination
 
-`App` extends `Factory` (not `Singleton`). All Apps share a single cache group (`protected static $cache_group = self::class`) so the base `Lattice\App` can discover all active plugin Apps.
+`App` extends `Registrant`, on `Factory` (not `Singleton`). All Apps share a single cache group (`protected static $cache_group = self::class`) so the base `Lattice\App` can discover all active plugin Apps.
 
 `App::render()` is static — called from the theme. It iterates all registered Apps via `render_app()`, then resolves and renders the page:
 
@@ -439,7 +396,7 @@ $posts    = Query_Manager::get_instance()->execute($wp_query);
 
 ## Autoloading System
 
-The framework uses a custom inheritance-aware autoloader via the `Autoloader` trait (used by `App`). This system automatically resolves class dependencies and loads files in the correct order based on inheritance hierarchies encoded in file names.
+The framework uses a custom inheritance-aware autoloader via the `Autoloader` trait (used by `App`). It reads the class each file declares and includes a parent on demand when a child names it, so no load order is computed and a file name's parent part is for the reader.
 
 > **Full Documentation:** See [AUTOLOADER.md](./AUTOLOADER.md) for complete documentation.
 
@@ -548,7 +505,7 @@ When a method parameter is type-hinted with a class that has a `get_instance()` 
 | Context | Trigger | Example |
 |---------|---------|---------|
 | **View injections** | Key listed in `$injections` | `'order' => Order::class` |
-| **Route methods** | Type-hinted `permission()` / `callback()` params | `function callback(Order $order)` |
+| **Route methods** | Type-hinted `permission()` / `callback()` params | `function callback(WP_REST_Request $request, ?Order $order = null)` |
 | **Admin columns** | Type-hinted `column_*()` params | `function column_account(Project $project)` |
 | **Constructor** | Type-hinted constructor params | `function __construct(Logger $logger)` |
 
@@ -789,8 +746,8 @@ Front-end rendering (theme calls App::render()):
 1. **Lock**: when a 0.x framework copy loaded first (it defines `DIGITALIS_FRAMEWORK_PATH`), this one stands down with an `error_log` line and an admin notice
 2. **Constants** defined (`LATTICE_VERSION`, `LATTICE_PATH`, `LATTICE_LIBRARY_PATH`, `LATTICE_URI`), then `DIGITALIS_FRAMEWORK_VERSION`: a 0.x copy loaded later returns on `LATTICE_VERSION` (since the `Lattice\` rename during 0.4.0) or on `DIGITALIS_FRAMEWORK_VERSION` (before it)
 3. **Stored names**: `Lattice\DB\Stored_Names::move()` copies the framework's 0.x option names to their `lattice_` names once per blog before any reader runs, and again on `switch_blog` ([DATABASE.md](./DATABASE.md#stored-names))
-4. **Bootstrap** required explicitly: `Utility`, `Hook`, the `Autoloader` trait and `Classmap`, the four things `autoload()` reaches for before a sweep can run
-5. **One sweep** of `include/` with instantiation off: every declaration is read (or taken from `.classmap.php` when present and current), a lazy loader is registered and each file is included once. The framework is a library of base classes, so nothing is constructed; singletons come up on first `get_instance()`
+4. **Bootstrap** required explicitly: `Utility`, `Hook`, `Plugins`, the `Autoloader` trait, `Classmap`, `Strict` and `Strict_Violation`, `Replacements` and `Framework_Loader`, what loading the framework reaches for before any of it is loaded
+5. **The framework's own `include/`** loads through `Framework_Loader` with instantiation off: the framework is a library of base classes, so nothing is constructed and singletons come up on first `get_instance()`. With the classmap on, strict off and the map current, it includes a short eager list and every other framework class the first time something names it; otherwise it walks the whole tree, each file included once ([AUTOLOADER.md](./AUTOLOADER.md#lazy-inclusion-of-the-framework)). Then `Lattice\Framework`, the framework's own app, is built
 6. **Gated**: the eight WooCommerce files in `integrations/_woocommerce/` are required when `woocommerce_loaded` fires (WooCommerce raises it at `plugins_loaded` priority -1), or at once if it already has. Without WooCommerce they are never declared. The directory carries the `_` prefix so the sweep never reaches it: `Model::static_init()` would otherwise register `Order` for class resolution, and `Order::validate_id()` calls `wc_get_order()`.
 
 ### App boot lifecycle (`plugins_loaded` hook)
@@ -1042,17 +999,18 @@ class Invoice_Route extends Route {
 ```php
 namespace Lattice;
 
-// Automatically syncs Account <-> Project relationships
-Bidirectional_Relationship::create([
-    'field_a' => 'account_projects',  // Field on Account
-    'field_b' => 'project_account',   // Field on Project
-]);
+// include/relationships/account-projects.bidirectional-relationship.php
+class Account_Projects extends ACF\Bidirectional_Relationship {
+    protected $key_1 = 'account_projects';  // on accounts
+    protected $key_2 = 'project_account';   // on projects
+}
 
-// Automatically syncs Account <-> User relationships
-Bidirectional_Relationship::create([
-    'field_a' => 'account_users',     // Field on Account
-    'field_b' => 'user_account',      // Field on User (user_*)
-]);
+// include/relationships/account-users.bidirectional-relationship.php
+class Account_Users extends ACF\Bidirectional_Relationship {
+    protected $key_1  = 'account_users';    // on accounts
+    protected $key_2  = 'user_account';     // on users
+    protected $type_2 = 'user';
+}
 ```
 
 ### Dashboard Widgets
@@ -1088,9 +1046,9 @@ echo new Box_Link_Widget([
 
 ## Key Principles
 
-1. **Convention over Configuration** - Follow naming conventions for automatic behavior
-2. **Lazy Loading** - Instances created only when needed
-3. **Caching by Default** - Models and instances cached automatically
-4. **WordPress Native** - Builds on WordPress APIs, doesn't replace them
-5. **Composition over Inheritance** - Use traits for shared functionality
-6. **Static Configuration** - Use static properties for class behavior
+1. **Convention over Configuration**: Follow naming conventions for automatic behavior
+2. **Built on demand**: A model or service is built on its first find; a registrant is built at boot and switched on
+3. **Caching by Default**: Models and instances cached automatically
+4. **WordPress Native**: Builds on WordPress APIs, doesn't replace them
+5. **Composition over Inheritance**: Use traits for shared functionality
+6. **Static Configuration**: Use static properties for class behavior

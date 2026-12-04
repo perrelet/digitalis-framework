@@ -101,37 +101,27 @@ The fix policy per crossing the declare turns into a `TypeError`: (a) a value fr
 
 ### File Structure
 
+A directory per family, mirroring the framework's own `include/` where it helps. The directories are yours to name; only `.abstract.`, `_dir/` and `~dir/` change behaviour ([AUTOLOADER.md](./AUTOLOADER.md#file-naming-convention)).
+
 ```
 include/
-├── objects/
-│   ├── Model.abstract.php      # Base abstract
-│   └── Feature.abstract.php
+├── my-plugin.app.php
+├── post-types/
+│   └── project.post-type.php
 ├── models/
-│   ├── Customer.class.php      # Concrete models
-│   └── Order.class.php
-├── traits/
-│   └── Has_Meta.trait.php      # Traits
-└── features/
-    └── Export.feature.php      # Features
+│   ├── project.post.php
+│   └── has-budget.trait.php
+├── views/
+│   └── project-card.view.php
+├── features/
+│   └── export.feature.php
+└── _cli/
+    └── export.command.php
 ```
 
 ### File Header
 
-Every PHP file should begin with:
-
-```php
-<?php
-/**
- * Class_Name
- *
- * Brief description of the class purpose.
- *
- * @package Lattice
- * @since   1.0.0
- */
-
-namespace Lattice;
-```
+A framework file under `include/` opens `<?php`, a blank line, `declare(strict_types=1);`, a blank line, then its `namespace` (CONTRIBUTING item 10); in a consumer the `declare` is the plugin's choice. No file docblock: the file's name and its class say what it holds.
 
 ---
 
@@ -163,7 +153,7 @@ class Cache_Manager extends Singleton {}
 class Email_Service extends Singleton {}
 
 // Factories - things that create instances
-class ACF_Block extends Factory {}
+class ACF_Block extends Registrant {}
 class View_Factory extends Factory {}
 
 // Models - represent entities
@@ -362,66 +352,19 @@ $object->method();
 
 ### DocBlocks
 
-A return type the signature cannot state takes a one-line `@return` (`### Return types`). All classes and public methods require DocBlocks:
+The primer's code style governs ([AGENTS.md](../AGENTS.md)): no docblocks, save a one-line `@return` that states what the native type cannot (`### Return types`) and the class-level `@method` and `@mixin` of CONTRIBUTING item 7. A name carries what a docblock would have said.
 
 ```php
-/**
- * Represents a customer in the system.
- *
- * Extends the base User model with customer-specific
- * functionality like order history and preferences.
- *
- * @package Lattice
- * @since   1.0.0
- */
-class Customer extends User {
-
-    /**
-     * Gets the customer's order history.
-     *
-     * @param array $args {
-     *     Optional. Query arguments.
-     *
-     *     @type string $status Order status filter.
-     *     @type int    $limit  Maximum orders to return.
-     *     @type string $order  Sort order ('asc' or 'desc').
-     * }
-     * @return list<Order>
-     */
-    public function get_orders(array $args = []): array {
-        // ...
-    }
-
-    /**
-     * Checks if customer has an active subscription.
-     */
-    public function has_subscription(): bool {
-        // ...
-    }
-}
+/** @return list<Order> */
+public function get_orders (array $args = []) : array {
 ```
 
 ### Inline Comments
 
-Use sparingly for complex logic:
+Only for a genuine gotcha or an important reference, on one line; a short label may split a large class into sections (`// Records`). A comment never restates the code.
 
 ```php
-public function calculate_discount(): float {
-    $discount = 0;
-
-    // Apply volume discount for bulk orders
-    if ($this->item_count > 10) {
-        $discount += 0.05;
-    }
-
-    // Loyalty discount for returning customers
-    if ($this->customer->get_order_count() > 5) {
-        $discount += 0.03;
-    }
-
-    // Cap maximum discount at 20%
-    return min($discount, 0.20);
-}
+// User ids overlap post ids: a bare number is never an account.
 ```
 
 ### TODO/FIXME Comments

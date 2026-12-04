@@ -50,7 +50,7 @@ abstract class Singleton extends Creational
 | Method | Signature | Description |
 |--------|-----------|-------------|
 | `get_instance()` | `static get_instance(): ?static` | The held instance, else builds it through the build gate; `null` when the gate refuses |
-| `run()` | `public run()` | Called at switch-on, after `get_hooks()` is registered |
+| `run()` | `public run(): void` | Called at switch-on, after `get_hooks()` is registered |
 | `switch_off()` | `public switch_off(): void` | Removes every hook added through the instance |
 | `__clone()` | `public __clone(): void` | Throws Exception (cloning disabled) |
 | `__wakeup()` | `public __wakeup(): void` | Throws Exception (unserialization disabled) |
@@ -218,7 +218,7 @@ abstract class Command
 | `$subcommands` | `protected $subcommands = []` | `name => [about, synopsis]`, or `[about, synopsis, method]` when the name cannot be the method's (`list`). |
 | `register()` | `public static register(mixed ...$args): void` | Returns outside WP-CLI; else constructs with `$args` and adds. |
 | `add()` | `protected add(): void` | One `add_command()` per row, or the object whole; a dynamic set overrides it and calls the parent. |
-| `fail()` | `protected fail(string $message)` | `WP_CLI::error()`; `@return never`. |
+| `fail()` | `protected fail(string $message): never` | `WP_CLI::error()` |
 | `answer()` | `protected answer(mixed $result): void` | JSON, pretty and unescaped; a `WP_Error` as `{code, message, data}` then exit 1. |
 | `table()` | `protected table(array $rows, array $fields, string $format = 'table'): void` | `format_items()`. |
 
@@ -427,7 +427,7 @@ class User_Taxonomy extends Taxonomy
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
-| `taxonomy_page()` | `public taxonomy_page()` | On `admin_menu`, adds the terms screen under Users; nothing when WordPress refused the registration |
+| `taxonomy_page()` | `public taxonomy_page(): void` | On `admin_menu`, adds the terms screen under Users; nothing when WordPress refused the registration |
 | `taxonomy_columns()` | `public taxonomy_columns(array $columns): array` | Swaps the terms screen's Count for a Users column |
 | `taxonomy_column()` | `public taxonomy_column(?string $output, string $column, int $term_id): ?string` | The Users column: the term's count, linked to the users screen filtered by the term |
 | `highlight_menu_item()` | `public highlight_menu_item(?string $parent_file): ?string` | Keeps Users open on the terms screen |
@@ -617,11 +617,17 @@ class Component extends View
 | `$href` | `string` | `''` | Link URL (changes tag to 'a') |
 | `$content` | `string` | `''` | Inner content |
 
+A component renders through an `Element`, which holds its tag and `Attributes`.
+
+### `Lattice\Element`
+
+```php
+class Element implements \ArrayAccess
+```
+
 | Method | Signature | Description |
 |--------|-----------|-------------|
-| `element()` | `public element(string $name, array $params = []): string` | Creates child element |
 | `get_tag()` | `public get_tag(): string` | Returns HTML tag |
-| `get_classes()` | `public get_classes(): string` | Returns class string |
 | `get_attributes()` | `public get_attributes(): Attributes` | Returns the Attributes object |
 
 ---
@@ -631,7 +637,7 @@ class Component extends View
 REST API endpoint registration and handling.
 
 ```php
-class Route extends Factory
+class Route extends Registrant
 ```
 
 Registers on `rest_api_init`. Accepts `GET` by default (declare `$definition['methods']` for anything else) and `permission()` returns `true` until overridden; under `WP_DEBUG` a non-GET request served with the base `permission()` logs a `_doing_it_wrong` notice. An untyped `$args` entry defaults to a `sanitize_text_field()` sanitizer over its strings. URL generation is delegated to `REST_URL_Builder`.
@@ -650,12 +656,10 @@ class Invoice_Route extends Route {
         return is_user_logged_in();
     }
 
-    public function callback (WP_REST_Request $request, Order $order) : mixed {
+    public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
         return $this->respond($order->to_array());
     }
 }
-
-Invoice_Route::get_instance();
 ```
 
 | Property | Type | Default | Description |
@@ -692,7 +696,7 @@ Invoice_Route::get_instance();
 | `check_nonce()` | `public check_nonce(WP_REST_Request $request): bool\|WP_Error` | Validates the first valid nonce among the candidates `collect_nonce_candidates()` gathers (headers, query string, body, request param); 401 with none, 403 with none valid. |
 | `respond()` | `protected respond(mixed $response): WP_REST_Response\|WP_Error` | Wraps response in `rest_ensure_response()`. |
 | `is_this_route()` | `public is_this_route(WP_REST_Request $request): bool` | True if the request's path matches this route's pattern, as the REST server matched it; `false` for a route with no `$route`. |
-| `render_view()` | `public render_view(string $view, array $params)` | Resolves `$view` to its declared replacement and returns `(string) new $class($params)`. |
+| `render_view()` | `public render_view(string $view, array $params): string` | Resolves `$view` to its declared replacement and returns `(string) new $class($params)`. |
 | `add_query_params()` | `public add_query_params(string $url, array $query_params = []): string` | Appends query params via `add_query_arg()`. |
 
 **Dependency injection in args:**
@@ -741,7 +745,7 @@ Registers the `'html'` format with `REST_URL_Builder`.
 | `add_rewrite_rules()` | `public add_rewrite_rules(): void` | Registers rewrite rule mapping `wp-html/...` to the REST router. |
 | `get_url()` | `public get_url(string $path = '', ?int $blog_id = null, string $scheme = 'rest'): string` | Build an HTML REST URL (replaces `/wp-json/` with `/wp-html/`). |
 | `get_path()` | `public get_path(string $path = ''): string` | Like `get_url()` but returns path only (no scheme/host). |
-| `rest_pre_serve_request()` | `public rest_pre_serve_request(...)` | Filter handler — intercepts and outputs raw HTML. Routes returning a `View` instance are automatically cast to string. |
+| `rest_pre_serve_request()` | `public rest_pre_serve_request($served, $result, $request, $wp_rest_server): mixed` | Filter handler: intercepts and outputs raw HTML. Routes returning a `View` instance are automatically cast to string. |
 
 **Response behaviour:**
 
@@ -975,7 +979,7 @@ Override points:
 | `get_items_by_id()` | `public get_items_by_id(array $ids): ?array` | Opt in: the items behind failed ids for a retry tick; the base answers `null`. `Post_Iterator` and `User_Iterator` query by id |
 | `get_item_url()` | `public get_item_url(mixed $id): ?string` | A link for a failed id on the page; the base answers `null`, `Post_Iterator` and `User_Iterator` the edit link |
 | `cron_condition()` | `public cron_condition(): bool` | Whether the start event is scheduled (base: `$cron`); the start hands the run to the runner, so a `$cron` iterator needs `lattice/jobs` |
-| `on_start()`, `on_batch_complete()`, `on_complete()` | `protected on_batch_complete(int $count, array $results): void` | Lifecycle hooks; the base logs a line |
+| `on_start()`, `on_batch_complete()`, `on_complete()` | `protected on_batch_complete($count, $results): void` | Lifecycle hooks (`on_start()` is public, the other two protected); the base logs a line |
 | `get_default_store()` | `public get_default_store(): array` | The per-run keys; add your own buckets here |
 | `pre_get_store()`, `pre_update_store()` | `public pre_get_store(array &$store): void` | Around the option read and write |
 
@@ -1083,7 +1087,7 @@ class Order extends Model
 |--------|-----------|-------------|
 | `get_wc_order()` | `public get_wc_order(): WC_Order\|WC_Order_Refund\|false` | Returns WC_Order object |
 | `is_dirty()` | `public is_dirty(): bool` | The wrapped order holds unsaved edits ([MODELS.md](./MODELS.md#copies-and-saves)) |
-| `reload()` | `public reload()` | Reads the order again; keeps the old object when the read fails, and an unsaved model keeps its object |
+| `reload()` | `public reload(): void` | Reads the order again; keeps the old object when the read fails, and an unsaved model keeps its object |
 | `query()` | `static query(array $args = []): array` | Queries orders |
 | `get_items()` | `public get_items(): array` | Returns order items |
 | `get_total()` | `public get_total(): float` | Returns order total |
@@ -1103,7 +1107,7 @@ class Order_Item extends Model
 |--------|-----------|-------------|
 | `get_item()` | `public get_item(): WC_Order_Item_Product` | Returns the wrapped item |
 | `is_dirty()` | `public is_dirty(): bool` | The item holds unsaved edits |
-| `reload()` | `public reload()` | Reads the item again and drops the cached siblings; keeps the old item when it is gone, and an unsaved model keeps its item |
+| `reload()` | `public reload(): void` | Reads the item again and drops the cached siblings; keeps the old item when it is gone, and an unsaved model keeps its item |
 | `clear_cache()` | `public clear_cache(): void` | Deletes WooCommerce's caches for the item |
 | `get_product()` | `public get_product(): ?WC_Product` | Returns associated product |
 
@@ -1186,19 +1190,20 @@ Class resolution and static calls through it.
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
-| `get_class_name()` | `static get_class_name(string $class_name)` | The class's declared replacement, or the class itself ([CLASS_RESOLUTION.md](./CLASS_RESOLUTION.md#declared-replacement)) |
-| `static()` | `static static(string $class_name, string $method, mixed ...$args)` | Calls `$method` statically on the resolved class |
-| `static_array()` | `static static_array(string $class_name, string $method, array $args = [])` | The same with the arguments as an array (passes references through) |
+| `get_class_name()` | `static get_class_name(string $class_name): string` | The class's declared replacement, or the class itself ([CLASS_RESOLUTION.md](./CLASS_RESOLUTION.md#declared-replacement)) |
+| `static()` | `static static(string $class_name, string $method, mixed ...$args): mixed` | Calls `$method` statically on the resolved class |
+| `static_array()` | `static static_array(string $class_name, string $method, array $args = []): mixed` | The same with the arguments as an array (passes references through) |
 
 ### `Lattice\List_Utility`
 
-Array/list operations.
+A static key to label list with an optional null entry (`$list`, `$null_option`, `$null_key`); see [UTILITIES.md](./UTILITIES.md#list_utility).
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
-| `pluck()` | `static pluck(array $list, string $key): array` | Extracts values by key |
-| `group_by()` | `static group_by(array $list, string $key): array` | Groups by key |
-| `filter()` | `static filter(array $list, callable $callback): array` | Filters list |
+| `get_list()` | `static get_list(bool\|string $null_option = false): array` | The null entry first (when `$null_option` is `true` or a label), then the primary keys' and labels' entries, then `$list` |
+| `lookup()` | `static lookup($keys): mixed` | The label for a key, or an array of them for an array of keys; `null` when missing |
+| `reverse_lookup()` | `static reverse_lookup(mixed $labels): array\|int\|string\|false` | The key for a label (`false` when missing), or `key => label` for an array of labels |
+| `get_primary_keys()`, `get_primary_labels()` | `static get_primary_keys(): array` | Entries `get_list()` puts after the null option and before the rest; the base answers `[]` |
 
 ### `Lattice\Plugins`
 

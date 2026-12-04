@@ -142,28 +142,20 @@ Standalone `Feature` classes shipped with the framework that are available for o
 ### Turn_Off_Emojicons
 
 **Namespace:** `Lattice\WP\Turn_Off_Emojicons`
-**File:** `include/features/wp/turn-off-emojicons.feature.php`
+**Load:** `load_feature('wp/turn-off-emojicons')` (`include/_features/wp/turn-off-emojicons.feature.php`)
 
-Completely disables WordPress's emoji detection and loading across the front end, admin, and login screens. Removes the inline detection script, emoji CSS, TinyMCE plugin, DNS prefetch hint, and `wp_mail` emoji conversion.
+Completely disables WordPress's emoji detection and loading across the front end, admin and login screens. Removes the inline detection script, emoji CSS, TinyMCE plugin, DNS prefetch hint and `wp_mail` emoji conversion.
 
 #### Usage
 
-Instantiate it once during your plugin or theme boot:
+Load it in your app's `load()`, before `parent::load()`; it takes no options:
 
 ```php
-// In App::boot_shared() or similar
-new \Lattice\WP\Turn_Off_Emojicons();
+public function load () : void {
+    $this->load_feature('wp/turn-off-emojicons');
+    parent::load();
+}
 ```
-
-Or if loaded via the framework autoloader, create an instance in your plugin's `include/` directory:
-
-```php
-// include/turn-off-emojicons.feature.php
-namespace Lattice;
-class Turn_Off_Emojicons extends \Lattice\WP\Turn_Off_Emojicons {}
-```
-
-There are no configuration options — instantiation is all that is required.
 
 ### Page_Loader
 
