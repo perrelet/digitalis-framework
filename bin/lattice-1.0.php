@@ -2032,11 +2032,12 @@ function script_lines (string $source, string $relative, string $root): array {
     $source  = preg_replace_callback('#([\'"`])(?:\\\\.|(?!\1).)*\1|//[^\n]*|/\*.*?\*/#s', fn ($m) => str_contains('\'"`', $m[0][0]) ? $m[0] : preg_replace('/[^\n]/', ' ', $m[0]), $source);
     preg_match_all(JS_EVENT, $source, $m, PREG_OFFSET_CAPTURE);
     foreach ($m[0] as [$name, $at]) $found[$line($at)][] = event_note($name);
-    preg_match_all('/\bimport\s*(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*([\'"])(.*?)\2/s', $source, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
-    foreach ($m as [, [$names, $from], , [$specifier, $at]]) {
+    $boots = (bool) preg_match('/\bexport\s+default\s+(?:async\s+)?function\s+boot\b/', $source);
+    preg_match_all('/\bimport\s*(?:([\w$]+)\s*,\s*)?\{([^}]*)\}\s*from\s*([\'"])(.*?)\3/s', $source, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+    foreach ($m as [, [$default], [$names, $from], , [$specifier, $at]]) {
         if (!preg_match_all('/\bDigitalis_(?:Query|Mapbox)\b/', $names, $named, PREG_OFFSET_CAPTURE)) continue;
         foreach ($named[0] as [$name, $offset]) $found[$line($from + $offset)][] = 'imports ' . $renamed($name);
-        $found[$line($at)][] = specifier_note($specifier, $relative, $root);
+        $found[$line($at)][] = specifier_note($specifier, $relative, $root, $named[0][0][0], $boots && $default === '' && trim($names, " \t\n,") === 'Digitalis_Query');
     }
     preg_match_all('/\bextends\s+(?:[\w$]+\.)?(Digitalis_(?:Query|Mapbox))\b/', $source, $m, PREG_OFFSET_CAPTURE);
     foreach ($m[1] as [$name, $at]) $found[$line($at)][] = 'extends ' . $renamed($name);
@@ -2046,10 +2047,12 @@ function script_lines (string $source, string $relative, string $root): array {
     return $found;
 }
 
-// The module's URL is its identity: one framework file under two ?v= values loads, and dispatches events from, two copies.
-function specifier_note (string $specifier, string $relative, string $root): string {
+// The module's URL is its identity: one framework file under two query strings loads two copies, each with its own statics.
+function specifier_note (string $specifier, string $relative, string $root, string $name, bool $boot_only): string {
+    if ($boot_only) return "drop this import: take LatticeQuery from boot's second argument, `export default function boot (params, { LatticeQuery })`, which Query_Filters passes from the framework copy the site loads";
+    if ($name === 'Digitalis_Query') return 'rewrite this file as a Query_Filters boot module (BUILTIN_VIEWS.md, Query_Filters)';
     [$path, $query] = explode('?', $specifier, 2) + [1 => null];
-    $say = "set ?v= on '$path' to the framework's version (LATTICE_VERSION) and keep it in step (" . ($query === null ? 'none now' : "now ?$query") . ')';
+    $say = "set ?ver= on '$path' to the framework's version (LATTICE_VERSION) and keep it in step (" . ($query === null ? 'none now' : "now ?$query") . ')';
     if (!str_starts_with($path, '.')) return $say;
     $parts = [];
     foreach (explode('/', dirname($relative) . "/$path") as $part) {

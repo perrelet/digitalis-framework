@@ -190,6 +190,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | shared | 🤝 | literal |
 | short / shortened | 🩳 | shorts |
 | skipped | 🪢 | a skipping rope |
+| specifier | 👓 | specs |
 | split | 🍌 | a banana split |
 | stale | 🍞 | stale bread |
 | string | 🧵 | a thread |
