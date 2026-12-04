@@ -155,6 +155,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | reflection | 🪞 | literal, and the API |
 | refused | 🙅 | literal |
 | registrar | 🏫 | a school's registrar |
+| renamed | 🍾 | a ship's christening |
 | render | 🖼️ | a rendering |
 | request | 🙏 | literal |
 | retired | 🪦 | laid to rest |
