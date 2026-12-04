@@ -177,6 +177,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | output | 📤 | the outbox |
 | overrides | 🎢 | over-rides |
 | pace | 🐎 | a horse's pace |
+| padding | 🧇 | waffle, the other padding |
 | pages | 📟 | a pager |
 | patched | 🎃 | a pumpkin patch |
 | picked | ⛏️ | a pick |
@@ -226,6 +227,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | theme | 🎨 | literal |
 | tick | 🪳 | the other tick |
 | timing | 🥁 | a drummer's timing |
+| trimmed | ✂️ | literal |
 | trio | 🔱 | three prongs |
 | types | 🩸 | blood types |
 | unlocked | 🔓 | literal |

@@ -1006,7 +1006,7 @@ class Invoice_Route extends Route {
         $order = Order::get_instance($request->get_param('id'));
 
         return new \WP_REST_Response([
-            'order'   => ['id' => $order->get_id(), 'status' => $order->get_status(), 'total' => $order->get_total()],
+            'order' => ['id' => $order->get_id(), 'status' => $order->get_status(), 'total' => $order->get_total()],
         ]);
     }
 }
