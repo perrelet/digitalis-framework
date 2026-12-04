@@ -293,7 +293,7 @@ class Order_Route extends Route {
 
     public function permission (WP_REST_Request $request, ?Order $order = null) : bool|\WP_Error {
         // $order is Order::get_instance($request->get_param('order')), and Order::get_instance(null) when the parameter is absent
-        return User::get_instance()->can('view_order', $order->get_id());
+        return $order && (User::get_instance()?->can('view_order', $order->get_id()) ?? false);
     }
 
     public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {

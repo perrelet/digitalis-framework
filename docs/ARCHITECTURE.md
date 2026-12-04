@@ -959,7 +959,7 @@ class Member extends User {
 
         switch ($capability) {
             case 'view_projects':
-                return $this->has_account();
+                return (bool) $this->get_account();
 
             case 'approve_estimate':
                 $order = wc_get_order($object_id);

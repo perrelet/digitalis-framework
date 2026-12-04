@@ -130,6 +130,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | fallback | 🪂 | a parachute |
 | feature | 🎬 | a feature film |
 | file | 📄 | literal |
+| final | 🏁 | the chequered flag |
 | fixed | 🩹 | a plaster over the hurt |
 | floor | 💃 | a dance floor |
 | folded | 📁 | a folder |
@@ -171,6 +172,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | pace | 🐎 | a horse's pace |
 | pages | 📟 | a pager |
 | patched | 🎃 | a pumpkin patch |
+| picked | ⛏️ | a pick |
 | pinned | 🤼 | a wrestler's pin |
 | precedence | 🥇 | first place |
 | prefix | ⏮️ | what comes before |

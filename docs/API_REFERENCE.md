@@ -1239,10 +1239,8 @@ The framework includes `Woo_Account_Page` for custom WooCommerce account area pa
 ```php
 namespace My_Plugin;
 
-use Lattice\User;
 use Lattice\Woo_Account_Page;
 
-// Custom account page with an icon
 class Dashboard_Account_Page extends Woo_Account_Page {
     protected $slug     = 'dashboard';
     protected $title    = 'Dashboard';
@@ -1250,9 +1248,6 @@ class Dashboard_Account_Page extends Woo_Account_Page {
     protected $position = 5;
 
     protected function render () : void {
-        if (!$user = User::get_instance()) return;
-        $account = $user->get_account();
-
         // Render dashboard widgets
         echo new Widget_Grid([
             'columns' => 12,

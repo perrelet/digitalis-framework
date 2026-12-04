@@ -912,11 +912,11 @@ class Order_Status_Estimate extends Order_Status {
     protected $singular = 'Estimate';
     protected $plural   = 'Estimates';
 
-    // WC list positioning — index or slug to insert before/after.
+    // WC list positioning: a WooCommerce status key (`wc-pending`) or an index, to insert before or after.
     protected $position = 'wc-pending';
     protected $before   = true;
 
-    // Label flows through $args — the framework wires it into WC's status list.
+    // Label flows through $args: the framework wires it into WC's status list.
     protected $args = [
         'label' => 'Estimate',
     ];

@@ -404,7 +404,7 @@ public static function validate_id (mixed $id) : bool {
 
 ### Auto-Resolve Property
 
-There is no `$auto_resolve` property: `Model::get_auto_resolve()` decides whether a find resolves: a class resolves when a subclass in its map is more specific than it, and a class of specificity 0 (`Post`, `User`, `Term`) always resolves. A subclass sets nothing to take part.
+Resolution is decided by `Model::get_auto_resolve()`, not a property. A class resolves when a subclass in its map is more specific than it, and a class of specificity 0 (`Post`, `User`, `Term`) always resolves. A subclass sets nothing to take part.
 
 ```php
 // Post (specificity 0) resolves post 123 to Project when Project claims it
