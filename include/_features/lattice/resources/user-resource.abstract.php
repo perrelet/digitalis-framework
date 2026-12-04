@@ -298,7 +298,7 @@ abstract class User_Resource extends Model_Resource implements Holds_People {
 
         if ($change->operation === 'send_password_reset') return apply_filters('send_retrieve_password_email', true, $wp_user->user_login, $wp_user) ? $mail("The site's reset mail goes to account {$wp_user->ID}'s own address.", $wp_user->user_email) : [];
 
-        $userdata = $change->after->build_update_data();
+        $userdata = wp_slash($change->after->build_update_data());
         $user     = $this->build_core_user($wp_user);
 
         if (!isset($userdata['user_email']) || ($user['user_email'] === $userdata['user_email'])) return [];

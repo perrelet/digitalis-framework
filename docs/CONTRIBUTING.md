@@ -163,6 +163,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | log | 🪵 | the other log |
 | map | 🗺️ | literal |
 | markup | 💄 | make-up |
+| mended | 🪡 | a darning needle |
 | missing | 👻 | a ghost: called, and nobody there |
 | model | 💃 | a catwalk model |
 | module | 🛰️ | a space module |
@@ -184,6 +185,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | pinned | 🤼 | a wrestler's pin |
 | precedence | 🥇 | first place |
 | prefix | ⏮️ | what comes before |
+| preview | 🎞️ | a film's preview |
 | primer | 🖌️ | the undercoat |
 | properties | 🏘️ | real estate |
 | proposals | 💍 | the other proposal |
