@@ -101,6 +101,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | clamps | 🗜️ | literal |
 | class | 🎓 | the other class |
 | clause | 🎅 | Santa Claus |
+| comment | 💬 | literal |
 | content | 😌 | content, as in satisfied |
 | cookie | 🍪 | literal |
 | core | 🍎 | an apple core |

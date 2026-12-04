@@ -93,7 +93,7 @@ trait Has_WP_Comment {
 
     }
 
-    public function get_author_username () : string {
+    public function get_author_username () : string|int {
 
         return $this->wp_comment->comment_author;
 
@@ -165,7 +165,7 @@ trait Has_WP_Comment {
 
     }
 
-    public function get_date () : string {
+    public function get_date () : string|int|null {
 
         return $this->wp_comment->comment_date;
 
@@ -184,7 +184,7 @@ trait Has_WP_Comment {
 
     }
 
-    public function get_date_gmt () : string {
+    public function get_date_gmt () : string|int|null {
 
         return $this->wp_comment->comment_date_gmt;
 
