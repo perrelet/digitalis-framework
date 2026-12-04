@@ -79,7 +79,7 @@ class Account extends User {
 
     protected function save_staged () : int|\WP_Error {
 
-        if (($update = $this->build_update_data()) && is_wp_error($saved = wp_update_user($update))) return $saved;
+        if (($update = $this->build_update_data()) && is_wp_error($saved = wp_update_user(wp_slash($update)))) return $saved;
 
         if ($this->has_staged('roles')) {
 

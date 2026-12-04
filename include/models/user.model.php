@@ -213,7 +213,8 @@ class User extends WP_Model {
         if (isset(self::$passwords[$this->get_record()])) $changes['user_pass'] = self::$passwords[$this->get_record()];
         elseif (!$this->is_new() && !isset($user_data['user_pass']) && array_key_exists('user_pass', $this->changes)) return new \WP_Error('password_lost', 'The new password was not kept (a stashed model holds only its hash): set it again before saving.');
 
-        $result = wp_update_user(['ID' => $this->get_id()] + $user_data + $changes);
+        $sent   = wp_slash(array_diff_key($user_data, ['user_pass' => true])) + array_intersect_key($user_data, ['user_pass' => true]);
+        $result = wp_update_user(['ID' => $this->get_id()] + $sent + $changes);
 
         if (!is_wp_error($result)) {
 

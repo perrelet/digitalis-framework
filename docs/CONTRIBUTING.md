@@ -213,9 +213,11 @@ The house dialect: pick from it first, and add a word when you coin one.
 | shared | 🤝 | literal |
 | short / shortened | 🩳 | shorts |
 | skipped | 🪢 | a skipping rope |
+| slashes | ⚔️ | a sword's slash |
 | spacing | 🪐 | a planet in space |
 | specifier | 👓 | specs |
 | split | 🍌 | a banana split |
+| staged | 🎭 | a stage |
 | stale | 🍞 | stale bread |
 | stream | 🌊 | a stream of water |
 | string | 🧵 | a thread |
