@@ -593,7 +593,7 @@ class Project_Card extends View {
         $project = $this['project'];
         ?>
         <div class="project-card">
-            <h3><?= $project->get_title() ?></h3>
+            <h3><?= esc_html($project->get_title()) ?></h3>
             <p>Account: <?= esc_html($project->get_account()?->get_display_name() ?? '') ?></p>
         </div>
         <?php

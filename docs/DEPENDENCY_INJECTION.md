@@ -302,7 +302,7 @@ class Order_Route extends Route {
 
     public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
         // Same $order instance
-        return $order->get_data();
+        return ['id' => $order->get_id(), 'status' => $order->get_status(), 'total' => $order->get_total()];
     }
 }
 ```
@@ -432,7 +432,7 @@ class Project_Details_Meta_Box extends Meta_Box {
         $account = $project->get_account();
         ?>
         <p><strong>Account:</strong> <?= esc_html($account?->get_display_name() ?? '') ?></p>
-        <p><strong>Status:</strong> <?= $project->get_status() ?></p>
+        <p><strong>Status:</strong> <?= esc_html($project->get_status()) ?></p>
         <?php
     }
 }

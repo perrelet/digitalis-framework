@@ -592,7 +592,7 @@ class My_Handler {
 
     public function process (Project $project, User $user) {
         // $project and $user are automatically resolved
-        echo $project->get_title();
+        echo esc_html($project->get_title());
         echo esc_html($user->get_display_name());
     }
 }

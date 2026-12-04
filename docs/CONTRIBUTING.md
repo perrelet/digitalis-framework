@@ -124,6 +124,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | deprecation | 🦖 | a dinosaur, long deprecated |
 | dirty | 🧦 | a dirty sock |
 | dropped | 💧 | a drop |
+| escaped | 🏃 | the house's escape: a runner |
 | ETA | 🛬 | arrivals |
 | events | 🎪 | the big top |
 | every / variadic | ♾️ | all of them |
@@ -160,6 +161,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | locals | 🍻 | the local |
 | log | 🪵 | the other log |
 | map | 🗺️ | literal |
+| markup | 💄 | make-up |
 | missing | 👻 | a ghost: called, and nobody there |
 | model | 💃 | a catwalk model |
 | module | 🛰️ | a space module |
@@ -171,6 +173,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | nonce | 🎟️ | a single-use ticket |
 | noted | 🎵 | a musical note |
 | order (WooCommerce) | 🧾 | a receipt |
+| output | 📤 | the outbox |
 | overrides | 🎢 | over-rides |
 | pace | 🐎 | a horse's pace |
 | pages | 📟 | a pager |

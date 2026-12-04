@@ -551,7 +551,7 @@ class Order_Route extends Route {
     }
 
     public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
-        return $order->get_data();
+        return ['id' => $order->get_id(), 'status' => $order->get_status(), 'total' => $order->get_total()];
     }
 }
 ```
@@ -1007,7 +1007,7 @@ class Invoice_Route extends Route {
 
         return new \WP_REST_Response([
             'pdf_url' => $order->get_invoice_url(),
-            'order'   => $order->get_data(),
+            'order'   => ['id' => $order->get_id(), 'status' => $order->get_status(), 'total' => $order->get_total()],
         ]);
     }
 }

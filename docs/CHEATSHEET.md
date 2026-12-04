@@ -633,7 +633,7 @@ echo new Table([
     'data'    => $projects,
     'cells'   => [
         'name' => function($project) {
-            return "<a href='{$project->get_edit_url()}'>{$project->get_title()}</a>";
+            return '<a href="' . esc_url($project->get_edit_url()) . '">' . esc_html($project->get_title()) . '</a>';
         },
         'account' => function($project) {
             $account = $project->get_account();
@@ -641,7 +641,7 @@ echo new Table([
         },
         'status' => function($project) {
             $status = $project->get_status();
-            return "<span class='badge badge-{$status}'>{$status}</span>";
+            return '<span class="badge badge-' . esc_attr($status) . '">' . esc_html($status) . '</span>';
         },
     ],
 ]);
@@ -735,7 +735,7 @@ class Projects_Table extends Posts_Table {
     }
 
     public function column_status (Project $project) {
-        echo "<span class='status-badge'>{$project->get_status()}</span>";
+        echo '<span class="status-badge">' . esc_html($project->get_status()) . '</span>';
     }
 }
 ```

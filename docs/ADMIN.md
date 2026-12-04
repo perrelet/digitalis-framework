@@ -465,7 +465,7 @@ class Projects_Table extends Posts_Table {
 
     public function column_status (Project $project) {
         $status = $project->get_field('project_status');
-        echo "<span class='status-badge status-{$status}'>{$status}</span>";
+        echo '<span class="status-badge status-' . esc_attr($status) . '">' . esc_html($status) . '</span>';
     }
 
     public function column_priority (Project $project) {

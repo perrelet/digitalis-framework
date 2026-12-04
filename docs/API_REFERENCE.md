@@ -657,7 +657,7 @@ class Invoice_Route extends Route {
     }
 
     public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
-        return $this->respond($order->get_data());
+        return $this->respond(['id' => $order->get_id(), 'status' => $order->get_status(), 'total' => $order->get_total()]);
     }
 }
 ```
@@ -1429,7 +1429,7 @@ class Order_Actions_View extends View {
             <?php endif; ?>
 
             <?php if ($this['show_pay'] && $order->needs_payment()): ?>
-                <a href="<?= $order->get_checkout_payment_url() ?>" class="button">
+                <a href="<?= esc_url($order->get_checkout_payment_url()) ?>" class="button">
                     Pay Now
                 </a>
             <?php endif; ?>
