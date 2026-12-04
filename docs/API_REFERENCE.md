@@ -101,7 +101,7 @@ class Creational extends Design_Pattern
 Entity model with auto-resolution and caching.
 
 ```php
-abstract class Model extends Factory
+class Model extends Factory
 ```
 
 | Property | Type | Default | Description |

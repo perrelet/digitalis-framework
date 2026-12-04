@@ -105,6 +105,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | content | 😌 | content, as in satisfied |
 | cookie | 🍪 | literal |
 | core | 🍎 | an apple core |
+| corrected | 🖍️ | the red mark |
 | count | 🧛 | the Count |
 | customer | 🛒 | the shopper's trolley |
 | date | 💑 | the other date |
@@ -126,6 +127,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | get | 🫳 | a grabbing hand, not a page |
 | guard | 💂 | a guardsman |
 | guide | 🧭 | literal |
+| hierarchy | 🐔 | the pecking order |
 | hook | 🪝 | literal |
 | inherited | 🧬 | genes: a blood type is inherited |
 | injection | 💉 | literal |

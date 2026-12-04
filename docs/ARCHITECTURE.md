@@ -121,7 +121,7 @@ Entity abstraction with automatic class resolution based on specificity, and one
 ```php
 namespace Lattice;
 
-abstract class Model extends Factory {
+class Model extends Factory {
     const INSTANCE_KIND = 'entity';
 
     // Resolves to the most specific subclass, then answers the held view for that class, else a view of the held record, else reads it
@@ -146,13 +146,14 @@ Models represent WordPress entities with automatic caching and validation.
 **Hierarchy:**
 ```
 Design_Pattern
-└── Factory
-    └── Model
-        └── WP_Model
-            ├── Post
-            ├── User
-            ├── Term
-            └── Comment
+└── Creational
+    └── Factory
+        └── Model
+            └── WP_Model
+                ├── Post
+                ├── User
+                ├── Term
+                └── Comment
 ```
 
 **Key Features:**
@@ -227,8 +228,12 @@ Business logic is handled by Features and Integrations that hook into WordPress.
 
 ```
 Design_Pattern
-├── Feature (Registrant)  # Optional functionality with hooks
-└── Integration (Singleton)  # Plugin/service integrations
+└── Creational
+    ├── Factory
+    │   └── Registrant
+    │       └── Feature  # Optional functionality with hooks
+    └── Singleton
+        └── Integration  # Plugin/service integrations
 ```
 
 ---
