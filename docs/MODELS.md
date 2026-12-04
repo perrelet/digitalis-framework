@@ -532,7 +532,7 @@ Each but `set_username()` on a stored user changes the model and marks it unsave
 | `set_username(string $username)` | Login name, in the model of a user not yet stored; on a stored user it changes nothing, since WordPress writes a login only when it inserts the user |
 | `set_email(string $email)` | Email; the save mails the old address, as `wp_update_user()` does (`send_email_change_email`) |
 | `set_display_name(string $name)` | Display name |
-| `set_password(string $password)` | Password: the model reads the hash at once and the save hands WordPress the plaintext to hash, mailing the user (`send_password_change_email`) |
+| `set_password(string $password)` | Password: the model reads the hash at once and the save hands WordPress the plaintext to hash, mailing the user (`send_password_change_email`); an empty one changes nothing, since `wp_update_user()` skips it |
 | `set_user_url(string $url)` | Website |
 | `set_nicename(string $nicename)` | URL-friendly name (`set_nice_name()` forwards) |
 | `set_registered_date(DateTime\|string $date)` | Registration date |

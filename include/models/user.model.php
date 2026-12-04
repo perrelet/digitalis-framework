@@ -206,8 +206,8 @@ class User extends WP_Model {
 
         $this->touch_record();
 
-        $changes = $this->changes;
-        unset($changes['user_pass']);
+        // WordPress unslashes what it is given; the plaintext is hashed before that, so it goes unslashed.
+        $changes = wp_slash(array_diff_key($this->changes, ['user_pass' => true]));
 
         // wp_update_user() hashes any user_pass that differs from the stored hash: the model's own would be hashed twice.
         if (isset(self::$passwords[$this->get_record()])) $changes['user_pass'] = self::$passwords[$this->get_record()];

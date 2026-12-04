@@ -145,6 +145,9 @@ trait Has_WP_User {
 
     public function set_password (#[\SensitiveParameter] string $password) : static {
 
+        // wp_update_user() skips an empty user_pass, so an empty password would clear the reset key and change nothing else.
+        if ($password === '') return $this;
+
         if (!$this->is_new()) $this->hold_password($password);
         $this->set_wp_model_prop('user_activation_key', '');
         return $this->set_wp_model_prop('user_pass', wp_hash_password($password));

@@ -56,7 +56,7 @@ class Account extends User {
 
         try {
 
-            if ($this->is_dirty() && is_wp_error($saved = parent::save())) return $saved;
+            if (($this->is_dirty() || $user_data) && is_wp_error($saved = parent::save($user_data))) return $saved;
 
             return $this->save_staged();
 
