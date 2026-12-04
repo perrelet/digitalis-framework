@@ -1,4 +1,4 @@
-<?php declare(strict_types=1); ?>
+<?php if (!defined('ABSPATH')) exit; ?>
 <?php use Lattice\{Proposal, Proposal_Notice, Proposal_Set_Review}; ?>
 
 <div class="lattice-review">
