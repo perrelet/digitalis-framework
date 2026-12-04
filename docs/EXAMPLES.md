@@ -23,12 +23,12 @@ use Lattice\Woo_Account_Page;
 
 class Dashboard_Account_Page extends Woo_Account_Page {
 
-    protected static $slug     = 'dashboard';
-    protected static $title    = 'Dashboard';
-    protected static $icon     = 'home';
-    protected static $position = 5;
+    protected $slug     = 'dashboard';
+    protected $title    = 'Dashboard';
+    protected $icon     = 'home';
+    protected $position = 5;
 
-    public function render(): void {
+    protected function render () : void {
         $user = User::current();
         $account = $user->get_account();
 
@@ -89,18 +89,12 @@ use Lattice\User;
 
 class Order_Status_Estimate extends Order_Status {
 
-    protected static $slug  = 'wc-estimate';
-    protected static $label = 'Estimate';
-    protected static $color = '#f0ad4e';
-
-    // Status can be reached from these statuses
-    protected static $valid_from = ['pending', 'on-hold'];
-
-    // Status can transition to these statuses
-    protected static $valid_to = ['approved', 'cancelled'];
-
-    // Don't reduce stock for estimates
-    protected static $reduce_stock = false;
+    protected $slug     = 'estimate';
+    protected $singular = 'Estimate';
+    protected $plural   = 'Estimates';
+    protected $position = 'pending';
+    protected $before   = true;
+    protected $args     = ['label' => 'Estimate'];
 }
 
 class Estimate_Approval extends Feature {

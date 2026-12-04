@@ -223,7 +223,6 @@ Use **snake_case** for properties:
 class Product extends Post {
     // Static configuration
     protected static $post_type = 'product';
-    protected static $default_status = 'publish';
 
     // Instance properties
     protected $price;

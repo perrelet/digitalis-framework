@@ -880,16 +880,13 @@ use Lattice\Woo_Account_Page;
 
 class Projects_Account_Page extends Woo_Account_Page {
 
-    protected static $slug     = 'projects';
-    protected static $title    = 'Projects';
-    protected static $icon     = 'folder';
-    protected static $position = 15;
+    protected $slug       = 'projects';
+    protected $title      = 'Projects';
+    protected $icon       = 'folder';
+    protected $position   = 15;
+    protected $capability = 'view_projects';  // can_access() asks the user's can()
 
-    public function can_access(): bool {
-        return User::get_instance()->has_account();
-    }
-
-    public function render(): void {
+    protected function render () : void {
         $projects = User::get_instance()->get_account()->get_projects();
 
         foreach ($projects as $project) {
@@ -936,8 +933,6 @@ namespace My_Plugin;
 use Lattice\Order;
 
 class Invoice extends Order {
-
-    protected static $order_status = 'wc-invoice';
 
     public function get_account(): ?Account {
         $id = $this->get_meta('_account_id');

@@ -404,18 +404,12 @@ public static function validate_id (mixed $id) : bool {
 
 ### Auto-Resolve Property
 
-By default, base classes (`Post`, `User`, `Term`) have `$auto_resolve = true`. Specific subclasses typically don't need to enable it explicitly since they inherit this behavior.
+`Model::get_auto_resolve()` decides whether a find resolves: a class resolves when a subclass in its map is more specific than it, and a class of specificity 0 (`Post`, `User`, `Term`) always resolves. A subclass sets nothing to take part.
 
 ```php
-// Base class enables resolution
-class Post extends WP_Model {
-    protected static $auto_resolve = true;
-}
-
-// Subclass inherits behavior
+// Post (specificity 0) resolves post 123 to Project when Project claims it
 class Project extends Post {
     protected static $post_type = 'project';
-    // No need to set $auto_resolve
 }
 ```
 
@@ -427,17 +421,13 @@ class Project extends Post {
 // Force base class
 $post = Post::get_instance(123, false);  // Always returns Post
 
-// Or use create() directly
-$post = Post::create(['id' => 123]);  // May still resolve
 ```
 
 #### Per-Class Basis
 
 ```php
 class Unresolved_Post extends Post {
-    protected static $auto_resolve = false;
-
-    public static function get_auto_resolve(): bool {
+    public static function get_auto_resolve () : bool {
         return false;
     }
 }
@@ -661,7 +651,7 @@ Factory::$cache = [
 1. `validate_id()` returning false
 2. `$post_type` not set correctly
 3. Class not autoloaded (not in class map)
-4. `$auto_resolve` disabled
+4. `get_auto_resolve()` answering `false`
 
 **Debug:**
 ```php
@@ -705,7 +695,6 @@ var_dump(Document::validate_id(123));  // Should be false
 
 **Solution:** strict throws at the re-entry, naming the class and id.
 ```php
-// Use $auto_resolve = false in validation
 public static function validate_id($id): bool {
     // Don't use get_instance() here
     $post_type = get_post_type($id);  // Direct WordPress call

@@ -1244,12 +1244,12 @@ use Lattice\Woo_Account_Page;
 
 // Custom account page with icon and access control
 class Dashboard_Account_Page extends Woo_Account_Page {
-    protected static $slug     = 'dashboard';
-    protected static $title    = 'Dashboard';
-    protected static $icon     = 'home';
-    protected static $position = 5;
+    protected $slug     = 'dashboard';
+    protected $title    = 'Dashboard';
+    protected $icon     = 'home';
+    protected $position = 5;
 
-    public function render(): void {
+    protected function render () : void {
         $user = User::current();
         $account = $user->get_account();
 
@@ -1284,12 +1284,10 @@ use Lattice\Order_Status;
 
 // Register custom order status
 class Order_Status_Approved extends Order_Status {
-    protected static $slug  = 'wc-approved';
-    protected static $label = 'Approved';
-    protected static $color = '#28a745';
-
-    // Email to send when order reaches this status
-    protected static $email = Approved_Email::class;
+    protected $slug     = 'approved';
+    protected $singular = 'Approved';
+    protected $plural   = 'Approved';
+    protected $args     = ['label' => 'Approved'];
 }
 
 // Handle status transitions
@@ -1452,10 +1450,10 @@ namespace My_Plugin;
 use Lattice\Iterator;
 
 class Sync_Projects_Iterator extends Iterator {
-    protected static $title      = 'Sync Project Statuses';
-    protected static $key        = 'sync_projects';
-    protected static $batch_size = 25;
-    protected static $cron       = true;
+    protected $title      = 'Sync Project Statuses';
+    protected $key        = 'sync_projects';
+    protected $batch_size = 25;
+    protected $cron       = true;
 
     public function get_items(): array {
         return Project::query([

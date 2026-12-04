@@ -168,6 +168,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | precedence | 🥇 | first place |
 | prefix | ⏮️ | what comes before |
 | primer | 🖌️ | the undercoat |
+| properties | 🏘️ | real estate |
 | proposals | 💍 | the other proposal |
 | query | ❓ | a question, what a query asks |
 | reads | 🔮 | a reading |

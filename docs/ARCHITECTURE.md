@@ -672,9 +672,11 @@ $post = Post::get_instance(100);
 // Force base class (skip resolution)
 $post = Post::get_instance(100, false);  // Always returns Post
 
-// Enable resolution on specific class
+// Never resolve from this class
 class My_Post extends Post {
-    protected static $auto_resolve = true;  // Enable for this class
+    public static function get_auto_resolve () : bool {
+        return false;
+    }
 }
 ```
 
@@ -846,22 +848,21 @@ digitalis-co/
 ```php
 namespace My_Plugin;
 
-use Lattice\Singleton;
+use Lattice\Post_Type;
 
-class Project extends Singleton {
-    protected static $slug     = 'project';
-    protected static $singular = 'Project';
-    protected static $plural   = 'Projects';
-    protected static $icon     = 'dashicons-portfolio';
-    protected static $archive  = false;
-    protected static $position = 20;
+class Project_Post_Type extends Post_Type {
+    protected $slug     = 'project';
+    protected $singular = 'Project';
+    protected $plural   = 'Projects';
+    protected $icon     = 'dashicons-portfolio';
+    protected $archive  = false;
+    protected $position = 20;
 
     // Supports are not a property: override get_supports() (false or [] registers none)
-    protected function get_supports ($supports) { return ['title', 'editor', 'thumbnail']; }
-
-    // Taxonomies to register
-    protected static $taxonomies = ['project_category'];
+    protected function get_supports ($supports) : array|false { return ['title', 'editor', 'thumbnail']; }
 }
+
+// A taxonomy attaches itself: its $post_types = ['project']
 ```
 
 ### Domain Models (Real Example)
@@ -902,18 +903,15 @@ class Account extends Post {
 ```php
 namespace My_Plugin;
 
-use Lattice\Singleton;
+use Lattice\Order_Status;
 
-class Order_Status_Estimate extends Singleton {
-    protected static $slug  = 'wc-estimate';
-    protected static $label = 'Estimate';
-    protected static $color = '#f0ad4e';
-
-    // Statuses that can transition TO this status
-    protected static $valid_from = ['pending', 'on-hold'];
-
-    // Statuses that can transition FROM this status
-    protected static $valid_to = ['approved', 'cancelled'];
+class Order_Status_Estimate extends Order_Status {
+    protected $slug     = 'estimate';
+    protected $singular = 'Estimate';
+    protected $plural   = 'Estimates';
+    protected $position = 'pending';
+    protected $before   = true;
+    protected $args     = ['label' => 'Estimate'];
 }
 ```
 
@@ -926,19 +924,14 @@ use Lattice\User;
 use Lattice\Woo_Account_Page;
 
 class Projects_Account_Page extends Woo_Account_Page {
-    protected static $slug     = 'projects';
-    protected static $title    = 'Projects';
-    protected static $icon     = 'folder';
-    protected static $position = 15;
-
-    // Permission check
-    public function can_access(): bool {
-        $user = User::current();
-        return $user && $user->can('view_projects');
-    }
+    protected $slug       = 'projects';
+    protected $title      = 'Projects';
+    protected $icon       = 'folder';
+    protected $position   = 15;
+    protected $capability = 'view_projects';  // can_access() asks the user's can()
 
     // Render page content
-    public function render(): void {
+    protected function render () : void {
         $user = User::current();
         $account = $user->get_account();
         $projects = $account->get_projects();
