@@ -19,7 +19,6 @@ abstract class Query_Filters extends Field_Group {
         'module_version'    => LATTICE_VERSION,
         'module_url'        => LATTICE_URI . 'modules/query.js',
         'action'            => 'query_[post_type]',
-        'js_params_object'  => 'query_params',
         'classes'           => ['lattice-filters'],
         'fields'            => [],
         'tag'               => 'form',

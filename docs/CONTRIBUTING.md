@@ -109,9 +109,11 @@ The house dialect: pick from it first, and add a word when you coin one.
 | customer | 🛒 | the shopper's trolley |
 | date | 💑 | the other date |
 | declared | 🛃 | a customs declaration |
+| default | 💸 | a loan default |
 | deferred | ⏳ | literal |
 | deprecation | 🦖 | a dinosaur, long deprecated |
 | dirty | 🧦 | a dirty sock |
+| dropped | 💧 | a drop |
 | ETA | 🛬 | arrivals |
 | every / variadic | ♾️ | all of them |
 | factory | 🏭 | literal |
