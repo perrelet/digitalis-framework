@@ -110,6 +110,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | date | 💑 | the other date |
 | declared | 🛃 | a customs declaration |
 | deferred | ⏳ | literal |
+| deprecation | 🦖 | a dinosaur, long deprecated |
 | dirty | 🧦 | a dirty sock |
 | ETA | 🛬 | arrivals |
 | every / variadic | ♾️ | all of them |

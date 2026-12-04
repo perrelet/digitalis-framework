@@ -19,7 +19,7 @@ What a consumer plugin meets when it moves onto a new framework version. Each se
 
 ### The promise
 
-Within 1.x a release does not break the documented API: the classes, methods, properties and parameters these docs describe, the hooks in [HOOKS.md](./HOOKS.md), the documented `wp lattice` commands, the `lattice/v1` resource routes and the `LATTICE_*` constants. A break waits for 2.0, with a script of its own. Option names, table layouts and script internals are outside the promise; where their data moves, the framework migrates it itself.
+Within 1.x a release does not break the documented API: the classes, methods, properties and parameters these docs describe, the hooks in [HOOKS.md](./HOOKS.md), the documented `wp lattice` commands, the `lattice/v1` resource routes and the `LATTICE_*` constants. A break waits for 2.0, with a script of its own. Something documented that a 1.x minor deprecates keeps working until 2.0, and the minor's section here gives its replacement; where the framework can see it used, strict mode reports the use without throwing. Option names, table layouts and script internals are outside the promise; where their data moves, the framework migrates it itself.
 
 ### The script
 
