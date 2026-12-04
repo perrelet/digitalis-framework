@@ -253,7 +253,7 @@ class Lattice_Credentials extends Feature {
         if (!Credentials::get_instance()->get_current() || !$old_user_data) return;
 
         // wp_insert_user() sets the new account's password through here.
-        if (!$this->stopped && ($account = $this->find_account_write((int) $user_id)) && $account->is_unsaved()) return;
+        if (!$this->stopped && ($account = $this->find_account_write((int) $user_id)) && $account->is_new()) return;
 
         $wpdb->update($wpdb->users, ['user_pass' => $old_user_data->user_pass, 'user_activation_key' => $old_user_data->user_activation_key], ['ID' => (int) $user_id]);
 

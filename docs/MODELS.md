@@ -525,13 +525,17 @@ class Account extends User {
 
 ### Basic Setters
 
+Each but `set_username()` on a stored user changes the model and marks it unsaved; `save()` writes what they changed to a stored user, beside the array it is given (the array wins on a clash), and `reload()` drops it. `save()` has no insert, so on a user not yet stored they change the model only. A password set on a model that lost it (a stashed copy holds only the hash) makes `save()` answer `WP_Error` `password_lost` and keep the model unsaved: set it again.
+
 | Method | Description |
 |--------|-------------|
-| `set_username($username)` | Set login name |
-| `set_email($email)` | Set email |
-| `set_display_name($name)` | Set display name |
-| `set_password($password)` | Set password (hashed) |
-| `set_user_url($url)` | Set website |
+| `set_username(string $username)` | Login name, in the model of a user not yet stored; on a stored user it changes nothing, since WordPress writes a login only when it inserts the user |
+| `set_email(string $email)` | Email; the save mails the old address, as `wp_update_user()` does (`send_email_change_email`) |
+| `set_display_name(string $name)` | Display name |
+| `set_password(string $password)` | Password: the model reads the hash at once and the save hands WordPress the plaintext to hash, mailing the user (`send_password_change_email`) |
+| `set_user_url(string $url)` | Website |
+| `set_nicename(string $nicename)` | URL-friendly name (`set_nice_name()` forwards) |
+| `set_registered_date(DateTime\|string $date)` | Registration date |
 
 ### Roles & Capabilities
 
@@ -560,7 +564,7 @@ class Account extends User {
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `get_password()` | `string\|false\|null` | Hashed password |
-| `set_password($pass)` | `$this` | Set new password |
+| `set_password(string $pass)` | `$this` | New password, written by `save()` (Basic Setters) |
 | `get_password_reset_key()` | `WP_Error\|string\|null` | Reset key |
 | `is_password_reset_allowed()` | `WP_Error\|bool` | Can reset |
 

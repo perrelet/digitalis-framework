@@ -132,6 +132,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | file | 📄 | literal |
 | final | 🏁 | the chequered flag |
 | fixed | 🩹 | a plaster over the hurt |
+| fixture | 🧪 | a test tube, the tests repository's own |
 | floor | 💃 | a dance floor |
 | folded | 📁 | a folder |
 | get | 🫳 | a grabbing hand, not a page |
@@ -200,6 +201,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | sentence | ⚖️ | a judge's sentence |
 | serve | 🎾 | a tennis serve |
 | service | 🛎️ | a service bell |
+| setter | 🏐 | a volleyball setter, who sets up the hit |
 | shared | 🤝 | literal |
 | short / shortened | 🩳 | shorts |
 | skipped | 🪢 | a skipping rope |
@@ -227,6 +229,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | version | 🏷️ | a label |
 | view | 🏞️ | a view |
 | widened | 🏏 | a cricket wide, out of reach |
+| wired | ☕ | wired on coffee |
 | Woo | 🛒 | the shop |
 
 ### Examples

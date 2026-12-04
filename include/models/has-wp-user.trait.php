@@ -130,9 +130,10 @@ trait Has_WP_User {
 
     }
 
-    public function set_username ($username) : static {
+    public function set_username (string $username) : static {
 
-        return $this->set_wp_model_prop('user_login', $username);
+        // WordPress writes user_login only when it inserts a user, so a saved user's login never changes through save().
+        return $this->is_new() ? $this->set_wp_model_prop('user_login', $username) : $this;
 
     }
 
@@ -142,8 +143,9 @@ trait Has_WP_User {
 
     }
 
-    public function set_password ($password) : static {
+    public function set_password (#[\SensitiveParameter] string $password) : static {
 
+        if (!$this->is_new()) $this->hold_password($password);
         $this->set_wp_model_prop('user_activation_key', '');
         return $this->set_wp_model_prop('user_pass', wp_hash_password($password));
 
@@ -167,7 +169,7 @@ trait Has_WP_User {
 
     }
 
-    public function set_email ($email) : static {
+    public function set_email (string $email) : static {
 
         return $this->set_wp_model_prop('user_email', $email);
 
@@ -179,7 +181,7 @@ trait Has_WP_User {
 
     }
 
-    public function set_user_url ($url) : static {
+    public function set_user_url (string $url) : static {
 
         return $this->set_wp_model_prop('user_url', $url);
 
@@ -197,7 +199,7 @@ trait Has_WP_User {
 
     }
 
-    public function set_registered_date ($date) : static {
+    public function set_registered_date (DateTime|string $date) : static {
 
         if ($date instanceof DateTime) $date = $date->format('Y-m-d H:i:s');
         return $this->set_wp_model_prop('user_registered', $date);
@@ -214,7 +216,7 @@ trait Has_WP_User {
 
     }
 
-    public function set_display_name ($display_name) : static {
+    public function set_display_name (string $display_name) : static {
 
         return $this->set_wp_model_prop('display_name', $display_name);
 
@@ -232,13 +234,13 @@ trait Has_WP_User {
 
     }
 
-    public function set_nicename ($nicename) : static {
+    public function set_nicename (string $nicename) : static {
 
         return $this->set_wp_model_prop('user_nicename', $nicename);
 
     }
 
-    public function set_nice_name ($nice_name) : static {
+    public function set_nice_name (string $nice_name) : static {
 
         return $this->set_nicename($nice_name);
 

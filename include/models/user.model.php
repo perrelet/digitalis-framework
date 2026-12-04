@@ -25,11 +25,16 @@ class User extends WP_Model {
 
     protected static function get_record_properties () : array {
 
-        return [...parent::get_record_properties(), 'wp_user', 'customer'];
+        return [...parent::get_record_properties(), 'wp_user', 'customer', 'changes'];
 
     }
 
     use Has_WP_User;
+
+    protected array $changes = [];
+
+    // Keyed by the record, so every view of the user shares it, and static, so stash() never serializes a plaintext.
+    private static ?\WeakMap $passwords = null;
 
     protected static $role = false; // string|false|array - Validate by user role. Leave false to allow any role.
 
@@ -142,6 +147,24 @@ class User extends WP_Model {
 
     //
 
+    // The parent's read_clone() clones wp_user shallowly, so an unsaved copy would write into its original's data.
+    protected function read_clone () : void {
+
+        parent::read_clone();
+
+        if ($this->is_new && $this->wp_user instanceof WP_User) $this->wp_user->data = clone $this->wp_user->data;
+
+    }
+
+    public function reload () : static {
+
+        $this->changes = [];
+        if (self::$passwords) unset(self::$passwords[$this->get_record()]);
+
+        return parent::reload();
+
+    }
+
     protected function build_instance (mixed $data) : void {
 
         $wp_user     = new WP_User((object) $data);
@@ -153,15 +176,53 @@ class User extends WP_Model {
 
     }
 
+    // WP_User keeps its columns in $data behind __get and __set, so the parent's property_exists() never finds them.
+    public function set_wp_model_prop (string $prop, mixed $value) : static {
+
+        if (!$wp_user = $this->get_wp_user()) return $this;
+
+        // An object cache that hands back its own object would otherwise take the edit before save().
+        if (!$this->changes) $wp_user->data = clone $wp_user->data;
+
+        $wp_user->data->$prop = $value;
+        $this->changes[$prop] = $value;
+        $this->dirty          = true;
+        $this->touch_record();
+
+        return $this;
+
+    }
+
+    private function hold_password (#[\SensitiveParameter] string $password) : void {
+
+        self::$passwords ??= new \WeakMap();
+        self::$passwords[$this->get_record()] = $password;
+
+    }
+
     // CRUD
 
     public function save (array $user_data = []) : int|\WP_Error {
 
         $this->touch_record();
 
-        $user_data['ID'] = $this->get_id();
+        $changes = $this->changes;
+        unset($changes['user_pass']);
 
-        $result = wp_update_user($user_data);
+        // wp_update_user() hashes any user_pass that differs from the stored hash: the model's own would be hashed twice.
+        if (isset(self::$passwords[$this->get_record()])) $changes['user_pass'] = self::$passwords[$this->get_record()];
+        elseif (!$this->is_new() && !isset($user_data['user_pass']) && array_key_exists('user_pass', $this->changes)) return new \WP_Error('password_lost', 'The new password was not kept (a stashed model holds only its hash): set it again before saving.');
+
+        $result = wp_update_user(['ID' => $this->get_id()] + $user_data + $changes);
+
+        if (!is_wp_error($result)) {
+
+            $this->changes = [];
+            $this->dirty   = false;
+            unset(self::$passwords[$this->get_record()]);
+            $this->hydrate_instance();
+
+        }
 
         $this->follow_save();
 
