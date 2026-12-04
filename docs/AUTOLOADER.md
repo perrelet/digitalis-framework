@@ -90,7 +90,7 @@ Run `wp lattice classmap` after every deploy, as the request type you want cache
 ### WIP classes in `include/` auto-instantiate and run on every request
 
 > **Wrong assumption:** dropping a work-in-progress class file in `include/` makes it "available for later use."
-> **Reality:** A concrete class in `include/` whose `get_auto_instantiation()` asks for it is instantiated during plugin bootstrap (every `Singleton` and `Factory` subclass does by default; a `Model`, a `Service`, a `$named` class and a class without the method do not): the instance is kept on every request, and a `Singleton` or `Registrant` also registers its hooks and calls `run()`. Use `_dirname/` for scratch work (entirely skipped) or `.abstract.` suffix to load the class without instantiation.
+> **Reality:** A concrete class in `include/` whose `get_auto_instantiation()` asks for it is instantiated during plugin bootstrap (every `Singleton` and `Factory` subclass does by default; a `Model`, a `Service` and a class without the method do not ask; a `$named` class asks, but a bare `get_instance()` builds nothing for it): the instance is kept on every request, and a `Singleton` or `Registrant` also registers its hooks and calls `run()`. Use `_dirname/` for scratch work (entirely skipped) or `.abstract.` suffix to load the class without instantiation.
 
 ---
 

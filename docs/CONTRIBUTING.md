@@ -124,6 +124,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | file | 📄 | literal |
 | fixed | 🩹 | a plaster over the hurt |
 | floor | 💃 | a dance floor |
+| folded | 📁 | a folder |
 | get | 🫳 | a grabbing hand, not a page |
 | guard | 💂 | a guardsman |
 | guide | 🧭 | literal |
@@ -137,6 +138,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | keeps / kept | 🏰 | the castle keep |
 | key | 🔑 | literal |
 | leaving | 🍂 | what leaves: autumn leaves |
+| leftovers | 🥡 | the takeaway box |
 | level | 🪜 | a ladder, one rung at a time |
 | lifecycle | 🦋 | a butterfly's life cycle |
 | lines | 🎣 | fishing lines |
@@ -157,6 +159,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | pinned | 🤼 | a wrestler's pin |
 | precedence | 🥇 | first place |
 | prefix | ⏮️ | what comes before |
+| primer | 🖌️ | the undercoat |
 | proposals | 💍 | the other proposal |
 | query | ❓ | a question, what a query asks |
 | reads | 🔮 | a reading |

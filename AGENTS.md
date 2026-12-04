@@ -12,7 +12,7 @@ Two rules strict mode cannot report:
 
 ## The autoloader contract: inclusion is instantiation
 
-- `App::boot()` runs on `plugins_loaded` (priority 10; at once when the app is built later) and includes every `*.php` under the app's `include/`, recursively. The root is the directory of the `App` subclass's own file, not the plugin's. (The framework's own classes may load on demand in production; your tree is always walked.)
+- `App::boot()` runs on `plugins_loaded` (priority 10; the current priority plus one when built during it; at once when built after) and includes every `*.php` under the app's `include/`, recursively. The root is the directory of the `App` subclass's own file, not the plugin's. (The framework's own classes may load on demand in production; your tree is always walked.)
 - Where the walk includes a class, its static `hello()` then `static_init()` fire, with no instance: use them for static-time registration.
 - Every concrete `Singleton` or `Factory` subclass but a model, a service or a `$named` class (post types, taxonomies, routes, features, admin pages, iterators) is then built through `get_instance()`; a `Singleton` or `Registrant` is also switched on: `get_hooks()` is registered, then `run()` is called. A constructor only configures; hooks go in `get_hooks()` or `run()`.
 - Three names change behaviour: `.abstract.` in the filename (or the `abstract` keyword) loads without building; `_dir/` is not walked by the sweep (the App walks `_admin/`, `_cli/`, `_cron/`, `_ajax/` and `_rest/` on those requests; load any other yourself); `~plugin/` is walked only while that plugin is active. The rest of a filename (`thing.post-type.php`) only tells the reader the parent.
@@ -39,18 +39,18 @@ Wrong: `// Finds the account by its id and returns it, or null when there is non
 | adding any file under `include/`, or a class does not load or runs twice | [AUTOLOADER.md](./docs/AUTOLOADER.md) |
 | about to write a common primitive (post type, view, route, iterator, admin page): copy its skeleton | [CHEATSHEET.md](./docs/CHEATSHEET.md) |
 | reading or writing posts, users, terms, orders, meta or fields, or querying them | [MODELS.md](./docs/MODELS.md) |
-| writing a view, a component or a template | [VIEW_SYSTEM.md](./docs/VIEW_SYSTEM.md), then [BUILTIN_VIEWS.md](./docs/BUILTIN_VIEWS.md) for what exists |
+| writing a view, a component or a template; looking for a built-in feature | [VIEW_SYSTEM.md](./docs/VIEW_SYSTEM.md), then [BUILTIN_VIEWS.md](./docs/BUILTIN_VIEWS.md) for what exists |
 | resolving which model class an id becomes, or making a class answer for its parent | [CLASS_RESOLUTION.md](./docs/CLASS_RESOLUTION.md) |
 | hooking into WordPress, writing a `Feature` or an `Integration` | [HOOKS.md](./docs/HOOKS.md) |
 | building admin pages, list-table columns, meta boxes or ACF blocks | [ADMIN.md](./docs/ADMIN.md) |
 | building query arguments (`Query_Vars`), or reaching for a utility: `Call`, lists, the log, plugins, transients, markup | [UTILITIES.md](./docs/UTILITIES.md) |
 | looking up a class's full method list: commands, iterators, query profiles, user taxonomies | [API_REFERENCE.md](./docs/API_REFERENCE.md) |
-| wiring layouts, page views and the request | [ARCHITECTURE.md](./docs/ARCHITECTURE.md) |
+| wiring layouts, page views and the request; finding a named instance | [ARCHITECTURE.md](./docs/ARCHITECTURE.md) |
 | injecting models into views or callbacks | [DEPENDENCY_INJECTION.md](./docs/DEPENDENCY_INJECTION.md) |
 | adding a custom table or a migration | [DATABASE.md](./docs/DATABASE.md) |
 | running background work | [JOBS.md](./docs/JOBS.md) |
 | writing a form | [FORMS.md](./docs/FORMS.md) |
-| exposing models through REST or `wp lattice` | [RESOURCES.md](./docs/RESOURCES.md), [CHANGE_SETS.md](./docs/CHANGE_SETS.md), [PROPOSALS.md](./docs/PROPOSALS.md), [CREDENTIALS.md](./docs/CREDENTIALS.md) |
+| exposing models through REST or `wp lattice`; keeping REST to application passwords | [RESOURCES.md](./docs/RESOURCES.md), [CHANGE_SETS.md](./docs/CHANGE_SETS.md), [PROPOSALS.md](./docs/PROPOSALS.md), [CREDENTIALS.md](./docs/CREDENTIALS.md) |
 | writing a script | [SCRIPTS.md](./docs/SCRIPTS.md) |
 | choosing between two valid forms | [CONVENTIONS.md](./docs/CONVENTIONS.md) |
 | laying out a plugin's files, typing a call under `strict_types` or translating strings | [CODING_STANDARDS.md](./docs/CODING_STANDARDS.md) |

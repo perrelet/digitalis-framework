@@ -167,7 +167,7 @@ Done 2026-11-10 on digitalis.ca. The name comes from the password WordPress auth
 
 A section in [RESOURCES.md](../RESOURCES.md) (declaring an order resource, the seam questions, the hooks and their limits) and one line in AGENTS.md.
 
-Done 2026-11-10: [Orders](../RESOURCES.md#orders), the credential's name in the journal section and CREDENTIALS.md, two limits, and `Lattice_Resources_Orders` in AGENTS.md.
+Done 2026-11-10: [Orders](../RESOURCES.md#orders), the credential's name in the journal section and CREDENTIALS.md, two limits, and `Lattice_Resources_Orders` in AGENTS.md (moved to RESOURCES.md by the primer shrink, 2026-12-04).
 
 ---
 
