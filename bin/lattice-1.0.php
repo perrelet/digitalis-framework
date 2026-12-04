@@ -470,12 +470,29 @@ function markdown_lines (string $source): array {
 // ---------------------------------------------------------------------------------------------------------------------
 // Render
 
+// A framework copy's version from its load.php, or null for any other directory: the index reads only the copy beside the script.
+function copy_version (string $dir): ?string {
+    if (!is_file("$dir/load.php") || !is_dir("$dir/include")) return null;
+    return preg_match("/define\(\s*'(?:LATTICE_VERSION|DIGITALIS_FRAMEWORK_VERSION)',\s*'([^']+)'/", file_get_contents("$dir/load.php"), $m) ? $m[1] : null;
+}
+
+function stray_copies (string $root, string $framework): array {
+    $own   = copy_version($framework);
+    $stray = [];
+    $it    = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), fn ($f) => $f->isDir() && !in_array($f->getFilename(), ['.git', 'vendor', 'node_modules'], true)), RecursiveIteratorIterator::SELF_FIRST);
+    foreach ($it as $dir) {
+        if (($version = copy_version($dir->getPathname())) === null || $version === $own) continue;
+        $stray[] = [substr($dir->getPathname(), strlen($root) + 1) . '/load.php', 1, "a framework copy at $version, not the script's own version: bring it to the script's version before the deploy (UPGRADING.md, step 2); the types written are the script's"];
+    }
+    return $stray;
+}
+
 function class_index (string $root, string $deps, string $framework, array $more = []): array {
     $index = [];
     $seen  = [];
     $files = [];
     $walk  = function (string $dir) use (&$walk, &$files, &$seen, $deps): void {
-        if (isset($seen[realpath($dir)])) return;
+        if (isset($seen[realpath($dir)]) || copy_version($dir) !== null) return;
         $seen[realpath($dir)] = true;
         foreach (scandir($dir) as $entry) {
             if ($entry === '.' || $entry === '..' || $entry === '.git' || $entry === 'vendor' || $entry === 'node_modules') continue;
@@ -489,8 +506,8 @@ function class_index (string $root, string $deps, string $framework, array $more
             }
         }
     };
-    $walk($root);
     $walk("$framework/include");
+    $walk($root);
     foreach ($more as $dir) $walk($dir);
     foreach ($files as $file) {
         $t       = @token_get_all(file_get_contents($file));
@@ -2546,7 +2563,7 @@ foreach ($post_types as $relative => $edits) $planned[$relative] = array_merge($
 $total_rewrites = 0;
 $changed_files  = 0;
 $copied_files   = 0;
-$hand_edits     = [];
+$hand_edits     = stray_copies($root, $framework);
 $listed         = [];
 
 foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($copies))) as $file) {

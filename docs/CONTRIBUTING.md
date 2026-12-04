@@ -106,6 +106,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | comment | 💬 | literal |
 | content | 😌 | content, as in satisfied |
 | cookie | 🍪 | literal |
+| copy / copies | 🐑 | Dolly, the cloned sheep |
 | core | 🍎 | an apple core |
 | corrected | 🖍️ | the red mark |
 | count | 🧛 | the Count |
@@ -152,6 +153,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | module | 🛰️ | a space module |
 | moved / moves | 🚚 | a removal van |
 | nailed | 🐌 | s-nailed |
+| nested | 🪆 | nesting dolls |
 | nonce | 🎟️ | a single-use ticket |
 | noted | 🎵 | a musical note |
 | order (WooCommerce) | 🧾 | a receipt |
