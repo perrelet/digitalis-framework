@@ -129,6 +129,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | guide | 🧭 | literal |
 | hierarchy | 🐔 | the pecking order |
 | hook | 🪝 | literal |
+| house | 🏠 | literal |
 | inherited | 🧬 | genes: a blood type is inherited |
 | injection | 💉 | literal |
 | integration | 🧩 | a jigsaw piece |
@@ -166,6 +167,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | renamed | 🍾 | a ship's christening |
 | render | 🖼️ | a rendering |
 | request | 🙏 | literal |
+| restated | 📣 | stated aloud |
 | retired | 🪦 | laid to rest |
 | returns | 🪃 | a boomerang returns |
 | rewritten / written | ✍️ | literal |
@@ -180,6 +182,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | skipped | 🪢 | a skipping rope |
 | split | 🍌 | a banana split |
 | stale | 🍞 | stale bread |
+| style | 💇 | a hairstyle |
 | table | 🏓 | table tennis |
 | templates | 📐 | a drafting template |
 | theme | 🎨 | literal |
@@ -293,7 +296,6 @@ But that's probably just the caffeine talking.
 
 - **Self-documenting code** over comments
 - **Descriptive names** over explanatory comments
-- **PSR-4 autoloading** with Lattice conventions
 - **Fluent interfaces** where sensible
 - **Traits** for shared behavior
 - **Static properties** for class configuration

@@ -18,9 +18,6 @@ Create a modern account dashboard with widget grid:
 <?php
 namespace Lattice;
 
-/**
- * Custom dashboard account page
- */
 class Dashboard_Account_Page extends Woo_Account_Page {
 
     protected static $slug     = 'dashboard';
@@ -82,9 +79,6 @@ Implement custom order statuses for an estimate/approval workflow:
 <?php
 namespace Lattice;
 
-/**
- * Estimate order status
- */
 class Order_Status_Estimate extends Order_Status {
 
     protected static $slug  = 'wc-estimate';
@@ -101,9 +95,6 @@ class Order_Status_Estimate extends Order_Status {
     protected static $reduce_stock = false;
 }
 
-/**
- * Handle estimate approval
- */
 class Estimate_Approval extends Feature {
 
     public function get_hooks(): array {
@@ -147,14 +138,8 @@ Implement granular permissions with `$user->can()`:
 <?php
 namespace Lattice;
 
-/**
- * Extended User model with custom permissions
- */
 class Member extends User {
 
-    /**
-     * Check custom capabilities
-     */
     public function can(string $capability, mixed ...$args): bool {
         $context = $args[0] ?? null;
 
@@ -234,9 +219,6 @@ Create REST routes that return HTML for HTMX swapping:
 <?php
 namespace Lattice;
 
-/**
- * Estimate approval route (HTMX compatible)
- */
 class Approve_Estimate_Route extends Route {
 
     protected $namespace  = 'my-plugin/v1';
@@ -270,9 +252,6 @@ class Approve_Estimate_Route extends Route {
     }
 }
 
-/**
- * View for HTMX responses
- */
 class Order_Status_Badge extends View {
 
     protected static $defaults = [
@@ -391,9 +370,6 @@ Create flexible dashboard layouts:
 <?php
 namespace Lattice;
 
-/**
- * Widget grid container
- */
 class Widget_Grid extends View {
 
     protected static $defaults = [
@@ -418,9 +394,6 @@ class Widget_Grid extends View {
     }
 }
 
-/**
- * Box link widget with progress indicator
- */
 class Box_Link_Widget extends View {
 
     protected static $template = 'widgets/box-link.php';
@@ -442,19 +415,6 @@ class Box_Link_Widget extends View {
 **Template file** (`templates/widgets/box-link.php`):
 
 ```php
-<?php
-/**
- * Box link widget template
- *
- * @var string $title
- * @var string $subtitle
- * @var string $icon
- * @var string $href
- * @var int $columns
- * @var array|null $progress
- * @var string|null $badge
- */
-?>
 <a href="<?= esc_url($href) ?>"
    class="box-link-widget"
    style="--span: <?= $columns ?>">

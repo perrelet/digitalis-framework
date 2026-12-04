@@ -399,9 +399,6 @@ class Secure_Route extends Route {
     protected $route      = 'sensitive/(?P<id>\d+)';
     protected $definition = ['methods' => 'POST'];
 
-    /**
-     * Permission check - runs before handle()
-     */
     public function permission(\WP_REST_Request $request): bool {
         // Require authentication
         if (!is_user_logged_in()) {
@@ -418,9 +415,6 @@ class Secure_Route extends Route {
         return $user->can('edit_item', $request->get_param('id'));
     }
 
-    /**
-     * Validate and sanitize parameters
-     */
     public function get_args(): array {
         return [
             'id' => [

@@ -34,7 +34,7 @@ The framework follows PSR standards with WordPress-specific adaptations:
 | Standard | Compliance | Notes |
 |----------|------------|-------|
 | PSR-1 | Partial | Follows basic coding standard |
-| PSR-4 | Modified | Custom autoloader with file suffixes |
+| PSR-4 | No | The App walks `include/` and maps classes by token scan ([AUTOLOADER.md](./AUTOLOADER.md)) |
 | PSR-12 | Partial | Adapted for WordPress conventions |
 
 ### Namespace
@@ -90,14 +90,16 @@ The fix policy per crossing the declare turns into a `TypeError`: (a) a value fr
 
 | Suffix | Type | Example |
 |--------|------|---------|
-| `.class.php` | Standard class | `Customer.class.php` |
-| `.abstract.php` | Abstract class | `Model.abstract.php` |
-| `.interface.php` | Interface | `Renderable.interface.php` |
-| `.trait.php` | Trait | `Has_Meta.trait.php` |
-| `.singleton.php` | Singleton pattern | `Logger.singleton.php` |
-| `.factory.php` | Factory pattern | `ACF_Block.factory.php` |
-| `.feature.php` | Feature class | `Meta_Box.feature.php` |
-| `.model.php` | Model class | `Product.model.php` |
+| `.class.php` | Standard class | `proposal.class.php` |
+| `.abstract.php` | Abstract class | `factory.abstract.php` |
+| `.interface.php` | Interface | `takes-proposals.interface.php` |
+| `.trait.php` | Trait | `has-wp-meta.trait.php` |
+| `.singleton.php` | Singleton pattern | `iterator.singleton.php` |
+| `.factory.php` | Factory pattern | `route.factory.php` |
+| `.feature.php` | Feature class | `proposals.feature.php` |
+| `.model.php` | Model class | `user.model.php` |
+
+A filename is the class in lowercase kebab case, then a suffix that names its parent or its kind for the reader.
 
 ### File Structure
 
@@ -331,7 +333,7 @@ $concat = $str1 . ' ' . $str2;
 
 // After commas
 $array = [1, 2, 3, 4];
-function example($a, $b, $c) {}
+function example ($a, $b, $c) {}
 
 // No space before semicolons
 $value = 42;
@@ -341,8 +343,8 @@ if ($condition) {}
 foreach ($items as $item) {}
 while ($running) {}
 
-// Functions - no space before parenthesis
-function example() {}
+// Function declarations take a space before the parenthesis; calls take none
+function example () {}
 $object->method();
 ```
 
