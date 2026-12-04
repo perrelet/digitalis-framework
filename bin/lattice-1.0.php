@@ -460,7 +460,7 @@ function fired_families (array $files): array {
 
 function markdown_lines (string $source): array {
     $hits = [];
-    $patterns = ['/(?<![\w\\\\])\\\\?Digitalis\\\\{1,2}[A-Za-z_]/', '/\bDIGITALIS_(FRAMEWORK_[A-Z]+|LIBRARY_PATH)\b/', '#Digitalis/(Instantiate|Class|Post_Type|Taxonomy|DB/WPDB|Field_Group/Field|Form/Params)\b#', "/['\"]field['\"]\\s*=>\\s*[\\\\\\w]+::class/", '/::(render|inst)\s*\(/i', '/[\'"]data_titles[\'"]/', NAME_CSS, '#Digitalis/(Query|ACF_AJAX)\b#', '/\bDigitalis_(Query|Mapbox)\b/'];
+    $patterns = ['/(?<![\w\\\\])\\\\?Digitalis\\\\{1,2}[A-Za-z_]/', '/\bDIGITALIS_(FRAMEWORK_[A-Z]+|LIBRARY_PATH)\b/', '#Digitalis/(Instantiate|Class|Post_Type|Taxonomy|DB/WPDB|Field_Group/Field|Form/Params)\b#', "/['\"]field['\"]\\s*=>\\s*[\\\\\\w]+::class/", '/::(render|inst)\s*\(/i', '/[\'"]data_titles[\'"]/', NAME_CSS, '#Digitalis/(?:Query|ACF_AJAX|Page_Loader/(?:Leave|Return))\b#', '/\bDigitalis_(Query|Mapbox)\b/'];
     foreach (preg_split('/\R/', $source) as $n => $line) {
         foreach ($patterns as $pattern) if (preg_match($pattern, $line)) { $hits[] = $n + 1; break; }
     }
@@ -1905,7 +1905,7 @@ function plan_post_types (string $root, array $files, array $index): array {
 // Runtime names
 
 const NAME_CSS     = '/(?<![\w-])digitalis-(field-group|field|term-archive|archive|filters|loader|iterator-wrap|iterator|logs-nav|logs|log|counter)(?![\w-])/';
-const NAME_EVENT   = '#Digitalis/(Query|ACF_AJAX|Module)/[\w/]*#';
+const NAME_EVENT   = '#Digitalis/(?:(?:Query|ACF_AJAX|Module)/[\w/]*|Page_Loader/(?:Leave|Return)(?![\w/]))#';
 const NAME_OPTION  = '/(?<![\w-])digitalis_(schema_|cron_|tasks\b|migrations_log\b)/';
 const HANDLE_FUNCS = ['wp_enqueue_script', 'wp_register_script', 'wp_dequeue_script', 'wp_deregister_script', 'wp_script_is', 'wp_enqueue_style', 'wp_register_style', 'wp_dequeue_style', 'wp_deregister_style', 'wp_style_is', 'wp_localize_script', 'wp_add_inline_script', 'wp_script_add_data', 'wp_set_script_translations', 'wp_add_inline_style'];
 
@@ -2021,7 +2021,7 @@ function style_lines (string $source, bool $scss): array {
     return $found;
 }
 
-const JS_EVENT = '#(?<=[\'"`])Digitalis/(?:Query/(?:Control/Submit|Auto_Submit|Request_Items|Request|Update_Items|Response(?:/(?:\$\{[^}]*\}|\w+)?)?)|ACF_AJAX/(?:Success|Error)|Module/[\w/=]*)(?![\w/])#';
+const JS_EVENT = '#(?<=[\'"`])Digitalis/(?:Query/(?:Control/Submit|Auto_Submit|Request_Items|Request|Update_Items|Response(?:/(?:\$\{[^}]*\}|\w+)?)?)|ACF_AJAX/(?:Success|Error)|Page_Loader/(?:Leave|Return)|Module/[\w/=]*)(?![\w/])#';
 
 const HUMAN_CHECK_ADAPTER = 'an adapter is a module with a default export in 1.0: docs/FORMS.md, Proving a person';
 

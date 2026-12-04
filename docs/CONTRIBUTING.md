@@ -119,6 +119,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | dirty | 🧦 | a dirty sock |
 | dropped | 💧 | a drop |
 | ETA | 🛬 | arrivals |
+| events | 🎪 | the big top |
 | every / variadic | ♾️ | all of them |
 | example | 🔬 | a specimen |
 | factory | 🏭 | literal |
@@ -146,6 +147,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | lifecycle | 🦋 | a butterfly's life cycle |
 | lines | 🎣 | fishing lines |
 | list | 📋 | a clipboard list |
+| loader | 🌀 | the spinner a page loader draws |
 | locals | 🍻 | the local |
 | log | 🪵 | the other log |
 | map | 🗺️ | literal |
