@@ -59,7 +59,11 @@ include/db/
 Extend `Lattice\DB\Table` and override the three static properties and two static methods.
 
 ```php
-namespace Lattice\DB;
+namespace My_Plugin;
+
+use Lattice\DB\Column;
+use Lattice\DB\Index;
+use Lattice\DB\Table;
 
 class Log_Table extends Table {
 
@@ -129,7 +133,9 @@ Index::index('status_idx', ['status', 'id']) // KEY `status_idx` (`status`, `id`
 A `Schema` groups a set of tables under a slug and version, and maps integer version numbers to migration classes.
 
 ```php
-namespace Lattice\DB;
+namespace My_Plugin;
+
+use Lattice\DB\Schema;
 
 class My_Plugin_Schema extends Schema {
 
@@ -163,7 +169,10 @@ class My_Plugin_Schema extends Schema {
 Each migration is a class extending `Lattice\DB\Migration` that implements `up()`.
 
 ```php
-namespace Lattice\DB;
+namespace My_Plugin;
+
+use Lattice\DB\Migration;
+use Lattice\DB\Schema_Context;
 
 class Create_Log_Table_Migration extends Migration {
 

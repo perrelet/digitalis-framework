@@ -30,7 +30,7 @@ Static utility for calling methods with class name filtering.
 use Lattice\Call;
 
 // The class that answers for Project: its declared replacement, or Project itself
-$class = Call::get_class_name('Lattice\Project');
+$class = Call::get_class_name('My_Plugin\Project');
 ```
 
 A class replaces its parent by declaring `protected static $replaces = true` itself ([CLASS_RESOLUTION.md](./CLASS_RESOLUTION.md#declared-replacement)).
@@ -39,10 +39,10 @@ A class replaces its parent by declaring `protected static $replaces = true` its
 
 ```php
 // Call static method with class name filtering
-Call::static('Lattice\Project', 'query', ['posts_per_page' => 10]);
+Call::static('My_Plugin\Project', 'query', ['posts_per_page' => 10]);
 
 // Equivalent to:
-// Lattice\Project::query(['posts_per_page' => 10])
+// My_Plugin\Project::query(['posts_per_page' => 10])
 // But allows the class name to be filtered first
 
 // With array of args (for pass-by-reference)
@@ -66,7 +66,7 @@ class Dashboard extends View {
 
 // In Meta Boxes - render View dynamically
 class My_Box extends Meta_Box {
-    protected $view = 'Lattice\Stats_View';
+    protected $view = 'My_Plugin\Stats_View';
 
     public function render_wrap($object, $args): void {
         Call::static($this->view, 'render', $object, $args);
@@ -83,7 +83,9 @@ Base class for creating static lookup lists/enums.
 ### Creating a List
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\List_Utility;
 
 class Project_Status extends List_Utility {
 
@@ -674,7 +676,10 @@ Cache instances in WordPress object cache with TTL.
 ### Using Stashable
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Factory;
+use Lattice\Is_Stashable;
 
 class Expensive_Calculation extends Factory {
 
@@ -761,7 +766,9 @@ Automatic class loading and instantiation from directories.
 ### Basic Autoloading
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\App;
 
 class My_Plugin extends App {   // App uses Autoloader; its constructor sets $this->path
 
@@ -843,7 +850,7 @@ class My_Model extends Post {
 
 ```php
 // Prevent specific class from instantiating
-add_filter('lattice.instantiate.lattice.my_feature', '__return_false');
+add_filter('lattice.instantiate.my_plugin.my_feature', '__return_false');
 
 // Conditional instantiation
 add_filter('lattice.instantiate', function($instantiation, $class, $path) {

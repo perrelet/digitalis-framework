@@ -220,7 +220,9 @@ if (!$user || !$user->can('approve_estimate', $order_id)) {
 ### Framework Permission Pattern
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
 
 class Member extends User {
 
@@ -391,7 +393,10 @@ A `Route` answers `GET` only, with an open `permission()`, until it says otherwi
 ### Secure Route Definition
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Route;
+use Lattice\User;
 
 class Secure_Route extends Route {
 

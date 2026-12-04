@@ -1237,7 +1237,10 @@ Every framework hook, with its arguments, is in the table in [HOOKS.md](./HOOKS.
 The framework includes `Woo_Account_Page` for custom WooCommerce account area pages.
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
+use Lattice\Woo_Account_Page;
 
 // Custom account page with icon and access control
 class Dashboard_Account_Page extends Woo_Account_Page {
@@ -1273,7 +1276,11 @@ class Dashboard_Account_Page extends Woo_Account_Page {
 ### Custom Order Status Flow
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Feature;
+use Lattice\Order;
+use Lattice\Order_Status;
 
 // Register custom order status
 class Order_Status_Approved extends Order_Status {
@@ -1312,7 +1319,10 @@ class Order_Status_Handler extends Feature {
 ### REST API with HTMX Support
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Route;
+use Lattice\User;
 
 // API route that returns HTML for HTMX
 class Project_Status_Route extends Route {
@@ -1325,7 +1335,7 @@ class Project_Status_Route extends Route {
         return User::current()?->can('edit_project', $request->get_param('id'));
     }
 
-    public function handle(WP_REST_Request $request): mixed {
+    public function handle(\WP_REST_Request $request): mixed {
         $project = Project::get_instance($request->get_param('id'));
         $new_status = sanitize_text_field($request->get_param('status'));
 
@@ -1343,7 +1353,11 @@ class Project_Status_Route extends Route {
 ### Model Relationships
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Order;
+use Lattice\Post;
+use Lattice\User;
 
 class Project extends Post {
     protected static $post_type = 'project';
@@ -1385,7 +1399,10 @@ class Project extends Post {
 ### View Components with Conditional Display
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
+use Lattice\View;
 
 class Order_Actions_View extends View {
     protected static $defaults = [
@@ -1430,7 +1447,9 @@ class Order_Actions_View extends View {
 ### Batch Processing with Iterator
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Iterator;
 
 class Sync_Projects_Iterator extends Iterator {
     protected static $title      = 'Sync Project Statuses';

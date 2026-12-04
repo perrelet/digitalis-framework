@@ -31,7 +31,9 @@ Create top-level admin menu pages.
 **File:** `include/admin/settings.admin-page.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Admin_Page;
 
 class Settings_Page extends Admin_Page {
 
@@ -134,7 +136,9 @@ Create submenu pages under a parent menu.
 **File:** `include/admin/advanced-settings.admin-sub-page.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Admin_Sub_Page;
 
 class Advanced_Settings extends Admin_Sub_Page {
 
@@ -211,7 +215,10 @@ A specialized `Admin_Sub_Page` for viewing and clearing log files in the WP admi
 **Location:** `include/admin/logs-page.abstract.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Log;
+use Lattice\Logs_Page;
 
 class Plugin_Logs_Page extends Logs_Page {
 
@@ -419,7 +426,10 @@ Customize the admin posts list table with columns and filters.
 **File:** `include/admin/projects-table.posts-table.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Posts_Table;
+use Lattice\Query_Vars;
 
 class Projects_Table extends Posts_Table {
 
@@ -620,7 +630,10 @@ Customize the admin users list table.
 **File:** `include/admin/accounts-table.users-table.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
+use Lattice\Users_Table;
 
 class Accounts_Table extends Users_Table {
 
@@ -711,7 +724,9 @@ Customize taxonomy term list tables.
 **File:** `include/admin/categories-table.terms-table.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Terms_Table;
 
 class Categories_Table extends Terms_Table {
 
@@ -755,7 +770,9 @@ Add custom meta boxes to post edit screens.
 **File:** `include/admin/project-details.meta-box.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Meta_Box;
 
 class Project_Details_Box extends Meta_Box {
 
@@ -853,7 +870,9 @@ Register ACF field groups programmatically.
 **File:** `include/acf/project-fields.feature.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Feature;
 
 class Project_Fields extends Feature {
 
@@ -925,7 +944,9 @@ Create a centralized place to load all ACF configurations.
 **File:** `include/acf/acf-config.feature.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Feature;
 
 class ACF_Config extends Feature {
 
@@ -1098,7 +1119,9 @@ Create Gutenberg blocks with ACF fields.
 **File:** `include/blocks/testimonial.acf-block.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\ACF_Block;
 
 class Testimonial_Block extends ACF_Block {
 
@@ -1233,7 +1256,9 @@ Create settings pages with ACF fields.
 **File:** `include/acf/theme-options.feature.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Feature;
 
 class Theme_Options extends Feature {
 

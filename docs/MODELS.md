@@ -1227,7 +1227,9 @@ Only `$this->get_field()` sees the unsaved values. A global `get_field()`, `get_
 ### Custom Post Type Model
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Post;
 
 class Project extends Post {
     protected static $post_type = 'project';
@@ -1257,7 +1259,9 @@ class Project extends Post {
 ### Custom User Model
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
 
 class Account extends User {
     protected static $role = 'account';
@@ -1288,7 +1292,9 @@ class Account extends User {
 ### Custom Term Model
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Term;
 
 class Project_Category extends Term {
     protected static $taxonomy = 'project_category';
@@ -1311,7 +1317,9 @@ class Project_Category extends Term {
 ### Custom Order Model
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Order;
 
 class Invoice extends Order {
     public function get_account(): ?Account {
@@ -1336,7 +1344,9 @@ class Invoice extends Order {
 ### Custom ACF_Row Model
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\ACF_Row;
 
 class Milestone extends ACF_Row {
     protected static $repeater = 'milestones';

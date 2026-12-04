@@ -844,7 +844,9 @@ digitalis-co/
 ### Custom Post Types (Real Example)
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Singleton;
 
 class Project extends Singleton {
     protected static $slug     = 'project';
@@ -865,7 +867,10 @@ class Project extends Singleton {
 ### Domain Models (Real Example)
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Post;
+use Lattice\User;
 
 class Account extends Post {
     protected static $post_type = 'account';
@@ -895,7 +900,9 @@ class Account extends Post {
 ### Custom Order Statuses
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Singleton;
 
 class Order_Status_Estimate extends Singleton {
     protected static $slug  = 'wc-estimate';
@@ -913,7 +920,10 @@ class Order_Status_Estimate extends Singleton {
 ### WooCommerce Account Pages
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
+use Lattice\Woo_Account_Page;
 
 class Projects_Account_Page extends Woo_Account_Page {
     protected static $slug     = 'projects';
@@ -944,7 +954,9 @@ class Projects_Account_Page extends Woo_Account_Page {
 ### Permission System
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
 
 class Member extends User {
 
@@ -978,7 +990,10 @@ class Member extends User {
 ### REST API Routes
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Order;
+use Lattice\Route;
 
 class Invoice_Route extends Route {
     protected $namespace = 'my-plugin/v1';
@@ -1004,16 +1019,18 @@ class Invoice_Route extends Route {
 ### ACF Bidirectional Relationships
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\ACF\Bidirectional_Relationship;
 
 // include/relationships/account-projects.bidirectional-relationship.php
-class Account_Projects extends ACF\Bidirectional_Relationship {
+class Account_Projects extends Bidirectional_Relationship {
     protected $key_1 = 'account_projects';  // on accounts
     protected $key_2 = 'project_account';   // on projects
 }
 
 // include/relationships/account-users.bidirectional-relationship.php
-class Account_Users extends ACF\Bidirectional_Relationship {
+class Account_Users extends Bidirectional_Relationship {
     protected $key_1  = 'account_users';    // on accounts
     protected $key_2  = 'user_account';     // on users
     protected $type_2 = 'user';
@@ -1023,7 +1040,9 @@ class Account_Users extends ACF\Bidirectional_Relationship {
 ### Dashboard Widgets
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\View;
 
 class Box_Link_Widget extends View {
     protected static $defaults = [

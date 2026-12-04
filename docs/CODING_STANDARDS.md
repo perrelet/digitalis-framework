@@ -44,10 +44,12 @@ All framework classes use the `Lattice` namespace:
 ```php
 namespace Lattice;
 
-class My_Class extends Model {
+class Post extends WP_Model {
     // ...
 }
 ```
+
+A site's classes take the site's own namespace, as README's getting started does (`namespace My_Plugin;`), and `use` each framework class they name: a site class in `Lattice` collides with the framework class of its name, today's or a later minor's.
 
 ### Strict types
 

@@ -16,7 +16,10 @@ Create a modern account dashboard with widget grid:
 
 ```php
 <?php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
+use Lattice\Woo_Account_Page;
 
 class Dashboard_Account_Page extends Woo_Account_Page {
 
@@ -77,7 +80,12 @@ Implement custom order statuses for an estimate/approval workflow:
 
 ```php
 <?php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Feature;
+use Lattice\Order;
+use Lattice\Order_Status;
+use Lattice\User;
 
 class Order_Status_Estimate extends Order_Status {
 
@@ -136,7 +144,9 @@ Implement granular permissions with `$user->can()`:
 
 ```php
 <?php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
 
 class Member extends User {
 
@@ -217,7 +227,12 @@ Create REST routes that return HTML for HTMX swapping:
 
 ```php
 <?php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Order;
+use Lattice\Route;
+use Lattice\User;
+use Lattice\View;
 
 class Approve_Estimate_Route extends Route {
 
@@ -299,21 +314,23 @@ Automatically sync relationships between models:
 
 ```php
 <?php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\ACF\Bidirectional_Relationship;
 
 // One subclass per pair, each in its own file under include/; the autoloader switches them on.
-class Account_Projects extends ACF\Bidirectional_Relationship {
+class Account_Projects extends Bidirectional_Relationship {
     protected $key_1 = 'account_projects';  // on accounts
     protected $key_2 = 'project_account';   // on projects
 }
 
-class Account_Users extends ACF\Bidirectional_Relationship {
+class Account_Users extends Bidirectional_Relationship {
     protected $key_1  = 'account_users';    // on accounts
     protected $key_2  = 'user_account';     // on users
     protected $type_2 = 'user';
 }
 
-class Project_Team extends ACF\Bidirectional_Relationship {
+class Project_Team extends Bidirectional_Relationship {
     protected $key_1  = 'project_team';     // on projects
     protected $key_2  = 'user_projects';    // on users
     protected $type_2 = 'user';
@@ -324,7 +341,9 @@ class Project_Team extends ACF\Bidirectional_Relationship {
 
 ```php
 <?php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Post;
 
 class Account extends Post {
     protected static $post_type = 'account';
@@ -368,7 +387,9 @@ Create flexible dashboard layouts:
 
 ```php
 <?php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\View;
 
 class Widget_Grid extends View {
 

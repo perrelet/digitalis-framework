@@ -339,7 +339,7 @@ protected static $template_path = '/path/to/templates/';  // Directory path
 
 ### `$name`
 
-The view's display name, read through `View::get_name()`: `null` (the default) gives the class name with its namespace separators and underscores as spaces, each word capitalised (`Lattice\Post_Card` reads `Lattice Post Card`).
+The view's display name, read through `View::get_name()`: `null` (the default) gives the class name with its namespace separators and underscores as spaces, each word capitalised (`My_Plugin\Post_Card` reads `My Plugin Post Card`).
 
 ### `$inherited_props`
 

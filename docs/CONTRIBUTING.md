@@ -155,6 +155,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | module | 🛰️ | a space module |
 | moved / moves | 🚚 | a removal van |
 | nailed | 🐌 | s-nailed |
+| namespace | 🌌 | outer space: the space in the name |
 | nested | 🪆 | nesting dolls |
 | nonce | 🎟️ | a single-use ticket |
 | noted | 🎵 | a musical note |

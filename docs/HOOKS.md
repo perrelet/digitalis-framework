@@ -39,7 +39,9 @@ The core trait for working with WordPress hooks.
 ### Using the Trait
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Feature;
 
 class My_Class extends Feature {   // a registrant: Feature, Integration, Singleton and the families use the trait
 
@@ -212,7 +214,9 @@ Features are hook-enabled factories with a `get_hooks()` method.
 ### Basic Feature
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Feature;
 
 class Custom_Emails extends Feature {
 
@@ -295,7 +299,9 @@ Integrations are singletons for third-party plugin/service integration. They swi
 ### Basic Integration
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Integration;
 
 class Slack_Integration extends Integration {
 

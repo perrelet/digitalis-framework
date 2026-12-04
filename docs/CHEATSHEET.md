@@ -30,7 +30,9 @@ Copy-paste patterns for common tasks.
 **File:** `include/models/project.post.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Post;
 
 class Project extends Post {
 
@@ -57,7 +59,9 @@ class Project extends Post {
 **File:** `include/models/account.user.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
 
 class Account extends User {
 
@@ -93,7 +97,9 @@ class Account extends User {
 **File:** `include/models/project-category.term.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Term;
 
 class Project_Category extends Term {
 
@@ -140,7 +146,9 @@ $post = Post::get_instance($id, false);
 **File:** `include/post-types/project.post-type.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Post_Type;
 
 class Project_Post_Type extends Post_Type {
 
@@ -165,7 +173,9 @@ class Project_Post_Type extends Post_Type {
 **File:** `include/taxonomies/project-category.taxonomy.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Taxonomy;
 
 class Project_Category_Taxonomy extends Taxonomy {
 
@@ -182,7 +192,9 @@ class Project_Category_Taxonomy extends Taxonomy {
 **File:** `include/user-roles/account.user-role.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User_Role;
 
 class Account_Role extends User_Role {
 
@@ -208,7 +220,11 @@ class Account_Role extends User_Role {
 **File:** `include/views/invoice.view.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Order;
+use Lattice\User;
+use Lattice\View;
 
 class Invoice_View extends View {
 
@@ -246,7 +262,9 @@ echo new Invoice_View(['order' => $order_id]);
 **File:** `include/views/project-card.view.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\View;
 
 class Project_Card extends View {
 
@@ -339,7 +357,9 @@ class Project_Card extends Card {
 ### Basic Component
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Component;
 
 class Alert extends Component {
 
@@ -637,7 +657,9 @@ echo new Table([
 **File:** `include/admin/settings.admin-page.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Admin_Page;
 
 class Settings_Page extends Admin_Page {
 
@@ -662,7 +684,9 @@ class Settings_Page extends Admin_Page {
 **File:** `include/admin/advanced-settings.admin-sub-page.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Admin_Sub_Page;
 
 class Advanced_Settings extends Admin_Sub_Page {
 
@@ -682,7 +706,9 @@ class Advanced_Settings extends Admin_Sub_Page {
 **File:** `include/admin/projects-table.posts-table.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Posts_Table;
 
 class Projects_Table extends Posts_Table {
 
@@ -724,7 +750,10 @@ class Projects_Table extends Posts_Table {
 **File:** `include/rest/projects.route.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Route;
+use Lattice\User;
 
 class Projects_Route extends Route {
 
@@ -751,7 +780,10 @@ class Projects_Route extends Route {
 **File:** `include/rest/project.route.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Route;
+use Lattice\User;
 
 class Project_Route extends Route {
 
@@ -819,7 +851,9 @@ A `Shortcode` is a thin wrapper that hands `[slug atts]` off to a `View` — the
 **File:** `include/shortcodes/project-card.shortcode.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Shortcode;
 
 class Project_Card_Shortcode extends Shortcode {
 
@@ -839,7 +873,10 @@ class Project_Card_Shortcode extends Shortcode {
 **File:** `include/woocommerce/account-pages/projects.woo-account-page.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\User;
+use Lattice\Woo_Account_Page;
 
 class Projects_Account_Page extends Woo_Account_Page {
 
@@ -867,7 +904,9 @@ class Projects_Account_Page extends Woo_Account_Page {
 **File:** `include/woocommerce/order-statuses/estimate.order-status.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Order_Status;
 
 class Order_Status_Estimate extends Order_Status {
 
@@ -892,7 +931,9 @@ class Order_Status_Estimate extends Order_Status {
 **File:** `include/woocommerce/invoice.order.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Order;
 
 class Invoice extends Order {
 
@@ -922,7 +963,9 @@ class Invoice extends Order {
 **File:** `include/views/product-page.page-view.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Page_View;
 
 class Product_Page extends Page_View {
     protected static $context   = 'single';
@@ -939,7 +982,9 @@ class Product_Page extends Page_View {
 **File:** `include/views/fullscreen-page.page-view.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Page_View;
 
 class Fullscreen_Page extends Page_View {
     protected static $context = 'page';
@@ -964,7 +1009,9 @@ class Fullscreen_Page extends Page_View {
 **File:** `include/views/dashboard-layout.layout.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Layout;
 
 class Dashboard_Layout extends Layout {
     protected static $context = 'page';
@@ -992,7 +1039,9 @@ class Dashboard_Layout extends Layout {
 **File:** `include/views/not-found.page-view.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Page_View;
 
 class Not_Found extends Page_View {
     protected static $context = '404';
@@ -1091,7 +1140,9 @@ $projects = \Lattice\Query_Manager::get_instance()->execute($qv->make_query());
 **File:** `include/iterators/republish-projects.post-iterator.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Post_Iterator;
 
 class Republish_Projects extends Post_Iterator {
 
@@ -1118,7 +1169,10 @@ class Republish_Projects extends Post_Iterator {
 **File:** `include/iterators/import-accounts.csv-iterator.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\CSV_Iterator;
+use Lattice\User;
 
 class Import_Accounts extends CSV_Iterator {
 
@@ -1185,7 +1239,9 @@ wp lattice iterator reset nightly_sync                # refused while a run is o
 **File:** `include/features/custom-emails.feature.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Feature;
 
 class Custom_Emails extends Feature {
 
@@ -1214,7 +1270,9 @@ class Custom_Emails extends Feature {
 **File:** `include/integrations/slack.integration.php`
 
 ```php
-namespace Lattice;
+namespace My_Plugin;
+
+use Lattice\Integration;
 
 class Slack_Integration extends Integration {
 
