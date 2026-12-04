@@ -226,7 +226,7 @@ use Lattice\User;
 
 class Member extends User {
 
-    public function can(string $capability, mixed ...$args): bool {
+    public function can (string $capability, mixed ...$args) : bool {
         $context = $args[0] ?? null;
 
         switch ($capability) {
@@ -404,7 +404,7 @@ class Secure_Route extends Route {
     protected $route      = 'sensitive/(?P<id>\d+)';
     protected $definition = ['methods' => 'POST'];
 
-    public function permission(\WP_REST_Request $request): bool {
+    public function permission (\WP_REST_Request $request) : bool {
         // Require authentication
         if (!is_user_logged_in()) {
             return false;
@@ -420,7 +420,7 @@ class Secure_Route extends Route {
         return $user && $user->can('edit_item', $request->get_param('id'));
     }
 
-    public function get_args(): array {
+    public function get_args () : array {
         return [
             'id' => [
                 'required'          => true,
@@ -435,7 +435,7 @@ class Secure_Route extends Route {
         ];
     }
 
-    public function handle(\WP_REST_Request $request): \WP_REST_Response {
+    public function handle (\WP_REST_Request $request) : \WP_REST_Response {
         // Parameters are already validated and sanitized
         $id = $request->get_param('id');
         $status = $request->get_param('status');

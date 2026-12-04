@@ -411,8 +411,8 @@ class My_Table extends Table {
 class My_Schema extends Schema {
     protected static $slug    = 'my-plugin';
     protected static $version = 1;
-    public static function get_tables ()      : array { return [My_Table::class]; }
-    public static function get_migrations ()  : array { return [1 => My_V1_Migration::class]; }
+    public static function get_tables () : array { return [My_Table::class]; }
+    public static function get_migrations () : array { return [1 => My_V1_Migration::class]; }
 }
 
 // Write a migration

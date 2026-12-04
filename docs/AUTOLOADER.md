@@ -240,7 +240,7 @@ The App's own context directories (`_admin`, `_cli`, `_cron`, `_ajax`, `_rest`) 
 **Loading another skipped directory** (`$this->path` is the App file's directory):
 
 ```php
-public function load_admin(): void {
+public function load_admin () : void {
     parent::load_admin();
     $this->autoload($this->path . '_reports');
 }
@@ -305,7 +305,7 @@ The constructor only configures. A class built through `get_instance()` or `decl
 namespace Lattice;
 
 trait Auto_Instantiate {
-    public static function get_auto_instantiation(): string|false {
+    public static function get_auto_instantiation () : string|false {
         return 'get_instance';
     }
 }
@@ -334,21 +334,21 @@ use Lattice\Singleton;
 
 // No auto-instantiation (default for most classes)
 class My_Model extends Post {
-    public static function get_auto_instantiation(): string|false {
+    public static function get_auto_instantiation () : string|false {
         return false;
     }
 }
 
 // Instantiate with new
 class My_Simple_Class {
-    public static function get_auto_instantiation() {
+    public static function get_auto_instantiation () {
         return true;  // new My_Simple_Class()
     }
 }
 
 // Singleton pattern
 class My_Singleton extends Singleton {
-    public static function get_auto_instantiation(): string|false {
+    public static function get_auto_instantiation () : string|false {
         return 'get_instance';  // My_Singleton::get_instance()
     }
 }
@@ -384,7 +384,7 @@ Called immediately after the class is loaded. Use for registration or setup that
 
 ```php
 class My_Post_Type extends Post_Type {
-    public static function hello() {
+    public static function hello () {
         // Register post type immediately
         register_post_type(static::$slug, static::get_args());
     }
@@ -397,7 +397,7 @@ Called after `hello()`. Use for additional static initialization.
 
 ```php
 class My_Feature extends Feature {
-    public static function static_init(): void {
+    public static function static_init () : void {
         // Add static hooks
         add_action('init', [static::class, 'register']);
     }
@@ -459,7 +459,7 @@ use Lattice\App;
 
 class My_Plugin extends App {
 
-    public function load(): void {
+    public function load () : void {
         parent::load();
 
         // Three equivalent forms — pick whichever reads cleanest:
@@ -468,7 +468,7 @@ class My_Plugin extends App {
         $this->load_feature('lattice/excerpt-keywords');        // directory shorthand: resolves `{dir}/{dirname}.feature.php`
     }
 
-    public function load_admin(): void {
+    public function load_admin () : void {
         parent::load_admin();
 
         // Admin-specific code
@@ -483,13 +483,13 @@ My_Plugin::get_instance();
 
 ```php
 // The constructor only configures: path, url and the classmap
-public function __construct() {
+public function __construct () {
     $this->path = plugin_dir_path(...);
     $this->url  = plugin_dir_url(...);
 }
 
 // Switch-on adds boot() on plugins_loaded (priority 10), or boots at once when plugins_loaded has run
-public function boot(): void {
+public function boot () : void {
     Batch::run(fn () => $this->load() /* then load_cli(), load_cron(), load_ajax() or load_admin() */);
     $this->ensure_schema();
     $this->boot_shared();
@@ -680,7 +680,7 @@ Silent by design: a file that declares nothing (functions, a bootstrap) is inclu
 
 ```php
 // Temporarily add to autoload to debug load order
-public function autoload($path = null, $recursive = true, $ext = 'php', &$objs = [], $instantiation = null): ?array {
+public function autoload ($path = null, $recursive = true, $ext = 'php', &$objs = [], $instantiation = null) : ?array {
     error_log("Autoloading: $path");
     return parent::autoload($path, $recursive, $ext, $objs, $instantiation);
 }

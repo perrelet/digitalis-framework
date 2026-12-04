@@ -114,7 +114,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | count | 🧛 | the Count |
 | customer | 🛒 | the shopper's trolley |
 | date | 💑 | the other date |
-| declared | 🛃 | a customs declaration |
+| declared / declaration | 🛃 | a customs declaration |
 | default | 💸 | a loan default |
 | deferred | ⏳ | literal |
 | deprecation | 🦖 | a dinosaur, long deprecated |
@@ -196,11 +196,13 @@ The house dialect: pick from it first, and add a word when you coin one.
 | shared | 🤝 | literal |
 | short / shortened | 🩳 | shorts |
 | skipped | 🪢 | a skipping rope |
+| spacing | 🪐 | a planet in space |
 | specifier | 👓 | specs |
 | split | 🍌 | a banana split |
 | stale | 🍞 | stale bread |
 | string | 🧵 | a thread |
 | style | 💇 | a hairstyle |
+| swept | 🧹 | a broom, for swept only: elsewhere it decorates (The Shortcuts) |
 | table | 🏓 | table tennis |
 | tag | 🔖 | literal, since 🏷️ is the version's label |
 | templates | 📐 | a drafting template |

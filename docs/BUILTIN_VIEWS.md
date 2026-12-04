@@ -294,7 +294,7 @@ class Product_Archive extends Post_Archive {
         'no_items'   => 'No products found.',
     ];
 
-    public function render_item($product, $index): void {
+    public function render_item ($product, $index) : void {
         echo new Product_Card(['product' => $product]);
     }
 }
@@ -468,7 +468,7 @@ class Product_Filters extends Query_Filters {
         'action'     => 'query_products',
     ];
 
-    public function get_fields(): array {
+    public function get_fields () : array {
         return [
             new Select([
                 'name'    => 'category',

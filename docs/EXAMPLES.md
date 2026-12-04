@@ -98,13 +98,13 @@ class Order_Status_Estimate extends Order_Status {
 
 class Estimate_Approval extends Feature {
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'woocommerce_order_status_estimate_to_approved' => 'on_approved',
         ];
     }
 
-    public function on_approved($order_id): void {
+    public function on_approved ($order_id) : void {
         $order = Order::get_instance($order_id);
         $account = $order->get_account();
         $user = User::get_instance();
@@ -144,7 +144,7 @@ use Lattice\User;
 
 class Member extends User {
 
-    public function can(string $capability, mixed ...$args): bool {
+    public function can (string $capability, mixed ...$args) : bool {
         $context = $args[0] ?? null;
 
         switch ($capability) {
@@ -173,7 +173,7 @@ class Member extends User {
         }
     }
 
-    private function can_approve_estimate($order_id): bool {
+    private function can_approve_estimate ($order_id) : bool {
         if (!$order_id) return false;
 
         $order = wc_get_order($order_id);
@@ -185,7 +185,7 @@ class Member extends User {
         return $this->owns_order($order_id) || $this->is_account_admin();
     }
 
-    private function owns_order($order_id): bool {
+    private function owns_order ($order_id) : bool {
         $order = wc_get_order($order_id);
         if (!$order) return false;
 
@@ -204,12 +204,12 @@ class Member extends User {
         return false;
     }
 
-    public function get_account(): ?Account {
+    public function get_account () : ?Account {
         $account_id = $this->get_field('user_account');
         return $account_id ? Account::get_instance($account_id) : null;
     }
 
-    public function is_account_admin(): bool {
+    public function is_account_admin () : bool {
         return (bool) $this->get_field('is_account_admin');
     }
 }
@@ -234,13 +234,13 @@ class Approve_Estimate_Route extends Route {
     protected $definition = ['methods' => 'POST'];
     protected $view       = Order_Status_Badge::class;
 
-    public function permission(\WP_REST_Request $request): bool {
+    public function permission (\WP_REST_Request $request) : bool {
         $user = Member::get_instance();
         $order_id = $request->get_param('id');
         return $user && $user->can('approve_estimate', $order_id);
     }
 
-    public function handle(\WP_REST_Request $request): mixed {
+    public function handle (\WP_REST_Request $request) : mixed {
         $order = Order::get_instance($request->get_param('id'));
 
         if ($order->get_status() !== 'estimate') {
@@ -267,7 +267,7 @@ class Order_Status_Badge extends View {
         'label'  => '',
     ];
 
-    public function print(bool $return = false): string {
+    public function print (bool $return = false) : string {
         $status = $this['status'];
         $label = $this['label'];
 
@@ -342,13 +342,13 @@ class Account extends Post {
     protected static $post_type = 'account';
 
     // When you call this, project_account is auto-synced
-    public function add_project(Project $project): void {
+    public function add_project (Project $project) : void {
         $projects = $this->get_field('account_projects') ?: [];
         $projects[] = $project->get_id();
         $this->update_field('account_projects', array_unique($projects));
     }
 
-    public function get_projects(array $filters = []): array {
+    public function get_projects (array $filters = []) : array {
         $project_ids = $this->get_field('account_projects') ?: [];
         $projects = Project::get_instances($project_ids);
 
@@ -367,7 +367,7 @@ class Project extends Post {
     protected static $post_type = 'project';
 
     // This is auto-populated via bidirectional sync
-    public function get_account(): ?Account {
+    public function get_account () : ?Account {
         $account_id = $this->get_field('project_account');
         return $account_id ? Account::get_instance($account_id) : null;
     }
@@ -392,7 +392,7 @@ class Widget_Grid extends View {
         'widgets' => [],
     ];
 
-    public function print(bool $return = false): string {
+    public function print (bool $return = false) : string {
         ob_start();
         ?>
         <div class="widget-grid" style="--columns: <?= $this['columns'] ?>; --gap: <?= $this['gap'] ?>">

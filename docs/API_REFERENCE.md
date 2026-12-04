@@ -1292,13 +1292,13 @@ class Order_Status_Approved extends Order_Status {
 
 // Handle status transitions
 class Order_Status_Handler extends Feature {
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'woocommerce_order_status_estimate_to_approved' => 'on_approved',
         ];
     }
 
-    public function on_approved($order_id): void {
+    public function on_approved ($order_id) : void {
         $order = Order::get_instance($order_id);
         $account = $order->get_account();
 
@@ -1330,11 +1330,11 @@ class Project_Status_Route extends Route {
     protected $definition = ['methods' => 'POST'];
     protected $view       = Project_Status_View::class;
 
-    public function permission(\WP_REST_Request $request): bool {
+    public function permission (\WP_REST_Request $request) : bool {
         return User::get_instance()?->can('edit_project', $request->get_param('id')) ?? false;
     }
 
-    public function handle(\WP_REST_Request $request): mixed {
+    public function handle (\WP_REST_Request $request) : mixed {
         $project = Project::get_instance($request->get_param('id'));
         $new_status = sanitize_text_field($request->get_param('status'));
 
@@ -1362,19 +1362,19 @@ class Project extends Post {
     protected static $post_type = 'project';
 
     // Get owning account
-    public function get_account(): ?Account {
+    public function get_account () : ?Account {
         $account_id = $this->get_field('project_account');
         return $account_id ? Account::get_instance($account_id) : null;
     }
 
     // Get team members
-    public function get_team(): array {
+    public function get_team () : array {
         $user_ids = $this->get_field('project_team') ?: [];
         return User::get_instances($user_ids);
     }
 
     // Get related orders
-    public function get_orders(): array {
+    public function get_orders () : array {
         return Order::query([
             'meta_key'   => '_project_id',
             'meta_value' => $this->get_id(),
@@ -1382,7 +1382,7 @@ class Project extends Post {
     }
 
     // Calculate project progress
-    public function get_progress(): array {
+    public function get_progress () : array {
         $tasks = $this->get_field('project_tasks') ?: [];
         $completed = array_filter($tasks, fn($t) => $t['complete']);
 
@@ -1412,7 +1412,7 @@ class Order_Actions_View extends View {
 
     protected static $required = ['order'];
 
-    public function print(bool $return = false): string {
+    public function print (bool $return = false) : string {
         $order = $this['order'];
         $user = User::get_instance();
 
@@ -1456,7 +1456,7 @@ class Sync_Projects_Iterator extends Iterator {
     protected $batch_size = 25;
     protected $cron       = true;
 
-    public function get_items(): array {
+    public function get_items () : array {
         return Project::query([
             'meta_query' => [
                 [
@@ -1471,7 +1471,7 @@ class Sync_Projects_Iterator extends Iterator {
         ]);
     }
 
-    public function process_item($project_id): bool {
+    public function process_item ($project_id) : bool {
         $project = Project::get_instance($project_id);
 
         // Sync with external system
@@ -1482,7 +1482,7 @@ class Sync_Projects_Iterator extends Iterator {
         return true;
     }
 
-    public function cron_condition(): bool {
+    public function cron_condition () : bool {
         // Only run during business hours
         $hour = (int) date('G');
         return $hour >= 9 && $hour <= 17;

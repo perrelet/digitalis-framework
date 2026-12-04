@@ -98,7 +98,7 @@ $result = call_user_func([$this, 'process'], $order_id);
 // With injection - $order_id becomes Order instance
 $result = static::inject([$this, 'process'], [$order_id]);
 
-public function process(Order $order) {
+public function process (Order $order) {
     // $order is now an Order instance
 }
 ```
@@ -134,7 +134,7 @@ Create instance with constructor dependencies resolved.
 
 ```php
 class MyService {
-    public function __construct(Logger $logger, Config $config) {
+    public function __construct (Logger $logger, Config $config) {
         // ...
     }
 }
@@ -207,7 +207,7 @@ class Invoice_View extends View {
 
     protected static $required = ['order', 'user'];
 
-    public function required(): bool {
+    public function required () : bool {
         // Parent checks that 'order' instanceof Order
         // and 'user' instanceof User
         return parent::required();
@@ -226,7 +226,7 @@ class Invoice_View extends View {
         'user'  => User::class,
     ];
 
-    public function condition(): bool {
+    public function condition () : bool {
         if (!($this['order'] instanceof Order)) return false;
         if (!($this['user'] instanceof User)) return false;
         if (!$this['user']->can('view_invoice', $this['order'])) return false;
@@ -247,7 +247,7 @@ class Document_View extends View {
         'user'     => User::class,
     ];
 
-    public function params(&$p): void {
+    public function params (&$p) : void {
         // Derive account from document
         if ($p['document'] instanceof Document) {
             $p['account'] = $p['document']->get_account();
@@ -291,12 +291,12 @@ class Order_Route extends Route {
 class Order_Route extends Route {
     // Both methods receive injected Order instance
 
-    public function permission(WP_REST_Request $request, ?Order $order = null): bool|\WP_Error {
+    public function permission (WP_REST_Request $request, ?Order $order = null) : bool|\WP_Error {
         // $order is Order::get_instance($request->get_param('order')), and Order::get_instance(null) when the parameter is absent
         return User::get_instance()->can('view_order', $order->get_id());
     }
 
-    public function callback(WP_REST_Request $request, ?Order $order = null): mixed {
+    public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
         // Same $order instance
         return $order->to_array();
     }
@@ -326,7 +326,7 @@ use WP_REST_Request;
 class Approve_Estimate_Route extends Order_Route {
     protected $route = 'approve-estimate';
 
-    public function permission(WP_REST_Request $request, ?Order $order = null): bool|\WP_Error {
+    public function permission (WP_REST_Request $request, ?Order $order = null) : bool|\WP_Error {
         $user = User::get_instance();
 
         if (!$order->is_estimate()) return false;
@@ -335,7 +335,7 @@ class Approve_Estimate_Route extends Order_Route {
         return true;
     }
 
-    public function callback(WP_REST_Request $request, ?Order $order = null): mixed {
+    public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
         $user = User::get_instance();
 
         $order->set_status('approved', "Approved by {$user->get_display_name()}");
@@ -358,12 +358,12 @@ Admin tables inject models into column rendering methods.
 class Projects_Table extends Posts_Table {
     protected $post_type = 'project';
 
-    public function columns(&$columns): void {
+    public function columns (&$columns) : void {
         $columns['account'] = 'Account';
     }
 
     // Receives Project instance, not post_id
-    public function column_account(Project $project) {
+    public function column_account (Project $project) {
         $account = $project->get_account();
 
         if ($account) {
@@ -382,7 +382,7 @@ class Users_Table extends Screen_Table {
     protected $slug = 'users';
 
     // Receives User instance, not user_id
-    public function column_account($output, User $user) {
+    public function column_account ($output, User $user) {
         $account = $user->get_account();
         return $account ? $account->get_name() : '—';
     }
@@ -395,13 +395,13 @@ The `post_column()` or `column()` method calls:
 
 ```php
 // In Posts_Table
-public function post_column($column, $post_id): void {
+public function post_column ($column, $post_id) : void {
     $call = [$this, "column_" . str_replace('-', '_', $column)];
     static::inject($call, [$post_id]);
 }
 
 // In Screen_Table
-public function column($output, $column, $object_id): mixed {
+public function column ($output, $column, $object_id) : mixed {
     $call = [$this, "column_" . str_replace('-', '_', $column)];
     return static::inject($call, [$output, $object_id]);
 }
@@ -422,7 +422,7 @@ class Project_Details_Meta_Box extends Meta_Box {
     protected $screen = 'project';
 
     // $post is injected as Project instance
-    public function render(Project $project, $args) {
+    public function render (Project $project, $args) {
         $account = $project->get_account();
         ?>
         <p><strong>Account:</strong> <?= $account->get_name() ?></p>
@@ -460,7 +460,7 @@ class My_Service extends Factory {
     protected $logger;
     protected $config;
 
-    public function __construct(Logger $logger, ?Config $config = null) {
+    public function __construct (Logger $logger, ?Config $config = null) {
         $this->logger = $logger;
         $this->config = $config ?? new Config();
     }
@@ -474,7 +474,7 @@ $service = My_Service::create();
 
 ```php
 // In Factory: the config is on the instance before the constructor runs
-public static function create(mixed $data = []): ?static {
+public static function create (mixed $data = []) : ?static {
     $instance = $reflection->newInstanceWithoutConstructor();
     static::apply_config($instance, $data);
     // method_inject resolves the constructor's type-hinted params from every argument after $data
@@ -521,7 +521,7 @@ protected static $injections = [
 **Solution:**
 ```php
 // Check for null in your code
-public function callback(WP_REST_Request $request, ?Order $order = null): mixed {
+public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
     if (!$order) {
         return new WP_Error('not_found', 'Order not found');
     }
@@ -535,7 +535,7 @@ The framework injects the first member of a union as PHP reports it: class types
 
 ```php
 // Uses Order for injection (first class member)
-public function process(Order|Product $item) {
+public function process (Order|Product $item) {
     // If passing Order ID, resolves as Order; a Product id is still resolved as an Order
 }
 ```
@@ -569,14 +569,14 @@ protected static $injections = [
 protected $args = [
     'param' => ['class' => Model::class],  // Enable injection
 ];
-public function callback(Request $request, ?Model $model = null): mixed {}
+public function callback (Request $request, ?Model $model = null) : mixed {}
 ```
 
 ### Table Injection
 
 ```php
 // Just type-hint the column method
-public function column_name(Model $model) {}
+public function column_name (Model $model) {}
 ```
 
 ### Manual Injection

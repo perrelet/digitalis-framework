@@ -68,13 +68,13 @@ Called on every registered subclass — expensive implementations multiply fast.
 
 ```php
 // ❌
-public static function validate_id($id): bool {
+public static function validate_id ($id) : bool {
     $account = Account::get_instance($id);
     return $account->is_valid();
 }
 
 // ✅
-public static function validate_id($id): bool {
+public static function validate_id ($id) : bool {
     return get_post_type($id) === 'project';
 }
 ```
@@ -282,10 +282,10 @@ $phone = $user->get_field('phone');
 
 // ✅
 class User extends \Lattice\User {
-    public function get_onboarding_source(): ?string {
+    public function get_onboarding_source () : ?string {
         return $this->get_meta('mycelium_onboarding_source');
     }
-    public function set_onboarding_source(string $source): void {
+    public function set_onboarding_source (string $source) : void {
         $this->update_meta('mycelium_onboarding_source', $source);
     }
 }
@@ -335,14 +335,14 @@ Page_View renders body content. Shell structure belongs in Layout. Strict throws
 ```php
 // ❌
 class My_Page extends Page_View {
-    public function view (): void {
+    public function view () : void {
         echo new Header(); // wrong
     }
 }
 
 // ✅
 class My_Page extends Page_View {
-    public function view (): void {
+    public function view () : void {
         // body content only
     }
 }

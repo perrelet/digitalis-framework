@@ -46,16 +46,16 @@ use Lattice\Feature;
 class My_Class extends Feature {   // a registrant: Feature, Integration, Singleton and the families use the trait
 
     // Called at switch-on, once the instance is kept; the constructor only configures
-    public function run(): void {
+    public function run () : void {
         $this->add_action('init', 'on_init');
         $this->add_filter('the_content', 'filter_content');
     }
 
-    public function on_init() {
+    public function on_init () {
         // Called on 'init' action
     }
 
-    public function filter_content($content) {
+    public function filter_content ($content) {
         // Filter and return content
         return $content;
     }
@@ -186,14 +186,14 @@ use Lattice\Feature;
 
 class My_Feature extends Feature {
 
-    public function get_items() {
+    public function get_items () {
         $items = ['a', 'b', 'c'];
 
         // Hook name: my_plugin.my_feature.get_items
         return $this->filter_value($items);
     }
 
-    public function get_limit() {
+    public function get_limit () {
         $limit = 10;
 
         // Hook name: my_plugin.my_feature.get_limit
@@ -224,20 +224,20 @@ use Lattice\Feature;
 
 class Custom_Emails extends Feature {
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'woocommerce_order_status_changed' => 'on_status_change',
             'woocommerce_email_classes'        => 'register_emails',
         ];
     }
 
-    public function on_status_change($order_id, $old_status, $new_status) {
+    public function on_status_change ($order_id, $old_status, $new_status) {
         if ($new_status === 'approved') {
             $this->send_approval_email($order_id);
         }
     }
 
-    public function register_emails($emails) {
+    public function register_emails ($emails) {
         $emails['Approval_Email'] = new Approval_Email();
         return $emails;
     }
@@ -247,7 +247,7 @@ class Custom_Emails extends Feature {
 ### Feature with Priority
 
 ```php
-public function get_hooks(): array {
+public function get_hooks () : array {
     return [
         // [callback, priority]
         'init' => ['early_init', 5],
@@ -266,12 +266,12 @@ Switch-on registers `get_hooks()`, then calls `run()`, once the instance is kept
 ```php
 class My_Feature extends Feature {
 
-    public function run(): void {
+    public function run () : void {
         // Called after get_hooks() is registered
         $this->setup_defaults();
     }
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'init' => 'on_init',
         ];
@@ -284,7 +284,7 @@ class My_Feature extends Feature {
 ```php
 // Via autoloader (automatic if get_auto_instantiation returns truthy)
 class My_Feature extends Feature {
-    public static function get_auto_instantiation(): string|false {
+    public static function get_auto_instantiation () : string|false {
         return 'get_instance';
     }
 }
@@ -309,25 +309,25 @@ use Lattice\Integration;
 
 class Slack_Integration extends Integration {
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'my-plugin/project/created'   => 'notify_created',
             'my-plugin/project/completed' => 'notify_completed',
         ];
     }
 
-    public function run(): void {
+    public function run () : void {
         // Check if Slack is configured
         if (!$this->is_configured()) {
             return;
         }
     }
 
-    public function notify_created(Project $project) {
+    public function notify_created (Project $project) {
         $this->send("New project: {$project->get_title()}");
     }
 
-    private function is_configured() {
+    private function is_configured () {
         return (bool) get_option('slack_webhook_url');
     }
 }
@@ -338,12 +338,12 @@ class Slack_Integration extends Integration {
 ```php
 class WooCommerce_Integration extends Integration {
 
-    public static function get_auto_instantiation(): string|false {
+    public static function get_auto_instantiation () : string|false {
         // Only load if WooCommerce is active
         return class_exists('WooCommerce') ? 'get_instance' : false;
     }
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'woocommerce_order_status_completed' => 'on_complete',
         ];
@@ -358,7 +358,7 @@ class WooCommerce_Integration extends Plugin_Integration {
 
     protected static $plugin = 'woocommerce/woocommerce.php';   // or its directory, 'woocommerce'; anything but a string is a strict violation
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'woocommerce_order_status_completed' => 'on_complete',
         ];
@@ -548,7 +548,7 @@ Through 0.x these fired as `Digitalis/Post_Type/{Class}/Args` and the like. From
 ```php
 class Project extends Post {
 
-    public function approve() {
+    public function approve () {
         $this->set_status('approved');
         $this->save();
 
@@ -556,7 +556,7 @@ class Project extends Post {
         do_action('my-plugin/project/approved', $this);
     }
 
-    public function complete() {
+    public function complete () {
         $this->update_field('completed_date', date('Y-m-d'));
         $this->set_status('completed');
         $this->save();
@@ -568,18 +568,18 @@ class Project extends Post {
 // Listen to custom hooks
 class Notifications extends Feature {
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'my-plugin/project/approved'  => 'on_approved',
             'my-plugin/project/completed' => 'on_completed',
         ];
     }
 
-    public function on_approved(Project $project) {
+    public function on_approved (Project $project) {
         // Send notification
     }
 
-    public function on_completed(Project $project, User $user) {
+    public function on_completed (Project $project, User $user) {
         // Send notification
     }
 }
@@ -590,7 +590,7 @@ class Notifications extends Feature {
 ```php
 class Invoice_Generator extends Feature {
 
-    public function generate(Order $order) {
+    public function generate (Order $order) {
         $data = [
             'order'    => $order,
             'items'    => $order->get_items(),
@@ -621,7 +621,7 @@ add_filter('my-plugin/invoice/data', function($data, $order) {
 ```php
 class Admin_Features extends Feature {
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         $hooks = [];
 
         // Only in admin
@@ -650,7 +650,7 @@ class Admin_Features extends Feature {
 ```php
 class Ajax_Handler extends Feature {
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             // Logged-in users
             'wp_ajax_my_action' => 'handle_ajax',
@@ -660,7 +660,7 @@ class Ajax_Handler extends Feature {
         ];
     }
 
-    public function handle_ajax() {
+    public function handle_ajax () {
         check_ajax_referer('my_nonce', 'nonce');
 
         $result = $this->process($_POST);
@@ -675,7 +675,7 @@ class Ajax_Handler extends Feature {
 ```php
 class Order_Customizations extends Feature {
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             // Order status changes
             'woocommerce_order_status_changed'     => 'on_status_change',
@@ -699,7 +699,7 @@ class Order_Customizations extends Feature {
         ];
     }
 
-    public function on_status_change($order_id, $old_status, $new_status) {
+    public function on_status_change ($order_id, $old_status, $new_status) {
         $order = Order::get_instance($order_id);
         // Handle status change
     }
@@ -711,7 +711,7 @@ class Order_Customizations extends Feature {
 ```php
 class ACF_Customizations extends Feature {
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             // Field value filters
             'acf/load_value/name=project_account' => 'load_account_value',

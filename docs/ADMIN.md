@@ -44,7 +44,7 @@ class Settings_Page extends Admin_Page {
     protected $icon       = 'dashicons-admin-settings';
     protected $position   = 30;
 
-    public function callback(): void {
+    public function callback () : void {
         ?>
         <h1><?= esc_html($this->title) ?></h1>
         <p>Settings page content here.</p>
@@ -81,14 +81,14 @@ class Dashboard_Page extends Admin_Page {
     protected $slug  = 'dashboard';
     protected $title = 'Dashboard';
 
-    public function callback(): void {
+    public function callback () : void {
         echo new Dashboard_View([
             'user'  => User::get_instance(),
             'stats' => $this->get_stats(),
         ]);
     }
 
-    private function get_stats() {
+    private function get_stats () {
         return [
             'projects' => count(Project::query(['posts_per_page' => -1])),
             'orders'   => count(Order::query(['posts_per_page' => -1])),
@@ -107,7 +107,7 @@ class Settings_Page extends Admin_Page {
     protected $capability = 'manage_options';
 
     // Switch-on, not the constructor: a constructor only configures
-    public function run(): void {
+    public function run () : void {
         // Register ACF options page attached to this menu
         if (function_exists('acf_add_options_page')) {
             acf_add_options_page([
@@ -119,7 +119,7 @@ class Settings_Page extends Admin_Page {
         }
     }
 
-    public function callback(): void {
+    public function callback () : void {
         // ACF renders the form automatically
     }
 }
@@ -149,7 +149,7 @@ class Advanced_Settings extends Admin_Sub_Page {
     protected $capability = 'manage_options';
     protected $position   = 10;
 
-    public function callback(): void {
+    public function callback () : void {
         ?>
         <h1><?= esc_html($this->title) ?></h1>
         <form method="post" action="options.php">
@@ -435,7 +435,7 @@ class Projects_Table extends Posts_Table {
 
     protected $post_type = 'project';
 
-    public function columns(&$columns): void {
+    public function columns (&$columns) : void {
         // Insert after title
         $this->insert_column(['account' => 'Account'], 'title');
         $this->insert_column(['status' => 'Status'], 'account');
@@ -447,14 +447,14 @@ class Projects_Table extends Posts_Table {
         $this->append_column(['priority' => 'Priority']);
     }
 
-    public function sortable(&$columns): void {
+    public function sortable (&$columns) : void {
         $columns['account']  = 'account';
         $columns['priority'] = 'priority';
     }
 
     // Column renderers: column_{name}
     // Receives model instance via DI
-    public function column_account(Project $project) {
+    public function column_account (Project $project) {
         if ($account = $project->get_account()) {
             $url = $account->get_edit_url();
             echo "<a href='{$url}'>{$account->get_name()}</a>";
@@ -463,22 +463,22 @@ class Projects_Table extends Posts_Table {
         }
     }
 
-    public function column_status(Project $project) {
+    public function column_status (Project $project) {
         $status = $project->get_field('project_status');
         echo "<span class='status-badge status-{$status}'>{$status}</span>";
     }
 
-    public function column_priority(Project $project) {
+    public function column_priority (Project $project) {
         echo esc_html($project->get_field('priority') ?: 'Normal');
     }
 
     // Sort handlers: sort_column_{name}
-    public function sort_column_account(Query_Vars $qv) {
+    public function sort_column_account (Query_Vars $qv) {
         $qv->set_var('meta_key', 'project_account');
         $qv->set_var('orderby', 'meta_value_num');
     }
 
-    public function sort_column_priority(Query_Vars $qv) {
+    public function sort_column_priority (Query_Vars $qv) {
         $qv->set_var('meta_key', 'priority');
         $qv->set_var('orderby', 'meta_value');
     }
@@ -564,7 +564,7 @@ class Projects_Table extends Posts_Table {
     ];
 
     // Or via method
-    public function filters(): array {
+    public function filters () : array {
         return [
             'priority' => [
                 'type'           => 'meta',
@@ -579,7 +579,7 @@ class Projects_Table extends Posts_Table {
         ];
     }
 
-    public function filter_by_priority(Query_Vars $qv, $filter) {
+    public function filter_by_priority (Query_Vars $qv, $filter) {
         if ($filter['args']['value']) {
             $qv->add_meta_query([
                 'key'     => $filter['args']['meta_key'],
@@ -637,16 +637,16 @@ use Lattice\Users_Table;
 
 class Accounts_Table extends Users_Table {
 
-    public function columns(&$columns): void {
+    public function columns (&$columns) : void {
         $this->insert_column(['company' => 'Company'], 'email');
         $this->insert_column(['projects' => 'Projects'], 'company');
     }
 
-    public function column_company($output, User $user) {
+    public function column_company ($output, User $user) {
         return esc_html($user->get_meta('company_name') ?: '—');
     }
 
-    public function column_projects($output, User $user) {
+    public function column_projects ($output, User $user) {
         $count = count(Project::query([
             'meta_key'   => 'project_account',
             'meta_value' => $user->get_id(),
@@ -682,7 +682,7 @@ class Accounts_Table extends Users_Table {
         'user_taxonomy'  => 'taxonomy',
     ];
 
-    public function filters(): array {
+    public function filters () : array {
         return [
             'has_projects' => [
                 'type'           => 'field',
@@ -696,7 +696,7 @@ class Accounts_Table extends Users_Table {
         ];
     }
 
-    public function filter_has_projects(Query_Vars $qv) {
+    public function filter_has_projects (Query_Vars $qv) {
         $value = $_GET['has_projects'] ?? '';
         if ($value === '1') {
             $qv->add_meta_query([
@@ -732,11 +732,11 @@ class Categories_Table extends Terms_Table {
 
     protected $slug = 'category';  // Taxonomy slug
 
-    public function columns(&$columns): void {
+    public function columns (&$columns) : void {
         $this->insert_column(['icon' => 'Icon'], 'name');
     }
 
-    public function column_icon($output, $column, $term_id) {
+    public function column_icon ($output, $column, $term_id) {
         $icon = get_field('category_icon', 'term_' . $term_id);
         return $icon ? "<i class='icon-{$icon}'></i>" : '—';
     }
@@ -782,7 +782,7 @@ class Project_Details_Box extends Meta_Box {
     protected $context  = 'side';              // normal, side, advanced
     protected $priority = 'high';              // high, core, default, low
 
-    public function render($post, $args) {
+    public function render ($post, $args) {
         $project = Project::get_instance($post->ID);
         ?>
         <p><strong>Account:</strong> <?= esc_html($project->get_account()?->get_name() ?: '—') ?></p>
@@ -812,7 +812,7 @@ class Premium_Box extends Meta_Box {
     protected $title  = 'Premium Options';
     protected $screen = 'product';
 
-    public function condition(): bool {
+    public function condition () : bool {
         global $post;
         if (!$post) return false;
 
@@ -821,7 +821,7 @@ class Premium_Box extends Meta_Box {
         return $product && $product->is_premium();
     }
 
-    public function render($post, $args) {
+    public function render ($post, $args) {
         // ...
     }
 }
@@ -850,7 +850,7 @@ class Notes_Box extends Meta_Box {
     protected $title  = 'Internal Notes';
     protected $screen = ['project', 'document', 'invoice'];
 
-    public function render($post, $args) {
+    public function render ($post, $args) {
         $notes = get_post_meta($post->ID, '_internal_notes', true);
         ?>
         <textarea name="internal_notes" style="width:100%"><?= esc_textarea($notes) ?></textarea>
@@ -876,11 +876,11 @@ use Lattice\Feature;
 
 class Project_Fields extends Feature {
 
-    public function run(): void {
+    public function run () : void {
         add_action('acf/include_fields', [$this, 'register_fields']);
     }
 
-    public function register_fields() {
+    public function register_fields () {
         if (!function_exists('acf_add_local_field_group')) return;
 
         acf_add_local_field_group([
@@ -903,7 +903,7 @@ class Project_Fields extends Feature {
         ]);
     }
 
-    protected function get_fields() {
+    protected function get_fields () {
         return [
             [
                 'key'   => 'field_project_account',
@@ -950,11 +950,11 @@ use Lattice\Feature;
 
 class ACF_Config extends Feature {
 
-    public function run(): void {
+    public function run () : void {
         add_action('acf/include_fields', [$this, 'include_fields']);
     }
 
-    public function include_fields() {
+    public function include_fields () {
         if (!function_exists('acf_add_local_field_group')) return;
 
         // Load all field groups
@@ -963,7 +963,7 @@ class ACF_Config extends Feature {
         $this->register_settings_fields();
     }
 
-    protected function register_project_fields() {
+    protected function register_project_fields () {
         acf_add_local_field_group([
             'key'      => 'group_project',
             'title'    => 'Project Details',
@@ -979,7 +979,7 @@ class ACF_Config extends Feature {
         ]);
     }
 
-    protected function register_account_fields() {
+    protected function register_account_fields () {
         acf_add_local_field_group([
             'key'      => 'group_account',
             'title'    => 'Account Details',
@@ -992,7 +992,7 @@ class ACF_Config extends Feature {
         ]);
     }
 
-    protected function register_settings_fields() {
+    protected function register_settings_fields () {
         acf_add_local_field_group([
             'key'      => 'group_settings',
             'title'    => 'Site Settings',
@@ -1006,7 +1006,7 @@ class ACF_Config extends Feature {
 
     // Field helpers
 
-    protected function field_text($name, $label, $args = []) {
+    protected function field_text ($name, $label, $args = []) {
         return array_merge([
             'key'   => "field_{$name}",
             'label' => $label,
@@ -1015,7 +1015,7 @@ class ACF_Config extends Feature {
         ], $args);
     }
 
-    protected function field_textarea($name, $label, $args = []) {
+    protected function field_textarea ($name, $label, $args = []) {
         return array_merge([
             'key'   => "field_{$name}",
             'label' => $label,
@@ -1025,7 +1025,7 @@ class ACF_Config extends Feature {
         ], $args);
     }
 
-    protected function field_email($name, $label, $args = []) {
+    protected function field_email ($name, $label, $args = []) {
         return array_merge([
             'key'   => "field_{$name}",
             'label' => $label,
@@ -1034,7 +1034,7 @@ class ACF_Config extends Feature {
         ], $args);
     }
 
-    protected function field_select($name, $label, $choices, $args = []) {
+    protected function field_select ($name, $label, $choices, $args = []) {
         return array_merge([
             'key'     => "field_{$name}",
             'label'   => $label,
@@ -1044,7 +1044,7 @@ class ACF_Config extends Feature {
         ], $args);
     }
 
-    protected function field_date($name, $label, $args = []) {
+    protected function field_date ($name, $label, $args = []) {
         return array_merge([
             'key'           => "field_{$name}",
             'label'         => $label,
@@ -1054,7 +1054,7 @@ class ACF_Config extends Feature {
         ], $args);
     }
 
-    protected function field_image($name, $label, $args = []) {
+    protected function field_image ($name, $label, $args = []) {
         return array_merge([
             'key'           => "field_{$name}",
             'label'         => $label,
@@ -1064,7 +1064,7 @@ class ACF_Config extends Feature {
         ], $args);
     }
 
-    protected function field_post_object($name, $label, $post_types, $args = []) {
+    protected function field_post_object ($name, $label, $post_types, $args = []) {
         return array_merge([
             'key'           => "field_{$name}",
             'label'         => $label,
@@ -1075,7 +1075,7 @@ class ACF_Config extends Feature {
         ], $args);
     }
 
-    protected function field_repeater($name, $label, $sub_fields, $args = []) {
+    protected function field_repeater ($name, $label, $sub_fields, $args = []) {
         return array_merge([
             'key'        => "field_{$name}",
             'label'      => $label,
@@ -1088,19 +1088,19 @@ class ACF_Config extends Feature {
 
     // Location helpers
 
-    protected function location_post_type($post_type) {
+    protected function location_post_type ($post_type) {
         return [[['param' => 'post_type', 'operator' => '==', 'value' => $post_type]]];
     }
 
-    protected function location_user_role($role) {
+    protected function location_user_role ($role) {
         return [[['param' => 'user_role', 'operator' => '==', 'value' => $role]]];
     }
 
-    protected function location_options_page($page_slug) {
+    protected function location_options_page ($page_slug) {
         return [[['param' => 'options_page', 'operator' => '==', 'value' => $page_slug]]];
     }
 
-    protected function location_block($block_name) {
+    protected function location_block ($block_name) {
         return [[['param' => 'block', 'operator' => '==', 'value' => "acf/{$block_name}"]]];
     }
 }
@@ -1179,7 +1179,7 @@ class CTA_Block extends ACF_Block {
         'button_url'  => ['label' => 'Button URL', 'type' => 'url'],
     ];
 
-    public function view($params = []): string {
+    public function view ($params = []) : string {
         return "
             <div class='cta-block'>
                 <h2>{$params['heading']}</h2>
@@ -1262,7 +1262,7 @@ use Lattice\Feature;
 
 class Theme_Options extends Feature {
 
-    public function run(): void {
+    public function run () : void {
         if (!function_exists('acf_add_options_page')) return;
 
         acf_add_options_page([
@@ -1289,7 +1289,7 @@ class Theme_Options extends Feature {
         add_action('acf/include_fields', [$this, 'register_fields']);
     }
 
-    public function register_fields() {
+    public function register_fields () {
         // Header fields
         acf_add_local_field_group([
             'key'      => 'group_header_options',
@@ -1335,7 +1335,7 @@ class Header_View extends View {
         'phone' => null,
     ];
 
-    public function params(&$p): void {
+    public function params (&$p) : void {
         $p['logo']  = $p['logo'] ?: get_field('site_logo', 'option');
         $p['phone'] = $p['phone'] ?: get_field('header_phone', 'option');
     }
@@ -1376,8 +1376,8 @@ protected $position   = 30;
 ### Posts Table Column Methods
 
 ```php
-public function columns(&$columns): void { }           // Modify columns
-public function sortable(&$columns): void { }          // Mark sortable
+public function columns (&$columns) : void { }           // Modify columns
+public function sortable (&$columns) : void { }          // Mark sortable
 public function column_{name}($model) { }        // Render cell
 public function sort_column_{name}($qv) { }      // Sort handler
 ```

@@ -58,7 +58,7 @@ class Dashboard extends View {
         'widget_class' => Widget::class,
     ];
 
-    public function view(): void {
+    public function view () : void {
         // Class can be overridden via params or filter
         Call::static($this['widget_class'], 'render', ['data' => $this['data']]);
     }
@@ -68,7 +68,7 @@ class Dashboard extends View {
 class My_Box extends Meta_Box {
     protected $view = 'My_Plugin\Stats_View';
 
-    public function render_wrap($object, $args): void {
+    public function render_wrap ($object, $args) : void {
         Call::static($this->view, 'render', $object, $args);
     }
 }
@@ -142,7 +142,7 @@ class Priority extends List_Utility {
         'critical' => 'Critical',
     ];
 
-    public static function get_primary_keys(): array {
+    public static function get_primary_keys () : array {
         return ['high', 'critical'];  // Show these first
     }
 }
@@ -535,13 +535,13 @@ $stamp = $qv->get_stamp();  // the 'lattice' array, or [] when unstamped
 **Admin Table Column Sorting:**
 ```php
 // In Posts_Table
-public function sort_column_account($qv) {
+public function sort_column_account ($qv) {
     $qv->set('meta_key', 'project_account');
     $qv->set('orderby', 'meta_value_num');
 }
 
 // Framework wraps WP_Query with Query_Vars
-public function pre_get_posts($query) {
+public function pre_get_posts ($query) {
     $qv = new Query_Vars();
     $qv->merge($query->query_vars);
     call_user_func([$this, "sort_column_{$orderby}"], $qv);
@@ -552,7 +552,7 @@ public function pre_get_posts($query) {
 **WooCommerce Order Filters:**
 ```php
 // In WC_Orders_Table
-public function query_vars($query_vars): Query_Vars {
+public function query_vars ($query_vars) : Query_Vars {
     // $query_vars is already a Query_Vars instance
     $query_vars->add_meta_query([
         'key'     => '_customer_user',
@@ -590,7 +590,7 @@ use Lattice\Dependency_Injection;
 class My_Handler {
     use Dependency_Injection;
 
-    public function process(Project $project, User $user) {
+    public function process (Project $project, User $user) {
         // $project and $user are automatically resolved
         echo $project->get_title();
         echo $user->get_name();
@@ -612,7 +612,7 @@ static::inject([$handler, 'process'], [$post_id, $user_id]);
 class Projects_Table extends Posts_Table {
 
     // DI automatically resolves $project from post_id
-    public function column_account(Project $project) {
+    public function column_account (Project $project) {
         $account = $project->get_account();
         return $account ? $account->get_name() : '—';
     }
@@ -633,7 +633,7 @@ class My_Class {
         'title'   => '',
     ];
 
-    public function process($params) {
+    public function process ($params) {
         // Inject models for keys matching $defaults
         static::array_inject($params, static::$defaults);
 
@@ -657,7 +657,7 @@ static::value_inject(Project::class, $value);
 
 ```php
 class Service {
-    public function __construct(Project $project, User $user) {
+    public function __construct (Project $project, User $user) {
         $this->project = $project;
         $this->user = $user;
     }
@@ -688,21 +688,21 @@ class Expensive_Calculation extends Factory {
     protected $result;
     protected $key;
 
-    public function __construct($key) {
+    public function __construct ($key) {
         $this->key = $key;
         $this->result = $this->calculate();
     }
 
-    protected function get_cache_key(): int|string|null {
+    protected function get_cache_key () : int|string|null {
         return $this->key;
     }
 
-    private function calculate() {
+    private function calculate () {
         // Expensive operation
         return heavy_calculation();
     }
 
-    public function get_result() {
+    public function get_result () {
         return $this->result;
     }
 }
@@ -738,11 +738,11 @@ class Project extends Post {
 
     use Is_Stashable;
 
-    protected function get_cache_key(): int|string|null {
+    protected function get_cache_key () : int|string|null {
         return $this->get_id();
     }
 
-    public function get_expensive_data() {
+    public function get_expensive_data () {
         // Check stash first
         if ($stashed = static::get_stash($this->get_id())) {
             return $stashed->cached_data;
@@ -773,7 +773,7 @@ use Lattice\App;
 class My_Plugin extends App {   // App uses Autoloader; its constructor sets $this->path
 
     // boot() calls load() on plugins_loaded, inside the app's batch
-    public function load(): void {
+    public function load () : void {
         $this->autoload();  // Load from $this->path
     }
 }
@@ -825,14 +825,14 @@ Classes control their own instantiation:
 class My_Feature extends Feature {
 
     // Return method name to call for instantiation
-    public static function get_auto_instantiation(): string|false {
+    public static function get_auto_instantiation () : string|false {
         return 'get_instance';  // Calls My_Feature::get_instance()
     }
 }
 
 class My_Singleton extends Singleton {
 
-    public static function get_auto_instantiation(): string|false {
+    public static function get_auto_instantiation () : string|false {
         // Conditional instantiation
         return is_admin() ? 'get_instance' : false;
     }
@@ -840,7 +840,7 @@ class My_Singleton extends Singleton {
 
 class My_Model extends Post {
 
-    public static function get_auto_instantiation(): string|false {
+    public static function get_auto_instantiation () : string|false {
         return false;  // Never auto-instantiate
     }
 }
@@ -867,7 +867,7 @@ add_filter('lattice.instantiate', function($instantiation, $class, $path) {
 ```php
 class My_Plugin extends App {
 
-    public function load(): void {
+    public function load () : void {
         // Standard autoload
         $this->autoload();
 

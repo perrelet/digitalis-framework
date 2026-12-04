@@ -90,11 +90,11 @@ abstract class Factory extends Creational {
     protected static $cache_property = null;    // the property that holds the name
     protected static $named          = false;   // true: built only under names given to declare()
 
-    public static function get_instance(mixed $data = null): ?static { /* finds; builds a single class bare */ }
-    public static function declare(string|array $name = [], array $config = []): ?static { /* builds live under a name */ }
-    public static function create(mixed $data = []): ?static { /* builds inert */ }
-    public static function get_group_instances(?string $group = null): array { /* every instance in a group (App::get_apps()) */ }
-    public static function get_instance_map(): array { /* ['group' => ['key' => ClassName]] */ }
+    public static function get_instance (mixed $data = null) : ?static { /* finds; builds a single class bare */ }
+    public static function declare (string|array $name = [], array $config = []) : ?static { /* builds live under a name */ }
+    public static function create (mixed $data = []) : ?static { /* builds inert */ }
+    public static function get_group_instances (?string $group = null) : array { /* every instance in a group (App::get_apps()) */ }
+    public static function get_instance_map () : array { /* ['group' => ['key' => ClassName]] */ }
 }
 ```
 
@@ -125,7 +125,7 @@ class Model extends Factory {
     const INSTANCE_KIND = 'entity';
 
     // Resolves to the most specific subclass, then answers the held view for that class, else a view of the held record, else reads it
-    public static function get_instance(mixed $data = null, ?bool $auto_resolve = null): ?static {
+    public static function get_instance (mixed $data = null, ?bool $auto_resolve = null) : ?static {
         [$id, $class_name] = static::resolve_data($data, $auto_resolve);
         if ($class_name != static::class) return $class_name::get_instance($data, false);
         // held view (null if deleted), else validate and `new $class_name($id)`
@@ -200,7 +200,7 @@ class Invoice_View extends View {
 
     protected static $required = ['order'];
 
-    public function condition(): bool {
+    public function condition () : bool {
         return $this['user']->can('view_invoice', $this['order']);
     }
 }
@@ -246,7 +246,7 @@ The framework uses a trait-based hook system for WordPress integration.
 
 ```php
 trait Has_WP_Hooks {
-    public function add_hook(string|array $hook_name, mixed $callback, ?int $priority = null, string $type = 'filter'): bool {
+    public function add_hook (string|array $hook_name, mixed $callback, ?int $priority = null, string $type = 'filter') : bool {
         // Registers a WordPress hook callback; a string names a method of $this, null priority is get_default_priority()
     }
 }
@@ -442,7 +442,7 @@ Classes can define automatic instantiation via `get_auto_instantiation()`:
 
 ```php
 class My_Feature extends Feature {
-    public static function get_auto_instantiation(): string|false {
+    public static function get_auto_instantiation () : string|false {
         return 'get_instance';  // Calls My_Feature::get_instance()
     }
 }
@@ -546,11 +546,11 @@ class Order_Route extends Route {
     ];
 
     // $order is automatically injected from request param
-    public function permission(WP_REST_Request $request, ?Order $order = null): bool|\WP_Error {
+    public function permission (WP_REST_Request $request, ?Order $order = null) : bool|\WP_Error {
         return User::get_instance()->can('view_order', $order->get_id());
     }
 
-    public function callback(WP_REST_Request $request, ?Order $order = null): mixed {
+    public function callback (WP_REST_Request $request, ?Order $order = null) : mixed {
         return $order->to_array();
     }
 }
@@ -563,7 +563,7 @@ class Projects_Table extends Posts_Table {
     protected $post_type = 'project';
 
     // $project is injected from post_id via Project::get_instance($post_id)
-    public function column_account(Project $project) {
+    public function column_account (Project $project) {
         $account = $project->get_account();
         echo "<a href='{$account->get_edit_url()}'>{$account->get_name()}</a>";
     }
@@ -635,7 +635,7 @@ Classes register themselves during autoload via `static_init()` (abstract classe
 ```php
 // Pseudocode of what happens during autoload
 class Project extends Post {
-    public static function static_init(): void {
+    public static function static_init () : void {
         // Registers with all parent classes
         Model::$class_map[Post::class][Project::class] = 1;    // specificity
         Model::$class_map[Model::class][Project::class] = 1;
@@ -877,19 +877,19 @@ class Account extends Post {
     protected static $post_type = 'account';
 
     // Get associated projects via ACF relationship
-    public function get_projects(): array {
+    public function get_projects () : array {
         $project_ids = get_field('account_projects', $this->get_id());
         return Project::get_instances($project_ids ?: []);
     }
 
     // Get users linked to this account
-    public function get_users(): array {
+    public function get_users () : array {
         $user_ids = get_field('account_users', $this->get_id());
         return User::get_instances($user_ids ?: []);
     }
 
     // Get all orders for this account
-    public function get_orders(array $args = []): array {
+    public function get_orders (array $args = []) : array {
         return wc_get_orders(array_merge([
             'meta_key'   => '_account_id',
             'meta_value' => $this->get_id(),
@@ -952,7 +952,7 @@ use Lattice\User;
 class Member extends User {
 
     // Custom capability checks
-    public function can(string $capability, mixed ...$args): bool {
+    public function can (string $capability, mixed ...$args) : bool {
         $object_id = $args[0] ?? null;
 
         switch ($capability) {
@@ -971,7 +971,7 @@ class Member extends User {
         }
     }
 
-    public function get_account(): ?Account {
+    public function get_account () : ?Account {
         $account_id = get_field('user_account', 'user_' . $this->get_id());
         return $account_id ? Account::get_instance($account_id) : null;
     }
@@ -990,13 +990,13 @@ class Invoice_Route extends Route {
     protected $namespace = 'my-plugin/v1';
     protected $route     = 'invoice/(?P<id>\d+)';
 
-    public function permission(\WP_REST_Request $request): bool {
+    public function permission (\WP_REST_Request $request) : bool {
         $user = User::get_instance();
         $order_id = $request->get_param('id');
         return $user && $user->can('view_invoice', $order_id);
     }
 
-    public function callback(\WP_REST_Request $request): \WP_REST_Response {
+    public function callback (\WP_REST_Request $request) : \WP_REST_Response {
         $order = Order::get_instance($request->get_param('id'));
 
         return new \WP_REST_Response([

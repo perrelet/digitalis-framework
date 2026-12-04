@@ -197,21 +197,21 @@ Use **snake_case** for consistency with WordPress:
 ```php
 class Customer extends User {
     // Getters - prefix with get_
-    public function get_full_name(): string {}
-    public function get_order_count(): int {}
+    public function get_full_name () : string {}
+    public function get_order_count () : int {}
 
     // Setters - prefix with set_
-    public function set_billing_address(array $address): void {}
+    public function set_billing_address (array $address) : void {}
 
     // Booleans - prefix with is_, has_, can_, should_
-    public function is_active(): bool {}
-    public function has_subscription(): bool {}
-    public function can_purchase(): bool {}
+    public function is_active () : bool {}
+    public function has_subscription () : bool {}
+    public function can_purchase () : bool {}
 
     // Actions - use verb
-    public function send_notification(): void {}
-    public function process_order(): bool {}
-    public function calculate_total(): float {}
+    public function send_notification () : void {}
+    public function process_order () : bool {}
+    public function calculate_total () : float {}
 }
 ```
 
@@ -260,7 +260,7 @@ class Config {
 
 ```php
 class Example {
-	public function method() {
+	public function method () {
 		$array = [
 			'short'      => 'value',    // Aligned with spaces
 			'longer_key' => 'value',
@@ -280,7 +280,7 @@ class Example extends Base {
 }
 
 // Methods
-public function example() {
+public function example () {
     // ...
 }
 
@@ -388,7 +388,7 @@ Always validate and sanitize input:
 
 ```php
 class Form_Handler {
-    public function process(array $data): bool {
+    public function process (array $data) : bool {
         // Validate required fields
         if (empty($data['email'])) {
             throw new \InvalidArgumentException('Email is required');
@@ -432,13 +432,13 @@ echo '<script>var data = ' . wp_json_encode($data) . ';</script>';
 
 ```php
 class Ajax_Handler extends Feature {
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'wp_ajax_my_action' => 'handle_ajax',
         ];
     }
 
-    public function handle_ajax(): void {
+    public function handle_ajax () : void {
         // Verify nonce
         if (!wp_verify_nonce($_POST['nonce'] ?? '', 'my_action_nonce')) {
             wp_send_json_error('Invalid nonce', 403);
@@ -516,7 +516,7 @@ class My_Feature extends Feature {
     private const EARLY_PRIORITY = 5;
     private const LATE_PRIORITY = 99;
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'init'              => ['early_init', self::EARLY_PRIORITY],
             'template_redirect' => ['late_redirect', self::LATE_PRIORITY],
@@ -531,7 +531,7 @@ Prefix all global functions, options, and meta keys:
 
 ```php
 // Functions
-function my_plugin_get_option($key) {}
+function my_plugin_get_option ($key) {}
 
 // Options
 update_option('my_plugin_settings', $value);
@@ -547,7 +547,7 @@ set_transient('my_plugin_cache_key', $data, HOUR_IN_SECONDS);
 
 ```php
 class Database_Migration {
-    public function run(): void {
+    public function run () : void {
         global $wpdb;
 
         $table = $wpdb->prefix . 'my_plugin_custom';
@@ -607,7 +607,7 @@ Log::w('Order sync failed: ' . wp_json_encode($context), 'my-plugin.log');
 
 ```php
 class Expensive_Query {
-    public function get_results(): array {
+    public function get_results () : array {
         $cache_key = 'my_plugin_expensive_results';
 
         // Check cache first
@@ -633,7 +633,7 @@ class Expensive_Query {
 class Customer extends User {
     private $_orders = null;
 
-    public function get_orders(): array {
+    public function get_orders () : array {
         // Lazy load on first access
         if ($this->_orders === null) {
             $this->_orders = Order::query([
@@ -668,13 +668,13 @@ foreach ($posts as $post) {
 
 ```php
 class My_Feature extends Feature {
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'wp_enqueue_scripts' => 'enqueue_assets',
         ];
     }
 
-    public function enqueue_assets(): void {
+    public function enqueue_assets () : void {
         // Only load when needed
         if (!is_singular('product')) {
             return;

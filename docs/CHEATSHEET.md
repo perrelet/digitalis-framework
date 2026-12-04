@@ -38,17 +38,17 @@ class Project extends Post {
 
     protected static $post_type = 'project';
 
-    public function get_account(): ?Account {
+    public function get_account () : ?Account {
         $id = $this->get_field('project_account');
         return $id ? Account::get_instance($id) : null;
     }
 
-    public function get_documents(): array {
+    public function get_documents () : array {
         $ids = $this->get_field('project_documents') ?: [];
         return Document::get_instances($ids);
     }
 
-    public function is_active(): bool {
+    public function is_active () : bool {
         return $this->get_status() === 'publish';
     }
 }
@@ -67,11 +67,11 @@ class Account extends User {
 
     protected static $role = 'account';
 
-    public function get_company(): string {
+    public function get_company () : string {
         return $this->get_meta('company_name') ?: '';
     }
 
-    public function get_projects(): array {
+    public function get_projects () : array {
         return Project::query([
             'meta_query' => [[
                 'key'   => 'project_account',
@@ -80,7 +80,7 @@ class Account extends User {
         ]);
     }
 
-    public function can(string $cap, mixed ...$args): bool {
+    public function can (string $cap, mixed ...$args) : bool {
         switch ($cap) {
             case 'view_project':
                 $project = Project::get_instance($args[0] ?? null);
@@ -105,7 +105,7 @@ class Project_Category extends Term {
 
     protected static $taxonomy = 'project_category';
 
-    public function get_projects(): array {
+    public function get_projects () : array {
         return Project::query([
             'tax_query' => [[
                 'taxonomy' => $this->taxonomy,
@@ -232,12 +232,12 @@ class Invoice_View extends View {
     protected static $injections = ['order' => Order::class, 'user' => User::class];
     protected static $required   = ['order'];
 
-    public function condition(): bool {
+    public function condition () : bool {
         return $this['order'] instanceof Order
             && $this['user']->can('view_invoice', $this['order']->get_id());
     }
 
-    public function view(): void {
+    public function view () : void {
         ?>
         <div class="invoice">
             <h1><?= esc_html($this['title']) ?></h1>
@@ -277,7 +277,7 @@ class Project_Card extends View {
 
     protected static $required = ['project'];
 
-    public function params(&$p): void {
+    public function params (&$p) : void {
         parent::params($p);  // First here because nothing below feeds it; last when the parent reads params you set.
         $p['account']      = $p['project']->get_account();
         $p['status_class'] = 'status-' . $p['project']->get_status();
@@ -306,19 +306,19 @@ class Widget extends View {
         'classes' => ['widget'],
     ];
 
-    public function before_first(): void {
+    public function before_first () : void {
         wp_enqueue_style('widget-styles');
         wp_enqueue_script('widget-scripts');
     }
 
-    public function before(): void {
+    public function before () : void {
         if ($this['wrapper']) {
             $classes = implode(' ', (array) $this['classes']);
             echo "<div class='{$classes}'>";
         }
     }
 
-    public function after(): void {
+    public function after () : void {
         if ($this['wrapper']) {
             echo "</div>";
         }
@@ -370,12 +370,12 @@ class Alert extends Component {
         'message' => '',
     ];
 
-    public function params(&$p): void {
+    public function params (&$p) : void {
         parent::params($p);
         $this['element']->add_class("alert-{$p['type']}");
     }
 
-    public function view(): void {
+    public function view () : void {
         echo $this['element']->open();
         echo esc_html($this['message']);
         echo $this['element']->close();
@@ -409,7 +409,7 @@ class Card extends Component {
         'footer_classes' => ['card-footer'],
     ];
 
-    public function view(): void {
+    public function view () : void {
         echo $this['element']->open();
 
         if ($this['title']) {
@@ -760,11 +760,11 @@ class Projects_Route extends Route {
     protected $namespace = 'my-plugin/v1';
     protected $route     = 'projects';
 
-    public function permission(\WP_REST_Request $request): bool {
+    public function permission (\WP_REST_Request $request) : bool {
         return User::get_instance()->can('view_projects');
     }
 
-    public function callback(\WP_REST_Request $request): array {
+    public function callback (\WP_REST_Request $request) : array {
         $projects = Project::query(['posts_per_page' => 20]);
 
         return array_map(fn($p) => [
@@ -799,11 +799,11 @@ class Project_Route extends Route {
     ];
 
     // $project injected from route param 'id'
-    public function permission(\WP_REST_Request $request, ?Project $project = null): bool {
+    public function permission (\WP_REST_Request $request, ?Project $project = null) : bool {
         return $project && User::get_instance()->can('view_project', $project->get_id());
     }
 
-    public function callback(\WP_REST_Request $request, ?Project $project = null): array {
+    public function callback (\WP_REST_Request $request, ?Project $project = null) : array {
         return $project->to_array();
     }
 }
@@ -823,11 +823,11 @@ class Create_Project_Route extends Route {
         'account' => ['required' => true, 'type' => 'integer'],
     ];
 
-    public function permission(\WP_REST_Request $request): bool {
+    public function permission (\WP_REST_Request $request) : bool {
         return User::get_instance()->can('create_projects');
     }
 
-    public function callback(\WP_REST_Request $request): array {
+    public function callback (\WP_REST_Request $request) : array {
         $project_id = wp_insert_post([
             'post_type'   => 'project',
             'post_title'  => $request->get_param('title'),
@@ -933,12 +933,12 @@ use Lattice\Order;
 
 class Invoice extends Order {
 
-    public function get_account(): ?Account {
+    public function get_account () : ?Account {
         $id = $this->get_meta('_account_id');
         return $id ? Account::get_instance($id) : null;
     }
 
-    public function get_pdf_url(): string {
+    public function get_pdf_url () : string {
         return add_query_arg([
             'action'   => 'download_invoice',
             'order_id' => $this->get_id(),
@@ -965,7 +965,7 @@ class Product_Page extends Page_View {
     protected static $context   = 'single';
     protected static $post_type = 'product';
 
-    public function view (): void {
+    public function view () : void {
         // render product page body
     }
 }
@@ -988,11 +988,11 @@ class Fullscreen_Page extends Page_View {
         'footer' => false,
     ];
 
-    public function condition (): bool {
+    public function condition () : bool {
         return get_field('layout', get_the_ID()) === 'fullscreen';
     }
 
-    public function view (): void {
+    public function view () : void {
         // render fullscreen content
     }
 }
@@ -1015,11 +1015,11 @@ class Dashboard_Layout extends Layout {
         'body'    => null,
     ];
 
-    public function condition (): bool {
+    public function condition () : bool {
         return current_user_can('manage_options');
     }
 
-    public function view (): void { ?>
+    public function view () : void { ?>
         <div class="dashboard">
             <?php if ($this['sidebar']) echo $this['sidebar']; ?>
             <main><?php if ($this['body']) echo $this['body']; ?></main>
@@ -1040,7 +1040,7 @@ use Lattice\Page_View;
 class Not_Found extends Page_View {
     protected static $context = '404';
 
-    public function view (): void {
+    public function view () : void {
         echo '<h1>Page not found</h1>';
     }
 }
@@ -1239,20 +1239,20 @@ use Lattice\Feature;
 
 class Custom_Emails extends Feature {
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'woocommerce_order_status_changed' => 'on_status_change',
             'woocommerce_email_classes'        => 'register_emails',
         ];
     }
 
-    public function on_status_change($order_id, $old_status, $new_status) {
+    public function on_status_change ($order_id, $old_status, $new_status) {
         if ($new_status === 'estimate-approved') {
             $this->send_approval_email($order_id);
         }
     }
 
-    public function register_emails($emails) {
+    public function register_emails ($emails) {
         $emails['Estimate_Approved'] = new Estimate_Approved_Email();
         return $emails;
     }
@@ -1270,14 +1270,14 @@ use Lattice\Integration;
 
 class Slack_Integration extends Integration {
 
-    public function get_hooks(): array {
+    public function get_hooks () : array {
         return [
             'my-plugin/project/created' => 'notify_project_created',
             'woocommerce_order_status_completed' => 'notify_order_completed',
         ];
     }
 
-    public function notify_project_created(Project $project) {
+    public function notify_project_created (Project $project) {
         $this->send_message("New project: {$project->get_title()}");
     }
 }
@@ -1289,7 +1289,7 @@ class Slack_Integration extends Integration {
 // In your model
 class Project extends Post {
 
-    public function approve() {
+    public function approve () {
         $this->set_status('approved');
 
         // Fire custom hook

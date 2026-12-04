@@ -1234,21 +1234,21 @@ use Lattice\Post;
 class Project extends Post {
     protected static $post_type = 'project';
 
-    public function get_account(): ?Account {
+    public function get_account () : ?Account {
         $id = $this->get_field('project_account');
         return $id ? Account::get_instance($id) : null;
     }
 
-    public function get_documents(): array {
+    public function get_documents () : array {
         $ids = $this->get_field('project_documents') ?: [];
         return Document::get_instances($ids);
     }
 
-    public function is_active(): bool {
+    public function is_active () : bool {
         return $this->get_status() === 'publish';
     }
 
-    public function complete(): self {
+    public function complete () : self {
         $this->set_status('completed');
         $this->update_field('completed_date', date('Y-m-d'));
         return $this->save();
@@ -1266,18 +1266,18 @@ use Lattice\User;
 class Account extends User {
     protected static $role = 'account';
 
-    public function get_company(): string {
+    public function get_company () : string {
         return $this->get_meta('company_name') ?: '';
     }
 
-    public function get_projects(): array {
+    public function get_projects () : array {
         return Project::query([
             'meta_key'   => 'project_account',
             'meta_value' => $this->get_id(),
         ]);
     }
 
-    public function can(string $cap, ...$args): bool {
+    public function can (string $cap, ...$args) : bool {
         switch ($cap) {
             case 'view_project':
                 $project = Project::get_instance($args[0] ?? null);
@@ -1299,7 +1299,7 @@ use Lattice\Term;
 class Project_Category extends Term {
     protected static $taxonomy = 'project_category';
 
-    public function get_projects(): array {
+    public function get_projects () : array {
         return Project::query([
             'tax_query' => [[
                 'taxonomy' => $this->get_taxonomy(),
@@ -1308,7 +1308,7 @@ class Project_Category extends Term {
         ]);
     }
 
-    public function get_icon(): string {
+    public function get_icon () : string {
         return $this->get_field('category_icon') ?: 'folder';
     }
 }
@@ -1322,12 +1322,12 @@ namespace My_Plugin;
 use Lattice\Order;
 
 class Invoice extends Order {
-    public function get_account(): ?Account {
+    public function get_account () : ?Account {
         $id = $this->get_meta('_account_id');
         return $id ? Account::get_instance($id) : null;
     }
 
-    public function get_pdf_url(): string {
+    public function get_pdf_url () : string {
         return add_query_arg([
             'action'   => 'download_invoice',
             'order_id' => $this->get_id(),
@@ -1335,7 +1335,7 @@ class Invoice extends Order {
         ], admin_url('admin-ajax.php'));
     }
 
-    public function mark_sent(): void {
+    public function mark_sent () : void {
         $this->update_meta('_invoice_sent', current_time('mysql'));
     }
 }
@@ -1351,20 +1351,20 @@ use Lattice\ACF_Row;
 class Milestone extends ACF_Row {
     protected static $repeater = 'milestones';
 
-    public function get_title (): string  { return $this->get_field('title') ?: ''; }
-    public function get_status (): string { return $this->get_field('status') ?: 'open'; }
-    public function get_due_date (): ?\DateTime {
+    public function get_title () : string  { return $this->get_field('title') ?: ''; }
+    public function get_status () : string { return $this->get_field('status') ?: 'open'; }
+    public function get_due_date () : ?\DateTime {
         $raw = $this->get_field('due_date');
         return $raw ? new \DateTime($raw) : null;
     }
 
-    public function is_overdue (): bool {
+    public function is_overdue () : bool {
         return $this->get_status() !== 'done'
             && ($due = $this->get_due_date())
             && $due < new \DateTime();
     }
 
-    public function complete (): self {
+    public function complete () : self {
         return $this->update_fields([
             'status'       => 'done',
             'completed_at' => current_time('mysql'),

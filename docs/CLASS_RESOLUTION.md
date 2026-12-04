@@ -97,7 +97,7 @@ Post::get_instance(123)
 
 ```php
 // From Model.abstract.php
-public static function get_class_name(mixed $id, ?bool $auto_resolve = null): string {
+public static function get_class_name (mixed $id, ?bool $auto_resolve = null) : string {
     $class_name = static::class;
 
     if (is_null($auto_resolve)) $auto_resolve = static::get_auto_resolve();
@@ -131,7 +131,7 @@ Under strict, `validate_id()` re-entering resolution for the same class and id (
 `get_instance()` resolves; `create()` does not. It builds a new, unsaved instance of the class it is called on (a uuid id until `save()`), so call it on the class you want. An unsaved model is never kept, so `create()` never replaces a held model and nothing finds the new one until its first save binds it to its id. Pass it data, not an id: an id is a find, `get_instance($id)`. On a registrant or service, `Factory::create()` refuses a scalar and answers `null`.
 
 ```php
-public static function create(mixed $data = []): ?static {
+public static function create (mixed $data = []) : ?static {
     static::prepare_data($data);
 
     $instance = new static($data);
@@ -163,7 +163,7 @@ Posts can be specific based on five criteria:
 
 **Formula:**
 ```php
-public static function get_specificity(): int {
+public static function get_specificity () : int {
     return (int) (
           ((bool) static::$post_type)
         + ((bool) static::$post_status)  * 10
@@ -210,7 +210,7 @@ Users are specific based on role:
 
 **Formula:**
 ```php
-public static function get_specificity(): int {
+public static function get_specificity () : int {
     return (int) ((bool) static::$role);
 }
 ```
@@ -233,7 +233,7 @@ Terms are specific based on taxonomy:
 
 **Formula:**
 ```php
-public static function get_specificity(): int {
+public static function get_specificity () : int {
     return (int) ((bool) static::$taxonomy);
 }
 ```
@@ -248,7 +248,7 @@ During autoload, each model's `static_init()` method registers it with all paren
 
 ```php
 // From Model.abstract.php
-public static function static_init(): void {
+public static function static_init () : void {
     if ((new \ReflectionClass(static::class))->isAbstract()) return; // never a candidate
 
     $specificity = static::get_specificity();
@@ -486,7 +486,7 @@ Lattice\Call::get_class_name(\Eventropy\Event::class); // 'SOMM\Event'
 class Document extends Post {
     protected static $post_type = 'document';
 
-    public function get_download_url() {
+    public function get_download_url () {
         return wp_get_attachment_url($this->get_field('document_file'));
     }
 }
@@ -495,7 +495,7 @@ class Document extends Post {
 class Project extends Post {
     protected static $post_type = 'project';
 
-    public function get_account() {
+    public function get_account () {
         return Account::get_instance($this->get_field('project_account'));
     }
 }
@@ -504,7 +504,7 @@ class Project extends Post {
 class Gateway extends Post {
     protected static $post_type = 'gateway';
 
-    public function get_api_key() {
+    public function get_api_key () {
         return $this->get_field('api_key');
     }
 }
@@ -513,7 +513,7 @@ class Gateway extends Post {
 class Portfolio_Item extends Post {
     protected static $post_type = 'portfolio';
 
-    public function get_gallery() {
+    public function get_gallery () {
         return $this->get_field('portfolio_gallery');
     }
 }
@@ -526,7 +526,7 @@ class Portfolio_Item extends Post {
 class Account extends User {
     protected static $role = 'account';
 
-    public function get_projects() {
+    public function get_projects () {
         return Project::query([
             'meta_query' => [[
                 'key'   => 'project_account',
@@ -535,7 +535,7 @@ class Account extends User {
         ]);
     }
 
-    public function get_orders() {
+    public function get_orders () {
         return wc_get_orders([
             'meta_key'   => '_account_id',
             'meta_value' => $this->get_id(),
@@ -549,7 +549,7 @@ class Account extends User {
 ```php
 // In a REST route
 class Project_Route extends Route {
-    public function callback(WP_REST_Request $request, ?Project $project = null): mixed {
+    public function callback (WP_REST_Request $request, ?Project $project = null) : mixed {
         // $project is already the correct type
         $account = $project->get_account();  // Returns Account instance
 
@@ -564,7 +564,7 @@ class Project_Route extends Route {
 class Projects_Table extends Posts_Table {
     protected $post_type = 'project';
 
-    public function column_account(Project $project) {
+    public function column_account (Project $project) {
         // Injection gives us Project, not generic Post
         $account = $project->get_account();
         return $account->get_name();
@@ -577,7 +577,7 @@ class Project_Card extends View {
         'project' => Project::class,
     ];
 
-    public function view(): void {
+    public function view () : void {
         // $this['project'] is Project instance
         $project = $this['project'];
         ?>
@@ -695,7 +695,7 @@ var_dump(Document::validate_id(123));  // Should be false
 
 **Solution:** strict throws at the re-entry, naming the class and id.
 ```php
-public static function validate_id($id): bool {
+public static function validate_id ($id) : bool {
     // Don't use get_instance() here
     $post_type = get_post_type($id);  // Direct WordPress call
     return $post_type === static::$post_type;
@@ -722,7 +722,7 @@ foreach ($ids as $id) {
 }
 
 // 3. Optimize validate_id()
-public static function validate_id($id): bool {
+public static function validate_id ($id) : bool {
     // Cache WordPress queries
     static $cache = [];
     if (!isset($cache[$id])) {
