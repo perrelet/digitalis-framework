@@ -177,11 +177,15 @@ function framework_names (string $framework): array {
 [$CLASSES, $NAMESPACES] = framework_names($framework);
 $COPIED = [];
 
+function leaving_reason (string $short): ?string {
+    global $COPIED;
+    return isset($COPIED[strtolower($short)]) ? null : (array_change_key_case(LEAVING)[strtolower($short)] ?? null);
+}
+
 function resolve_digitalis (string $rest): array {
     global $CLASSES, $NAMESPACES, $COPIED;
     if (isset($COPIED[strtolower($rest)])) return [$COPIED[strtolower($rest)], null];
-    $leaving = array_change_key_case(LEAVING);
-    if (isset($leaving[strtolower($rest)])) return [null, $leaving[strtolower($rest)]];
+    if ($reason = leaving_reason($rest)) return [null, $reason];
     $candidates = ["Lattice\\$rest"];
     foreach (SUB_NAMESPACES as $sub) $candidates[] = "Lattice\\$sub\\$rest";
     foreach ($candidates as $candidate) if (isset($CLASSES[strtolower($candidate)])) return [$CLASSES[strtolower($candidate)], null];
@@ -204,7 +208,10 @@ function rewrite_name (string $written): array {
         [$target, $reason] = resolve_digitalis($m[1]);
         return $target === null ? [null, $reason] : [$lead . $target, null];
     }
-    if (preg_match('/^Lattice\\\\([^\\\\]+)$/', $name, $m) && ($target = $COPIED[strtolower($m[1])] ?? resolve_flat_lattice($m[1]))) return [$lead . $target, null];
+    if (preg_match('/^Lattice\\\\([^\\\\]+)$/', $name, $m)) {
+        if ($reason = leaving_reason($m[1])) return [null, $reason];
+        if ($target = $COPIED[strtolower($m[1])] ?? resolve_flat_lattice($m[1])) return [$lead . $target, null];
+    }
     return [$written, null];
 }
 
@@ -216,6 +223,7 @@ function rewrite_names_in_text (string $text, array &$unresolved): string {
         $sep   = $m[3];
         $parts = preg_split('/\\\\{1,2}/', $m[4]);
         if ($m[2] === 'Lattice') {
+            if (count($parts) === 1 && ($reason = leaving_reason($parts[0]))) { $unresolved[] = $reason; return $m[0]; }
             $target = count($parts) === 1 ? ($COPIED[strtolower($parts[0])] ?? resolve_flat_lattice($parts[0])) : null;
             return $target === null ? $m[0] : $m[1] . str_replace('\\', $sep, $target);
         }
@@ -572,6 +580,11 @@ function swapped_classes (array $trees, array &$declared = []): array {
 // ---------------------------------------------------------------------------------------------------------------------
 // Class swaps
 
+function swap_leaving (string $name): ?string {
+    $tail = str_starts_with($name, 'Digitalis/') ? substr($name, 16) : substr($name, 14);
+    return preg_match('#^(?:Digitalis|Lattice)[/.]([A-Za-z_]\w*)$#i', $tail, $m) ? leaving_reason($m[1]) : null;
+}
+
 function is_class_swap_name (string $name): bool {
     return str_starts_with($name, 'Digitalis/Class/') || str_starts_with($name, 'lattice.class.');
 }
@@ -635,8 +648,9 @@ function plan_class_swaps (array $files, array $index, string $root, array $decl
             $name = literal_value($t[$i]);
             if ($name === null || !is_class_swap_name($name) && !($concatenated && in_array($name, ['Digitalis/Class/', 'lattice.class.'], true))) continue;
             $fix = 'declare protected static $replaces = true on the class it answers, a direct child of the class it swaps (docs/CLASS_RESOLUTION.md)';
-            if ($concatenated)            { $plan['sites'][$file][$i] = ['hand', "a class swap filter named at run time ($function '$name' . ...): $fix"]; continue; }
-            if ($function !== 'add_filter') { $plan['sites'][$file][$i] = ['hand', "$function on the class swap filter '$name', which 1.0 removes: $fix"]; continue; }
+            if ($concatenated)                  { $plan['sites'][$file][$i] = ['hand', "a class swap filter named at run time ($function '$name' . ...): $fix"]; continue; }
+            if ($leaving = swap_leaving($name)) { $plan['sites'][$file][$i] = ['hand', "the class swap filter '$name' leaves 1.0 with the class it swaps: delete it ($leaving)"]; continue; }
+            if ($function !== 'add_filter')     { $plan['sites'][$file][$i] = ['hand', "$function on the class swap filter '$name', which 1.0 removes: $fix"]; continue; }
             $swapped = str_starts_with($name, 'Digitalis/') ? canonical_class(str_replace('/', '\\', substr($name, 16))) : ($hooked[substr($name, 14)] ?? null);
             $open    = sig($t, $i, -1);
             [$args, $close] = call_args($t, $open);

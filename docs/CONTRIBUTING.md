@@ -127,6 +127,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | iterator | 🔁 | literal |
 | keeps / kept | 🏰 | the castle keep |
 | key | 🔑 | literal |
+| leaving | 🍂 | what leaves: autumn leaves |
 | level | 🪜 | a ladder, one rung at a time |
 | lifecycle | 🦋 | a butterfly's life cycle |
 | lines | 🎣 | fishing lines |
@@ -141,6 +142,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | noted | 🎵 | a musical note |
 | order (WooCommerce) | 🧾 | a receipt |
 | pace | 🐎 | a horse's pace |
+| patched | 🎃 | a pumpkin patch |
 | pinned | 🤼 | a wrestler's pin |
 | precedence | 🥇 | first place |
 | prefix | ⏮️ | what comes before |
