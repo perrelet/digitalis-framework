@@ -63,6 +63,13 @@ trait Has_WP_User {
 
     }
 
+    // An unsaved user's id is a 'new-' placeholder that some WordPress reads cast to 0, and an id of 0 or null makes them answer for the current user, the loop's author or guests.
+    private function get_stored_user_id () : int|string|null {
+
+        return $this->is_new() ? null : $this->get_wp_model_id();
+
+    }
+
     public function get_wp_cache_group () : string {
 
         return 'users';
@@ -239,7 +246,7 @@ trait Has_WP_User {
 
     public function get_nick_name () : string {
 
-        return get_the_author_meta('nickname', $this->wp_user->ID);
+        return ($id = $this->get_stored_user_id()) ? get_the_author_meta('nickname', $id) : '';
 
     }
 
@@ -269,7 +276,7 @@ trait Has_WP_User {
 
     public function is_super_admin () : bool {
 
-        return is_super_admin($this->wp_user->ID);
+        return ($id = $this->get_stored_user_id()) ? is_super_admin($id) : false;
 
     }
 
@@ -290,12 +297,16 @@ trait Has_WP_User {
     /** @return list<Comment> */
     public function get_comments (array $args = []) : array {
     
+        if ($this->is_new()) return [];
+
         $args['user_id'] = $this->get_id();
         return Comment::get_instances((new WP_Comment_Query())->query($args));
     
     }
 
     public function get_comment_count (array $args = []) : array|int {
+
+        if ($this->is_new()) return 0;
 
         $args['user_id'] = $this->get_id();
         $args['count']   = true;
@@ -306,7 +317,7 @@ trait Has_WP_User {
 
     public function is_spammer () : bool {
 
-        return is_user_spammy($this->wp_user);
+        return $this->get_stored_user_id() && function_exists('is_user_spammy') && is_user_spammy($this->wp_user); // is_user_spammy() loads only on multisite
 
     }
 
@@ -318,7 +329,7 @@ trait Has_WP_User {
 
     public function is_site_member (int $blog_id = 0) : bool {
 
-        return is_user_member_of_blog($this->wp_user->ID, $blog_id);
+        return ($id = $this->get_stored_user_id()) ? is_user_member_of_blog($id, $blog_id) : false;
 
     }
 
@@ -340,7 +351,7 @@ trait Has_WP_User {
 
     public function get_edit_or_profile_url () : string {
 
-        return get_edit_user_link($this->wp_user->ID);
+        return ($id = $this->get_stored_user_id()) ? get_edit_user_link($id) : '';
 
     }
 
@@ -358,7 +369,7 @@ trait Has_WP_User {
 
     public function get_description () : string {
 
-        return get_the_author_meta('description', $this->wp_user->ID);
+        return ($id = $this->get_stored_user_id()) ? get_the_author_meta('description', $id) : '';
 
     }
 
@@ -370,7 +381,7 @@ trait Has_WP_User {
 
     public function get_admin_color () : string {
 
-        return get_the_author_meta('admin_color', $this->wp_user->ID);
+        return ($id = $this->get_stored_user_id()) ? get_the_author_meta('admin_color', $id) : '';
 
     }
 
@@ -386,7 +397,7 @@ trait Has_WP_User {
 
     public function get_option (string $option) : mixed {
 
-        return get_user_option($option, $this->wp_user->ID);
+        return ($id = $this->get_stored_user_id()) ? get_user_option($option, $id) : false;
 
     }
 

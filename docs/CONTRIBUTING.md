@@ -151,6 +151,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | prefix | ⏮️ | what comes before |
 | proposals | 💍 | the other proposal |
 | query | ❓ | a question, what a query asks |
+| reads | 🔮 | a reading |
 | record | 💿 | the other record |
 | reflection | 🪞 | literal, and the API |
 | refused | 🙅 | literal |
@@ -180,6 +181,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | types | 🩸 | blood types |
 | updater | 🆙 | the up button |
 | upgrade | ⬆️ | literal |
+| user | 👤 | literal |
 | vended | 🏪 | a shop |
 | version | 🏷️ | a label |
 | view | 🏞️ | a view |

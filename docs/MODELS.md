@@ -586,7 +586,7 @@ class Account extends User {
 | `get_posts_count($type)` | `string` | Posts by user |
 | `get_sites($all)` | `array` | Multisite blogs |
 | `is_site_member($blog)` | `bool` | Member of blog |
-| `is_spammer()` | `bool` | Marked as spam |
+| `is_spammer()` | `bool` | Marked as spam (`false` on a single site) |
 | `get_admin_color()` | `string` | Admin color scheme |
 
 ### CRUD

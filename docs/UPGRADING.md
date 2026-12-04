@@ -188,6 +188,8 @@ Every framework method declares its return type, and an override declares the sa
 | `Some_Job::get_instance()` with no argument, while a job of another class ran, answered that running job | `null`: the running job answers only a class it belongs to, so `Job::get_instance()` still answers it |
 | `get_first_name()` and `get_last_name()` on a WooCommerce customer with no name anywhere answered `null` | `''` |
 | `get_display_name()`, `get_first_name()` and `get_last_name()` on an unsaved user answered `false` or `null` | `''` |
+| `get_nick_name()`, `get_description()`, `get_admin_color()`, `is_super_admin()`, `get_option()`, `is_site_member()` and `get_edit_or_profile_url()` on a user whose row is missing (`new User($id)`) warned and answered for the loop's author or the current user; on an unsaved user `is_site_member()` answered for the current user, and `get_comments()` and `get_comment_count()` read guests' comments | An unsaved or missing user answers `''`, `false`, `[]` or `0` without passing an id to these WordPress reads; a deleted user's `get_comments()` and `get_comment_count()` still read its own comments |
+| `is_spammer()` threw an `Error` on a single site, where WordPress defines `is_user_spammy()` only on multisite | `false` on a single site |
 | `Nav_Menu_Item::get_url()` on an item without a url answered `null` | `false`, as `Post::get_url()` answers; the menu item params still carry `null` |
 | `Term::set_parent_id()`, `set_term_group()` and `set_term_taxonomy_id()` stored the value as given | They store it as an int, as `Post::set_parent_id()` does |
 | A `Field_Group` whose `fields` param was not an array rendered no fields | `get_fields()` answers an array, so another value is a `TypeError` |
