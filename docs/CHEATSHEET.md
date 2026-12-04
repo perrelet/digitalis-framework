@@ -289,7 +289,7 @@ class Project_Card extends View {
 **Template:** `templates/cards/project.php`
 
 ```php
-<article class="project-card <?= $status_class ?>">
+<article class="project-card <?= esc_attr($status_class) ?>">
     <h3><?= esc_html($project->get_title()) ?></h3>
     <?php if ($account): ?>
         <p class="account"><?= esc_html($account->get_display_name()) ?></p>
@@ -609,14 +609,10 @@ echo new Input([
 use Lattice\Component\Table;
 
 echo new Table([
-    'columns' => [
-        'name'   => 'Name',
-        'email'  => 'Email',
-        'status' => 'Status',
-    ],
-    'data' => [
-        ['name' => 'John', 'email' => 'john@example.com', 'status' => 'Active'],
-        ['name' => 'Jane', 'email' => 'jane@example.com', 'status' => 'Pending'],
+    'rows' => [
+        ['Name', 'Email', 'Status'],  // the header row (first_row)
+        ['John', 'john@example.com', 'Active'],
+        ['Jane', 'jane@example.com', 'Pending'],
     ],
 ]);
 ```
@@ -624,27 +620,21 @@ echo new Table([
 ### Table with Custom Cell Rendering
 
 ```php
-echo new Table([
-    'columns' => [
-        'name'    => 'Project',
-        'account' => 'Account',
-        'status'  => 'Status',
-    ],
-    'data'    => $projects,
-    'cells'   => [
-        'name' => function($project) {
-            return '<a href="' . esc_url($project->get_edit_url()) . '">' . esc_html($project->get_title()) . '</a>';
-        },
-        'account' => function($project) {
-            $account = $project->get_account();
-            return $account ? esc_html($account->get_display_name()) : '—';
-        },
-        'status' => function($project) {
-            $status = $project->get_status();
-            return '<span class="badge badge-' . esc_attr($status) . '">' . esc_html($status) . '</span>';
-        },
-    ],
-]);
+$rows = [['Project', 'Account', 'Status']];
+
+foreach ($projects as $project) {
+    $account = $project->get_account();
+    $status  = $project->get_status();
+
+    $rows[] = [
+        '<a href="' . esc_url($project->get_edit_url()) . '">' . esc_html($project->get_title()) . '</a>',
+        $account ? esc_html($account->get_display_name()) : '—',
+        '<span class="badge badge-' . esc_attr($status) . '">' . esc_html($status) . '</span>',
+    ];
+}
+
+// Cells are HTML: the table echoes them as given
+echo new Table(['rows' => $rows]);
 ```
 
 ---
@@ -728,7 +718,7 @@ class Projects_Table extends Posts_Table {
     public function column_account (Project $project) {
         $account = $project->get_account();
         if ($account) {
-            echo "<a href='{$account->get_edit_url()}'>" . esc_html($account->get_display_name()) . '</a>';
+            echo '<a href="' . esc_url($account->get_edit_url()) . '">' . esc_html($account->get_display_name()) . '</a>';
         } else {
             echo '—';
         }

@@ -373,9 +373,7 @@ class Projects_Table extends Posts_Table {
         $account = $project->get_account();
 
         if ($account) {
-            $url = $account->get_edit_url();
-            $label = esc_html($account->get_display_name());
-            echo "<a href='{$url}'>{$label}</a>";
+            echo '<a href="' . esc_url($account->get_edit_url()) . '">' . esc_html($account->get_display_name()) . '</a>';
         }
     }
 }

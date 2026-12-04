@@ -124,7 +124,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | deprecation | 🦖 | a dinosaur, long deprecated |
 | dirty | 🧦 | a dirty sock |
 | dropped | 💧 | a drop |
-| escaped | 🏃 | the house's escape: a runner |
+| escaped / escapes | 🏃 | the house's escape: a runner |
 | ETA | 🛬 | arrivals |
 | events | 🎪 | the big top |
 | every / variadic | ♾️ | all of them |
@@ -156,6 +156,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | level | 🪜 | a ladder, one rung at a time |
 | lifecycle | 🦋 | a butterfly's life cycle |
 | lines | 🎣 | fishing lines |
+| link | 🔗 | literal |
 | list | 📋 | a clipboard list |
 | loader | 🌀 | the spinner a page loader draws |
 | locals | 🍻 | the local |

@@ -456,8 +456,7 @@ class Projects_Table extends Posts_Table {
     // Receives model instance via DI
     public function column_account (Project $project) {
         if ($account = $project->get_account()) {
-            $url = $account->get_edit_url();
-            echo "<a href='{$url}'>" . esc_html($account->get_display_name()) . '</a>';
+            echo '<a href="' . esc_url($account->get_edit_url()) . '">' . esc_html($account->get_display_name()) . '</a>';
         } else {
             echo '—';
         }
@@ -738,7 +737,7 @@ class Categories_Table extends Terms_Table {
 
     public function column_icon ($output, $column, $term_id) {
         $icon = get_field('category_icon', 'term_' . $term_id);
-        return $icon ? "<i class='icon-{$icon}'></i>" : '—';
+        return $icon ? '<i class="icon-' . esc_attr($icon) . '"></i>' : '—';
     }
 }
 ```
@@ -1180,13 +1179,13 @@ class CTA_Block extends ACF_Block {
     ];
 
     public function view ($params = []) : string {
-        return "
-            <div class='cta-block'>
-                <h2>{$params['heading']}</h2>
-                <p>{$params['description']}</p>
-                <a href='{$params['button_url']}' class='btn'>{$params['button_text']}</a>
+        return '
+            <div class="cta-block">
+                <h2>' . esc_html($params['heading']) . '</h2>
+                <p>' . esc_html($params['description']) . '</p>
+                <a href="' . esc_url($params['button_url']) . '" class="btn">' . esc_html($params['button_text']) . '</a>
             </div>
-        ";
+        ';
     }
 }
 ```

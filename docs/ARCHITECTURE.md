@@ -565,7 +565,7 @@ class Projects_Table extends Posts_Table {
     // $project is injected from post_id via Project::get_instance($post_id)
     public function column_account (Project $project) {
         if ($account = $project->get_account()) {
-            echo "<a href='{$account->get_edit_url()}'>" . esc_html($account->get_display_name()) . '</a>';
+            echo '<a href="' . esc_url($account->get_edit_url()) . '">' . esc_html($account->get_display_name()) . '</a>';
         } else {
             echo '—';
         }
@@ -1006,7 +1006,6 @@ class Invoice_Route extends Route {
         $order = Order::get_instance($request->get_param('id'));
 
         return new \WP_REST_Response([
-            'pdf_url' => $order->get_invoice_url(),
             'order'   => ['id' => $order->get_id(), 'status' => $order->get_status(), 'total' => $order->get_total()],
         ]);
     }
