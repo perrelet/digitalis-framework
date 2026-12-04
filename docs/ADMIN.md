@@ -658,7 +658,7 @@ class Accounts_Table extends Users_Table {
 
 ### Row Actions
 
-Same as Posts Table. Override `row_actions()` — the user model is injected via DI. Hooked to `user_row_actions`.
+Same as Posts Table. Override `row_actions()`: the user model is injected via DI. Hooked to `user_row_actions`.
 
 ```php
 class Accounts_Table extends Users_Table {
@@ -1110,7 +1110,7 @@ class ACF_Config extends Feature {
 
 ## ACF Blocks
 
-> **Non-obvious:** All configuring properties (`$slug`, `$view`, `$block`, `$defaults`, `$fields`) must be **non-static** instance properties — same reason as `Route`: the framework reads them via `$this->$property`.
+> **Non-obvious:** All configuring properties (`$slug`, `$view`, `$block`, `$defaults`, `$fields`) must be **non-static** instance properties; same reason as `Route`: the framework reads them via `$this->$property`.
 
 Create Gutenberg blocks with ACF fields.
 
@@ -1195,7 +1195,7 @@ class CTA_Block extends ACF_Block {
 
 `render()` collects each field into `$params` (keyed by field name), then calls
 `params(&$params)` before handing them to the view. Override `params()`
-rather than `render()` whenever the block needs a value the editor didn't type —
+rather than `render()` whenever the block needs a value the editor didn't type:
 a model resolved from something other than the picker, a derived label, a param
 the view expects under a different name.
 
@@ -1223,7 +1223,7 @@ class Latest_Post_Block extends ACF_Block {
 **Never assign `null` to a param the view lists in `$injections`.**
 Injection reads `null` as "resolve from context" (`get_global_id()`), so a block that
 resolved nothing would render whatever post the page is currently showing. Use
-`0` — it fails `validate_id()`, the param lands `null` after injection, and
+`0`: it fails `validate_id()`, the param lands `null` after injection, and
 `pre_validate()` suppresses the view cleanly.
 
 ### Block Properties

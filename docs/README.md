@@ -10,16 +10,16 @@ Quick navigation to all framework documentation.
 |----------|----------|
 | [../AGENTS.md](../AGENTS.md) | The primer: what Lattice is, the contract, the code style and when to open each doc |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Changing the framework: commits, boundaries, gates |
-| [ANTIPATTERNS.md](./ANTIPATTERNS.md) | Patterns that look right but aren't - read before writing framework code |
+| [ANTIPATTERNS.md](./ANTIPATTERNS.md) | Patterns that look right but aren't: read before writing framework code |
 | [CONVENTIONS.md](./CONVENTIONS.md) | Preferred syntax where multiple valid forms exist |
-| [UPGRADING.md](./UPGRADING.md) | Moving a consumer onto a new framework version - the first strict boot |
-| [CHEATSHEET.md](./CHEATSHEET.md) | Writing code - copy-paste patterns |
-| [MODELS.md](./MODELS.md) | Model methods - Post, User, Term, Order |
+| [UPGRADING.md](./UPGRADING.md) | Moving a consumer onto a new framework version: the first strict boot |
+| [CHEATSHEET.md](./CHEATSHEET.md) | Writing code: copy-paste patterns |
+| [MODELS.md](./MODELS.md) | Model methods: Post, User, Term, Order |
 | [BUILTIN_VIEWS.md](./BUILTIN_VIEWS.md) | Finding the right component/field |
-| [HOOKS.md](./HOOKS.md) | WordPress hooks - actions, filters, Features |
+| [HOOKS.md](./HOOKS.md) | WordPress hooks: actions, filters, Features |
 | [ADMIN.md](./ADMIN.md) | Admin pages, tables, meta boxes, ACF |
 | [UTILITIES.md](./UTILITIES.md) | Query arguments, DI, caching, helpers |
-| [AUTOLOADER.md](./AUTOLOADER.md) | Creating new files - naming rules |
+| [AUTOLOADER.md](./AUTOLOADER.md) | Creating new files: naming rules |
 | [RESOURCES.md](./RESOURCES.md) | Exposing a model through REST and WP-CLI |
 | [PROPOSALS.md](./PROPOSALS.md) | Changes to published records held for review |
 
@@ -34,19 +34,19 @@ System overview, directory structure, design patterns, data flow. Start here to 
 File naming conventions, lazy parent resolution, conditional loading, auto-instantiation.
 
 **Key patterns:**
-- `name.parent.php` - Class extends parent
-- `name.abstract.php` - Abstract class
-- `name.trait.php` - Trait
-- `name.interface.php` - Interface
-- `name.final.php` - Final class (naming only, no loader meaning)
-- `_folder/` - Skipped by autoloader
-- `~folder/` - Conditional (plugin-dependent)
+- `name.parent.php`: Class extends parent
+- `name.abstract.php`: Abstract class
+- `name.trait.php`: Trait
+- `name.interface.php`: Interface
+- `name.final.php`: Final class (naming only, no loader meaning)
+- `_folder/`: Skipped by autoloader
+- `~folder/`: Conditional (plugin-dependent)
 
 ### [DEPENDENCY_INJECTION.md](./DEPENDENCY_INJECTION.md)
 How a View's `$injections` resolve params to model instances. Covers View injection, Route injection, Admin Table injection.
 
 ### [CLASS_RESOLUTION.md](./CLASS_RESOLUTION.md)
-Automatic model class resolution - how `Post::get_instance($id)` returns the correct subclass (Project, Document, etc.).
+Automatic model class resolution: how `Post::get_instance($id)` returns the correct subclass (Project, Document, etc.).
 
 ### [MODELS.md](./MODELS.md)
 Quick reference for all model methods: Post, User, Term, Order, `Is_Woo_Customer`. Includes getters, setters, ACF fields, meta data, and extension patterns.
@@ -83,7 +83,7 @@ Reference for all built-in views:
 
 ## Analysis Documents
 
-Design rationale and trade-off analysis. Human reference only — not required for day-to-day coding. Actionable antipatterns from these have been extracted to [ANTIPATTERNS.md](./ANTIPATTERNS.md).
+Design rationale and trade-off analysis. Human reference only: not required for day-to-day coding. Actionable antipatterns from these have been extracted to [ANTIPATTERNS.md](./ANTIPATTERNS.md).
 
 | Document | Topic |
 |----------|-------|

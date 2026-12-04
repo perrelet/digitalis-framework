@@ -26,7 +26,7 @@ The `(string)` cast is optional when echoing (PHP calls `__toString()` automatic
 
 ### Populate `$content` via sub-view instantiation in `Component` subclasses
 
-`Component` subclasses accept pre-rendered content through the `$content` param. Instantiate the sub-view and assign it — `__toString()` returns the rendered string and the sub-view runs its own full lifecycle.
+`Component` subclasses accept pre-rendered content through the `$content` param. Instantiate the sub-view and assign it: `__toString()` returns the rendered string and the sub-view runs its own full lifecycle.
 
 ```php
 public function params (&$p) : void {
@@ -35,7 +35,7 @@ public function params (&$p) : void {
 }
 ```
 
-Buffering markup with `ob_start()` inside `params()` is a lifecycle bypass — see [ANTIPATTERNS — Only render markup from the render phase](./ANTIPATTERNS.md#only-render-markup-from-the-render-phase).
+Buffering markup with `ob_start()` inside `params()` is a lifecycle bypass: see [ANTIPATTERNS: Only render markup from the render phase](./ANTIPATTERNS.md#only-render-markup-from-the-render-phase).
 
 ---
 
@@ -66,7 +66,7 @@ new \Lattice\Field\Input([
 If a Page_View only needs to hide the header or swap the footer, use `$layout` overrides rather than creating a dedicated Layout subclass.
 
 ```php
-// Preferred — layout override on the Page_View
+// Preferred: layout override on the Page_View
 class Fullscreen_Page extends Page_View {
     protected static $layout = ['header' => false, 'footer' => false];
 }

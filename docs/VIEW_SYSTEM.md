@@ -67,18 +67,18 @@ echo new Invoice_View(['order' => 721, 'user' => 1]);
 
 ### Key Characteristics
 
-- **Declarative** - Define requirements via static properties
-- **Self-documenting** - Defaults show what a view needs
-- **Inheritable** - Child views extend parent defaults
-- **Type-safe** - Declared injections resolve to models and are checked
-- **Lifecycle-aware** - Hooks for before/after rendering
-- **Flexible** - Use inline `view()` or external templates
+- **Declarative**: Define requirements via static properties
+- **Self-documenting**: Defaults show what a view needs
+- **Inheritable**: Child views extend parent defaults
+- **Type-safe**: Declared injections resolve to models and are checked
+- **Lifecycle-aware**: Hooks for before/after rendering
+- **Flexible**: Use inline `view()` or external templates
 
 ---
 
 ## Common Confusions
 
-The traps that bite new agents most often when reaching for the View system. Each entry is a one-line "wrong assumption → reality" with a sketch — full code and rationale live in [ANTIPATTERNS.md](./ANTIPATTERNS.md).
+The traps that bite new agents most often when reaching for the View system. Each entry is a one-line "wrong assumption → reality" with a sketch: full code and rationale live in [ANTIPATTERNS.md](./ANTIPATTERNS.md).
 
 ### `$merge` accumulates like every other inherited static
 
@@ -97,7 +97,7 @@ class Child_View extends Parent_View {
 ### `params()` overrides must call `parent::params($p)`
 
 **Wrong assumption:** Overriding `params()` is a clean override; if you don't need parent behaviour you can skip the parent call.
-**Reality:** Parent `params()` is where the inheritance chain's transformations land — `Component` builds its `Element` objects there, intermediate classes set derived fields, etc. Skipping `parent::params($p)` silently drops all of it. There's no error; the view just renders with missing data.
+**Reality:** Parent `params()` is where the inheritance chain's transformations land; `Component` builds its `Element` objects there, intermediate classes set derived fields, etc. Skipping `parent::params($p)` silently drops all of it. There's no error; the view just renders with missing data.
 
 ```php
 // ❌ Parent transformations never run
@@ -116,14 +116,14 @@ The same rule applies to `__construct()` (call `parent::__construct($params)` fi
 
 ### `params()` may assume its injected required params are valid
 
-**Wrong assumption:** `$required` is checked after `params()`, so `params()` has to defend itself against a model that didn't resolve — hence an `instanceof` guard around every dereference.
+**Wrong assumption:** `$required` is checked after `params()`, so `params()` has to defend itself against a model that didn't resolve, hence an `instanceof` guard around every dereference.
 **Reality:** Required keys listed in `$injections` are gated by `pre_validate()`, which runs *before* `params()`. If the model didn't resolve, `params()` never runs and the view renders empty. The guard is dead weight.
 
 ```php
 protected static $injections = ['product' => Product::class];
 protected static $required   = ['product'];
 
-// ❌ Redundant — pre_validate() already guaranteed this
+// ❌ Redundant: pre_validate() already guaranteed this
 public function params (&$p) : void {
     if (!($p['product'] instanceof Product)) { parent::params($p); return; }
     $p['title'] = $p['product']->get_title();
@@ -137,7 +137,7 @@ public function params (&$p) : void {
 }
 ```
 
-The guard is only meaningful when the key is **genuinely optional** — i.e. deliberately *not* in `$required`, because the view renders with or without it. Keeping guards on required keys erases that signal: a reader can no longer tell "this can legitimately be absent" from "I'm defending against the framework".
+The guard is only meaningful when the key is **genuinely optional**, i.e. deliberately *not* in `$required`, because the view renders with or without it. Keeping guards on required keys erases that signal: a reader can no longer tell "this can legitimately be absent" from "I'm defending against the framework".
 
 Note the inverse still holds for required keys computed *inside* `params()`: they are not in `$injections`, so `pre_validate()` skips them and `validate()` checks them afterwards.
 
@@ -222,8 +222,8 @@ View (abstract, ArrayAccess)
 │       ├── Date_Picker
 │       └── (more field types...)
 │
-├── Layout             # Page shell — uses Resolvable trait
-├── Page_View          # Request body — uses Resolvable trait
+├── Layout             # Page shell: uses Resolvable trait
+├── Page_View          # Request body: uses Resolvable trait
 └── [Application Views]
     ├── Widget
     ├── Invoice_View
@@ -267,14 +267,14 @@ For a key in `$injections`, the check is `instanceof` against its class rather t
 
 The split exists because an injected key's validity is fully known the moment injection completes, so it can gate `params()`. A key computed *inside* `params()` obviously cannot, so it stays on the post-params check.
 
-The practical consequence: **`params()` may assume its injected required params are valid instances.** No defensive `instanceof` guard is needed — if the model didn't resolve, `params()` never runs. See [Common Confusions](#params-may-assume-its-injected-required-params-are-valid).
+The practical consequence: **`params()` may assume its injected required params are valid instances.** No defensive `instanceof` guard is needed; if the model didn't resolve, `params()` never runs. See [Common Confusions](#params-may-assume-its-injected-required-params-are-valid).
 
-**The non-DI check is `is_null()`, nothing more.** That is deliberate: it is the only test meaning "absent" for every type. `empty()` would reject legitimate values — `0` for a count, `false` for a flag, `'0'`, `[]`.
+**The non-DI check is `is_null()`, nothing more.** That is deliberate: it is the only test meaning "absent" for every type. `empty()` would reject legitimate values: `0` for a count, `false` for a flag, `'0'`, `[]`.
 
 It has a consequence worth stating plainly, though: **a required key whose default is a non-null scalar can never fail.** The merged param is always non-null, so `required()` only bites if a caller explicitly passes `null`.
 
 ```php
-// ❌ Inert. 'title' defaults to '', so required() always passes — including
+// ❌ Inert. 'title' defaults to '', so required() always passes, including
 //    when an ACF text field or form input hands over an empty string.
 protected static $defaults = ['title' => ''];
 protected static $required = ['title'];
@@ -522,7 +522,7 @@ public function params (&$p) : void {
 }
 ```
 
-`params()` is the prepare phase — for shaping data, not emitting markup. Markup belongs in `view()`, a template, or the `before*()` / `after*()` hooks. Strict mode throws when the prepare phase emits output or leaves a buffer open. See [ANTIPATTERNS — Only render markup from the render phase](./ANTIPATTERNS.md#only-render-markup-from-the-render-phase).
+`params()` is the prepare phase: for shaping data, not emitting markup. Markup belongs in `view()`, a template or the `before*()` / `after*()` hooks. Strict mode throws when the prepare phase emits output or leaves a buffer open. See [ANTIPATTERNS: Only render markup from the render phase](./ANTIPATTERNS.md#only-render-markup-from-the-render-phase).
 
 ---
 
@@ -613,7 +613,7 @@ There are **two** gates, and the distinction matters:
 - `pre_validate()` validates *inputs*. It runs after injection but before `params()`, so `params()` can rely on its injected required params being real instances.
 - `validate()` validates *outputs*. It runs after `params()`, so `condition()` can read anything `params()` derived.
 
-Both bail by returning an empty string — nothing renders, no error.
+Both bail by returning an empty string: nothing renders, no error.
 
 ### `before_first()` and `after_first()`
 
@@ -703,13 +703,13 @@ The input gate. Runs after `inject_dependencies()` and before `params()`:
 public function pre_validate () : bool {
     // For each required key listed in $injections:
     // - checks the injected value is an instance of that class
-    // Required keys outside $injections are skipped here —
+    // Required keys outside $injections are skipped here:
     // they may be computed in params(), so validate() checks them.
     return true;
 }
 ```
 
-Because it runs first, `params()` is entitled to assume its injected required params resolved. Override and return `true` to opt a view out — e.g. a view that renders a placeholder when its model is absent:
+Because it runs first, `params()` is entitled to assume its injected required params resolved. Override and return `true` to opt a view out, e.g. a view that renders a placeholder when its model is absent:
 
 ```php
 class Optional_Order_Widget extends View {
@@ -1380,7 +1380,7 @@ class Document_Renderer extends Document_View {
 ### 1. Use Semantic Defaults
 
 ```php
-// Good - self-documenting
+// Good: self-documenting
 protected static $defaults = [
     'show_total' => true,
     'columns'    => 3,
@@ -1390,7 +1390,7 @@ protected static $injections = [
     'order' => Order::class,
 ];
 
-// Avoid - unclear types
+// Avoid: unclear types
 protected static $defaults = [
     'o'    => null,
     'st'   => 1,

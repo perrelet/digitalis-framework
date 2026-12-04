@@ -23,12 +23,12 @@ Reference for the WordPress hooks integration system.
 
 Lattice provides a trait-based hook system that wraps WordPress's `add_action`, `add_filter`, `do_action`, and `apply_filters` with additional features:
 
-- **Automatic parameter counting** - No need to specify accepted args; a variadic callback takes every argument the hook passes, and a fourth argument to `add_filter()` / `add_action()` (or a fourth element in a hook map's array) overrides the count
-- **Method name shortcuts** - Use `'method_name'` instead of `[$this, 'method_name']`
-- **Loud refusals** - Under strict (`LATTICE_STRICT`, default `WP_DEBUG`) a callback WordPress could not call (not callable here, a non-public method, an instance method in a static shape, a stray hook type) is a `Strict_Violation` at registration that names the hook, the callback and the fix; production answers `false` and logs once. A callback another plugin provides belongs in a `~plugin/` directory or a `Plugin_Integration`
+- **Automatic parameter counting**: No need to specify accepted args; a variadic callback takes every argument the hook passes, and a fourth argument to `add_filter()` / `add_action()` (or a fourth element in a hook map's array) overrides the count
+- **Method name shortcuts**: Use `'method_name'` instead of `[$this, 'method_name']`
+- **Loud refusals**: Under strict (`LATTICE_STRICT`, default `WP_DEBUG`) a callback WordPress could not call (not callable here, a non-public method, an instance method in a static shape, a stray hook type) is a `Strict_Violation` at registration that names the hook, the callback and the fix; production answers `false` and logs once. A callback another plugin provides belongs in a `~plugin/` directory or a `Plugin_Integration`
 - **Hook names**: a string is WordPress's own name, used verbatim (`'acf/init'`); an array of parts is joined with dots and sanitized into a framework name
 - **Switch-off**: every hook added through the trait is recorded, and a registrant's `switch_off()` removes them
-- **Batch registration** - Register multiple hooks via `get_hooks()` array
+- **Batch registration**: Register multiple hooks via `get_hooks()` array
 
 ---
 
@@ -67,16 +67,16 @@ class My_Class extends Feature {   // a registrant: Feature, Integration, Single
 #### Single Hook
 
 ```php
-// Action - method name as string
+// Action: method name as string
 $this->add_action('init', 'my_method');
 
-// Action - with priority
+// Action: with priority
 $this->add_action('init', 'my_method', 20);
 
-// Filter - method name as string
+// Filter: method name as string
 $this->add_filter('the_content', 'filter_content');
 
-// Filter - with priority
+// Filter: with priority
 $this->add_filter('the_content', 'filter_content', 5);
 
 // Closure
@@ -395,7 +395,7 @@ lattice.{component}.{class}.{property}
 // String: left as it is
 $this->build_hook_name($name);  // Modifies in place; a string is unchanged
 
-// Array - joined with delimiter
+// Array: joined with delimiter
 $name = ['lattice', 'my_feature', 'action'];
 $this->build_hook_name($name);  // 'lattice.my_feature.action'
 ```

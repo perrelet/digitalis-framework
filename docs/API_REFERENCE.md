@@ -455,7 +455,7 @@ $posts = Query_Manager::get_instance()->execute($qv->make_query());
 | `__construct()` | `public __construct(array\|WP_Query $query_vars = [])` | From a vars array or a `WP_Query` (its `query_vars`); `meta_query` and `tax_query` default to `[]`. |
 | `get()` | `public get(int\|string $key, mixed $default = null): mixed` | Get a var. |
 | `set()` | `public set(int\|string $key, mixed $value): static` | Set a var. |
-| `has()` | `public has(int\|string $key): bool` | `array_key_exists` check — detects `false`, `0`, `null`. |
+| `has()` | `public has(int\|string $key): bool` | `array_key_exists` check: detects `false`, `0`, `null`. |
 | `remove()` | `public remove(int\|string $key): static` | Unset a var. |
 | `get_var / set_var / has_var / unset_var` | — | Aliases for the above. |
 | `get_vars()` | `public get_vars(): array` | Return all vars as array. |
@@ -517,9 +517,9 @@ class Query_Manager extends Singleton
 | `apply()` | `public apply(WP_Query $wp_query): array` | Apply all matching profiles to a query. Returns `[$vars, $mods]`. Idempotent: skips once the stamp carries `applied`; `execute()` throws under strict. |
 | `execute()` | `public execute(WP_Query $wp_query, array $stamp_merge = []): array` | Apply profiles and execute the query. Returns posts array. |
 | `get_context()` | `public get_context(): string` | Returns detected request context: `cli`, `cron`, `rest`, `ajax`, `admin`, `front`. |
-| `pre_get_posts()` | `public pre_get_posts(WP_Query $wp_query): void` | WordPress hook handler — stamps and applies profiles to the main query. |
-| `posts_clauses()` | `public posts_clauses(array $clauses, WP_Query $wp_query): array` | WordPress hook — applies SQL-level mods registered by profiles. |
-| `posts_results()` | `public posts_results(array $posts, WP_Query $wp_query): array` | WordPress hook — cleans up mod registry after SQL executes. |
+| `pre_get_posts()` | `public pre_get_posts(WP_Query $wp_query): void` | WordPress hook handler: stamps and applies profiles to the main query. |
+| `posts_clauses()` | `public posts_clauses(array $clauses, WP_Query $wp_query): array` | WordPress hook: applies SQL-level mods registered by profiles. |
+| `posts_results()` | `public posts_results(array $posts, WP_Query $wp_query): array` | WordPress hook: cleans up mod registry after SQL executes. |
 
 **Stamp keys** written to every processed query's `lattice` var (`Query_Manager::STAMP_KEY`):
 
@@ -553,7 +553,7 @@ class Query_Profile extends Registrant
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `$mode` | `string` | `'selectable'` | `baseline` (always), `ambient` (implicit queries), `selectable` (explicit opt-in only). |
-| `$priority` | `int` | `10` | Sort order — higher runs first. |
+| `$priority` | `int` | `10` | Sort order: higher runs first. |
 | `$post_type` | `string\|array` | `null` | Restrict to these post types. Empty = any. |
 | `$post_status` | `string\|array` | `null` | Restrict to these statuses. Empty = any. |
 | `$role` | `string\|array` | `null` | Restrict to stamp role values. Empty = any. |
@@ -687,9 +687,9 @@ class Invoice_Route extends Route {
 | `get_view()` | `public get_view(): mixed` | Returns `$view`. |
 | `permission()` | `public permission(WP_REST_Request $request): bool\|WP_Error` | Override to add permission logic. Supports DI from `$args`. Default: `true`. |
 | `callback()` | `public callback(WP_REST_Request $request): mixed` | Override for route logic. Supports DI from `$args`. |
-| `handle()` | `public handle(WP_REST_Request $request): mixed` | Default handler — delegates to `callback()` via `request_inject()`. |
+| `handle()` | `public handle(WP_REST_Request $request): mixed` | Default handler: delegates to `callback()` via `request_inject()`. |
 | `permission_wrap()` | `public permission_wrap(WP_REST_Request $request): bool\|WP_Error` | WP callback: calls `permission()` with DI, fresh for every request. |
-| `callback_wrap()` | `public callback_wrap(WP_REST_Request $request): WP_REST_Response\|WP_Error` | WP callback — checks nonce, calls handler, renders view if set. |
+| `callback_wrap()` | `public callback_wrap(WP_REST_Request $request): WP_REST_Response\|WP_Error` | WP callback: checks nonce, calls handler, renders view if set. |
 | `get_url()` | `public get_url(array $query_params = [], ?bool $nonce = null, ?string $format = null): string` | Build URL via `REST_URL_Builder`. Respects `$require_nonce` and `$format` by default. |
 | `get_nonce()` | `public get_nonce(): string` | Returns (cached) `wp_rest` nonce. |
 | `nonce_url()` | `public nonce_url(string $url): string` | Appends `_wpnonce` param to URL. |

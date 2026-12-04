@@ -152,19 +152,19 @@ class CO {}                 // Too abbreviated
 ### Pattern-Specific Names
 
 ```php
-// Singletons - typically managers or services
+// Singletons: typically managers or services
 class Cache_Manager extends Singleton {}
 class Email_Service extends Singleton {}
 
-// Factories - things that create instances
+// Factories: things that create instances
 class ACF_Block extends Registrant {}
 class View_Factory extends Factory {}
 
-// Models - represent entities
+// Models: represent entities
 class Customer extends User {}
 class Product extends Post {}
 
-// Features - add functionality
+// Features: add functionality
 class Export_Orders extends Feature {}
 class Send_Notifications extends Feature {}
 ```
@@ -196,19 +196,19 @@ Use **snake_case** for consistency with WordPress:
 
 ```php
 class Customer extends User {
-    // Getters - prefix with get_
+    // Getters: prefix with get_
     public function get_full_name () : string {}
     public function get_order_count () : int {}
 
-    // Setters - prefix with set_
+    // Setters: prefix with set_
     public function set_billing_address (array $address) : void {}
 
-    // Booleans - prefix with is_, has_, can_, should_
+    // Booleans: prefix with is_, has_, can_, should_
     public function is_active () : bool {}
     public function has_subscription () : bool {}
     public function can_purchase () : bool {}
 
-    // Actions - use verb
+    // Actions: use verb
     public function send_notification () : void {}
     public function process_order () : bool {}
     public function calculate_total () : float {}
@@ -229,7 +229,7 @@ class Product extends Post {
     protected $stock_quantity;
     protected $is_featured;
 
-    // Private properties - prefix with underscore
+    // Private properties: prefix with underscore
     private $_cache = [];
     private $_initialized = false;
 }
@@ -301,7 +301,7 @@ if ($condition) {
 - Break long lines logically
 
 ```php
-// Long arrays - break with one key per line
+// Long arrays: break with one key per line
 $query = Post::query([
     'post_status'    => 'publish',
     'author'         => $user_id,
@@ -310,14 +310,14 @@ $query = Post::query([
     'posts_per_page' => 10,
 ]);
 
-// Long arrays - one item per line
+// Long arrays: one item per line
 $config = [
     'option_one'   => 'value',
     'option_two'   => 'value',
     'option_three' => 'value',
 ];
 
-// Long function calls - break at parameters
+// Long function calls: break at parameters
 $result = $this->process_complex_data(
     $first_parameter,
     $second_parameter,
@@ -339,7 +339,7 @@ function sum ($a, $b, $c) {}
 // No space before semicolons
 $value = 42;
 
-// Control structures - space before parenthesis
+// Control structures: space before parenthesis
 if ($condition) {}
 foreach ($items as $item) {}
 while ($running) {}
@@ -462,7 +462,7 @@ Use prepared statements:
 ```php
 global $wpdb;
 
-// Good - prepared statement
+// Good: prepared statement
 $results = $wpdb->get_results(
     $wpdb->prepare(
         "SELECT * FROM {$wpdb->posts} WHERE post_author = %d AND post_status = %s",
@@ -471,7 +471,7 @@ $results = $wpdb->get_results(
     )
 );
 
-// Bad - direct interpolation
+// Bad: direct interpolation
 $results = $wpdb->get_results(
     "SELECT * FROM {$wpdb->posts} WHERE post_author = {$user_id}"
 );
@@ -649,7 +649,7 @@ class Customer extends User {
 ### Query Optimization
 
 ```php
-// Bad - N+1 query problem
+// Bad: N+1 query problem
 $posts = Post::query(['posts_per_page' => 100]);
 foreach ($posts as $post) {
     $author = User::get_instance($post->get_author_id()); // 100 queries!

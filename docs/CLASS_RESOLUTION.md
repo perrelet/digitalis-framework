@@ -26,7 +26,7 @@ Lattice includes an automatic class resolution system that determines the most s
 WordPress stores all posts in a single `wp_posts` table, differentiated only by `post_type`. When retrieving a post, you typically get a generic `WP_Post` object regardless of its type.
 
 ```php
-// Standard WordPress - always returns WP_Post
+// Standard WordPress: always returns WP_Post
 $post = get_post(123);  // WP_Post object
 
 // You must manually check and instantiate
@@ -40,7 +40,7 @@ if ($post->post_type === 'project') {
 The Lattice class resolution system automatically determines and returns the most specific class:
 
 ```php
-// Lattice - returns the appropriate class
+// Lattice: returns the appropriate class
 $model = Post::get_instance(123);
 
 // If post 123 is type 'project' → Project instance
@@ -50,11 +50,11 @@ $model = Post::get_instance(123);
 
 ### Key Characteristics
 
-- **Automatic** - No manual type checking required
-- **Hierarchical** - Respects inheritance chains
-- **Extensible** - Add new specific classes by extending existing ones
-- **Specificity-based** - Most specific matching class wins
-- **Validation-driven** - Each class validates whether an ID belongs to it
+- **Automatic**: No manual type checking required
+- **Hierarchical**: Respects inheritance chains
+- **Extensible**: Add new specific classes by extending existing ones
+- **Specificity-based**: Most specific matching class wins
+- **Validation-driven**: Each class validates whether an ID belongs to it
 
 ---
 
@@ -188,7 +188,7 @@ public static function get_specificity () : int {
 
 ### Post Context
 
-`$post_context` pins a subclass to whatever post ID is stored in a named WP option — useful for the "special pages" WordPress maintains as settings rather than as DB-level discriminators. The default mapping is:
+`$post_context` pins a subclass to whatever post ID is stored in a named WP option: useful for the "special pages" WordPress maintains as settings rather than as DB-level discriminators. The default mapping is:
 
 ```php
 protected static $context_options = [
@@ -625,13 +625,13 @@ $posts = Post::query(['post_type' => ['project', 'document']]);
 The Factory pattern caches instances by class and ID. Class resolution ensures the correct class is used for caching:
 
 ```php
-// First call - resolves to Project, caches as Project
+// First call: resolves to Project, caches as Project
 $project1 = Post::get_instance(123);  // Project instance
 
-// Second call - cache hit on Project class
+// Second call: cache hit on Project class
 $project2 = Post::get_instance(123);  // Same Project instance (from cache)
 
-// Direct call - also cache hit
+// Direct call: also cache hit
 $project3 = Project::get_instance(123);  // Same instance
 ```
 
@@ -791,7 +791,7 @@ class About_Page extends Page {
 ```php
 class Front_Page extends Page {
     protected static $post_context = 'front_page';
-    // Specificity: 10001 — pinned to whichever page is set in Settings → Reading
+    // Specificity: 10001; pinned to whichever page is set in Settings → Reading
 }
 
 // Front_Page::get_instance() returns the front-page instance regardless of which

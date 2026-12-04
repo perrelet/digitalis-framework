@@ -64,7 +64,7 @@ $found   = $builder->get_total();   // null until get() has run
 
 ### Keep `validate_id()` cheap — no nested queries or model instantiation
 
-Called on every registered subclass — expensive implementations multiply fast. A `validate_id()` that calls `get_instance()` on its own family recurses without end; strict throws at the re-entry.
+Called on every registered subclass: expensive implementations multiply fast. A `validate_id()` that calls `get_instance()` on its own family recurses without end; strict throws at the re-entry.
 
 ```php
 // ❌
@@ -212,7 +212,7 @@ public function params (&$p) : void {
 }
 ```
 
-Keep the guard only when it narrows to a **subtype** of the declared class (`'product' => Product::class`, guard `instanceof Ion_Source`) — that is a real type test, not a framework defence.
+Keep the guard only when it narrows to a **subtype** of the declared class (`'product' => Product::class`, guard `instanceof Ion_Source`): that is a real type test, not a framework defence.
 
 ### Only render markup from the render phase
 

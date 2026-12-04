@@ -62,13 +62,13 @@ Always sanitize user input before use:
 ### Examples
 
 ```php
-// Good - sanitized input
+// Good: sanitized input
 $email = sanitize_email($_POST['email'] ?? '');
 $name = sanitize_text_field($_POST['name'] ?? '');
 $page = absint($_GET['page'] ?? 1);
 $content = wp_kses_post($_POST['content'] ?? '');
 
-// Bad - unsanitized input
+// Bad: unsanitized input
 $email = $_POST['email'];  // Never do this
 $name = $_POST['name'];    // Never do this
 ```
@@ -154,14 +154,14 @@ Always use prepared statements for database queries:
 ```php
 global $wpdb;
 
-// Good - prepared statement
+// Good: prepared statement
 $results = $wpdb->get_results($wpdb->prepare(
     "SELECT * FROM {$wpdb->posts} WHERE post_author = %d AND post_status = %s",
     $user_id,
     'publish'
 ));
 
-// Good - multiple values
+// Good: multiple values
 $ids = [1, 2, 3];
 $placeholders = implode(',', array_fill(0, count($ids), '%d'));
 $results = $wpdb->get_results($wpdb->prepare(
@@ -169,7 +169,7 @@ $results = $wpdb->get_results($wpdb->prepare(
     ...$ids
 ));
 
-// Bad - direct interpolation (SQL injection vulnerability)
+// Bad: direct interpolation (SQL injection vulnerability)
 $results = $wpdb->get_results(
     "SELECT * FROM {$wpdb->posts} WHERE post_author = $user_id"
 );
@@ -484,14 +484,14 @@ if ($order->get_customer_id() !== $user_id && !current_user_can('manage_woocomme
 // Never store full card numbers
 // Never log payment responses with sensitive data
 
-// Good - log safely
+// Good: log safely
 error_log(sprintf(
     'Payment processed for order %d, transaction ID: %s',
     $order_id,
     $transaction_id
 ));
 
-// Bad - logging sensitive data
+// Bad: logging sensitive data
 error_log(print_r($payment_response, true));  // May contain card data
 ```
 

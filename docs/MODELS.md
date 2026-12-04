@@ -27,7 +27,7 @@ Quick reference for model classes and their available methods.
 
 ## Common Confusions
 
-The traps that bite new agents most often when reaching for model methods. Each entry is a one-line "wrong assumption → reality" with a sketch — full code and rationale live in [ANTIPATTERNS.md](./ANTIPATTERNS.md).
+The traps that bite new agents most often when reaching for model methods. Each entry is a one-line "wrong assumption → reality" with a sketch: full code and rationale live in [ANTIPATTERNS.md](./ANTIPATTERNS.md).
 
 ### `query()` is the array form; `where()` opens the chain
 
@@ -67,15 +67,15 @@ $posts = Project::query();
 // ❌ Won't reflect the archive's pagination or orderby
 $posts = Project::query();
 
-// ✅ Fresh query — pass the args you actually want
+// ✅ Fresh query: pass the args you actually want
 $posts = Project::query(['posts_per_page' => 10, 'orderby' => 'date']);
 
-// ✅ Main-loop reuse — the page's currently-displayed posts as model instances
+// ✅ Main-loop reuse: the page's currently-displayed posts as model instances
 $posts = Project::get_from_main_query($wp_query);
 $pages = $wp_query->max_num_pages;
 ```
 
-The `Archive` view auto-dispatches between the two via `item_model::main_query_is_archive($wp_query)`, so most archive consumers don't choose explicitly — set `'use_main_query' => true|false` on the Archive subclass only to override the auto-detect.
+The `Archive` view auto-dispatches between the two via `item_model::main_query_is_archive($wp_query)`, so most archive consumers don't choose explicitly: set `'use_main_query' => true|false` on the Archive subclass only to override the auto-detect.
 
 ### `$model->save()` — not `wp_update_post()` / `wp_update_user()` / `wp_update_term()`
 
@@ -83,7 +83,7 @@ The `Archive` view auto-dispatches between the two via `item_model::main_query_i
 **Reality:** `save()` wraps the WP function, threads the model's ID through, and keeps cached instance state coherent. Calling the WP function directly bypasses the model layer and forces the call site to manage the ID.
 
 ```php
-// ❌ Bypasses the model — ID has to be passed manually
+// ❌ Bypasses the model: ID has to be passed manually
 wp_update_post(['ID' => $project->get_id(), 'post_status' => 'publish']);
 wp_update_user(['ID' => $user->get_id(), 'display_name' => 'Jane']);
 wp_update_term($term->get_id(), 'category', ['name' => 'Featured']);
@@ -102,7 +102,7 @@ One narrow exception: inside a `wp_after_insert_post` callback (which also wraps
 **Reality:** Generic accessors (`get_meta()`, `update_meta()`, `get_field()`, `update_field()`, options, transients) and their bare WP equivalents (`get_post_meta()`, `update_user_meta()`, etc.) are implementation details. Add named methods to the model so call sites work with concepts, not strings.
 
 ```php
-// ❌ The same key string appears in features, routes, post types — every grep is brittle
+// ❌ The same key string appears in features, routes, post types: every grep is brittle
 if ($user->get_meta('mycelium_onboarding_source') === 'self_registered') { ... }
 $user->update_meta('mycelium_onboarding_source', 'invite');
 $phone = $user->get_field('phone');
@@ -113,7 +113,7 @@ $user->set_onboarding_source('invite');
 $phone = $user->get_phone();
 ```
 
-**Exception:** keys that are private plumbing of a single class — written and consumed entirely within that one flow (e.g. a short-lived token in `Email_Confirmation`) — may stay as raw calls. The test: would another class care about this key? If yes, wrap it.
+**Exception:** keys that are private plumbing of a single class (written and consumed entirely within that one flow, e.g. a short-lived token in `Email_Confirmation`) may stay as raw calls. The test: would another class care about this key? If yes, wrap it.
 
 ### Vendor-prefixed variable names — short names belong to framework models
 
@@ -150,7 +150,7 @@ $user = User::get_instance($id);          // Account if role='account', else Use
 $post = Post::get_instance($id, false);   // Always Post, skips resolution
 ```
 
-Resolution depends on subclass `validate_id()` — keep it cheap (one `get_post_type()` call is fine; nested queries multiply across every registered subclass). At equal specificity a subclass beats its ancestor and a consumer model beats the framework's; two unrelated classes validating the same id at equal specificity are a tie and strict throws. Strict also throws when `validate_id()` re-enters resolution.
+Resolution depends on subclass `validate_id()`: keep it cheap (one `get_post_type()` call is fine; nested queries multiply across every registered subclass). At equal specificity a subclass beats its ancestor and a consumer model beats the framework's; two unrelated classes validating the same id at equal specificity are a tie and strict throws. Strict also throws when `validate_id()` re-enters resolution.
 
 ---
 
@@ -325,7 +325,7 @@ class Project extends Post {
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `get_terms($tax_or_term)` | `WP_Term[]\|Term[]` | Terms for a taxonomy — **return type depends on the argument**, see below |
+| `get_terms($tax_or_term)` | `WP_Term[]\|Term[]` | Terms for a taxonomy: **return type depends on the argument**, see below |
 | `has_term($term, $tax)` | `bool` | Has specific term |
 | `set_terms($terms, $tax)` | `WP_Error\|array\|false` | Replace terms, written at once |
 | `get_term_ids($tax)` | `int[]` | Term IDs, staged ones first |
@@ -388,16 +388,16 @@ class Project extends Post {
 | Method | Description |
 |--------|-------------|
 | `save($post_array)` | Insert or update post |
-| `duplicate($overrides, $exclude_meta)` | Copy this post — columns, meta, terms — returning the saved copy |
+| `duplicate($overrides, $exclude_meta)` | Copy this post (columns, meta, terms), returning the saved copy |
 
-On insert, `save()` re-reads the row before returning, so the model carries the columns WordPress computed rather than only the ones you supplied — `post_name`, `guid`, `post_date`. `$post->get_slug()` is therefore accurate immediately after creating a post. `Term::save()` does the same for `slug` and `term_taxonomy_id`. Updates keep the previous behaviour.
+On insert, `save()` re-reads the row before returning, so the model carries the columns WordPress computed rather than only the ones you supplied: `post_name`, `guid`, `post_date`. `$post->get_slug()` is therefore accurate immediately after creating a post. `Term::save()` does the same for `slug` and `term_taxonomy_id`. Updates keep the previous behaviour.
 
 | `delete($force)` | Delete post (trash or permanent) |
 | `reload()` | Refresh from database |
 
 ### Duplicating
 
-`duplicate()` copies the content-bearing columns, every postmeta value and all taxonomy terms, returning the new instance (or the `WP_Error` from the insert). The featured image needs no special handling — `_thumbnail_id` is postmeta and rides along.
+`duplicate()` copies the content-bearing columns, every postmeta value and all taxonomy terms, returning the new instance (or the `WP_Error` from the insert). The featured image needs no special handling: `_thumbnail_id` is postmeta and rides along.
 
 ```php
 $copy = $product->duplicate();                                    // draft copy
@@ -407,12 +407,12 @@ $copy = $product->duplicate([], ['_my_plugin_pointer']);          // keep a key 
 
 Three properties are load-bearing:
 
-- **Meta is copied raw.** No ACF write happens, so nothing downstream of one fires — notably a `Bidirectional_Relationship` sync, which would otherwise wire the original's partners to the copy. A copy holds the original's relationship values one-way until its first real save.
+- **Meta is copied raw.** No ACF write happens, so nothing downstream of one fires, notably a `Bidirectional_Relationship` sync, which would otherwise wire the original's partners to the copy. A copy holds the original's relationship values one-way until its first real save.
 - **The copy is whole when its hooks run.** Meta goes in through `meta_input`, so `save_post` already sees it; terms go in through `tax_input`, so `wp_after_insert_post` sees them. A key with several values is added after the save, since `meta_input` holds one value per key.
 - **The slug is never copied.** A copy must not contend for the original's URL; WP assigns a fresh unique slug from the title.
 - **Placement columns are not copied.** `post_parent`, `menu_order` and friends stay out because whether a copy belongs in the same structural position depends on why it's being made. Pass them through `$overrides` when it matters.
 
-`post_status` defaults to `draft` so a copy can never go live by accident. Concerns that must keep their own pointer or state keys off *every* copy — rather than trusting each call site to remember — contribute to the exclusion list through the `lattice.post.duplicate.exclude_meta` filter:
+`post_status` defaults to `draft` so a copy can never go live by accident. Concerns that must keep their own pointer or state keys off *every* copy (rather than trusting each call site to remember) contribute to the exclusion list through the `lattice.post.duplicate.exclude_meta` filter:
 
 ```php
 add_filter('lattice.post.duplicate.exclude_meta', fn ($keys) => [...$keys, '_proposal_for', '_has_proposal']);
@@ -421,7 +421,7 @@ add_filter('lattice.post.duplicate.exclude_meta', fn ($keys) => [...$keys, '_pro
 ### Querying Posts
 
 ```php
-// Basic query — args are always honored
+// Basic query: args are always honored
 $posts = Post::query([
     'posts_per_page' => 10,
     'orderby'        => 'date',
@@ -480,9 +480,9 @@ $projects = Project::get_from_main_query($wp_query);
 $pages    = $wp_query->max_num_pages;
 ```
 
-Note the split: `query()` is always a fresh DB query that honors your args; `get_from_main_query()` always returns `$GLOBALS['wp_query']->posts` as model instances regardless of context. Don't ask `query()` for "the archive's posts" — it doesn't know about the page's loop and won't reflect its pagination.
+Note the split: `query()` is always a fresh DB query that honors your args; `get_from_main_query()` always returns `$GLOBALS['wp_query']->posts` as model instances regardless of context. Don't ask `query()` for "the archive's posts": it doesn't know about the page's loop and won't reflect its pagination.
 
-The `Archive` view auto-detects which to use based on `item_model::main_query_is_archive($wp_query)` — most consumers should not need to choose explicitly.
+The `Archive` view auto-detects which to use based on `item_model::main_query_is_archive($wp_query)`: most consumers should not need to choose explicitly.
 
 ### Static Query Helpers
 
@@ -665,7 +665,7 @@ class Account extends User {
 |--------|---------|-------------|
 | `get_image($size, $attr, $icon)` | `string` | `<img>` HTML |
 | `get_image_url($size, $icon)` | `false\|string` | Image URL for a given size |
-| `get_image_src($size, $icon)` | `array\|false` | `[url, w, h, resized]` — result is cached per instance |
+| `get_image_src($size, $icon)` | `array\|false` | `[url, w, h, resized]`: result is cached per instance |
 | `get_image_width($size, $icon)` | `int\|null` | Image width |
 | `get_image_height($size, $icon)` | `int\|null` | Image height |
 | `get_image_is_resized($size, $icon)` | `bool\|null` | Whether image was resized |
@@ -728,7 +728,7 @@ class Project_Category extends Term {
 | `set_parent_id($id)` | `$this` | Set parent ID |
 | `set_parent($term)` | `$this` | Set parent by instance |
 | `get_all_parents($asc)` | `array` | All ancestor terms |
-| `get_children()` | `array` | Direct children — lazy-loaded via `static::query(['parent' => $this->get_id()])` on first call |
+| `get_children()` | `array` | Direct children: lazy-loaded via `static::query(['parent' => $this->get_id()])` on first call |
 
 > **Note:** `$children` (populated by `get_children()`) and `$tree_children` (used internally by `build_hierarchy()`) are separate properties. Do not rely on `$tree_children` directly; it is an implementation detail of hierarchy tree construction.
 
@@ -937,7 +937,7 @@ It uses `Has_Fields`, its `get_wp_meta_type()` is `'option'` and its field provi
 
 Wraps a single row of an ACF repeater field as a Model instance. Lets you attach typed methods to row data and persist changes through the framework rather than passing raw arrays around.
 
-Extends `Model` directly (not `WP_Model` — rows aren't WP entities). Parent can be any Post/User/Term instance, or `Options::get_instance()` for option-page repeaters (`get_wp_meta_type='option'` resolves to the `Options` singleton via `get_parent_class()`). IDs look like `acf:post:milestones:42:3` for a post parent and `acf:option:ctas:0:2` for an options parent.
+Extends `Model` directly (not `WP_Model`: rows aren't WP entities). Parent can be any Post/User/Term instance, or `Options::get_instance()` for option-page repeaters (`get_wp_meta_type='option'` resolves to the `Options` singleton via `get_parent_class()`). IDs look like `acf:post:milestones:42:3` for a post parent and `acf:option:ctas:0:2` for an options parent.
 
 ### Class Properties
 
@@ -951,12 +951,12 @@ class Milestone extends ACF_Row {
 }
 ```
 
-The base `ACF_Row` class is instantiable — use it directly for ad-hoc access without defining a subclass.
+The base `ACF_Row` class is instantiable: use it directly for ad-hoc access without defining a subclass.
 
 ### Getting Rows
 
 ```php
-// Via the parent — preferred
+// Via the parent: preferred
 $rows = $project->get_field_rows('milestones', Milestone::class);
 $rows = $project->get_field_rows('milestones');                      // generic ACF_Row instances
 
@@ -1008,7 +1008,7 @@ $new  = Milestone::create(['parent' => $project, 'data' => [...]]);
 
 ### ID Format
 
-Composite string: `acf:{type}:{selector}:{parent_id}:{index}` — e.g. `acf:post:milestones:42:3`. The parent type (`post`/`user`/`term`) is read from `$parent->get_wp_meta_type()` at compose time and used during hydration to look up the right framework class. No per-subclass `$parent_class` config needed.
+Composite string: `acf:{type}:{selector}:{parent_id}:{index}`, e.g. `acf:post:milestones:42:3`. The parent type (`post`/`user`/`term`) is read from `$parent->get_wp_meta_type()` at compose time and used during hydration to look up the right framework class. No per-subclass `$parent_class` config needed.
 
 ### Caveats
 

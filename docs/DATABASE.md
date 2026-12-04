@@ -111,10 +111,10 @@ new Column(
 ```
 
 Supported default value types:
-- `int` / `float` — rendered as bare numeric literals
-- `bool` — rendered as `1` / `0`
-- `'CURRENT_TIMESTAMP'` — rendered unquoted
-- Any other string — single-quoted with internal quotes escaped
+- `int` / `float`: rendered as bare numeric literals
+- `bool`: rendered as `1` / `0`
+- `'CURRENT_TIMESTAMP'`: rendered unquoted
+- Any other string: single-quoted with internal quotes escaped
 
 ### Indexes
 
@@ -159,7 +159,7 @@ class My_Plugin_Schema extends Schema {
 ```
 
 - `$slug`: used as the key for the `lattice_schema_{slug}` option that stores the installed version (`Migration_Runner::get_version_option()` builds the name; read the number with `My_Schema::installed_version()`).
-- `$version` — the target version. `Migration_Runner` runs all migrations with keys `> installed` and `<= version`.
+- `$version`: the target version. `Migration_Runner` runs all migrations with keys `> installed` and `<= version`.
 - Migration keys **must be integers**. They are `ksort`-ed before running.
 
 ---
@@ -200,7 +200,7 @@ class Add_Context_Column_Migration extends Migration {
 }
 ```
 
-Migrations only have an `up()` — there is no `down()`. To revert, write a new migration.
+Migrations only have an `up()`: there is no `down()`. To revert, write a new migration.
 
 ### Schema_Context
 
@@ -318,7 +318,7 @@ The default `ensure_schema()` in `App` is a no-op stub.
 
 ## Logging
 
-`Migration_Logger` is the base class — a silent no-op with three methods:
+`Migration_Logger` is the base class, a silent no-op with three methods:
 
 ```php
 $logger->info('message', ['context' => 'value']);
@@ -370,7 +370,7 @@ $wpdb = \Lattice\DB\DB_Context::get_wpdb();
 
 **Filter: `lattice.db.wpdb`**
 
-Swap the `wpdb` instance used by the entire DB system — for example to use a secondary database connection:
+Swap the `wpdb` instance used by the entire DB system, for example to use a secondary database connection:
 
 ```php
 add_filter('lattice.db.wpdb', function ($wpdb) {

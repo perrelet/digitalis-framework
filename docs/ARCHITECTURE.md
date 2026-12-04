@@ -176,19 +176,19 @@ View (implements ArrayAccess)
 │   └── Field          # Form fields with validation
 │       ├── Input, Textarea, Select...
 │       └── (19+ field types)
-├── Layout             # Page shell (header/body/footer/modals) — uses Resolvable
-├── Page_View          # Request body — uses Resolvable
+├── Layout             # Page shell (header/body/footer/modals): uses Resolvable
+├── Page_View          # Request body: uses Resolvable
 └── [Custom Views]     # Application-specific views
 ```
 
 **Key Features:**
-- **Static Properties** - `$defaults`, `$required`, `$merge`, `$injections` inherited up the chain
-- **Inherited Props** - Parent defaults merge with child defaults automatically
-- **Dependency Injection** - Keys listed in `$injections` resolve to model instances
-- **Dual Rendering** - Use `view()` method or separate template file
-- **Lifecycle Hooks** - `before_first()`, `before()`, `view()`, `after_first()`, `after()`
-- **Parameter Access** - ArrayAccess (`$view['param']`) and property overloading (`$view->param`)
-- **Validation** - `required()`, `permission()`, `condition()` checks before render
+- **Static Properties**: `$defaults`, `$required`, `$merge`, `$injections` inherited up the chain
+- **Inherited Props**: Parent defaults merge with child defaults automatically
+- **Dependency Injection**: Keys listed in `$injections` resolve to model instances
+- **Dual Rendering**: Use `view()` method or separate template file
+- **Lifecycle Hooks**: `before_first()`, `before()`, `view()`, `after_first()`, `after()`
+- **Parameter Access**: ArrayAccess (`$view['param']`) and property overloading (`$view->param`)
+- **Validation**: `required()`, `permission()`, `condition()` checks before render
 
 **Quick Example:**
 ```php
@@ -305,7 +305,7 @@ Theme index.php → App::render()
 
 `App` extends `Registrant`, on `Factory` (not `Singleton`). All Apps share a single cache group (`protected static $cache_group = self::class`) so the base `Lattice\App` can discover all active plugin Apps.
 
-`App::render()` is static — called from the theme. It iterates all registered Apps via `render_app()`, then resolves and renders the page:
+`App::render()` is static: called from the theme. It iterates all registered Apps via `render_app()`, then resolves and renders the page:
 
 ```php
 public static function render () : void {
@@ -354,7 +354,7 @@ A `Singleton`. Discovers candidates via `View::get_loaded_views()`, pre-filters 
 
 ### Layout
 
-A `View` using `Resolvable`. Owns the page shell. Shell parts are class strings in `$defaults` — `params()` instantiates any class string param before render. Page_Views can override shell parts via `get_layout_overrides()`.
+A `View` using `Resolvable`. Owns the page shell. Shell parts are class strings in `$defaults`: `params()` instantiates any class string param before render. Page_Views can override shell parts via `get_layout_overrides()`.
 
 ### Page_View
 
@@ -524,7 +524,7 @@ class Invoice_View extends View {
     ];
 }
 
-// Usage - pass IDs, receive instances
+// Usage: pass IDs, receive instances
 $view = new Invoice_View([
     'order' => 721,  // Becomes Order::get_instance(721)
     'user'  => 1,    // Becomes User::get_instance(1)
@@ -655,7 +655,7 @@ class Document extends Post {
     protected static $post_type = 'document';
 }
 
-// Usage - automatic resolution
+// Usage: automatic resolution
 $user = User::get_instance(5);
 // If user 5 has 'account' role → returns Account instance
 // Otherwise → returns User instance
@@ -763,20 +763,20 @@ When your plugin calls `App::get_instance()` it schedules `boot()` on `plugins_l
 
 ```
 boot()
- ├── load()              # autoload() — always runs
- ├── ensure_schema()     # DB migrations — always runs
+ ├── load()              # autoload(): always runs
+ ├── ensure_schema()     # DB migrations: always runs
  ├── boot_shared()       # always runs
  │
  ├── [WP_CLI]  → load_cli()  + boot_cli()   → return
  ├── [cron]    → load_cron() + boot_cron()  → return
- ├── [ajax]    → load_ajax() + boot_ajax()  (no return — may also hit REST below)
+ ├── [ajax]    → load_ajax() + boot_ajax()  (no return: may also hit REST below)
  ├── [REST]    → load_rest() + boot_rest()  → return
  ├── [admin]   → load_admin()+ boot_admin() → return
  └── [front]   →               boot_front()
 ```
 
 **Context detection order matters:**
-- Ajax requests do **not** return early — they fall through to the REST check, because ajax handlers may also need REST-registered functionality.
+- Ajax requests do **not** return early: they fall through to the REST check, because ajax handlers may also need REST-registered functionality.
 - All other contexts return after their `boot_*` call.
 
 ### Default directory conventions per context

@@ -52,7 +52,7 @@ Call::static_array('Lattice\View', 'render', [&$params]);
 ### Use Cases
 
 ```php
-// In Views - call View classes dynamically
+// In Views: call View classes dynamically
 class Dashboard extends View {
     protected static $defaults = [
         'widget_class' => Widget::class,
@@ -64,7 +64,7 @@ class Dashboard extends View {
     }
 }
 
-// In Meta Boxes - render View dynamically
+// In Meta Boxes: render View dynamically
 class My_Box extends Meta_Box {
     protected $view = 'My_Plugin\Stats_View';
 
@@ -271,7 +271,7 @@ The `write()` method creates the directory automatically via `wp_mkdir_p()` if i
 
 ## Query_Vars
 
-> **Non-obvious:** `merge()` does smart array-combining — use `overwrite()` for unconditional replacement. Always call `make_query()` before passing to `Query_Manager::execute()`. Paths returned by `find_*_path()` are invalidated if you structurally change the query array after retrieving them, which includes an add or merge onto a top-level OR group. Strict mode throws on `execute()` of an already-applied query, on `_profiles` / `_suppress` on the main query, and on `find_meta_query()` / `find_tax_query()`.
+> **Non-obvious:** `merge()` does smart array-combining; use `overwrite()` for unconditional replacement. Always call `make_query()` before passing to `Query_Manager::execute()`. Paths returned by `find_*_path()` are invalidated if you structurally change the query array after retrieving them, which includes an add or merge onto a top-level OR group. Strict mode throws on `execute()` of an already-applied query, on `_profiles` / `_suppress` on the main query and on `find_meta_query()` / `find_tax_query()`.
 
 Argument bag for `WP_Query`, with smart merging and WP quirk handling. The chain that opens with `Post::where()` holds one of these ([MODELS.md](./MODELS.md#the-chain-where)).
 
@@ -428,7 +428,7 @@ $qv->overwrite(['post_status' => 'private']);  // 'private'
 
 **Empty value handling (`$allow_empty`):**
 
-By default `merge()` skips values that are "empty" in the framework sense — `null`, `''`, or `[]`. All other values (including `0`, `false`, `'0'`) are merged normally.
+By default `merge()` skips values that are "empty" in the framework sense: `null`, `''` or `[]`. All other values (including `0`, `false`, `'0'`) are merged normally.
 
 ```php
 // null / '' / [] are skipped by default
@@ -479,15 +479,15 @@ if ($path !== null) {
 }
 ```
 
-`find_meta_query_path($match_value, $key = 'key', $compare = '=')` — returns an array path (e.g. `[2, 0]`) into `meta_query`, or `null` if not found.
+`find_meta_query_path($match_value, $key = 'key', $compare = '=')`: returns an array path (e.g. `[2, 0]`) into `meta_query`, or `null` if not found.
 
-`find_tax_query_path($match_value, $key = 'taxonomy', $compare = '=')` — same for `tax_query`.
+`find_tax_query_path($match_value, $key = 'taxonomy', $compare = '=')`: same for `tax_query`.
 
 **Available comparison operators** (for `$compare`):
-- `=`, `!=`, `==`, `!==` — equality
-- `<`, `<=`, `>`, `>=` — comparison
-- `IN`, `!IN` — array membership (loose `==`)
-- `IN=`, `!IN=` — array membership (strict `===`)
+- `=`, `!=`, `==`, `!==`: equality
+- `<`, `<=`, `>`, `>=`: comparison
+- `IN`, `!IN`: array membership (loose `==`)
+- `IN=`, `!IN=`: array membership (strict `===`)
 
 ### Upsert (Add or Update)
 
@@ -599,7 +599,7 @@ class My_Handler {
 
 $handler = new My_Handler();
 
-// Call with IDs - models injected automatically
+// Call with IDs: models injected automatically
 static::inject([$handler, 'process'], [123, 456]);
 
 // Call with raw data

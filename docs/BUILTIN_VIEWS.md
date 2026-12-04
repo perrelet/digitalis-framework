@@ -84,7 +84,7 @@ All built-in views follow the same patterns documented in [VIEW_SYSTEM.md](./VIE
 **File:** `include/views/layout.view.php`
 **Extends:** `View` (uses `Resolvable` trait)
 
-Page shell view. Owns the HTML document structure. Shell parts are class strings in `$defaults` — `params()` instantiates any param naming a `View` subclass before render.
+Page shell view. Owns the HTML document structure. Shell parts are class strings in `$defaults`: `params()` instantiates any param naming a `View` subclass before render.
 
 ```php
 protected static $defaults = [
@@ -516,15 +516,15 @@ The script is rendered inline on every render of the view, not deferred through 
 
 `query.js` exports both a `default` boot function (which instantiates a plain `LatticeQuery`) and the named `LatticeQuery` class. The PHP boot script emits `import boot from "..."` (default-import semantics) and calls `boot(params, lattice)`, where `lattice` is the framework's `query.js` module (`{ default, LatticeQuery }`), so two setups both work:
 
-**Simple — use the framework default.** Leave `module_url` at its default and the bundled boot function handles instantiation:
+**Simple: use the framework default.** Leave `module_url` at its default and the bundled boot function handles instantiation:
 
 ```php
 class Product_Filters extends Query_Filters {
-    // module_url not set — framework default used
+    // module_url not set: framework default used
 }
 ```
 
-**Customisable — ship a site-side boot module.** Take the class from `boot()`'s second argument, subclass it for project-wide overrides and export `default`:
+**Customisable: ship a site-side boot module.** Take the class from `boot()`'s second argument, subclass it for project-wide overrides and export `default`:
 
 ```js
 // assets/js/post-query.js
@@ -546,21 +546,21 @@ class Product_Filters extends Query_Filters {
 }
 ```
 
-The empty subclass is the customisation hook — override `success()`, `request_items()`, etc. on `Post_Query` to change ajax behaviour across every archive on the site without touching the framework. Use the site-side module when you anticipate that kind of override; the framework default is fine for vanilla cases.
+The empty subclass is the customisation hook: override `success()`, `request_items()`, etc. on `Post_Query` to change ajax behaviour across every archive on the site without touching the framework. Use the site-side module when you anticipate that kind of override; the framework default is fine for vanilla cases.
 
 A site-side module never imports `query.js` by path ([SCRIPTS.md](./SCRIPTS.md#framework-modules)): a relative path reaches the plugin's own framework copy, which may not be the copy that loaded, and a second URL loads a second copy.
 
 ##### `child_classes['items']` must keep the `items` class
 
-The auto-generated `selectors.items` default is `#{$archive_id} .items` — it targets the `.items` class that `Archive::get_content()` writes around the rendered item list. If your `Post_Archive` subclass overrides `child_classes['items']` to add a layout class (e.g. `'news-grid'`), keep `items` in the class list or the AJAX swap silently misses the container:
+The auto-generated `selectors.items` default is `#{$archive_id} .items`: it targets the `.items` class that `Archive::get_content()` writes around the rendered item list. If your `Post_Archive` subclass overrides `child_classes['items']` to add a layout class (e.g. `'news-grid'`), keep `items` in the class list or the AJAX swap silently misses the container:
 
 ```php
-// ❌ Layout class only — Query_Filters can't find the swap target
+// ❌ Layout class only: Query_Filters can't find the swap target
 protected static $defaults = [
     'child_classes' => ['items' => 'news-grid'],
 ];
 
-// ✅ Both classes — framework selector matches, custom class drives styling
+// ✅ Both classes: framework selector matches, custom class drives styling
 protected static $defaults = [
     'child_classes' => ['items' => 'items news-grid'],
 ];
@@ -858,7 +858,7 @@ $table->print();
 
 Accessible recursive nav-menu renderer. Emits `<nav><ul>` with disclosure-button submenus, configurable ARIA pattern (`disclosure` default, `menubar` opt-in), server-rendered active-state marking, and three item sources: hand-built arrays, WP nav menus, or arbitrary iterables via adapter.
 
-Asset enqueueing happens automatically via `before_first()` — `assets/css/menu.css` + `assets/js/menu.js`.
+Asset enqueueing happens automatically via `before_first()`: `assets/css/menu.css` + `assets/js/menu.js`.
 
 #### Parameters
 
@@ -866,7 +866,7 @@ Asset enqueueing happens automatically via `before_first()` — `assets/css/menu
 |-----------|------|---------|-------------|
 | `items` | `array` | `[]` | Item arrays or `Menu_Item` instances. Coerced eagerly into the full tree before render. |
 | `source` | `string\|int\|null` | `null` | WP nav menu ID, slug, or name. Loaded via `Nav_Menu::get_instance($source)->get_items_tree()`. |
-| `adapter` | `callable\|null` | `null` | `fn($entry) => array` — applied to each item entry before coercion. *(Deferred — stage 5.)* |
+| `adapter` | `callable\|null` | `null` | `fn($entry) => array`: applied to each item entry before coercion. *(Deferred: stage 5.)* |
 | `aria_label` | `string` | `'Menu'` | `aria-label` on the `<nav>` landmark (when `landmark=true`). |
 | `pattern` | `string` | `'disclosure'` | `'disclosure'` (site nav, default) or `'menubar'` (app toolbars; keyboard pattern deferred to stage 9). |
 | `orientation` | `string` | `'horizontal'` | `'horizontal'` or `'vertical'`. Submenus default to `'vertical'`. |
@@ -982,12 +982,12 @@ Inherited `Component` attribute params (`classes`, `attr`, `styles`) target the 
 
 #### Subclass extension points
 
-`Menu_Item` exposes four protected `build_*` methods that return `Element` instances — override to inject icons, badges, or extra attributes per item:
+`Menu_Item` exposes four protected `build_*` methods that return `Element` instances; override them to inject icons, badges or extra attributes per item:
 
-- `build_link($p)` — the `<a>`
-- `build_button($p)` — the disclosure `<button>`
-- `build_description($p)` — the description `<span>`
-- `build_panel($p)` — the mega-menu `<div role='region'>`
+- `build_link($p)`: the `<a>`
+- `build_button($p)`: the disclosure `<button>`
+- `build_description($p)`: the description `<span>`
+- `build_panel($p)`: the mega-menu `<div role='region'>`
 
 Pass `'item_class' => My_Menu_Item::class` to `Menu` to use a subclass throughout the tree.
 
@@ -996,9 +996,9 @@ Pass `'item_class' => My_Menu_Item::class` to `Menu` to use a subclass throughou
 ### Menu_Drawer
 
 **Namespace:** `Lattice\Component\Menu_Drawer`
-**Status:** Deferred to stage 6 — not yet implemented. See [SPEC.md §3.3](specs/menu/SPEC.md).
+**Status:** Deferred to stage 6; not yet implemented. See [SPEC.md §3.3](specs/menu/SPEC.md).
 
-Composition wrapper for off-canvas / mobile drawer chrome — a toggle `<button>` + a `<div>` drawer containing a `Menu`. Will own focus trap, body scroll lock, Escape-close, click-outside-close, and breakpoint-based visibility. Composition over inheritance — not a `Menu` subclass.
+Composition wrapper for off-canvas / mobile drawer chrome: a toggle `<button>` + a `<div>` drawer containing a `Menu`. Will own focus trap, body scroll lock, Escape-close, click-outside-close and breakpoint-based visibility. Composition over inheritance: not a `Menu` subclass.
 
 ---
 

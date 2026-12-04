@@ -139,7 +139,7 @@ $post = Post::get_instance($id, false);
 
 ## Post Types & Taxonomies
 
-> **Non-obvious:** `Post_Type`, `Taxonomy`, `User_Role`, and `Post_Status` are `Singleton` subclasses — configuring properties (`$slug`, `$singular`, `$plural`, `$icon`, …) are **non-static instance properties**, not static. The framework instantiates them via `get_instance()` at boot; you don't `new` them yourself.
+> **Non-obvious:** `Post_Type`, `Taxonomy`, `User_Role` and `Post_Status` are `Singleton` subclasses; configuring properties (`$slug`, `$singular`, `$plural`, `$icon`, …) are **non-static instance properties**, not static. The framework instantiates them via `get_instance()` at boot; you don't `new` them yourself.
 
 ### Custom Post Type
 
@@ -339,7 +339,7 @@ class Card extends View {
     protected static $merge = ['classes'];
 }
 
-// Child - classes merge: ['card', 'project-card']
+// Child (classes merge): ['card', 'project-card']
 class Project_Card extends Card {
     protected static $defaults = [
         'classes' => ['project-card'],
@@ -651,7 +651,7 @@ echo new Table([
 
 ## Admin
 
-> **Non-obvious:** `Admin_Page` configuring properties (`$slug`, `$title`, `$menu_title`, `$capability`, `$icon`, `$position`, `$parent`) must be **non-static instance properties**. Override `callback()` to render the page body — the framework already wraps it in `<div class="wrap">`.
+> **Non-obvious:** `Admin_Page` configuring properties (`$slug`, `$title`, `$menu_title`, `$capability`, `$icon`, `$position`, `$parent`) must be **non-static instance properties**. Override `callback()` to render the page body: the framework already wraps it in `<div class="wrap">`.
 
 ### Admin Page
 
@@ -715,7 +715,7 @@ class Projects_Table extends Posts_Table {
 
     protected $post_type = 'project';
 
-    // Mutate the columns list by reference — no `get_columns()` method.
+    // Mutate the columns list by reference: no `get_columns()` method.
     // Use insert_column / append_column / prepend_column / remove_column.
     public function columns (&$columns) : void {
         $this->insert_column(['account' => 'Account'], 'title');
@@ -723,7 +723,7 @@ class Projects_Table extends Posts_Table {
         $this->remove_column('date');
     }
 
-    // Column renderer: `column_{key}`. Receives the WP post ID — type-hint
+    // Column renderer: `column_{key}`. Receives the WP post ID: type-hint
     // the model and DI will resolve it.
     public function column_account (Project $project) {
         $account = $project->get_account();
@@ -835,7 +835,7 @@ class Create_Project_Route extends Route {
             'post_status' => 'publish',
         ]);
 
-        // Load the model and use a typed setter — keep raw `update_field`/key strings inside the model.
+        // Load the model and use a typed setter: keep raw `update_field`/key strings inside the model.
         Project::get_instance($project_id)->set_account($request->get_param('account'));
 
         return ['id' => $project_id, 'success' => true];
@@ -847,7 +847,7 @@ class Create_Project_Route extends Route {
 
 ## Shortcodes
 
-A `Shortcode` is a thin wrapper that hands `[slug atts]` off to a `View` — the view's `$defaults` become the accepted atts. No `render()` override needed.
+A `Shortcode` is a thin wrapper that hands `[slug atts]` off to a `View`: the view's `$defaults` become the accepted atts. No `render()` override needed.
 
 **File:** `include/shortcodes/project-card.shortcode.php`
 
@@ -1128,7 +1128,7 @@ $projects = \Lattice\Query_Manager::get_instance()->execute($qv->make_query());
 
 ## Iterators
 
-> **Non-obvious:** `Iterator` is a `Singleton` — configuring properties (`$title`, `$key`, `$batch_size`, …) are **non-static instance properties**. `$key` must be unique across iterators — it keys the AJAX action and the option blob that tracks progress. The framework auto-registers an admin page under Tools by default. The option (the store) holds the run: the keys `get_default_store()` declares are per-run and a cron start resets them (`reset_progress()`); a key added anywhere else (a CSV upload, a setting read from `$_POST`) is a setting and survives until the UI's Reset. The total is computed once per run (`refresh_total()`: the page's first render, the Start button or the first tick) and stored beside the index; `$dynamic_total` recounts it after every batch. The record decides the end: a batch that answers no items completes the run only when the total is unknown or reached, otherwise the run is **stalled** (status still running, retried every tick, one error line per stall). `$halt_on_fail` halts the UI loop and a cron run alike when a batch has a failed item (status `halted`, the cron flag cleared), except on the batch that reaches the end, which completes; Start resumes a halted or paused run from its index, Reset starts over. `get_total_items()` answers `null` when the count is unknown (the base default): the page prints `?`, the bar runs indeterminate, and the run completes when a batch answers nothing. The page's status reads Stalled, Running (a cron run), Halted, Complete, Paused or Ready. The controls: Run one batch does one `iterate` and stops; Batch size (1 to `MAX_BATCH_SIZE`) and Dry run ride on every `iterate` for that request only, and dry run is only a flag and a `[dry run]` log prefix (`process_item()` asks `is_dry_run()` before it writes). The record counts processed and skipped items and keeps the failed ids, which the Failed panel lists; Retry failed appears when the subclass declares `get_items_by_id()` and `get_item_id()` (`Post_Iterator` and `User_Iterator` do) and serves them at a frozen index, Dismiss clears them. Log lines are `wp_kses()`-filtered to `LOG_TAGS`, the record keeps the last `LOG_TAIL` (200), and a declared `$log_file` (in `$log_directory`, or the `lattice.iterator.log_directory` filter's directory) takes the whole run, linked from the page through `Iterator_UI`'s `log_url`.
+> **Non-obvious:** `Iterator` is a `Singleton`; configuring properties (`$title`, `$key`, `$batch_size`, …) are **non-static instance properties**. `$key` must be unique across iterators: it keys the AJAX action and the option blob that tracks progress. The framework auto-registers an admin page under Tools by default. The option (the store) holds the run: the keys `get_default_store()` declares are per-run and a cron start resets them (`reset_progress()`); a key added anywhere else (a CSV upload, a setting read from `$_POST`) is a setting and survives until the UI's Reset. The total is computed once per run (`refresh_total()`: the page's first render, the Start button or the first tick) and stored beside the index; `$dynamic_total` recounts it after every batch. The record decides the end: a batch that answers no items completes the run only when the total is unknown or reached, otherwise the run is **stalled** (status still running, retried every tick, one error line per stall). `$halt_on_fail` halts the UI loop and a cron run alike when a batch has a failed item (status `halted`, the cron flag cleared), except on the batch that reaches the end, which completes; Start resumes a halted or paused run from its index, Reset starts over. `get_total_items()` answers `null` when the count is unknown (the base default): the page prints `?`, the bar runs indeterminate and the run completes when a batch answers nothing. The page's status reads Stalled, Running (a cron run), Halted, Complete, Paused or Ready. The controls: Run one batch does one `iterate` and stops; Batch size (1 to `MAX_BATCH_SIZE`) and Dry run ride on every `iterate` for that request only, and dry run is only a flag and a `[dry run]` log prefix (`process_item()` asks `is_dry_run()` before it writes). The record counts processed and skipped items and keeps the failed ids, which the Failed panel lists; Retry failed appears when the subclass declares `get_items_by_id()` and `get_item_id()` (`Post_Iterator` and `User_Iterator` do) and serves them at a frozen index, Dismiss clears them. Log lines are `wp_kses()`-filtered to `LOG_TAGS`, the record keeps the last `LOG_TAIL` (200) and a declared `$log_file` (in `$log_directory`, or the `lattice.iterator.log_directory` filter's directory) takes the whole run, linked from the page through `Iterator_UI`'s `log_url`.
 
 ### Batch Process Posts
 
@@ -1146,7 +1146,7 @@ class Republish_Projects extends Post_Iterator {
     protected $batch_size = 25;
     protected $capability = 'manage_options';
 
-    // For Post_Iterator, get_items() defaults to a Project::query() — override
+    // For Post_Iterator, get_items() defaults to a Project::query(); override
     // to refine the query.
     public function get_items () : array {
         return Project::query(['post_status' => 'draft', 'posts_per_page' => -1]);

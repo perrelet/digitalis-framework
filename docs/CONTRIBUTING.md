@@ -115,6 +115,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | corrected | 🖍️ | the red mark |
 | count | 🧛 | the Count |
 | customer | 🛒 | the shopper's trolley |
+| dashes | 🧂 | a dash of salt |
 | date | 💑 | the other date |
 | declared / declaration | 🛃 | a customs declaration |
 | default | 💸 | a loan default |
@@ -180,6 +181,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | primer | 🖌️ | the undercoat |
 | properties | 🏘️ | real estate |
 | proposals | 💍 | the other proposal |
+| prose | 🖋️ | literal |
 | query | ❓ | a question, what a query asks |
 | reads | 🔮 | a reading |
 | record | 💿 | the other record |
@@ -258,7 +260,7 @@ These predate the rule above: many are clauses, and some miss the count. Keep th
 | `feat: Table element 🪑➖🎾` | A chair, because table... ping pong table... |
 | `feat: Menu 🍽️📜🛎️` | Restaurant menu! Plate, scroll, service bell |
 | `feat: Date_Range field 📅🔫🏁` | Date + range (gun) + start/finish |
-| `feat: Element class 🌍🌫️🔥🌊` | Earth, Air, Fire, Water—the classical elements |
+| `feat: Element class 🌍🌫️🔥🌊` | Earth, Air, Fire, Water: the classical elements |
 | `feat: Log service 🌳🔮🧙‍♂️` | A log... that's magical... get it? |
 | `feat: Range Field 🤠🔫` | Home on the range |
 | `fix: soft-shadow mixin 🍦💧🕶️` | Soft serve + shadow + it's cool |
@@ -271,7 +273,7 @@ These predate the rule above: many are clauses, and some miss the count. Keep th
 | `feat: Iterator class 🤺🤺🤺🤺🤺` | A line of fencers, iterating through opponents |
 | `feat: Factory pattern 🏭🏭🏭` | It's factories all the way down |
 | `feat: Singleton pattern 🧙‍♂️🌌💠` | One wizard in the universe with a gem |
-| `fix: Model overhaul 💃💃💃` | Models dancing—because they're models |
+| `fix: Model overhaul 💃💃💃` | Models dancing, because they're models |
 | `delete: Retire Deprecated_Component ☠️⚰️🕊️` | Death, burial, soul ascending |
 
 ### Technical Poetry
@@ -301,7 +303,7 @@ These predate the rule above: many are clauses, and some miss the count. Keep th
 
 Like a certain mathematical teapot that contains infinite complexity within a finite form, good code exhibits self-similarity at every scale. A well-structured class mirrors the architecture of the entire system. A clean method reflects the philosophy of the framework.
 
-Your commits, too, are fractals—small units that, when viewed together, tell the complete story of the codebase's evolution. Each emoji triplet is a tiny pot of tea, steaming with meaning, infinitely divisible yet perfectly whole.
+Your commits, too, are fractals: small units that, when viewed together, tell the complete story of the codebase's evolution. Each emoji triplet is a tiny pot of tea, steaming with meaning, infinitely divisible yet perfectly whole.
 
 Some say if you zoom in far enough on the commit history, you'll see the pattern repeating. Class within class. Trait within trait. Emoji within emoji.
 

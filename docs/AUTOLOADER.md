@@ -51,7 +51,7 @@ Eight behaviours the autoloader handles invisibly that an agent will get wrong o
 ### `$this->path` is the App-subclass file's location, not the plugin root
 
 > **Wrong assumption:** `$this->path` resolves to the plugin root directory.
-> **Reality:** `App::__construct()` sets `$this->path = plugin_dir_path( (new ReflectionClass(static::class))->getFileName() )` — the directory of the App-subclass file itself.
+> **Reality:** `App::__construct()` sets `$this->path = plugin_dir_path( (new ReflectionClass(static::class))->getFileName() )`; the directory of the App-subclass file itself.
 
 If `my-plugin.app.php` lives at `<plugin>/include/my-plugin.app.php`, `$this->path` is `<plugin>/include/`. The default `autoload()` recurses from that path, so the App-subclass file's location determines the autoload root.
 
@@ -70,7 +70,7 @@ Run `wp lattice classmap` after every deploy, as the request type you want cache
 ### `~dirname/` loads only when the matching plugin is active
 
 > **Wrong assumption:** the leading tilde is naming flavour; the directory always loads.
-> **Reality:** The autoloader strips the `~` and asks `Plugins::is_active()` (UTILITIES.md), which matches the remainder against the directory names of the plugins WordPress itself is loading on this request (`wp_get_active_and_valid_plugins()`, plus `wp_get_active_network_plugins()` on multisite, read once per request; no directory scan, and a plugin that is active but deleted, paused in recovery mode, or any plugin during `wp_installing()` counts as inactive, as it does for WordPress). `~woocommerce/` loads only if WooCommerce is active; if the plugin is absent or deactivated, the entire directory is silently ignored — no fatal, no missing-class noise.
+> **Reality:** The autoloader strips the `~` and asks `Plugins::is_active()` (UTILITIES.md), which matches the remainder against the directory names of the plugins WordPress itself is loading on this request (`wp_get_active_and_valid_plugins()`, plus `wp_get_active_network_plugins()` on multisite, read once per request; no directory scan, and a plugin that is active but deleted or paused in recovery mode, and any plugin during `wp_installing()`, counts as inactive, as it does for WordPress). `~woocommerce/` loads only if WooCommerce is active; if the plugin is absent or deactivated, the entire directory is silently ignored: no fatal, no missing-class noise.
 
 ### `hello()` and `static_init()` fire after include — no instance required
 
@@ -462,7 +462,7 @@ class My_Plugin extends App {
     public function load () : void {
         parent::load();
 
-        // Three equivalent forms — pick whichever reads cleanest:
+        // Three equivalent forms; pick whichever reads cleanest:
         $this->load_feature('wp/custom-feature.feature.php');   // explicit
         $this->load_feature('wp/custom-feature');               // file shorthand: appends `.feature.php`
         $this->load_feature('lattice/excerpt-keywords');        // directory shorthand: resolves `{dir}/{dirname}.feature.php`
