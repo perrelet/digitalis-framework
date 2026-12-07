@@ -110,7 +110,6 @@ Applied to both sides of every URL comparison:
 |---|---|---|---|
 | `Nav_Menu` / `Nav_Menu_Item` | From the decorated `WP_Post` menu item, with archive-detection rewrite | From WP | Computed by pipeline |
 | Hand-built array | Optional, consumer-supplied | Optional | Optional override — explicit values skip the pipeline |
-| Adapted (callable) | Whatever adapter returns | Whatever adapter returns | Optional override — adapter may pre-compute |
 
 ## Worked examples
 

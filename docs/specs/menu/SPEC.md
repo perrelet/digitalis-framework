@@ -3,13 +3,15 @@
 **Status:** Draft
 **Date:** 2026-05-19
 
+**Not built at 1.0:** the `adapter` param (stage 5) and the `menubar` pattern (stage 9) are designed below but do nothing: `adapter` is ignored and `menubar` draws the disclosure pattern. Neither is part of 1.0's API until a minor builds it (§12).
+
 Comprehensive spec for the `Menu`, `Menu_Item`, and `Menu_Drawer` framework components. Algorithm for `is_current` / `is_ancestor` lives in [ACTIVE_STATE.md](./ACTIVE_STATE.md).
 
 ---
 
 ## 1. Overview
 
-`Menu` is a recursive list renderer for site navigation. It emits a `<nav><ul>` tree of items, each of which may be a link, a disclosure (toggles a submenu), both, or a structural marker (divider, heading). It is source-agnostic — items can come from a WordPress nav menu, a hand-built array, or any iterable adapted via a callable.
+`Menu` is a recursive list renderer for site navigation. It emits a `<nav><ul>` tree of items, each of which may be a link, a disclosure (toggles a submenu), both or a structural marker (divider, heading). Items come from a WordPress nav menu or a hand-built array.
 
 `Menu_Item` renders a single `<li>` and decides its interactive shape (link, button, or both) from its params.
 

@@ -225,6 +225,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | stream | 🌊 | a stream of water |
 | string | 🧵 | a thread |
 | style | 💇 | a hairstyle |
+| surface | 🏄 | the sea's surface, ridden |
 | swept | 🧹 | a broom, for swept only: elsewhere it decorates (The Shortcuts) |
 | table | 🏓 | table tennis |
 | tag | 🔖 | literal, since 🏷️ is the version's label |

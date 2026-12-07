@@ -856,7 +856,7 @@ $table->print();
 **File:** `include/views/components/menu.component.php`
 **Full spec:** [`docs/specs/menu/SPEC.md`](specs/menu/SPEC.md) · **Active state:** [`docs/specs/menu/ACTIVE_STATE.md`](specs/menu/ACTIVE_STATE.md)
 
-Accessible recursive nav-menu renderer. Emits `<nav><ul>` with disclosure-button submenus, configurable ARIA pattern (`disclosure` default, `menubar` opt-in), server-rendered active-state marking, and three item sources: hand-built arrays, WP nav menus, or arbitrary iterables via adapter.
+Accessible recursive nav-menu renderer. Emits `<nav><ul>` with disclosure-button submenus, the disclosure ARIA pattern, server-rendered active-state marking and two item sources: hand-built arrays and WP nav menus.
 
 Asset enqueueing happens automatically via `before_first()`: `assets/css/menu.css` + `assets/js/menu.js`.
 
@@ -866,11 +866,10 @@ Asset enqueueing happens automatically via `before_first()`: `assets/css/menu.cs
 |-----------|------|---------|-------------|
 | `items` | `array` | `[]` | Item arrays or `Menu_Item` instances. Coerced eagerly into the full tree before render. |
 | `source` | `string\|int\|null` | `null` | WP nav menu ID, slug, or name. Loaded via `Nav_Menu::get_instance($source)->get_items_tree()`. |
-| `adapter` | `callable\|null` | `null` | `fn($entry) => array`: applied to each item entry before coercion. *(Deferred: stage 5.)* |
 | `aria_label` | `string` | `'Menu'` | `aria-label` on the `<nav>` landmark (when `landmark=true`). |
-| `pattern` | `string` | `'disclosure'` | `'disclosure'` (site nav, default) or `'menubar'` (app toolbars; keyboard pattern deferred to stage 9). |
+| `pattern` | `string` | `'disclosure'` | `'disclosure'`, the one pattern built; `'menubar'` is designed in [SPEC §6.2](specs/menu/SPEC.md#62-menubar-pattern-opt-in) and not offered. |
 | `orientation` | `string` | `'horizontal'` | `'horizontal'` or `'vertical'`. Submenus default to `'vertical'`. |
-| `trigger` | `array` | `['click']` | Subset of `['click', 'hover']` (hover JS deferred to stage 8). |
+| `trigger` | `array` | `['click']` | Subset of `['click', 'hover']`. Hover opens on a fine pointer only, after a short delay. |
 | `multi_open` | `bool` | `false` | Allow multiple sibling submenus open at once. |
 | `landmark` | `bool` | `true` | Wrap level-1 in `<nav>` landmark. Set false when the parent is already a nav landmark. |
 | `expand_ancestor` | `bool` | `false` | Pre-open submenus on the path to current at initial paint. |
@@ -996,9 +995,34 @@ Pass `'item_class' => My_Menu_Item::class` to `Menu` to use a subclass throughou
 ### Menu_Drawer
 
 **Namespace:** `Lattice\Component\Menu_Drawer`
-**Status:** Deferred to stage 6; not yet implemented. See [SPEC.md §3.3](specs/menu/SPEC.md).
+**File:** `include/views/components/menu-drawer.component.php`
+**Full spec:** [`docs/specs/menu/SPEC.md`](specs/menu/SPEC.md) §3.3 and §4.3
 
-Composition wrapper for off-canvas / mobile drawer chrome: a toggle `<button>` + a `<div>` drawer containing a `Menu`. Will own focus trap, body scroll lock, Escape-close, click-outside-close and breakpoint-based visibility. Composition over inheritance: not a `Menu` subclass.
+Off-canvas chrome for a `Menu`: a toggle `<button>` and a drawer holding a close `<button>` (labelled `aria_label_close`) and the menu, the toggle hidden above `breakpoint`. By default, while open, it traps focus, locks the page's scroll and closes on Escape, an outside click or a link click. It composes a `Menu` rather than extending it.
+
+Asset enqueueing happens automatically via `before_first()`: `assets/css/menu-drawer.css` + `assets/js/menu-drawer.js`.
+
+#### Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `menu` | `Menu` | required | The wrapped menu; a vertical one reads best. Nothing renders without it. |
+| `aria_label_open` / `aria_label_close` | `string` | `'Open menu'` / `'Close menu'` | The toggle's label, swapped as the drawer opens and closes. |
+| `position` | `string` | `'inline-end'` | `'inline-start'`, `'inline-end'`, `'block-start'` or `'block-end'`: logical sides, so RTL follows. |
+| `breakpoint` | `string` | `'60rem'` | Above this width the toggle hides and the drawer stays shut. |
+| `trap_focus` | `bool` | `true` | Keep Tab inside the drawer while open. |
+| `lock_scroll` | `bool` | `true` | Hold the page's scroll position while open. |
+| `close_on_navigate` | `bool` | `true` | Close on a link click inside the drawer. |
+| `id` | `string\|null` | `null` | DOM id of the drawer, which the toggle's `aria-controls` names. Derived from `view_index` when null. |
+
+#### Usage
+
+```php
+echo new Menu_Drawer([
+    'menu'       => new Menu(['source' => 'primary', 'orientation' => 'vertical']),
+    'breakpoint' => '64rem',
+]);
+```
 
 ---
 
