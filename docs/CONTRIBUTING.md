@@ -180,6 +180,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | pace | 🐎 | a horse's pace |
 | padding | 🧇 | waffle, the other padding |
 | pages | 📟 | a pager |
+| partner | 👫 | a couple, partnered |
 | patched | 🎃 | a pumpkin patch |
 | picked | ⛏️ | a pick |
 | pinned | 🤼 | a wrestler's pin |

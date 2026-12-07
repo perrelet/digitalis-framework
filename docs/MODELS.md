@@ -1134,7 +1134,7 @@ class Event_Speakers extends \Lattice\ACF\Bidirectional_Relationship {
 }
 ```
 
-Each side takes `$key_n`, `$type_n`, `$post_type_n`, `$taxonomy_n` and `$limit_n` (how many partners a record on side n may hold, checked when the other side's field validates; `false` for none); `$allow_self` lets a record relate to itself and `$force_add` writes every value on each save, not only the added ones. A `'post'` side may be a WooCommerce order: HPOS orders resolve through `Order::get_instance()`, and a deletion is caught on `woocommerce_before_delete_order`. `lattice.relationship.sync` refuses one record's sync, as Proposals does for its drafts, and `Bidirectional_Relationship::suppress()` and `restore()` pause every sync (they nest). A partner's write is not a save: `lattice.relationship.partner_updated` follows each ([HOOKS.md](./HOOKS.md)).
+Each side takes `$key_n`, `$type_n`, `$post_type_n`, `$taxonomy_n` and `$limit_n` (how many partners a record on side n may hold, checked when the other side's field validates; `false` for none); `$allow_self` lets a record relate to itself and `$force_add` checks every partner on each save, not only the added ones, and writes each one missing the saved record's id. A `'post'` side may be a WooCommerce order: HPOS orders resolve through `Order::get_instance()`, and a deletion is caught on `woocommerce_before_delete_order`. `lattice.relationship.sync` refuses one record's sync, as Proposals does for its drafts, and `Bidirectional_Relationship::suppress()` and `restore()` pause every sync (they nest). A partner's write is not a save: `lattice.relationship.partner_updated` follows each ([HOOKS.md](./HOOKS.md)).
 
 ---
 
