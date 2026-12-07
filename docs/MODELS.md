@@ -80,7 +80,7 @@ The `Archive` view auto-dispatches between the two via `item_model::main_query_i
 ### `$model->save()` — not `wp_update_post()` / `wp_update_user()` / `wp_update_term()`
 
 **Wrong assumption:** Bare WP update functions are interchangeable with the model's `save()`.
-**Reality:** `save()` wraps the WP function, threads the model's ID through, and keeps cached instance state coherent. Calling the WP function directly bypasses the model layer and forces the call site to manage the ID.
+**Reality:** `save()` wraps the WP function, threads the model's ID through, and keeps cached instance state coherent. Calling the WP function directly bypasses the model layer and forces the call site to manage the ID. `save()` takes raw values and slashes them for WordPress, so a value from `$_POST` is unslashed (`wp_unslash()`) first.
 
 ```php
 // ❌ Bypasses the model: ID has to be passed manually

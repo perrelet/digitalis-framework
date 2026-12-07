@@ -202,15 +202,16 @@ class Term extends WP_Model {
 
         $term_array = wp_parse_args($term_array, get_object_vars($this->wp_term));
 
+        // WordPress unslashes what it is given, hence wp_slash().
         if ($this->is_new()) {
 
             if (!$name = ($term_array['name'] ?? false)) return null;
             unset($term_array['name']);
-            $result = Model_Record::insert($this->get_record(), fn () => wp_insert_term($name, $taxonomy, $term_array));
+            $result = Model_Record::insert($this->get_record(), fn () => wp_insert_term(wp_slash($name), $taxonomy, wp_slash($term_array)));
 
         } else {
 
-            $result = wp_update_term($this->get_id(), $taxonomy, $term_array);
+            $result = wp_update_term($this->get_id(), $taxonomy, wp_slash($term_array));
 
         }
 

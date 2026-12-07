@@ -230,6 +230,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | table | 🏓 | table tennis |
 | tag | 🔖 | literal, since 🏷️ is the version's label |
 | templates | 📐 | a drafting template |
+| term | ⛓️ | a prison term, shared with chain |
 | theme | 🎨 | literal |
 | tick | 🪳 | the other tick |
 | timing | 🥁 | a drummer's timing |
