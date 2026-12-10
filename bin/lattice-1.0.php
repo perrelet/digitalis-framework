@@ -522,7 +522,7 @@ function class_index (string $root, string $deps, string $framework, array $more
             if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) { $ns = $t[sig($t, $i, 1)][1]; $uses = []; }
             $body = $stack && end($stack)[1] === $depth ? end($stack)[0] : null;
             if ($body !== null && is_tok($tok, [T_FUNCTION]) && ($signature = method_signature($t, $i))) {
-                $index[$body][5][strtolower($signature['name'])] ??= [$signature['name'], $signature['type'] === null ? null : resolve_type($signature['type'], $ns, $uses, $index[$body][7] ? '' : $index[$body][0]), $signature['private'], $signature['abstract']];
+                $index[$body][5][strtolower($signature['name'])] ??= [$signature['name'], $signature['type'] === null ? null : resolve_type($signature['type'], $ns, $uses, $index[$body][7] ? '' : $index[$body][0]), $signature['private'], $signature['abstract'], $signature['static'], $signature['protected'], $signature['params']];
             }
             if ($body !== null && is_tok($tok, [T_FUNCTION]) && strtolower(tok_text($t[sig($t, $i, 1)] ?? '')) === 'inst' && !preg_match('/^(lattice|digitalis)\\\\/', $body)) $index[$body][2] = true;
             if (is_tok($tok, [T_USE]) && $body !== null) {
@@ -1250,6 +1250,112 @@ function rule_lifecycle (array $t, array $lines, array &$out, array &$rewrites, 
         $hand[] = [$line, is_tok($file, [T_CONSTANT_ENCAPSED_STRING]) && is_a_class($class, 'Lattice\\Log', $index)
             ? "$written::$said([...]) passes a config, which get_instance() refuses in 1.0: the owner declares the log, $shown::declare({$file[1]});"
             : "$written::$said([...]) passes a config, which get_instance() refuses in 1.0: the owner makes it live with $shown::declare([...]) (a \$named class: declare('name', [...])), or create([...]) builds one nothing finds"];
+    }
+}
+
+// 0.x's Singleton switched on through init(), 1.0's through run() (UPGRADING, Life cycle), so an init() left on a singleton never runs.
+const INIT_BECAME_RUN = ['lattice\\singleton', 'lattice\\acf_option_pages', 'lattice\\model_resource', 'lattice\\order_model_resource', 'lattice\\user_resource'];
+
+function rule_switch_on (array $t, array $lines, array &$out, array &$rewrites, array &$hand, array $index): void {
+    $short_of = fn (string $class): string => substr(strrchr("\\$class", '\\'), 1);
+    $traits   = function (string $key) use ($index): array {
+        for ($all = $index[$key][3] ?? [], $i = 0; $i < count($all) && $i < 100; $i++) array_push($all, ...($index[strtolower($all[$i])][3] ?? []));
+        return array_map('strtolower', $all);
+    };
+    $declares = function (string $key, string $method) use ($index, $traits): bool {
+        if (isset($index[$key][5][$method])) return true;
+        foreach ($traits($key) as $trait) if (isset($index[$trait][5][$method])) return true;
+        return false;
+    };
+    // Why renaming the init() $key declares would break the class, or null: 0.x's init() was public, took nothing and ran beside any run().
+    $refusal = function (string $key) use ($index, $declares, $short_of): ?string {
+        [$name, , $private, , $static, $protected, $params] = $index[$key][5]['init'];
+        if ($static || $private || $protected) return 'it is ' . ($static ? 'static' : ($private ? 'private' : 'protected')) . ": rename it public run() by hand if it switched the class on, or give it a name of its own";
+        if ($params) return "it takes parameters, which run() does not: rename it run() by hand if it switched the class on, or give it a name of its own";
+        if ($declares($key, 'run')) return $short_of($index[$key][0]) . " declares run() too: move the body of $name() into run(), by hand";
+        for ($class = $index[$key][1], $hops = 0; $class !== null && $hops < 40 && isset($index[$up = strtolower($class)]); $hops++, $class = $index[$up][1]) {
+            if ($declares($up, 'run') && !in_array($up, INIT_BECAME_RUN, true)) return $short_of($index[$up][0]) . " declares run(), which renaming $name() would replace: rename $name() to run() and call parent::run() in it, by hand";
+        }
+        foreach ($index as $below => $entry) {
+            if ($below === $key || ($entry[7] ?? false) || !isset($entry[5]['run']) || !is_a_class($entry[0], $index[$key][0], $index)) continue;
+            return $short_of($entry[0]) . ", below it, declares run(), which would override the renamed $name(): rename $name() to run() and call parent::run() in {$short_of($entry[0])}::run(), by hand";
+        }
+        $interfaces = [];
+        for ($class = $index[$key][0], $hops = 0; $class !== null && $hops < 40 && isset($index[$up = strtolower($class)]); $hops++, $class = $index[$up][1]) array_push($interfaces, ...($index[$up][6] ?? []));
+        for ($i = 0; $i < count($interfaces) && $i < 200; $i++) {
+            $entry = $index[strtolower($interfaces[$i])] ?? null;
+            if (!$entry) continue;
+            if (isset($entry[5]['init'])) return $short_of($entry[0]) . " requires $name(): keep it for the interface and move the switch-on work into run(), by hand";
+            array_push($interfaces, ...array_filter([$entry[1], ...($entry[6] ?? [])]));
+        }
+        return null;
+    };
+    // The nearest init() up the ancestry, renamed unless it is refused or a trait supplies it.
+    $renames = function (?string $class) use ($index, $traits, $refusal): bool {
+        for ($hops = 0; $class !== null && $hops < 40 && isset($index[$key = strtolower($class)]); $hops++) {
+            if (isset($index[$key][5]['init'])) return $refusal($key) === null;
+            foreach ($traits($key) as $trait) if (isset($index[$trait][5]['init'])) return false;
+            $class = $index[$key][1];
+        }
+        return true;
+    };
+    $singletons = [];
+    foreach (declared_types($t) as $type) {
+        if ($type['kind'] !== 'class' || !is_a_class($type['name'], 'Lattice\\Singleton', $index)) continue;
+        $short = $short_of($type['name']);
+        $singletons[strtolower($type['name'])] = $short;
+        foreach ($type['methods'] as $init) {
+            if (strtolower($init['name']) !== 'init') continue;
+            if ($why = $refusal(strtolower($type['name']))) { $hand[] = [$lines[$init['line_at']], "$short::{$init['name']}() is never called in 1.0, where a singleton switches on through run(), and $why"]; continue; }
+            $out[$init['name_at']] = 'run';
+            $rewrites[] = [$lines[$init['line_at']], 'lifecycle', "$short::{$init['name']}() -> run()"];
+        }
+    }
+    if (!$singletons) return;
+    $ns      = '';
+    $depth   = 0;
+    $classes = [];
+    $pending = null;
+    $bodies  = [];
+    for ($i = 0; $i < count($t); $i++) {
+        $tok = $t[$i];
+        if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) {
+            $depth++;
+            if (isset($bodies[$i])) $classes[] = ['', $depth];
+            elseif ($pending !== null && $tok === '{') { $classes[] = [$pending, $depth]; $pending = null; }
+        }
+        if ($tok === '}') { if ($classes && end($classes)[1] === $depth) array_pop($classes); $depth--; }
+        if (is_tok($tok, [T_NAMESPACE]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING, T_NAME_QUALIFIED])) $ns = $t[sig($t, $i, 1)][1];
+        // An anonymous class's body, past any closure among its arguments, is a frame of its own, never the singleton around it.
+        if (is_tok($tok, [T_CLASS]) && is_tok($t[anonymous_new($t, $i)] ?? null, [T_NEW])) {
+            for ($k = $i + 1, $parens = 0; $k < count($t); $k++) {
+                if ($t[$k] === '(') $parens++;
+                elseif ($t[$k] === ')') $parens--;
+                elseif ($t[$k] === '{' && $parens === 0) { $bodies[$k] = true; break; }
+            }
+        } elseif (is_tok($tok, [T_CLASS, T_TRAIT, T_INTERFACE, T_ENUM]) && !is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_NEW])) {
+            $pending = is_tok($t[sig($t, $i, 1)] ?? null, [T_STRING]) ? strtolower(($ns ? "$ns\\" : '') . $t[sig($t, $i, 1)][1]) : '';
+        }
+        $current = $classes ? end($classes)[0] : null;
+        if (!isset($singletons[$current])) continue;
+        $short = $singletons[$current];
+        $named = literal_value($tok) !== null ? strtolower(literal_value($tok)) : null;
+        $owned = $named !== null && tok_text($t[sig($t, $i, -1)] ?? '') === ',' && tok_text($t[sig($t, sig($t, $i, -1), -1)] ?? '') === '$this';
+        // [$this, 'run'] hands run() to another caller, a job's shape: 1.0 also calls it at every switch-on.
+        if ($owned && $named === 'run') { $hand[] = [$lines[$i], "$short passes run() as a callback, and 1.0 also calls run() at every switch-on, so the work runs on every request: if it is a job, give it another name and pass that"]; continue; }
+        if ($owned && $named === 'init' && $renames($current)) { $out[$i] = $tok[1][0] . 'run' . $tok[1][0]; $rewrites[] = [$lines[$i], 'lifecycle', "[\$this, {$tok[1]}] -> [\$this, {$out[$i]}]"]; continue; }
+        if (!is_tok($tok, [T_DOUBLE_COLON, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR])) continue;
+        $at = sig($t, $i, 1);
+        if (strtolower(tok_text($t[$at] ?? '')) !== 'init' || tok_text($t[sig($t, $at, 1)] ?? '') !== '(') continue;
+        $receiver = strtolower(tok_text($t[sig($t, $i, -1)] ?? ''));
+        $from     = match (true) {
+            $receiver === 'parent'                                                => $index[$current][1] ?? null,
+            in_array($receiver, ['self', 'static'], true) || $receiver === '$this' => $current,
+            default                                                               => false,
+        };
+        if ($from === false || !$renames($from)) continue;
+        $out[$at] = 'run';
+        $rewrites[] = [$lines[$at], 'lifecycle', tok_text($t[sig($t, $i, -1)]) . tok_text($tok) . tok_text($t[$at]) . '() -> ' . tok_text($t[sig($t, $i, -1)]) . tok_text($tok) . 'run()'];
     }
 }
 
@@ -2232,13 +2338,15 @@ function method_signature (array $t, int $f): ?array {
         $type = '';
         for ($k = sig($t, $k, 1); $k > 0 && !in_array(tok_text($t[$k]), ['{', ';'], true); $k = sig($t, $k, 1)) $type .= tok_text($t[$k]);
     }
-    $private = $abstract = false;
+    $private = $abstract = $static = $protected = false;
     for ($b = sig($t, $f, -1); $b >= 0 && is_tok($t[$b], [T_PUBLIC, T_PROTECTED, T_PRIVATE, T_STATIC, T_ABSTRACT, T_FINAL]); $b = sig($t, $b, -1)) {
-        $private  = $private || is_tok($t[$b], [T_PRIVATE]);
-        $abstract = $abstract || is_tok($t[$b], [T_ABSTRACT]);
+        $private   = $private || is_tok($t[$b], [T_PRIVATE]);
+        $protected = $protected || is_tok($t[$b], [T_PROTECTED]);
+        $abstract  = $abstract || is_tok($t[$b], [T_ABSTRACT]);
+        $static    = $static || is_tok($t[$b], [T_STATIC]);
     }
     $body = tok_text($t[$k] ?? '') === '{' ? $k : null;
-    return ['name' => tok_text($t[$n]), 'line_at' => $f, 'close' => $close, 'type' => $type, 'private' => $private, 'abstract' => $abstract, 'open' => $body, 'end' => $body === null ? null : match_close($t, $body)];
+    return ['name' => tok_text($t[$n]), 'name_at' => $n, 'line_at' => $f, 'close' => $close, 'type' => $type, 'private' => $private, 'abstract' => $abstract, 'static' => $static, 'protected' => $protected, 'params' => sig($t, $open, 1) !== $close, 'open' => $body, 'end' => $body === null ? null : match_close($t, $body)];
 }
 
 // self becomes the declaring class, since in the consumer's file it would name the consumer; a trait's self waits for its using class.
@@ -2524,6 +2632,8 @@ function rule_return_types (array $t, array $lines, array &$out, array &$rewrite
     foreach (declared_types($t) as $type) {
         if ($type['kind'] === 'interface') continue;
         foreach ($type['methods'] as $m) {
+            // The switch-on rule renames init() in this pass: type it as the run() it becomes.
+            if (($out[$m['name_at']] ?? null) === 'run') $m['name'] = 'run';
             $method = strtolower($m['name']);
             if (in_array($method, NO_RETURN_TYPE, true) || $m['private']) continue;
             $line = $lines[$m['line_at']];
@@ -2640,6 +2750,7 @@ foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($
         rule_human_check_providers($t, $lines, $hand, $index);
         // Before Fields and Render: both blank whole ranges and rebuild them from $out, which would drop or resurrect a later rename.
         rule_lifecycle($t, $lines, $out, $rewrites, $hand, $index);
+        rule_switch_on($t, $lines, $out, $rewrites, $hand, $return_index);
         rule_tables($t, $lines, $out, $rewrites, $hand, $index);
         rule_injections($t, $lines, $out, $rewrites, $hand, $index, $skips, $declared);
         rule_fields($t, $lines, $out, $rewrites, $hand, $index);
