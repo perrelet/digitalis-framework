@@ -1203,6 +1203,7 @@ function rule_lifecycle (array $t, array $lines, array &$out, array &$rewrites, 
         if (!is_tok($tok, [T_DOUBLE_COLON])) continue;
         $verb_at = sig($t, $i, 1);
         $verb    = strtolower(tok_text($t[$verb_at] ?? ''));
+        $said    = tok_text($t[$verb_at] ?? '');
         if (!in_array($verb, ['inst', 'get_instance'], true) || tok_text($t[sig($t, $verb_at, 1)] ?? '') !== '(') continue;
         $recv    = sig($t, $i, -1);
         $open    = sig($t, $verb_at, 1);
@@ -1222,7 +1223,7 @@ function rule_lifecycle (array $t, array $lines, array &$out, array &$rewrites, 
         if ($verb === 'inst') {
             if ($owner = own_inst($class, $index)) { $hand[] = [$line, "$written::inst() reaches $owner's own inst(), so it is left as written: rename that method, or call get_instance() if the framework's find was meant"]; continue; }
             $out[$verb_at] = 'get_instance';
-            $rewrites[] = [$line, 'lifecycle', "$written::inst() -> get_instance()"];
+            $rewrites[] = [$line, 'lifecycle', "$written::$said() -> get_instance()"];
         }
 
         [$args] = call_args($t, $open);
@@ -1234,12 +1235,21 @@ function rule_lifecycle (array $t, array $lines, array &$out, array &$rewrites, 
             if ($array_close === sig($t, $args[0][1] + 1, -1)) $array = $items ? array_entries($t, $array_open) : [];
         }
 
-        if ($array === null) continue;
-        if ($array === []) { $hand[] = [$line, "$written::$verb([]) is a bare find already: write $shown::get_instance()"]; continue; }
+        if ($array === null) {
+            $passed = '';
+            if ($args) for ($k = $args[0][0]; $k <= end($args)[1]; $k++) $passed .= is_tok($t[$k], [T_COMMENT, T_DOC_COMMENT]) ? ' ' : tok_text($t[$k]);
+            $passed = trim(preg_replace('/\s+/', ' ', $passed));
+            $shape  = preg_replace('/\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"/', "''", $passed);
+            $built  = count($args) === 1 && $shape !== '...' && preg_match('/^\.\.\.|^(\$\w+|(self|static)::\$\w+)(\??->\w+)*$|\[|\barray\s*\(|\(\s*array\s*\)|(?<!\+)\+(?![+=])|\b(array_(?!key_(?:first|last|exists)\b|search\b|sum\b|product\b|is_list\b|walk|push\b|unshift\b)\w+|compact|wp_parse_args|shortcode_atts)\s*\(/i', $shape);
+            $owner  = is_a_class($class, 'Lattice\\Registrant', $index) || is_a_class($class, 'Lattice\\Service', $index);
+            if ($built && $owner && $keyword !== 'parent' && !is_a_class($class, 'Lattice\\Log', $index)) $hand[] = [$line, "$written::$said(" . (strlen($passed) > 40 ? (preg_replace('/^(.{36}).+$/us', '$1 ...', $passed) ?? substr($passed, 0, 36) . ' ...') : $passed) . ") passes a value built at run time, and get_instance() refuses an array in 1.0: if it holds a config, the owner makes it live with $shown::declare(...) (a \$named class: declare('name', [...])); if it holds a name, keep it"];
+            continue;
+        }
+        if ($array === []) { $hand[] = [$line, "$written::$said([]) is a bare find already: write $shown::get_instance()"]; continue; }
         $file = count($array) === 1 && $array[0]['key'] === 'file' && $array[0]['value'] === $array[0]['to'] ? $t[$array[0]['value']] : null;
         $hand[] = [$line, is_tok($file, [T_CONSTANT_ENCAPSED_STRING]) && is_a_class($class, 'Lattice\\Log', $index)
-            ? "$written::$verb([...]) passes a config, which get_instance() refuses in 1.0: the owner declares the log, $shown::declare({$file[1]});"
-            : "$written::$verb([...]) passes a config, which get_instance() refuses in 1.0: the owner makes it live with $shown::declare([...]) (a \$named class: declare('name', [...])), or create([...]) builds one nothing finds"];
+            ? "$written::$said([...]) passes a config, which get_instance() refuses in 1.0: the owner declares the log, $shown::declare({$file[1]});"
+            : "$written::$said([...]) passes a config, which get_instance() refuses in 1.0: the owner makes it live with $shown::declare([...]) (a \$named class: declare('name', [...])), or create([...]) builds one nothing finds"];
     }
 }
 
