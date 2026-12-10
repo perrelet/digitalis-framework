@@ -166,7 +166,7 @@ $posts = Query_Manager::get_instance()->execute($qv->make_query());
 
 ### `get_type()` was removed — use `get_post_type()`
 
-Strict throws at the call. Models with their own `__call` (courses `Product`, somm `Teacher` and `Subscription_Post`) shadow that and forward `get_type()` to the WooCommerce product, which is the one legitimate use.
+Strict throws at the call. A model with its own `__call` that forwards to a WooCommerce product shadows that and forwards `get_type()` to the product, which is the one legitimate use.
 
 ---
 
@@ -212,7 +212,7 @@ public function params (&$p) : void {
 }
 ```
 
-Keep the guard only when it narrows to a **subtype** of the declared class (`'product' => Product::class`, guard `instanceof Ion_Source`): that is a real type test, not a framework defence.
+Keep the guard only when it narrows to a **subtype** of the declared class (`'product' => Product::class`, guard `instanceof Bundle_Product`): that is a real type test, not a framework defence.
 
 ### Only render markup from the render phase
 
@@ -276,17 +276,17 @@ Generic accessors take raw string keys. Keep keys inside the model; call sites u
 
 ```php
 // ❌
-if ($user->get_meta('mycelium_onboarding_source') === 'self_registered') { ... }
-$user->update_meta('mycelium_onboarding_source', 'invite');
+if ($user->get_meta('my_plugin_onboarding_source') === 'self_registered') { ... }
+$user->update_meta('my_plugin_onboarding_source', 'invite');
 $phone = $user->get_field('phone');
 
 // ✅
 class User extends \Lattice\User {
     public function get_onboarding_source () : ?string {
-        return $this->get_meta('mycelium_onboarding_source');
+        return $this->get_meta('my_plugin_onboarding_source');
     }
     public function set_onboarding_source (string $source) : void {
-        $this->update_meta('mycelium_onboarding_source', $source);
+        $this->update_meta('my_plugin_onboarding_source', $source);
     }
 }
 if ($user->get_onboarding_source() === 'self_registered') { ... }

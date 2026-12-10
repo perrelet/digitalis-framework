@@ -3,7 +3,7 @@
 **Status:** Done
 **Date:** 2026-11-10
 
-Lets a site declare a resource over WooCommerce orders (`shop_order`) stored in HPOS with sync off, with the guarantees a post resource has: versions, the journal, undo, trash, dry runs, change sets and the policy filters. First consumer: `Order_Resource` in digitalis-co ([PROJECT_CHANNEL.md](../../../docs/PROJECT_CHANNEL.md), step 5).
+Lets a site declare a resource over WooCommerce orders (`shop_order`) stored in HPOS with sync off, with the guarantees a post resource has: versions, the journal, undo, trash, dry runs, change sets and the policy filters. First consumer: a client portal plugin's `Order_Resource`.
 
 ---
 
@@ -114,9 +114,9 @@ A `page_link` limited to `shop_order` matches an order: the reference check read
 
 Orders take part in change sets and proposal sets as any resource does, through `get_proposable()`. Draft proposals do not apply: `Has_Proposals` is an opt-in trait whose methods take a `Post`.
 
-**Acceptance:** a minimal order resource in digitalis-co (the start of `Order_Resource`) lists, reads, creates, updates, trashes and untrashes through CLI and REST, each write journaled, each with a working undo. A dry run leaves the order, its items and its cache untouched. A change set with two order steps applies, and deleting one of its orders marks it broken.
+**Acceptance:** a minimal order resource in that plugin (the start of `Order_Resource`) lists, reads, creates, updates, trashes and untrashes through CLI and REST, each write journaled, each with a working undo. A dry run leaves the order, its items and its cache untouched. A change set with two order steps applies, and deleting one of its orders marks it broken.
 
-Done 2026-11-10 with `Digitalis_Co\Order_Resource` (`erp-draft`), all but the change set: change sets are not loaded on digitalis.ca, so that path is read, not run. The CLI and in-process REST each ran create, read, list (by status and the Trash), update, stale, invalid status, trash, update in the Trash, untrash and undo of each, one row per write. A dry run of an update left the order row, its meta, its items and its cached object identical; a dry create made no order. An ACF save made to throw answered `not_saved` with a partial row. The Project regression is unchanged.
+Done 2026-11-10 with its `Order_Resource` (`erp-draft`), all but the change set: change sets are not loaded on digitalis.ca, so that path is read, not run. The CLI and in-process REST each ran create, read, list (by status and the Trash), update, stale, invalid status, trash, update in the Trash, untrash and undo of each, one row per write. A dry run of an update left the order row, its meta, its items and its cached object identical; a dry create made no order. An ACF save made to throw answered `not_saved` with a partial row. The Project regression is unchanged.
 
 ---
 
@@ -173,7 +173,7 @@ Done 2026-11-10: [Orders](../RESOURCES.md#orders), the credential's name in the 
 
 ## For the consumer
 
-What digitalis-co's `Order_Resource` needs beyond the existing `Order` and `Order_Item` methods:
+What the plugin's `Order_Resource` needs beyond the existing `Order` and `Order_Item` methods:
 
 - `items` as a model field with `'kses' => true`: `set_items()` stages, `save()` applies through `write_items()` after saving the props, since `write_items()` calls `hydrate_instance()` and would drop props staged on the old instance. Problems from `write_items()` become a `WP_Error`. `read_items()` answers the staged array on a copy so consequences read it.
 - `validate` through `get_item_problems()`, which gains `$restoring` and treats an unknown id as new when restoring.

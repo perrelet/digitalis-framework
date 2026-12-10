@@ -173,8 +173,8 @@ Generate a static manifest during deployment:
 ```php
 // lattice-manifest.php (generated)
 return [
-    'Digitalis_Co\\User' => 'include/models/user.user.php',
-    'Digitalis_Co\\Account' => 'include/models/account.user.php',
+    'My_Plugin\\User' => 'include/models/user.user.php',
+    'My_Plugin\\Account' => 'include/models/account.user.php',
     // ...
 ];
 ```
@@ -216,7 +216,7 @@ do_action('lattice.after_load', $class_name, $instance);
 Infer namespace from directory structure:
 
 ```
-include/models/woocommerce/  →  Digitalis_Co\Models\WooCommerce\
+include/models/woocommerce/  →  My_Plugin\Models\WooCommerce\
 ```
 
 ### 7. Multi-File Classes

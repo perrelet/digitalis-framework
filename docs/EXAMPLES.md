@@ -6,9 +6,9 @@ The examples below show real-world composite patterns that go beyond single-clas
 
 ---
 
-## Real-World Examples (digitalis-co Plugin)
+## Real-World Examples
 
-The following examples are based on actual patterns used in the digitalis-co plugin.
+The following examples are based on actual patterns used in a client project's plugin.
 
 ### WooCommerce Account Dashboard
 

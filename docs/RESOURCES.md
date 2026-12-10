@@ -233,7 +233,7 @@ One ACF options page is one record, its slug its id:
 class Hub_Settings_Resource extends \Lattice\Options_Page_Resource {
 
     protected static $name = 'hub_settings';
-    protected static $page = 'somm-hub';
+    protected static $page = 'my-plugin-settings';
 
 }
 ```

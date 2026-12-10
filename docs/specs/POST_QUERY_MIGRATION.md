@@ -109,9 +109,9 @@ Practically: a partial-rollback by reverting only Lattice is safe even if the si
 
 ---
 
-## d-pace as the reference site
+## The reference site
 
-The d-pace plugin (`/wp-content/plugins/d-pace`) was the first site upgraded. Audit results from that pass:
+A WooCommerce catalogue plugin was the first site upgraded. Audit results from that pass:
 
 - `get_items` overrides: 1 (`Related_Products` at `include/views/product/related-products.product-archive.php`). Source-lookup pattern, body unchanged.
 - `'skip_main' =>` in archive defaults: 0.

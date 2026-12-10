@@ -1230,7 +1230,7 @@ Every framework hook, with its arguments, is in the table in [HOOKS.md](./HOOKS.
 
 ---
 
-## Real-World Usage Examples (digitalis-co)
+## Real-World Usage Examples
 
 ### WooCommerce Account Pages
 

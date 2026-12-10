@@ -103,8 +103,8 @@ One narrow exception: inside a `wp_after_insert_post` callback (which also wraps
 
 ```php
 // ❌ The same key string appears in features, routes, post types: every grep is brittle
-if ($user->get_meta('mycelium_onboarding_source') === 'self_registered') { ... }
-$user->update_meta('mycelium_onboarding_source', 'invite');
+if ($user->get_meta('my_plugin_onboarding_source') === 'self_registered') { ... }
+$user->update_meta('my_plugin_onboarding_source', 'invite');
 $phone = $user->get_field('phone');
 
 // ✅ Key strings live once, on the model
@@ -122,8 +122,8 @@ $phone = $user->get_phone();
 
 ```php
 // ❌ Both directions wrong
-$user          = get_userdata($id);          // WP_User stored under a framework name
-$mycelium_user = User::get_instance($id);    // framework instance under a noisy prefix
+$user           = get_userdata($id);          // WP_User stored under a framework name
+$my_plugin_user = User::get_instance($id);    // framework instance under a noisy prefix
 
 // ✅
 $wp_user = get_userdata($id);                // vendor prefix

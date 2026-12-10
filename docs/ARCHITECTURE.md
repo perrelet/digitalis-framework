@@ -804,14 +804,14 @@ $app->get_url();  // URL to the plugin directory
 
 ---
 
-## Real-World Implementation: digitalis-co Plugin
+## Real-World Implementation: A Client Plugin
 
-The `digitalis-co` plugin demonstrates how to extend the framework for a client project. Below are the actual patterns in use.
+A plugin built for a client project demonstrates how to extend the framework. Below are the actual patterns in use.
 
 ### Plugin Structure
 
 ```
-digitalis-co/
+my-plugin/
 ├── include/
 │   ├── models/              # Domain models
 │   │   ├── Account.class.php

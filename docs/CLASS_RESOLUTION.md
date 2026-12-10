@@ -272,18 +272,18 @@ public static function static_init () : void {
 ```php
 Model::$class_map = [
     'Lattice\Post' => [
-        'Digitalis_Co\Project'        => 1,
-        'Digitalis_Co\Document'       => 1,
-        'Digitalis_Co\Gateway'        => 1,
-        'Digitalis_Co\Portfolio_Item' => 1,
+        'My_Plugin\Project'        => 1,
+        'My_Plugin\Document'       => 1,
+        'My_Plugin\Gateway'        => 1,
+        'My_Plugin\Portfolio_Item' => 1,
     ],
     'Lattice\User' => [
-        'Digitalis_Co\Account' => 1,
+        'My_Plugin\Account' => 1,
     ],
     'Lattice\Model' => [
-        'Digitalis_Co\Project'        => 1,
-        'Digitalis_Co\Document'       => 1,
-        'Digitalis_Co\Account'        => 1,
+        'My_Plugin\Project'        => 1,
+        'My_Plugin\Document'       => 1,
+        'My_Plugin\Account'        => 1,
         // ... all models
     ],
 ];
@@ -451,20 +451,20 @@ Project::get_instance(123);  // Won't "downgrade" to Document
 A class that declares `protected static $replaces = true` itself replaces its parent: wherever the framework resolves the parent, it answers the declaring class.
 
 ```php
-namespace SOMM;
+namespace My_Plugin;
 
-class Event extends \Eventropy\Event {
+class Event extends \Events_Plugin\Event {
 
     protected static $replaces = true;
 
 }
 
-\Eventropy\Event::get_instance($id);          // a SOMM\Event
-\Lattice\Call::get_class_name(\Eventropy\Event::class); // 'SOMM\Event'
+\Events_Plugin\Event::get_instance($id);          // a My_Plugin\Event
+\Lattice\Call::get_class_name(\Events_Plugin\Event::class); // 'My_Plugin\Event'
 ```
 
-- **Its own declaration only.** A subclass of `SOMM\Event` inherits the property but replaces nothing unless it declares `$replaces` too. No framework base declares it.
-- **Parent only, then the chain.** A declaration links its class to its parent. If a child of `SOMM\Event` declares as well, it answers for both; an undeclared class in between ends the chain, so a declaration never answers for a grandparent.
+- **Its own declaration only.** A subclass of `My_Plugin\Event` inherits the property but replaces nothing unless it declares `$replaces` too. No framework base declares it.
+- **Parent only, then the chain.** A declaration links its class to its parent. If a child of `My_Plugin\Event` declares as well, it answers for both; an undeclared class in between ends the chain, so a declaration never answers for a grandparent.
 - **Where it answers.** `Call::get_class_name()` and through it `Call::static()`, the finds (`get_instance()` on a model, a `Factory` or a `Singleton`, and `declare()`), and the seams that build a `$view` class: a `Route`, `ACF_Block`, `Woo_Account_Page`, `Shortcode`, `Meta_Box`, `Profile_Section` and an admin table's default filter `Input`. A model answers its resolution winner's replacement, so `get_instance($id, false)` answers it too. `create()` and `new X` build the class named.
 - **The declared `$view` is judged.** A seam checks the class it declares (not abstract, a `View`); an abstract declared `$view` stays an error even when its replacement is concrete.
 - **Recorded where its lifecycle fires.** The autoloader records a declaration after `static_init()`, where its walk reaches the file or at its include ([AUTOLOADER.md](./AUTOLOADER.md#lifecycle-hooks)). A declaration it never reaches (a bare `require`, a `_dir/` file, another autoloader, a second class in one file) replaces nothing; at `wp_loaded` strict throws for it.
@@ -476,7 +476,7 @@ class Event extends \Eventropy\Event {
 
 ## Real-World Examples
 
-### digitalis-co Plugin Models
+### A Client Plugin's Models
 
 #### Post-Based Models
 
@@ -640,11 +640,11 @@ $project3 = Project::get_instance(123);  // Same instance
 ```php
 // Cache structure
 Factory::$cache = [
-    'Digitalis_Co\Project' => [
+    'My_Plugin\Project' => [
         123 => Project instance,
         456 => Project instance,
     ],
-    'Digitalis_Co\Document' => [
+    'My_Plugin\Document' => [
         789 => Document instance,
     ],
 ];

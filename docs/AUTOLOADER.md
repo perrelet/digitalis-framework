@@ -439,7 +439,7 @@ add_filter('lattice.instantiate', function($instantiation, $class_name, $path) {
 
 ```php
 // Filter name: 'lattice.instantiate.' plus the class, lowercased, with '.' for '\'
-add_filter('lattice.instantiate.digitalis_co.my_feature', function($instantiation, $path) {
+add_filter('lattice.instantiate.my_plugin.my_feature', function($instantiation, $path) {
     // Override instantiation for specific class
     return 'custom_factory_method';
 }, 10, 2);
@@ -504,12 +504,12 @@ An app built while `plugins_loaded` runs boots at the next priority, not 10; one
 
 ## Real-World Examples
 
-### digitalis-co Plugin Structure
+### A Client Plugin's Structure
 
 ```
-digitalis-co/
+my-plugin/
 ├── include/
-│   ├── digitalis-co.app.php           # Main App class
+│   ├── my-plugin.app.php              # Main App class
 │   │
 │   ├── models/
 │   │   ├── user.user.php              # User extends \Lattice\User

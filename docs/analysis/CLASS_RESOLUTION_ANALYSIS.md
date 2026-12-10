@@ -439,8 +439,8 @@ For production, precompute resolution for known entities:
 ```php
 // Generated file
 return [
-    'post:123' => 'Digitalis_Co\Project',
-    'post:456' => 'Digitalis_Co\Document',
+    'post:123' => 'My_Plugin\Project',
+    'post:456' => 'My_Plugin\Document',
     // ...
 ];
 ```
