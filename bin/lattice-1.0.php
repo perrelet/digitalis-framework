@@ -271,7 +271,7 @@ function hook_sites (array $t): array {
         $text = tok_text($tok);
         if ($tok === '{' || is_tok($tok, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) $depth++;
         if ($tok === '}') { $depth--; if ($in_get_hooks !== null && $depth < $in_get_hooks) $in_get_hooks = null; }
-        if (is_tok($tok, [T_FUNCTION]) && tok_text($t[sig($t, $i, 1)] ?? '') === 'get_hooks') $in_get_hooks = $depth + 1;
+        if (is_tok($tok, [T_FUNCTION]) && strtolower(tok_text($t[sig($t, $i, 1)] ?? '')) === 'get_hooks') $in_get_hooks = $depth + 1;
         if ($in_get_hooks !== null && is_tok($tok, [T_CONSTANT_ENCAPSED_STRING]) && is_tok($t[sig($t, $i, 1)] ?? null, [T_DOUBLE_ARROW])) {
             $sites[] = [$i, 'get_hooks', false];
             continue;
@@ -901,17 +901,17 @@ function rule_render (array $t, array $lines, array &$out, array &$rewrites, arr
             $pending = ($ns ? "$ns\\" : '') . $t[sig($t, $i, 1)][1];
         }
 
-        if (is_tok($tok, [T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE]) && preg_match('/::render\b/', $text)) {
+        if (is_tok($tok, [T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE]) && preg_match('/::render\b/i', $text)) {
             $hand[] = [$lines[$i], "a string callable to render ($text): build the view with new, resolving the class with Call::get_class_name() if it has a declared replacement"];
             continue;
         }
         if (is_tok($tok, [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED]) && preg_match('/(^|\\\\)Call$/', $text) && tok_text($t[sig($t, $i, 1)] ?? '') === '::' && in_array(strtolower(tok_text($t[sig($t, sig($t, $i, 1), 1)] ?? '')), ['static', 'static_array'], true)) {
             [$args] = call_args($t, sig($t, sig($t, sig($t, $i, 1), 1), 1));
-            if (isset($args[1]) && literal_value($t[sig($t, $args[1][0] - 1, 1)] ?? null) === 'render') $hand[] = [$lines[$i], "Call::static(..., 'render', ...): build the view with new, resolving the class with Call::get_class_name()"];
+            if (isset($args[1]) && strtolower((string) literal_value($t[sig($t, $args[1][0] - 1, 1)] ?? null)) === 'render') $hand[] = [$lines[$i], "Call::static(..., '" . literal_value($t[sig($t, $args[1][0] - 1, 1)]) . "', ...): build the view with new, resolving the class with Call::get_class_name()"];
             continue;
         }
 
-        if (!is_tok($tok, [T_DOUBLE_COLON]) || tok_text($t[sig($t, $i, 1)] ?? '') !== 'render' || tok_text($t[sig($t, sig($t, $i, 1), 1)] ?? '') !== '(') continue;
+        if (!is_tok($tok, [T_DOUBLE_COLON]) || strtolower(tok_text($t[sig($t, $i, 1)] ?? '')) !== 'render' || tok_text($t[sig($t, sig($t, $i, 1), 1)] ?? '') !== '(') continue;
         $recv = sig($t, $i, -1);
         $open = sig($t, sig($t, $i, 1), 1);
         $line = $lines[$recv];
@@ -953,7 +953,7 @@ function rule_render (array $t, array $lines, array &$out, array &$rewrites, arr
 
         $out[$recv] = $new;
         for ($k = $recv + 1; $k <= $close; $k++) $out[$k] = '';
-        $rewrites[] = [$line, 'render', preg_replace('/\s+/', ' ', "$written::render(" . substr($params, 0, 40) . (strlen($params) > 40 ? '...' : '') . ($second === 'false' ? ', false' : '') . ") -> " . substr($new, 0, strpos($new, '(', strpos($new, 'new ')) ?: strlen($new)) . '(...)')];
+        $rewrites[] = [$line, 'render', preg_replace('/\s+/', ' ', "$written::" . tok_text($t[sig($t, $i, 1)]) . "(" . substr($params, 0, 40) . (strlen($params) > 40 ? '...' : '') . ($second === 'false' ? ', false' : '') . ") -> " . substr($new, 0, strpos($new, '(', strpos($new, 'new ')) ?: strlen($new)) . '(...)')];
         if (isset($swapped[sanitize_hook((string) $class)])) {
             $hand[] = [$line, "$written has a declared replacement: resolve it first, \$class = Call::get_class_name($written::class), then new \$class(...)"];
         }
@@ -2158,9 +2158,9 @@ function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrit
         }
         $class = $classes ? end($classes)[0] : null;
 
-        if (is_tok($tok, [T_STRING]) && $text === 'is_digitalis_ajax' && is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR])) {
+        if (is_tok($tok, [T_STRING]) && strtolower($text) === 'is_digitalis_ajax' && is_tok($t[sig($t, $i, -1)] ?? null, [T_DOUBLE_COLON, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR])) {
             $out[$i] = 'is_lattice_ajax';
-            $rewrites[] = [$lines[$i], 'ajax', 'is_digitalis_ajax -> is_lattice_ajax'];
+            $rewrites[] = [$lines[$i], 'ajax', "$text -> is_lattice_ajax"];
             continue;
         }
 
