@@ -52,4 +52,25 @@ abstract class Singleton extends Creational {
 
     public function run () : void {}
 
+    // Strict
+
+    // 0.x switched a singleton on through init(); 1.0 never calls it, so an init() left over from 0.x or written from habit drops its hooks silently.
+    public static function strict_audit (string $class) : void {
+
+        static $reported = [];
+
+        if (!method_exists($class, 'init') || ($method = new \ReflectionMethod($class, 'init'))->isStatic() || $method->isPrivate()) return;
+
+        $culprit = $method->getDeclaringClass();
+
+        if (isset($reported[$culprit->name])) return;
+        $reported[$culprit->name] = true;
+
+        // A trait's init() is declared, for reflection, by the class using it.
+        $from = $method->getFileName() === $culprit->getFileName() ? '' : ' from ' . basename((string) $method->getFileName());
+
+        Strict::violation($culprit->name, "declares init(){$from}, which a singleton never calls in 1.0, so its work never runs.", 'Rename it public run() (or move its body into run() where the class has one), and parent::init() to parent::run(): a singleton switches on through get_hooks(), then run().');
+
+    }
+
 }
