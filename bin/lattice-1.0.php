@@ -1916,7 +1916,7 @@ function plan_post_types (string $root, array $files, array $index): array {
 
 const NAME_CSS     = '/(?<![\w-])digitalis-(field-group|field|term-archive|archive|filters|loader|iterator-wrap|iterator|logs-nav|logs|log|counter)(?![\w-])/';
 const NAME_EVENT   = '#Digitalis/(?:(?:Query|ACF_AJAX|Module)/[\w/]*|Page_Loader/(?:Leave|Return)(?![\w/]))#';
-const NAME_OPTION  = '/(?<![\w-])digitalis_(schema_|cron_|tasks\b|migrations_log\b)/';
+const NAME_OPTION  = '/(?<![\w-])((?:_site)?_transient_(?:timeout_)?|(?:pre_(?:set_)?|set_|delete_|expiration_of_)?(?:site_)?transient_|(?:pre_|default_|pre_update_|update_|add_|delete_|pre_(?:add|delete)_(?=site_))?(?:site_)?option_)?digitalis_(schema_|cron_|tasks\b|migrations_log\b)/';
 const HANDLE_FUNCS = ['wp_enqueue_script', 'wp_register_script', 'wp_dequeue_script', 'wp_deregister_script', 'wp_script_is', 'wp_enqueue_style', 'wp_register_style', 'wp_dequeue_style', 'wp_deregister_style', 'wp_style_is', 'wp_localize_script', 'wp_add_inline_script', 'wp_script_add_data', 'wp_set_script_translations', 'wp_add_inline_style'];
 
 // The class nearest $base in each consumer chain that reaches it with no class declaring one of $names: the one 1.0's default would reach.
@@ -1976,7 +1976,9 @@ function name_listing (string $text, int $at): array {
         if (!preg_match_all($pattern, $text, $m, PREG_OFFSET_CAPTURE)) return;
         foreach ($m[0] as [$name, $offset]) $found[$at + substr_count($text, "\n", 0, $offset)][] = $say($name);
     };
-    $add(NAME_OPTION, fn ($name) => "'$name' names an option that moves to 'lattice_" . substr($name, 10) . "' in 1.0: read it through the framework (for a schema version, Schema::installed_version()), or keep the literal if it names 0.x state");
+    $add(NAME_OPTION, fn ($name) => str_starts_with($name, 'digitalis_')
+        ? "'$name' names an option that moves to 'lattice_" . substr($name, 10) . "' in 1.0: read it through the framework (for a schema version, Schema::installed_version()), or keep the literal if it names 0.x state"
+        : "'$name' carries an option name that moves in 1.0, so it goes silent: write '" . preg_replace('/digitalis_/', 'lattice_', $name, 1) . "', or keep it if it names 0.x state");
     $add('/(?<![\w-])digitalis_iterator(?![\w-])/', fn () => "'digitalis_iterator' pins 0.x's default iterator key, this iterator's own stored state: keep it");
     $add(NAME_EVENT, 'event_note');
     $add(NAME_CSS, 'class_note');
@@ -2111,9 +2113,10 @@ function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrit
     $classes = [];
     $pending = null;
     $skip    = [];
+    $hooked  = [];
     $listed  = [];
     foreach (hook_sites($t) as [$i]) {
-        $skip[$i] = true;
+        $skip[$i] = $hooked[$i] = true;
         if (literal_value($t[$i]) !== 'lattice/visitor/trusted_proxies') continue;
         $out[$i] = "{$t[$i][1][0]}lattice.visitor.trusted_proxies{$t[$i][1][0]}";
         $rewrites[] = [$lines[$i], 'proxies', 'lattice/visitor/trusted_proxies -> lattice.visitor.trusted_proxies'];
@@ -2168,6 +2171,8 @@ function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrit
             continue;
         }
 
+        // A hook name is skipped but for a WordPress option or transient hook on a moved option (pre_option_digitalis_schema_...).
+        if (isset($hooked[$i]) && preg_match(NAME_OPTION, $text, $m) && ($m[1] ?? '') !== '') { foreach (name_listing($text, $lines[$i]) as $line => $says) $listed[$line] = array_merge($listed[$line] ?? [], $says); continue; }
         if (isset($skip[$i]) || !is_tok($tok, [T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE, T_INLINE_HTML])) continue;
         $prev = sig($t, $i, -1);
         $declared = tok_text($t[$prev] ?? '') === '=' && tok_text($t[sig($t, $prev, -1)] ?? '') === '$key_prefix';
