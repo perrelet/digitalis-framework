@@ -444,7 +444,7 @@ function rule_hooks (array $t, array $lines, array &$out, array &$rewrites, arra
     }
 }
 
-// Families of `Digitalis/...` hooks the consumer fires itself (somm's `Digitalis/Banner/...`): its own, left alone.
+// Families of `Digitalis/...` hooks the consumer fires itself (`Digitalis/Banner/...`, say): its own, left alone.
 function fired_families (array $files): array {
     $fired = [];
     foreach ($files as $file) {
@@ -2227,7 +2227,7 @@ function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrit
         $out[$i] = "{$t[$i][1][0]}lattice.visitor.trusted_proxies{$t[$i][1][0]}";
         $rewrites[] = [$lines[$i], 'proxies', 'lattice/visitor/trusted_proxies -> lattice.visitor.trusted_proxies'];
     }
-    // A script or style handle is the consumer's own name, even when it spells a framework class (somm's 'digitalis-counter').
+    // A script or style handle is the consumer's own name, even when it spells a framework class ('digitalis-counter', say).
     foreach ($t as $i => $tok) {
         if (is_tok($tok, [T_STRING]) && in_array(strtolower($tok[1]), HANDLE_FUNCS, true) && tok_text($t[$open = sig($t, $i, 1)] ?? '') === '(') $skip[sig($t, $open, 1)] = true;
     }
@@ -2677,7 +2677,7 @@ function rule_return_types (array $t, array $lines, array &$out, array &$rewrite
 $files = consumer_files($root);
 $fired = fired_families($files);
 $index = class_index($root, $deps, $framework);
-// Return types follow a parent into another plugin (courses' models extend lattice-mail's), so their ancestry also reads every tree in DIR.
+// Return types follow a parent into another plugin (one plugin's models extending another's), so their ancestry also reads every tree in DIR.
 $return_index = class_index($root, $deps, $framework, glob("$deps/*", GLOB_ONLYDIR));
 $declared_parents = [];
 $swapped = swapped_classes(array_merge([$root], glob("$deps/*", GLOB_ONLYDIR)), $declared_parents);

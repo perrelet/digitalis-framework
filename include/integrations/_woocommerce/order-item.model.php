@@ -111,7 +111,7 @@ class Order_Item extends Model {
 
     }
 
-    public function get_group_id () : mixed { // !!! Eventropy
+    public function get_group_id () : mixed { // !!! '_group' meta is written by an events plugin, not WooCommerce
 
         return $this->get_item()->get_meta('_group', true);
 
@@ -162,7 +162,7 @@ class Order_Item extends Model {
 
     //
 
-    public function get_siblings ($product_type = false) : array { // !!! Eventropy
+    public function get_siblings ($product_type = false) : array { // !!! '_group' meta is written by an events plugin, not WooCommerce
 
         if (!$group_id = $this->get_group_id()) return [];
 
