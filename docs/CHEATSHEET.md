@@ -945,6 +945,37 @@ class Invoice extends Order {
 
 ### Basic Page_View
 
+**File:** `include/views/single-page.page-view.php`
+
+```php
+namespace My_Plugin;
+
+use Lattice\Page_View;
+use Lattice\Post;
+
+class Single_Page extends Page_View {
+
+    protected static $context    = 'single';
+    protected static $injections = ['post' => Post::class];
+    protected static $required   = ['post'];
+
+    public function view () : void {
+        ?>
+        <main>
+            <h1><?= esc_html($this['post']->get_title()) ?></h1>
+            <?= $this['post']->get_content() ?>
+        </main>
+        <?php
+    }
+}
+```
+
+The default `Layout` prints the header, the footer and the `Page_View` the request resolves; when none matches, the body is empty, so a site's first page needs one like this. `'single'` matches every singular request, pages included, and the post resolves to its most specific model. `get_content()` runs `the_content`, so blocks and shortcodes render.
+
+### Page_View for one post type
+
+A `Page_View` with a `$post_type` is more specific than `Single_Page`, so it wins on its own posts.
+
 **File:** `include/views/product-page.page-view.php`
 
 ```php

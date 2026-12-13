@@ -119,7 +119,7 @@ Every plugin carries its own copy of Lattice, and the first copy loaded serves t
 
 ## Rendering a site
 
-A site whose pages Lattice renders runs [lattice-theme](https://github.com/perrelet/lattice-theme): its `index.php` hands every request to `Lattice\App::render()`, which resolves the `Layout` and `Page_View` for the request ([ARCHITECTURE.md](./docs/ARCHITECTURE.md#layout-system)). The theme carries no framework copy; a plugin on the site loads Lattice. It is tagged 1.0.0 with the framework, then when it changes, and any Lattice 1.x renders through it.
+A site whose pages Lattice renders runs [lattice-theme](https://github.com/perrelet/lattice-theme): its `index.php` hands every request to `Lattice\App::render()`, which resolves the `Layout` and `Page_View` for the request ([ARCHITECTURE.md](./docs/ARCHITECTURE.md#layout-system)); a request no `Page_View` matches renders an empty body, so start with a single-post view ([CHEATSHEET.md](./docs/CHEATSHEET.md#basic-page_view)). The theme carries no framework copy; a plugin on the site loads Lattice. It is tagged 1.0.0 with the framework, then when it changes, and any Lattice 1.x renders through it.
 
 ---
 
