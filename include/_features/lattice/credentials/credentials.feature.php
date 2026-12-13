@@ -142,7 +142,7 @@ class Lattice_Credentials extends Feature {
 
     }
 
-    // Capabilities: a scoped request is only ever narrowed here. Until accounts are a resource (S6a) a scoped credential changes no account at all.
+    // Capabilities: a scoped request is only ever narrowed here. A scoped credential changes an account only through the layer's account resource.
 
     // Every capability, primitive ones asked with an id included (WooCommerce asks delete_users), passes through map_meta_cap, and WordPress maps the application password ones to edit_user.
     const ACCOUNT_CAPS = ['edit_user', 'promote_user', 'delete_user', 'remove_user', 'add_users', 'create_users', 'edit_users', 'promote_users', 'delete_users', 'remove_users'];
@@ -151,7 +151,7 @@ class Lattice_Credentials extends Feature {
 
         if (!($current = Credentials::get_instance()->get_current()) || ((int) $user_id !== $current['user_id'])) return $caps;
 
-        // Only the layer's own check of an account resource (A11).
+        // Only the layer's own check of an account resource.
         if (in_array($cap, static::ACCOUNT_CAPS, true)) return $this->is_layer_checking() ? $caps : ['do_not_allow'];
 
         // A read bar holds for code that checks capabilities, outside the layer, which asks the policy itself.
@@ -206,7 +206,7 @@ class Lattice_Credentials extends Feature {
 
     }
 
-    // Role definitions are every holder's account, and shared policies are policies (S6). An option's name is matched as MySQL matches it.
+    // Role definitions are every holder's account, and shared policies are policies. An option's name is matched as MySQL matches it.
     protected function is_guarded_option (string $option) : bool {
 
         return in_array(strtolower(trim($option)), [strtolower($GLOBALS['wpdb']->prefix . 'user_roles'), strtolower(Credentials::SHARED)], true);
@@ -307,7 +307,7 @@ class Lattice_Credentials extends Feature {
 
         $prefix = strtolower($wpdb->get_blog_prefix());
 
-        // The one case S6 allows (A7).
+        // Deleting a covered account takes its own credentials and sessions with it, the one such change a policy allows.
         if ($account->get_staged('delete')) return true;
 
         if ($key === "{$prefix}capabilities") return !array_diff(array_keys(array_filter((array) maybe_unserialize($value))), $account->get_account_roles());

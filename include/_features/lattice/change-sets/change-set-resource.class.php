@@ -180,7 +180,7 @@ class Change_Set_Resource extends Model_Resource {
 
     }
 
-    // has_undone_rows() is what says a set cannot go on (D55): an undo's own outcome cannot.
+    // has_undone_rows() is what says a set cannot go on: an undo's own outcome cannot.
     public function get_states ($model) : array {
 
         return ['state' => $model->get_state(), 'undone' => Journal::get_instance()->has_undone_rows($model->get_key())];
@@ -577,7 +577,7 @@ class Change_Set_Resource extends Model_Resource {
 
     }
 
-    // A closed set keeps no secret it no longer needs (D44), and one that stayed broken has not closed. As mask_held() answers whoever closes it (D57).
+    // A closed set keeps no secret it no longer needs, and one that stayed broken has not closed. As mask_held() answers whoever closes it.
     public function close ($set, string $state) : bool {
 
         $steps = array_map(function ($step) {

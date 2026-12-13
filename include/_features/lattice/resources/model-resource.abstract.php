@@ -568,7 +568,7 @@ abstract class Model_Resource extends Singleton {
 
     }
 
-    // Reached only by rules naming it (A0).
+    // Reached only by rules naming it.
     public function is_named_only () : bool {
 
         return false;
@@ -587,7 +587,7 @@ abstract class Model_Resource extends Singleton {
 
     }
 
-    // CREDENTIALS.md, Accounts (A0).
+    // CREDENTIALS.md, Accounts.
     public function is_reached_by_name (string $verb) : bool {
 
         return (bool) preg_match('/^(rehearse:)?act:([a-z0-9_]+)$/', $verb, $match) && !empty($this->get_actions()[$match[2]]['by_name']);

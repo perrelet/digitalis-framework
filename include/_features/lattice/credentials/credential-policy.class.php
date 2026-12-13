@@ -119,12 +119,12 @@ class Credential_Policy {
 
         foreach ($this->rules as $rule) if ($match = $this->match($rule, $request, $field)) $matches[] = $match + ['answer' => $rule['answer']];
 
-        // A deny decides outright here (A0).
+        // On a resource reached only by name, a deny decides outright.
         $deciding = (!empty($request['named_only']) && in_array('deny', array_column($matches, 'answer'), true)) ? [['answer' => 'deny']] : array_filter($matches, fn ($match) => !array_filter($matches, fn ($other) => $this->outranks($other, $match)));
 
         $answer = static::strictest(array_column($deciding, 'answer'));
 
-        // Where nothing can review the change, review answers deny (S7).
+        // Where nothing can review the change, review answers deny.
         return (($answer === 'review') && (($request['reviewable'] ?? true) === false)) ? 'deny' : $answer;
 
     }
@@ -221,7 +221,7 @@ class Credential_Policy {
 
     }
 
-    // Allow and review: A1. Deny: any listed role (A0).
+    // Allow and review cover an account only while every role it holds or is given is listed; a deny matches any listed role.
     protected function match_roles (array $rule, array $request, array $facts) : bool {
 
         if (!isset($rule['roles'])) return empty($request['accounts']) || ($rule['answer'] === 'deny');

@@ -221,7 +221,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | skipped | 🪢 | a skipping rope |
 | slashes | ⚔️ | a sword's slash |
 | spacing | 🪐 | a planet in space |
-| specifier | 👓 | specs |
+| specifier / spec | 👓 | specs |
 | split | 🍌 | a banana split |
 | staged | 🎭 | a stage |
 | stale | 🍞 | stale bread |

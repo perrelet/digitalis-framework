@@ -129,7 +129,7 @@ class Proposal_Set_Resource extends Change_Set_Resource {
 
     }
 
-    // An account shown a repeater as one mask and another shown its cells disagree about a value neither moved (D64).
+    // An account shown a repeater as one mask and another shown its cells disagree about a value neither moved.
     protected function label_conflicts (array $conflicts) : array {
 
         return array_map(function ($conflict) {
@@ -227,7 +227,7 @@ class Proposal_Set_Resource extends Change_Set_Resource {
 
     }
 
-    // Approving also asks: no password approves what it wrote itself (S9), the password that wrote it may still propose every step (S8), and the approver may read every step.
+    // Approving also asks: no password approves what it wrote itself, the password that wrote it may still propose every step, and the approver may read every step.
     protected function refuse_approving ($set) : string {
 
         if ($refusal = $this->refuse_reviewing($set)) return $refusal;

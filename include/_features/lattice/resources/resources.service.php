@@ -1772,7 +1772,7 @@ class Resources extends Service {
 
     }
 
-    // For the storage stage (A4): an update by id, a create by its staged login.
+    // For the storage stage: an update by id, a create by its staged login.
     public function get_account_write (int $user_id, ?string $login = null) : ?object {
 
         foreach ($this->get_resources() as $resource) if ($resource->holds_accounts() && is_object($model = $this->writing["{$resource->get_name()}:{$user_id}"] ?? null)) return $model;
@@ -2038,7 +2038,7 @@ class Resources extends Service {
 
     }
 
-    // Review needs something to review with: Proposals, and a resource that takes the verb in a set. Otherwise it answers deny (S7).
+    // Review needs something to review with: Proposals, and a resource that takes the verb in a set. Otherwise it answers deny.
     protected function may_propose (Model_Resource $resource, string $verb) : bool {
 
         if (!isset($this->get_resource('change_set')?->get_actions()['submit_proposal'])) return false;
@@ -2149,7 +2149,7 @@ class Resources extends Service {
 
     }
 
-    // A step held in a set, asked of the credential holding it or, with $entry, of its author's: proposing never gets round a deny (S8), and nothing is proposed on a record its proposer may not read (D5).
+    // A step held in a set, asked of the credential holding it or, with $entry, of its author's: proposing never gets round a deny, and nothing is proposed on a record its proposer may not read.
     public function refuse_proposing (array $step, mixed $entry = null, ?int $user_id = null) : string {
 
         if (!($resource = $this->get_resource((string) $step['resource'])) || (is_null($entry) && !$this->has_credential())) return '';
@@ -2185,7 +2185,7 @@ class Resources extends Service {
 
     }
 
-    // A set written by a scoped password is submitted and approved only while that password may still propose every step of it (S8).
+    // A set written by a scoped password is submitted and approved only while that password may still propose every step of it.
     public function refuse_author (Step_List $set) : string {
 
         if (!method_exists($set, 'get_credential') || !($uuid = $set->get_credential())) return '';

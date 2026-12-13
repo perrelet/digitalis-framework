@@ -347,7 +347,7 @@ class Credentials extends Service {
 
     }
 
-    // Explaining (S13)
+    // Explaining
 
     // What an entry really allows on this site now, and where its promise is only coarse.
     public function explain (mixed $entry, bool $count = false) : array {
@@ -392,8 +392,8 @@ class Credentials extends Service {
             $barred = array_keys(array_filter($reads, fn ($answer) => $answer !== 'allow'));
             $blind  = array_values(array_intersect($barred, array_keys(array_filter($writes, fn ($answer) => $answer !== 'deny'))));
 
-            if ($blind) $flags[] = "{$name}: may write what it may not read (" . implode(', ', $blind) . '), and whether a write changed anything still shows (L11).';
-            if ($barred && ($resource->get_views() || array_filter($verbs, fn ($answer, $verb) => str_starts_with($verb, 'act:') && ($answer !== 'deny'), ARRAY_FILTER_USE_BOTH))) $flags[] = "{$name}: its views and actions run its own code, which may read what is barred (L12).";
+            if ($blind) $flags[] = "{$name}: may write what it may not read (" . implode(', ', $blind) . '), and whether a write changed anything still shows.';
+            if ($barred && ($resource->get_views() || array_filter($verbs, fn ($answer, $verb) => str_starts_with($verb, 'act:') && ($answer !== 'deny'), ARRAY_FILTER_USE_BOTH))) $flags[] = "{$name}: its views and actions run its own code, which may read what is barred.";
 
             if (array_filter($verbs, fn ($answer) => $answer !== 'deny')) $resources[$name] = ['verbs' => $verbs, 'barred' => $barred];
 
@@ -419,7 +419,7 @@ class Credentials extends Service {
 
         }
 
-        if (array_filter($resources, fn ($resource) => in_array('review', $resource['verbs'], true)) && !isset((class_exists(Resources::class) ? Resources::get_instance()->get_resource(Credential_Policy::SETS) : null)?->get_actions()['submit_proposal'])) $flags[] = 'Nothing here can review a change (Proposals is not loaded), so review answers deny (S7).';
+        if (array_filter($resources, fn ($resource) => in_array('review', $resource['verbs'], true)) && !isset((class_exists(Resources::class) ? Resources::get_instance()->get_resource(Credential_Policy::SETS) : null)?->get_actions()['submit_proposal'])) $flags[] = 'Nothing here can review a change (Proposals is not loaded), so review answers deny.';
 
         return array_filter([
             'readable'  => true,
@@ -428,30 +428,29 @@ class Credentials extends Service {
             'accounts'  => $accounts ?: null,
             'routes'    => array_values(array_map(fn ($rule) => ['rule' => $rule['label'], 'verbs' => $rule['verbs'], 'on' => $rule['target'], 'answer' => $rule['answer'], 'promise' => 'coarse: the code behind a route is unseen'], array_filter($rules, fn ($rule) => $rule['surface'] === 'route'))),
             'abilities' => array_values(array_map(fn ($rule) => ['rule' => $rule['label'], 'on' => $rule['target'] ?? '*', 'answer' => $rule['answer']], array_filter($rules, fn ($rule) => $rule['surface'] === 'ability'))),
-            'never'     => 'No credential, policy, session, account or role is ever changed, whatever the policy says (S6); an allowed verb whose side effect would change one stops.',
+            'never'     => 'No credential, policy, session, account or role is ever changed, whatever the policy says; an allowed verb whose side effect would change one stops.',
             'flags'     => array_values(array_unique($flags)),
         ], fn ($value) => !is_null($value) && ($value !== []));
 
     }
 
-    // A10, A0, E8, L18.
     protected function flag_accounts (string $name, array $verbs, bool $email, array $rules) : array {
 
-        $flags   = ["{$name}: capabilities a plugin grants in code are invisible to the roles a rule names (L18)."];
+        $flags   = ["{$name}: capabilities a plugin grants in code are invisible to the roles a rule names."];
         $changes = array_filter($verbs, fn ($answer, $verb) => !in_array($verb, ['list', 'read'], true) && !str_starts_with($verb, 'view:') && ($answer !== 'deny'), ARRAY_FILTER_USE_BOTH);
 
-        if ($changes) $flags[] = "{$name}: roles are judged on this site only, so an account covered here may be staff on another site a user sync reaches (A2, L21).";
-        if ($email) $flags[] = "{$name}: may change an email, so whoever holds this password may take over any account it covers, and all it holds, on every site a user sync carries a change to (S6a).";
-        if (($verbs['act:delete'] ?? 'deny') !== 'deny') $flags[] = "{$name}: may delete accounts, and nothing undoes a delete on any site (A7, L22).";
-        if (($verbs['act:send_password_reset'] ?? 'deny') === 'allow') $flags[] = "{$name}: sends password resets without review, a mass mailing over many accounts (A10).";
+        if ($changes) $flags[] = "{$name}: roles are judged on this site only, so an account covered here may be staff on another site a user sync reaches.";
+        if ($email) $flags[] = "{$name}: may change an email, so whoever holds this password may take over any account it covers, and all it holds, on every site a user sync carries a change to.";
+        if (($verbs['act:delete'] ?? 'deny') !== 'deny') $flags[] = "{$name}: may delete accounts, and nothing undoes a delete on any site.";
+        if (($verbs['act:send_password_reset'] ?? 'deny') === 'allow') $flags[] = "{$name}: sends password resets without review, a mass mailing over many accounts.";
 
         foreach ($rules as $rule) {
 
             if ($rule['answer'] === 'deny') continue;
 
-            if (!isset($rule['roles'])) $flags[] = ucfirst($rule['label']) . ' names no roles, so it matches nothing (A0).';
-            if (in_array(Credential_Policy::NO_ROLE, $rule['roles'] ?? [], true)) $flags[] = ucfirst($rule['label']) . ' names none: an account with no role here is often a copy of one that lives elsewhere (E8).';
-            if (($rule['records'] ?? null) === 'made_by_credential') $flags[] = ucfirst($rule['label']) . ' covers what this password made, for as long as the password lasts (A10).';
+            if (!isset($rule['roles'])) $flags[] = ucfirst($rule['label']) . ' names no roles, so it matches nothing.';
+            if (in_array(Credential_Policy::NO_ROLE, $rule['roles'] ?? [], true)) $flags[] = ucfirst($rule['label']) . ' names none: an account with no role here is often a copy of one that lives elsewhere.';
+            if (($rule['records'] ?? null) === 'made_by_credential') $flags[] = ucfirst($rule['label']) . ' covers what this password made, for as long as the password lasts.';
 
         }
 
@@ -459,7 +458,7 @@ class Credentials extends Service {
 
     }
 
-    // A0: on a named-only resource any matching deny decides.
+    // On a named-only resource any matching deny decides.
     protected function flag_deny_decides (array $rules) : array {
 
         $flags = [];
@@ -468,7 +467,7 @@ class Credentials extends Service {
 
             if ($rule['answer'] !== 'deny') continue;
 
-            foreach ($rules as $allow) if (($allow['answer'] !== 'deny') && $this->is_same_origin($rule, $allow) && $this->do_rules_meet($rule, $allow) && $this->would_outrank($allow, $rule)) $flags[] = ucfirst($rule['label']) . "'s deny overrides the narrower " . $allow['label'] . ' here (A0).';
+            foreach ($rules as $allow) if (($allow['answer'] !== 'deny') && $this->is_same_origin($rule, $allow) && $this->do_rules_meet($rule, $allow) && $this->would_outrank($allow, $rule)) $flags[] = ucfirst($rule['label']) . "'s deny overrides the narrower " . $allow['label'] . ' here.';
 
         }
 
@@ -503,7 +502,7 @@ class Credentials extends Service {
 
     }
 
-    // As section 4 would decide without A0.
+    // As the most specific rule would win (CREDENTIALS.md, A policy) if a deny did not decide outright.
     protected function would_outrank (array $allow, array $deny) : bool {
 
         if ($allow['narrows'] !== $deny['narrows']) return !array_diff($deny['narrows'], $allow['narrows']);

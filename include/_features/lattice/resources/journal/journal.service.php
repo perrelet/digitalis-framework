@@ -12,7 +12,7 @@ class Journal extends Service {
 
     const MARKS = ['set_key', 'set_step', 'proposer_id'];
     const ERASED = '[erased]';
-    // One renewal cycle (E9).
+    // One renewal cycle.
     const PEOPLE_VALUES_DAYS = 365;
 
     protected function get_table () : string {
@@ -178,7 +178,7 @@ class Journal extends Service {
 
     }
 
-    // The row stays as the record of a change (A12).
+    // The row stays as the record of a change.
     public function scrub (string $resource, string $record_id, string $mark, ?string $before = null) : int {
 
         global $wpdb;

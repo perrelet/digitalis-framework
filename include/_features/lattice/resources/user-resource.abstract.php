@@ -17,7 +17,7 @@ abstract class User_Resource extends Model_Resource implements Holds_People {
 
     protected array $outside = [];
 
-    // Outside changes raise the version and are journaled without values (A13).
+    // Outside changes raise the version and are journaled without values.
     public function run () : void {
 
         parent::run();
@@ -93,7 +93,7 @@ abstract class User_Resource extends Model_Resource implements Holds_People {
 
     }
 
-    // A rule never covers the password's own account (A1), so own would cover nothing.
+    // A rule never covers the password's own account, so own would cover nothing.
     public function has_owner () : bool {
 
         return false;
@@ -200,7 +200,7 @@ abstract class User_Resource extends Model_Resource implements Holds_People {
 
     }
 
-    // Given roles count before as after (A1).
+    // Given roles count before as after.
     public function get_before_facts ($model, array $values, ?int $user_id = null) : array {
 
         $facts = $this->get_facts($model, [], $user_id);
@@ -218,7 +218,7 @@ abstract class User_Resource extends Model_Resource implements Holds_People {
     public function get_actions () : array {
 
         return [
-            // No field changes: declared, so a roles rule can judge them (section 4).
+            // No field changes: declared, so a roles rule can judge them.
             'send_password_reset' => ['label' => 'Send a password reset', 'capability' => 'edit_user', 'changes_record' => false, 'sets' => []],
             'delete'              => ['label' => 'Delete', 'capability' => 'delete_user', 'input' => ['reassign' => 'int'], 'changes_record' => false, 'sets' => [], 'confirm' => true, 'by_name' => true, 'validate' => fn ($model, array $input) => $this->check_reassign($model, (int) $input['reassign'])],
         ];
@@ -307,7 +307,7 @@ abstract class User_Resource extends Model_Resource implements Holds_People {
 
     }
 
-    // As wp_update_user() builds it for its filters (E14).
+    // As wp_update_user() builds it for its filters.
     protected function build_core_user (\WP_User $wp_user) : array {
 
         $user = $wp_user->to_array();

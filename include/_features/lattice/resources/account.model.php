@@ -68,7 +68,7 @@ class Account extends User {
 
     }
 
-    // User_Resource's dry run asks wp_update_user()'s filters with this (E14).
+    // User_Resource's dry run asks wp_update_user()'s filters with this.
     public function build_update_data () : array {
 
         $update = array_intersect_key($this->staged, array_flip([...array_diff(static::COLUMNS, ['user_login']), ...static::META]));
