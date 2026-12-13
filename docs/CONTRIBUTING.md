@@ -190,6 +190,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | prefix | ⏮️ | what comes before |
 | preview | 🎞️ | a film's preview |
 | primer | 🖌️ | the undercoat |
+| private | 🪖 | a private, the army's lowest rank |
 | properties | 🏘️ | real estate |
 | proposals | 💍 | the other proposal |
 | prose | 🖋️ | literal |

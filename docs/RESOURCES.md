@@ -230,9 +230,9 @@ The API answers flat paths (`stages.1.ends`). For people, `$change->present()` (
 One ACF options page is one record, its slug its id:
 
 ```php
-class Hub_Settings_Resource extends \Lattice\Options_Page_Resource {
+class Settings_Resource extends \Lattice\Options_Page_Resource {
 
-    protected static $name = 'hub_settings';
+    protected static $name = 'settings';
     protected static $page = 'my-plugin-settings';
 
 }

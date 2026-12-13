@@ -826,7 +826,7 @@ PHPStan runs in CI (`.github/workflows/phpstan.yml`) at level 0 over the whole t
 
 | Was | Now |
 |---|---|
-| `Menu` with a `source` and `Field_Group` (so every `Query_Filters`) fataled on `v1` since the namespace-per-family commit: `Nav_Menu` and `Hook` were resolved inside `Lattice\Component` | Both import their class; the fixtures in `~/lattice-v1-tests` render them |
+| `Menu` with a `source` and `Field_Group` (so every `Query_Filters`) fataled on `v1` since the namespace-per-family commit: `Nav_Menu` and `Hook` were resolved inside `Lattice\Component` | Both import their class |
 | `Term::get_by_name()` always returned null (it passed an undefined variable) | Works; the `get_by_*` helpers no longer pass a third argument `get_by()` ignored |
 | `Table::add_rows()` dropped per-row classes and attributes (no row index) | Indexed |
 | `Field\Hidden_Group` was removed as dead code (its only known caller had retired) | Restored 30 October; a consumer's preferences form builds its hidden inputs with it |
