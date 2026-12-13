@@ -154,6 +154,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | iterator | 🔁 | literal |
 | keeps / kept | 🏰 | the castle keep |
 | key | 🔑 | literal |
+| last | 🔚 | literal |
 | leaving | 🍂 | what leaves: autumn leaves |
 | leftovers | 🥡 | the takeaway box |
 | level | 🪜 | a ladder, one rung at a time |
