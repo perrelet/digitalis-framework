@@ -218,6 +218,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | setter | 🏐 | a volleyball setter, who sets up the hit |
 | shared | 🤝 | literal |
 | short / shortened | 🩳 | shorts |
+| site | 🏕️ | a campsite |
 | skipped | 🪢 | a skipping rope |
 | slashes | ⚔️ | a sword's slash |
 | spacing | 🪐 | a planet in space |

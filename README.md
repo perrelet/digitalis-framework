@@ -8,6 +8,8 @@ Lattice is shaped for that reader. Strict mode (on wherever `WP_DEBUG` is on, un
 
 It suits long-lived sites with application logic. A five-page marketing site is still quicker in a page builder.
 
+Its site is [latticewp.com](https://latticewp.com).
+
 ---
 
 ## What it provides
