@@ -82,7 +82,7 @@ A `Form_Route` answers GET and POST unless `$definition['methods']` says otherwi
 
 ## The post
 
-The form handler sets the post aside before WordPress reads the request (so a field named `name` or `s` never becomes a query), gives it back to a REST request and at `template_redirect` hands it to the route with `rest_do_request()`, only if the posted path matches a `Form_Route`. A signed-in visitor without a valid `wp_rest` nonce is dispatched as a visitor. An accepted `redirect()` is a 303, or `HX-Redirect` for htmx.
+The form handler sets the post aside before WordPress reads the request (so a field named `name` or `s` never becomes a query), gives it back to a REST request and at `template_redirect` hands it to the route with `rest_do_request()`, only if the posted path matches a `Form_Route`. `template_redirect` never fires in wp-admin, so a form drawn on an admin page posts to wp-admin, where nothing hands it to its route: draw it on a front-end page. A signed-in visitor without a valid `wp_rest` nonce is dispatched as a visitor. An accepted `redirect()` is a 303, or `HX-Redirect` for htmx.
 
 ## Proving a person
 

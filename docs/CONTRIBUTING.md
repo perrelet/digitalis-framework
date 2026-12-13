@@ -140,6 +140,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | fixture | 🧪 | a test tube, the tests repository's own |
 | floor | 💃 | a dance floor |
 | folded | 📁 | a folder |
+| forms | 📝 | a form filled in, literal |
 | get | 🫳 | a grabbing hand, not a page |
 | guard | 💂 | a guardsman |
 | guide | 🧭 | literal |
