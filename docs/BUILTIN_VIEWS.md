@@ -274,7 +274,7 @@ Abstract base class for rendering paginated lists of items with filtering contro
 | `id` | `string` | `'lattice-archive'` | Archive container ID |
 | `classes` | `array` | `['lattice-archive']` | CSS classes |
 | `query_vars` | `array` | `[]` | Query arguments |
-| `skip_main` | `bool` | `false` | Skip main WordPress query |
+| `use_main_query` | `bool\|null` | `null` | `true` reads the page's main loop, `false` runs a fresh query with `query_vars`, `null` reads the main loop when the item model's `main_query_is_archive()` says it lists those items |
 | `items_only` | `bool` | `false` | Render only items (no wrapper) |
 | `items` | `array\|null` | `null` | Pre-fetched items |
 | `no_items` | `string\|false` | `'No items found.'` | Empty state message |

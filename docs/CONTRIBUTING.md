@@ -94,6 +94,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | analysis | 🛋️ | the analyst's couch |
 | annotated | ✍️ | a note written in the margin |
 | applied | 🧴 | a lotion applied |
+| `Archive` | 🗄️ | a filing cabinet, literal |
 | arguments | 🥊 | the other argument |
 | bare | 🐻 | a bear |
 | blank | 🕳️ | a hole, never a white square |
