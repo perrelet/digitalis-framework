@@ -439,7 +439,9 @@ function rule_hooks (array $t, array $lines, array &$out, array &$rewrites, arra
             $out[$i] = $tok[1][0] . $new . $tok[1][0];
             $rewrites[] = [$lines[$i], 'hooks', "$name -> $new"];
         } elseif (!in_array($function, FIRE_FUNCTIONS, true) && !isset($fired[hook_family($name)])) {
-            $hand[] = [$lines[$i], "'$name' is not a framework hook and nothing in this tree fires it: delete the subscription, or ask whether the runtime names row renames it"];
+            $hand[] = [$lines[$i], str_starts_with($name, 'Digitalis/Module/')
+                ? "'$name' belongs to the digitalis plugin, not the framework: 1.0 neither fires nor renames it, so keep it while that plugin is active"
+                : "'$name' is not a framework hook and nothing in this tree fires it: delete the subscription unless another active plugin fires it"];
         }
     }
 }
@@ -2080,7 +2082,7 @@ function name_listing (string $text, int $at): array {
     $found = [];
     $add   = function (string $pattern, callable $say) use ($text, $at, &$found): void {
         if (!preg_match_all($pattern, $text, $m, PREG_OFFSET_CAPTURE)) return;
-        foreach ($m[0] as [$name, $offset]) $found[$at + substr_count($text, "\n", 0, $offset)][] = $say($name);
+        foreach ($m[0] as [$name, $offset]) if (($note = $say($name, substr($text, max(0, $offset - 200), min($offset, 200)))) !== null) $found[$at + substr_count($text, "\n", 0, $offset)][] = $note;
     };
     $add(NAME_OPTION, fn ($name) => str_starts_with($name, 'digitalis_')
         ? "'$name' names an option that moves to 'lattice_" . substr($name, 10) . "' in 1.0: read it through the framework (for a schema version, Schema::installed_version()), or keep the literal if it names 0.x state"
@@ -2091,10 +2093,22 @@ function name_listing (string $text, int $at): array {
     return $found;
 }
 
-function event_note (string $name): string {
-    if (str_starts_with($name, 'Digitalis/Module/')) return "'$name' is an event nothing fires: delete the listener";
+// The digitalis plugin, not the framework, fires Digitalis/Module/... events: a dispatch here is not listed (as PHP skips a fired hook), a listener is kept.
+function event_note (string $name, string $before = ''): ?string {
+    if (str_starts_with($name, 'Digitalis/Module/')) return match (event_use($before)) {
+        'dispatch' => null,
+        'listen'   => "'$name' belongs to the digitalis plugin, not the framework: 1.0 neither dispatches nor renames it, so keep the listener while that plugin is active",
+        default    => "'$name' belongs to the digitalis plugin, not the framework: 1.0 neither dispatches nor renames it, so keep it while that plugin is active",
+    };
     [$path, $tail] = explode('${', substr($name, 10), 2) + [1 => null];
     return "the DOM event '$name' is 'lattice." . strtolower(str_replace('/', '.', $path)) . ($tail === null ? '' : '${' . $tail) . "' in 1.0";
+}
+
+function event_use (string $before): ?string {
+    $before = rtrim($before, '\'"`');
+    if (preg_match('/(?:\bnew\s+(?:Custom)?Event|\.trigger(?:Handler)?)\s*\(\s*$/', $before)) return 'dispatch';
+    if (preg_match('/(?:\b(?:add|remove)EventListener|\.(?:on|one|off))\s*\(\s*$/', $before)) return 'listen';
+    return null;
 }
 
 function class_note (string $name): string {
@@ -2149,7 +2163,7 @@ function script_lines (string $source, string $relative, string $root): array {
     $renamed = fn (string $name) => "$name, which is Lattice" . substr($name, 10) . ' in 1.0';
     $source  = preg_replace_callback('#([\'"`])(?:\\\\.|(?!\1).)*\1|//[^\n]*|/\*.*?\*/#s', fn ($m) => str_contains('\'"`', $m[0][0]) ? $m[0] : preg_replace('/[^\n]/', ' ', $m[0]), $source);
     preg_match_all(JS_EVENT, $source, $m, PREG_OFFSET_CAPTURE);
-    foreach ($m[0] as [$name, $at]) $found[$line($at)][] = event_note($name);
+    foreach ($m[0] as [$name, $at]) if (($note = event_note($name, substr($source, max(0, $at - 200), min($at, 200)))) !== null) $found[$line($at)][] = $note;
     $boots = (bool) preg_match('/\bexport\s+default\s+(?:async\s+)?function\s+boot\b/', $source);
     preg_match_all('/\bimport\s*(?:([\w$]+)\s*,\s*)?\{([^}]*)\}\s*from\s*([\'"])(.*?)\3/s', $source, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
     foreach ($m as [, [$default], [$names, $from], , [$specifier, $at]]) {
