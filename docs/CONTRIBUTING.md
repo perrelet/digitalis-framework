@@ -87,6 +87,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 
 | Word | Emoji | Why |
 |------|-------|-----|
+| ability | 🦸 | a superpower |
 | account | 🏦 | a bank account |
 | added | ➕ | literal |
 | admin | 🎛️ | the control panel |
@@ -142,6 +143,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | floor | 💃 | a dance floor |
 | folded | 📁 | a folder |
 | forms | 📝 | a form filled in, literal |
+| gate | 🚪 | literal |
 | get | 🫳 | a grabbing hand, not a page |
 | guard | 💂 | a guardsman |
 | guide | 🧭 | literal |

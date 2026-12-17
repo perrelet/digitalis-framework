@@ -530,7 +530,7 @@ class Credentials extends Service {
 
         return match ($rule['surface']) {
             'route'    => $this->route_exists($rule['target']) ? [] : ["route {$rule['target']}"],
-            'ability'  => $this->ability_exists($rule['target']) ? [] : ["ability {$rule['target']}"],
+            'ability'  => !$this->gates_abilities() ? ['ability gate before WordPress 7.1'] : ($this->ability_exists($rule['target']) ? [] : ["ability {$rule['target']}"]),
             'resource' => $this->find_missing_on_resource($rule),
             default    => ["surface {$rule['surface']}"],
         };
@@ -586,6 +586,13 @@ class Credentials extends Service {
         }
 
         return false;
+
+    }
+
+    // WordPress 7.1 added wp_ability_permission_result, the only point an ability rule is asked.
+    private function gates_abilities () : bool {
+
+        return version_compare(get_bloginfo('version'), '7.1-alpha', '>=');
 
     }
 

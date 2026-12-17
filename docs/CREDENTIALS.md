@@ -50,7 +50,7 @@ wp lattice credentials list [<user>]
 wp lattice credentials shared [<name>] [--input=<file>] [--delete]
 ```
 
-`set` refuses a policy naming a resource, field, action, view, role, route or ability that does not exist, unless the rule says `"waiting": true`. A stored shared policy keeps its id while its name is used; deleted, its name may be used again under a new id, which grants nothing to the passwords that held the old one. `list` with no user finds every scoped password, so a way back can revoke them first.
+`set` refuses a policy naming a resource, field, action, view, role, route or ability that does not exist, or any ability rule before WordPress 7.1, unless the rule says `"waiting": true`. A stored shared policy keeps its id while its name is used; deleted, its name may be used again under a new id, which grants nothing to the passwords that held the old one. `list` with no user finds every scoped password, so a way back can revoke them first.
 
 `explain` says what a policy allows on this site, where the promise is only coarse, and flags rules that match nothing, rules covering what is added later, single-record route denies, powers to approve others' sets and fields written but not read. A credential reads its own explanation in the guide, under `credential`.
 
@@ -76,7 +76,7 @@ A resource answering `is_named_only()` is reached only by rules naming it, never
 | Dispatching (`rest_request_before_callbacks`) | Route rules, on the path and every pattern WordPress could match it to. An answer given before dispatch is decided at the end of `rest_pre_dispatch` |
 | The layer (`Resources::may()`) | Resource rules: verbs, fields, records, dry runs, undo as the write it makes, every read door (records, lists and their filters, views, the journal, the guide, dry runs, `expected`) |
 | Sets | Each held step is asked of its holder; submitting and approving ask the author password's current policy; a password never approves its own set; a reviewer reads every step |
-| Abilities | Ability rules, by the ability's real category |
+| Abilities | Ability rules, by the ability's real category, from WordPress 7.1, which added the filter they are asked on |
 | Capabilities | No account capability, except in the layer's own check of an account resource, which asks the account's live rights; `read_post` refused for a record the credential may not read, outside the layer |
 | Storage | Before every other listener, and stopping the request: roles, capabilities and level, passwords and reset keys, application passwords, sessions, second factors, accounts made or deleted, role definitions and policies. They stand aside only for the layer's own write of an account resource: that account and the values it staged |
 
@@ -90,6 +90,7 @@ A set is its account's and the scoped password's that wrote it; the journal name
 
 - Removing the code makes a scoped password a full one, so a way back revokes them first.
 - A route's own code is unseen: one with no capability check, or a `GET` handler that writes, is only as narrow as its route rule.
+- Before WordPress 7.1 no ability is asked: an allowed route that runs abilities runs any the account may run.
 - Plugin code before the gate, each route's argument callbacks, work scheduled for later and what an allowed verb causes elsewhere run as the account.
 - A cache keyed by user can serve one credential's view to another.
 - Writing a field the credential cannot read still shows whether the value matched, and a resource's views and consequences may read what is barred.
