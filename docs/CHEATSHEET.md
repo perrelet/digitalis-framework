@@ -511,7 +511,7 @@ echo new Form([
             'label' => 'Subscribe to newsletter',
         ]),
         new Submit([
-            'value' => 'Send Message',
+            'text' => 'Send Message',
         ]),
     ],
 ]);
