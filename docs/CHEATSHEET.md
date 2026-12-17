@@ -861,7 +861,7 @@ class Project_Card_Shortcode extends Shortcode {
 
 ### Custom Account Page
 
-**File:** `include/woocommerce/account-pages/projects.woo-account-page.php`
+**File:** `include/~woocommerce/account-pages/projects.woo-account-page.php`
 
 ```php
 namespace My_Plugin;
@@ -888,7 +888,7 @@ class Projects_Account_Page extends Woo_Account_Page {
 
 ### Custom Order Status
 
-**File:** `include/woocommerce/order-statuses/estimate.order-status.php`
+**File:** `include/~woocommerce/order-statuses/estimate.order-status.php`
 
 ```php
 namespace My_Plugin;
@@ -915,7 +915,7 @@ class Order_Status_Estimate extends Order_Status {
 
 ### Order Model Extension
 
-**File:** `include/woocommerce/invoice.order.php`
+**File:** `include/~woocommerce/invoice.order.php`
 
 ```php
 namespace My_Plugin;

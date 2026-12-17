@@ -825,7 +825,7 @@ my-plugin/
 │   │   ├── Portfolio.singleton.php
 │   │   └── Gateway.singleton.php
 │   │
-│   ├── woocommerce/         # WooCommerce customizations
+│   ├── ~woocommerce/        # Walked only while WooCommerce is active
 │   │   ├── account-pages/   # Custom account area pages
 │   │   ├── emails/          # Custom email classes
 │   │   └── order-statuses/  # Custom order statuses

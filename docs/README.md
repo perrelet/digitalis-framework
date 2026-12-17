@@ -186,6 +186,6 @@ your-plugin/
 │   ├── post-types/    # CPT registrations
 │   ├── views/         # Custom views
 │   ├── features/      # Hook-based features
-│   └── woocommerce/   # WC customizations
+│   └── ~woocommerce/  # Walked only while WooCommerce is active
 └── templates/         # Your templates
 ```

@@ -187,6 +187,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | pages | 📟 | a pager |
 | partner | 👫 | a couple, partnered |
 | patched | 🎃 | a pumpkin patch |
+| path / paths | 🛤️ | a track |
 | picked | ⛏️ | a pick |
 | pinned | 🤼 | a wrestler's pin |
 | precedence | 🥇 | first place |
@@ -240,6 +241,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | term | ⛓️ | a prison term, shared with chain |
 | theme | 🎨 | literal |
 | tick | 🪳 | the other tick |
+| tilded | 〰️ | the wavy line a tilde draws |
 | timing | 🥁 | a drummer's timing |
 | trimmed | ✂️ | literal |
 | trio | 🔱 | three prongs |
