@@ -1166,14 +1166,12 @@ class Republish_Projects extends Post_Iterator {
     protected $key        = 'republish_projects';
     protected $batch_size = 25;
     protected $capability = 'manage_options';
+    protected $post_type  = 'project';   // the query and the total both read it
 
-    // For Post_Iterator, get_items() defaults to a Project::query(); override
-    // to refine the query.
-    public function get_items () : array {
-        return Project::query(['post_status' => 'draft', 'posts_per_page' => -1]);
-    }
-
-    public function process_item ($project) : ?bool {
+    // Publishing changes what a status filter selects, so every project is read and the drafts are picked here.
+    public function process_post ($wp_post, ?Project $project = null) : ?bool {
+        if ($project?->get_status() !== 'draft') return null;
+        if ($this->is_dry_run()) return true;
         $project->save(['post_status' => 'publish']);
         return true;   // false marks the item as failed
     }
