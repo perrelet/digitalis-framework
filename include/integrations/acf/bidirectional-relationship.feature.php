@@ -186,6 +186,15 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
 
             if (in_array($updated_id, $sync_ids)) continue;
 
+            if (!$this->may_link_partner($partner_type, $selector, $updated_selector, $field)) {
+
+                // A refused new pick leaves the saved list too, so the pair stays symmetric.
+                if (!in_array($id, $old_values) && (($pick = array_search($id, $values)) !== false)) unset($values[$pick]);
+                if ($this->log) $this->log(">>> Skipping add {$updated_selector} to {$selector}.{$sync_field_key} (#{$id}): refused by ACF's bidirectional rule.");
+                continue;
+
+            }
+
             $sync_ids[] = $updated_id;
 
             if ($this->log) $this->log(">>> Adding '{$updated_id}' to {$selector}.{$sync_field_key} (#{$id} '" . $partner_type->title($selector) . "').");
@@ -219,6 +228,18 @@ abstract class Bidirectional_Relationship extends \Lattice\Feature {
         $this->release_global_flag('updating');
 
         return $this->denormalize($values, $field);
+
+    }
+
+    // ACF 6.8.11's own bidirectional rule: only a submitted form or REST save is asked about rights, so update_field() in code,
+    // WP-CLI and cron are not; a partner that does not exist is refused in every context. Older ACF has no rule to ask.
+    private function may_link_partner (Object_Type $partner_type, int|string $selector, int|string $updated_selector, array $field) : bool {
+
+        if (!function_exists('acf_can_update_bidirectional_target')) return true;
+
+        $prefix = ($partner_type->get_type() === 'post') ? false : $partner_type->get_type();
+
+        return acf_can_update_bidirectional_target($selector, $updated_selector, $field, $prefix, 'add');
 
     }
 
