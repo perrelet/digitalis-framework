@@ -601,7 +601,7 @@ function accepts (array $wide, array $narrow, string $wide_self, string $narrow_
     return $result;
 }
 
-function compare_methods (array $c, array $p, array $child_decl, bool $ctor_checked, bool $is_shadow = false, ?string $label = null): void {
+function compare_methods (array $c, array $p, array $child_decl, bool $ctor_checked, bool $is_shadow = false, ?string $label = null, bool $floor_note = true): void {
     global $fatals, $checks, $floor;
     $cm = $c['m']; $pm = $p['m'];
     $name = $cm['name'];
@@ -652,7 +652,7 @@ function compare_methods (array $c, array $p, array $child_decl, bool $ctor_chec
         if ($r === 'check') $check ??= "return: {$pm['return_raw']} -> {$cm['return_raw']}";
         elseif ($r !== 'ok') { $fatals[] = $where("widens the return: {$pm['return_raw']} -> {$cm['return_raw']} ($r)"); return; }
     }
-    if ($pr === null && $cr !== null && !$is_shadow) $floor[] = ['parent' => $parent_label, 'line' => sprintf("%-10s %s::%s(): %s  %s:%d  <- %s", $child_decl['root'], $child_decl['name'], $name, $cm['return_raw'], $declaring['rel'], $cm['line'], $parent_label)];
+    if ($pr === null && $cr !== null && !$is_shadow && $floor_note) $floor[] = ['parent' => $parent_label, 'line' => sprintf("%-10s %s::%s(): %s  %s:%d  <- %s", $child_decl['root'], $child_decl['name'], $name, $cm['return_raw'], $declaring['rel'], $cm['line'], $parent_label)];
     if ($check) $checks[] = fatal_line($child_decl, $name, "unverified relation, $check", $cm['line'], $parent_label, $declaring);
 }
 
@@ -738,21 +738,27 @@ foreach ($consumers as $decls) foreach ($decls as $decl) {
         if ($direct[1]['by'] !== $fw_entry['by'] || ($direct[0] && $fw_anc && $direct[0]['name'] !== $fw_anc['name'])) { $transitive++; $tag = ' via ' . $direct[0]['name']; }
         $matrix_rows[$key]['fw'] = $fw_entry['m'];
         $matrix_rows[$key]['overrides'][] = ['decl' => $decl, 'm' => $entry['m'], 'tag' => $tag, 'by' => $entry['by']];
-        if ($tag === '') compare_methods($entry, $fw_entry, $decl, $ctor_checked, false, $key);
-        elseif ($entry['m']['return'] !== null && $fw_entry['m']['return'] === null) $floor[] = ['parent' => $key, 'line' => sprintf("%-10s %s::%s(): %s  %s:%d  <- %s%s", $decl['root'], $decl['name'], $entry['m']['name'], $entry['m']['return_raw'], $entry['decl']['rel'], $entry['m']['line'], $key, $tag)];
+        if ($tag === '' || $k === '__construct') compare_methods($entry, $fw_entry, $decl, $ctor_checked, false, $key);
+        else {
+            // PHP checks the nearest declaring ancestor, which a 1.0 tree can type while this override stays bare.
+            compare_methods($entry, $direct[1], $decl, $ctor_checked, false, $direct[0]['name'] . '::' . $direct[1]['m']['name'], false);
+            if ($entry['m']['return'] !== null && $fw_entry['m']['return'] === null) $floor[] = ['parent' => $key, 'line' => sprintf("%-10s %s::%s(): %s  %s:%d  <- %s%s", $decl['root'], $decl['name'], $entry['m']['name'], $entry['m']['return_raw'], $entry['decl']['rel'], $entry['m']['line'], $key, $tag)];
+        }
     }
     foreach ($flat['properties'] as $k => $entry) {
         if (is_framework($entry['by'])) continue;
+        $nearest = null;
         foreach ($chain as [$anc, $aflat]) {
             if (!isset($aflat['properties'][$k])) continue;
-            if (is_framework($aflat['properties'][$k]['by'])) {
+            if (!is_framework($aflat['properties'][$k]['by'])) { $nearest ??= $aflat['properties'][$k]; continue; }
+            if ($nearest === null) {
                 $prop_overrides++;
                 $anchor = is_framework($anc['name']) ? $anc['name'] : $aflat['properties'][$k]['by'];
                 $matrix_rows["$anchor::\$$k"]['prop'] = true;
                 $matrix_rows["$anchor::\$$k"]['overrides'][] = ['decl' => $decl, 'p' => $entry['p'], 'tag' => '', 'by' => $entry['by']];
-                compare_properties($entry, $aflat['properties'][$k], $decl);
             }
-            break;                                                               // PHP checks against the nearest declaration only
+            compare_properties($entry, $nearest ?? $aflat['properties'][$k], $decl);   // PHP checks against the nearest declaration only
+            break;
         }
     }
 }
