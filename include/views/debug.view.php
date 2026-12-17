@@ -439,7 +439,7 @@ namespace {
 
         if (!function_exists('dump')) {
 
-            function dump (...$values) {
+            function dump (...$values) : void {
     
                 Lattice\Call::static_array(Lattice\Debug::class, 'write', $values);
         
@@ -449,7 +449,7 @@ namespace {
 
         if (!function_exists('damp')) {
     
-            function damp (...$values) {
+            function damp (...$values) : void {
 
                 $values[] = new Lattice\Debug_Options([
                     'append' => true,
@@ -463,7 +463,7 @@ namespace {
 
         if (!function_exists('dd')) {
     
-            function dd (...$values) {
+            function dd (...$values) : void {
 
                 $values[] = new Lattice\Debug_Options([
                     'open'       => true,
@@ -479,7 +479,7 @@ namespace {
 
         if (!function_exists('dprint')) {
 
-            function dprint (...$values) {
+            function dprint (...$values) : void {
 
                 $values[] = new Lattice\Debug_Options([
                     'view' => 'inline',
@@ -493,7 +493,7 @@ namespace {
 
         if (!function_exists('dexp')) {
 
-            function dexp (...$values) {
+            function dexp (...$values) : void {
 
                 $values[] = new Lattice\Debug_Options([
                     'expand' => 'var_export',
@@ -507,7 +507,7 @@ namespace {
 
         if (!function_exists('js_log')) {
 
-            function js_log (...$values) {
+            function js_log (...$values) : void {
 
                 $values[] = new Lattice\Debug_Options([
                     'view' => 'js',

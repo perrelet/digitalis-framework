@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 if (!function_exists('get_tax_field')) {
 
-    function get_tax_field ($selector, $term_id = false) {
+    function get_tax_field ($selector, $term_id = false) : mixed {
 
         return get_field($selector, $term_id ? "term_{$term_id}" : get_queried_object());
 
@@ -18,7 +18,7 @@ if (!function_exists('get_tax_field')) {
 
 if (!function_exists('get_field_element')) {
 
-    function get_field_element ($selector, $key, $post_id = false, $format_value = true) {
+    function get_field_element ($selector, $key, $post_id = false, $format_value = true) : mixed {
 
         return ($field = get_field($selector, $post_id, $format_value)) ? (isset($field[$key]) ? $field[$key] : null) : null;
     
@@ -31,7 +31,7 @@ if (!function_exists('get_field_element')) {
 
 if (!function_exists('field_not_empty')) {
 
-    function field_not_empty ($selector, $post_id = false, $format_value = true) {
+    function field_not_empty ($selector, $post_id = false, $format_value = true) : bool {
 
         return !empty(get_field($selector, $post_id, $format_value));
 

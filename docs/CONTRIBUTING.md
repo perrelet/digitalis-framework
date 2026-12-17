@@ -178,6 +178,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | namespace | 🌌 | outer space: the space in the name |
 | narrow | 🛶 | a narrowboat |
 | nested | 🪆 | nesting dolls |
+| nine | 9️⃣ | literal |
 | nits | 🪮 | the nit comb |
 | nonce | 🎟️ | a single-use ticket |
 | noted | 🎵 | a musical note |
