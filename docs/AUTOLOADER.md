@@ -235,7 +235,7 @@ include/
 └── _cli/            # ✗ Skipped by the sweep; load_cli() walks it under WP-CLI
 ```
 
-The App's own context directories (`_admin`, `_cli`, `_cron`, `_ajax`, `_rest`) are optional: `load_admin()` to `load_rest()` walk each only when it exists. An explicit `autoload()` path that is not a directory is a mistake and reports ([Strict Reports from the Autoloader](#strict-reports-from-the-autoloader)).
+The App's own context directories (`_admin`, `_cli`, `_cron`, `_ajax`, `_rest`) are optional: `load_admin()` to `load_rest()` walk each only when it exists. `admin-ajax.php` is an admin request, a visitor's `nopriv` action included, so code in `_admin/` checks the user before it acts. An explicit `autoload()` path that is not a directory is a mistake and reports ([Strict Reports from the Autoloader](#strict-reports-from-the-autoloader)).
 
 **Loading another skipped directory** (`$this->path` is the App file's directory):
 

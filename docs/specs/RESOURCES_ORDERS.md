@@ -185,7 +185,7 @@ What the plugin's `Order_Resource` needs beyond the existing `Order` and `Order_
 
 Settled with Jamie on 2026-11-10.
 
-1. **HPOS with sync off first**, refused elsewhere by the resource's condition and the feature's. Other consumers may need legacy storage, so it stays reachable: the version seam already goes through `OrderUtil::get_table_for_order_meta()`, and a legacy port must also ignore the post hooks a legacy trash fires. Compatibility mode (sync on) is the hard case: a sync can replay a write nobody made, and WooCommerce stops mapping order capabilities.
+1. **HPOS with sync off first**, refused elsewhere by the resource's condition and the feature's. Other consumers may need legacy storage, so a port stays possible: the version seam already goes through `OrderUtil::get_table_for_order_meta()`, though on legacy storage a version read is 0 and every claim fails, so writes are refused until a port, which must also ignore the post hooks a legacy trash fires. Compatibility mode (sync on) is the hard case: a sync can replay a write nobody made, and WooCommerce stops mapping order capabilities.
 2. **`get_version()` is the lattice version on the order model**, with `get_woo_version()` for WooCommerce's.
 3. **A row per order per settle, amended**, rather than a row per save. A settle is the request, or one Action Scheduler action. An outside process that writes one order twice before a settle gets one merged row; layer writes journal themselves.
 4. **Orders join change sets and proposal sets** through `get_proposable()` like any resource. Draft proposals are post-only and stay so.

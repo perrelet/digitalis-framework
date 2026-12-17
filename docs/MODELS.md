@@ -397,7 +397,7 @@ On insert, `save()` re-reads the row before returning, so the model carries the 
 
 ### Duplicating
 
-`duplicate()` copies the content-bearing columns, every postmeta value and all taxonomy terms, returning the new instance (or the `WP_Error` from the insert). The featured image needs no special handling: `_thumbnail_id` is postmeta and rides along.
+`duplicate()` copies the content-bearing columns, every postmeta value and all taxonomy terms, returning the new instance (or the `WP_Error` from the insert). The featured image needs no special handling: `_thumbnail_id` is postmeta and rides along. It inserts with kses off, so the copy keeps its block markup and `$overrides` are written unfiltered too: give them no request data.
 
 ```php
 $copy = $product->duplicate();                                    // draft copy
@@ -1065,7 +1065,7 @@ Every accessor short-circuits on `get_field_id()`, the provider's id for the mod
 | `get_field_id()` | `int\|string\|null` | The provider's id for this model; null when unsaved or without a provider |
 | `get_field($selector)` | `mixed` | Field value |
 | `get_fields()` | `array` | All field values |
-| `esc_field($selector)` | `string` | Escaped field value |
+| `esc_field($selector)` | `mixed` | The value escaped for HTML by the field provider (ACF's kses for its field type); `Options::esc_field()` escapes for an attribute |
 | `get_field_object($selector)` | `mixed` | Full field config |
 | `get_field_objects()` | `mixed` | All field configs |
 | `field_has_rows($selector)` | `?bool` | Repeater has rows |

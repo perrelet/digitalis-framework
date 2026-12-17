@@ -308,7 +308,7 @@ class Account_Resource extends \Lattice\User_Resource {
 ```
 
 - **Records** are `Account` models (`User` with a version and unsaved copies). Changes are staged and written on `save()`, so a dry run never writes. A bare number is never an account: user ids overlap post ids.
-- **Fields:** `login` (on create only), `email`, `display_name`, `first_name`, `last_name`, `nickname`, `url`, `description`, `roles` and `notify` (create only: WordPress's new-user mail). No password field. No ACF group unless the site names it.
+- **Fields:** `login` (on create only), `email`, `display_name`, `first_name`, `last_name`, `nickname`, `url`, `description`, `roles` and `notify` (create only: WordPress's new-user mail). No password field. No ACF group unless the site names it. An account's own `email` changes at once, without the confirming mail wp-admin's profile screen sends, as through WordPress's REST API.
 - **Actions:** `send_password_reset` (the site's own lost-password mail) and `delete` (`reassign` required, `confirm` required, no undo).
 - **Mail in a dry run:** the email-change notice to the old address, the new-user mail on a create with `notify` and the reset mail, each asked of the filter WordPress asks (`send_email_change_email` with what `wp_update_user()` gets, `send_retrieve_password_email`). An address shows only to a reader who may read `email`. The new-user mail's own filter needs the account, so a create names it whenever `notify` is set.
 - **Rights:** listing and reading need `list_users`; updating and a reset need `edit_user` with the id; giving roles needs `promote_user` with the id (`promote_users` on a create) and roles the account may give; creating needs `create_users`; deleting needs `delete_user` with the id.

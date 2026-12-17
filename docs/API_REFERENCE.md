@@ -379,7 +379,7 @@ Optional hooks: `switch_on()` wires each only when the subclass defines it.
 | `filter_post_data()` | `filter_post_data(array &$data, array $postarr, array\|object $unsanitized_postarr, bool $update): void` | On `wp_insert_post_data` for this type; edit `$data` in place |
 | `after_insert()` | `after_insert(int $post_id, WP_Post $post, bool $update, ?WP_Post $post_before): void` | On `wp_after_insert_post` for this type, skipping revisions and autosaves; inside a form whose fields the provider saves after the insert, once they are saved (`Field_Provider::defer_until_saved()`) |
 | `after_delete()` | `after_delete(int $post_id, WP_Post $post): void` | On `after_delete_post` for this type |
-| `ajax_query()` | `ajax_query(): mixed` | On the `query_{slug}` AJAX action, after the request is parsed into the main query with `main_query()` applied and `AJAX_FLAG` set; end it with `wp_send_json_*()` |
+| `ajax_query()` | `ajax_query(): mixed` | On the `query_{slug}` AJAX action, after the request is parsed into the main query with `main_query()` applied and `AJAX_FLAG` set; end it with `wp_send_json_*()`: an answer that is not JSON is swapped in as HTML and its scripts run, so escape what it repeats from the request |
 
 ---
 
@@ -940,7 +940,7 @@ abstract class Iterator extends Singleton
 | `$title` | `string` | `'Iterator'` | Page and menu title |
 | `$key` | `string` | `'lattice_iterator'` | Unique: keys the AJAX action, the store option and the cron actions |
 | `$batch_size` | `int` | `1` | Items per tick |
-| `$capability` | `string` | `'administrator'` | Required for the page and the AJAX tasks |
+| `$capability` | `string` | `'administrator'` | Required for the page and the AJAX tasks; the default is a role name, which a custom role granted `manage_options` does not pass |
 | `$menu_slug` | `string\|null` | `null` | Defaults to `iterator_{$key}` |
 | `$parent_menu_slug` | `string` | `'tools.php'` | Parent admin menu |
 | `$timezone` | `string` | `'UCT'` | Log timestamps and `$cron_time` |
@@ -1268,7 +1268,7 @@ class Dashboard_Account_Page extends Woo_Account_Page {
 }
 ```
 
-`$capability` hides the tab from a user who lacks it; one who opens its URL signed in sees an error notice, then `render_no_access()`, which prints nothing unless overridden (an override adds to the notice).
+`$capability` hides the tab from a user who lacks it; one who opens its URL signed in sees an error notice, then `render_no_access()`, which prints nothing unless overridden (an override adds to the notice). `$capability` guards this page alone: a child page that declares none opens by its URL under a guarded parent, and a page with `$render = false` prints its own content unguarded.
 
 ### Custom Order Status Flow
 

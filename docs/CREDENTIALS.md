@@ -78,7 +78,7 @@ A resource answering `is_named_only()` is reached only by rules naming it, never
 | Sets | Each held step is asked of its holder; submitting and approving ask the author password's current policy; a password never approves its own set; a reviewer reads every step |
 | Abilities | Ability rules, by the ability's real category, from WordPress 7.1, which added the filter they are asked on |
 | Capabilities | No account capability, except in the layer's own check of an account resource, which asks the account's live rights; `read_post` refused for a record the credential may not read, outside the layer |
-| Storage | Before every other listener, and stopping the request: roles, capabilities and level, passwords and reset keys, application passwords, sessions, second factors, accounts made or deleted, role definitions and policies. They stand aside only for the layer's own write of an account resource: that account and the values it staged |
+| Storage | Before every other listener, and stopping the request: roles, capabilities and level, passwords and reset keys, application passwords, sessions, the Two Factor plugin's second factors, accounts made or deleted, role definitions and policies. They stand aside only for the layer's own write of an account resource: that account and the values it staged |
 
 A set is its account's and the scoped password's that wrote it; the journal names the password behind every change (`credential`, and `credential_name` as it was named then).
 
@@ -92,8 +92,11 @@ A set is its account's and the scoped password's that wrote it; the journal name
 - A route's own code is unseen: one with no capability check, or a `GET` handler that writes, is only as narrow as its route rule.
 - Before WordPress 7.1 no ability is asked: an allowed route that runs abilities runs any the account may run.
 - Plugin code before the gate, each route's argument callbacks, work scheduled for later and what an allowed verb causes elsewhere run as the account.
+- After a refusal at dispatch WordPress still runs the refused route's permission callbacks as the account, for its `Allow` header, so they must change nothing.
 - A cache keyed by user can serve one credential's view to another.
 - Writing a field the credential cannot read still shows whether the value matched, and a resource's views and consequences may read what is barred.
 - `own` is the account's, so agents kept apart use separate accounts.
+- A policy narrows the password, not whoever holds it: an agent that also has a shell on the server, a signed-in browser or the account's password is as free as the account.
 - A user switch mid-request leaves the capability stage behind (storage still holds), WordPress's REST serves published posts without asking `read_post`, and a stop outside the layer leaves no journal row (inside a layer write it is journaled as partial).
 - Whoever may change an account's email may take it over, on every site a user sync reaches; capabilities a plugin grants in code are invisible to the roles a rule names.
+- Storage holds only what it names: another login-security plugin's user meta and options such as `default_role` and `users_can_register` are as narrow as the route rule that reaches them.

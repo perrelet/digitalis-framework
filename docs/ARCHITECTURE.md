@@ -767,20 +767,16 @@ When your plugin calls `App::get_instance()` it schedules `boot()` on `plugins_l
 ```
 boot()
  ├── load()              # autoload(): always runs
+ ├── load_{context}()    # each context but front, built with load() and switched on together
  ├── ensure_schema()     # DB migrations: always runs
  ├── boot_shared()       # always runs
- │
- ├── [WP_CLI]  → load_cli()  + boot_cli()   → return
- ├── [cron]    → load_cron() + boot_cron()  → return
- ├── [ajax]    → load_ajax() + boot_ajax()  (no return: may also hit REST below)
- ├── [REST]    → load_rest() + boot_rest()  → return
- ├── [admin]   → load_admin()+ boot_admin() → return
- └── [front]   →               boot_front()
+ ├── boot_{context}()    # [WP_CLI] cli; [cron] cron; [ajax] ajax, then admin; [admin] admin; else front
+ └── rest_api_init (0)   → load_rest() + boot_rest() when REST_REQUEST is set (never under cli or cron)
 ```
 
-**Context detection order matters:**
-- Ajax requests do **not** return early: they fall through to the REST check, because ajax handlers may also need REST-registered functionality.
-- All other contexts return after their `boot_*` call.
+**Contexts:**
+- `admin-ajax.php` is an admin request, so an AJAX request boots `ajax` and then `admin`, `_admin/` included, for a visitor too.
+- A REST request boots `front` at `plugins_loaded`: WordPress sets `REST_REQUEST` at `parse_request`, so `_rest/` loads at `rest_api_init`.
 
 ### Default directory conventions per context
 

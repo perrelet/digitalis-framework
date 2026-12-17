@@ -51,11 +51,11 @@ class Signup_Route extends \Lattice\Form_Route {
 
 The framework's own messages are in the `lattice` domain; the filter `lattice.form.message` (`$message, $code, $name, $rule`) rewords any rule message, a route's own included.
 
-A `Form_Route` answers GET and POST unless `$definition['methods']` says otherwise, and its `permission()` allows everyone: the rules, the nonce and a human check are its gates. Override `permission()` to narrow it.
+A `Form_Route` answers GET and POST unless `$definition['methods']` says otherwise, and its `permission()` allows everyone: the rules, the nonce and a human check are its gates. Override `permission()` to narrow it. A handler that writes declares `['methods' => 'POST']`, as the example does: a GET reaches it from a link or a prefetch.
 
 **What it does with them, for every client:** the permission first (a refusal names no field); then whether it can serve at all (below); then every rule in one pass, so a refusal names every field at fault (`rest_invalid_param`, 400, `data.params` field => message); then the nonce and the costly rules; then the handler. What it advertises (OPTIONS) shows its arguments as not `required`: the check lives in the route.
 
-**The handler answers** one of: `redirect($url)`, to an address `wp_validate_redirect()` allows; markup or a `View`, drawn in place of the form; a `WP_Error`, which comes back under the fields its `data.params` names. A public form sets no `$require_nonce`: a page cached for everyone cannot carry one that works.
+**The handler answers** one of: `redirect($url)`, to an address `wp_validate_redirect()` allows; markup or a `View`, drawn in place of the form as given, so it escapes what it repeats from the post; a `WP_Error`, which comes back under the fields its `data.params` names. A public form sets no `$require_nonce`: a page cached for everyone cannot carry one that works.
 
 ## When a route cannot serve
 
@@ -99,7 +99,7 @@ protected $args = [
 new Field\Human_Check(['name' => 'human', 'widget' => ['theme' => 'dark']])
 ```
 
-Declared `costly`, the form is unavailable rather than open on a site that has not loaded the feature, and the feature leaves the rule unchecked without a provider or keys, so the form is not drawn there either. The field takes the argument's name, and the action from the rule. Its `widget` holds the provider's own display options (Turnstile's `theme`, `size`, `language`), which add to the provider's params and never replace them. The rule runs last, after the permission and the nonce, and checks the token with the provider: the action and this site's hostname must match (`lattice.human_check.hostnames` widens the hosts), and a token passes once. A refused token shows under the field; a provider that cannot answer, or wrong keys, make the post unavailable (503), logged and remembered for 30 seconds, while the form is still drawn, since that passes. A submit waits for the token while a challenge shows, and goes without one only when the provider's script fails.
+Declared `costly`, the form is unavailable rather than open on a site that has not loaded the feature, and the feature leaves the rule unchecked without a provider or keys, so the form is not drawn there either. Give the rule no `when`: the values `when` reads are the visitor's. The field takes the argument's name, and the action from the rule. Its `widget` holds the provider's own display options (Turnstile's `theme`, `size`, `language`), which add to the provider's params and never replace them. The rule runs last, after the permission and the nonce, and checks the token with the provider: the action and this site's hostname must match (`lattice.human_check.hostnames` widens the hosts), and a token passes once. A refused token shows under the field; a provider that cannot answer, or wrong keys, make the post unavailable (503), logged and remembered for 30 seconds, while the form is still drawn, since that passes. A submit waits for the token while a challenge shows, and goes without one only when the provider's script fails.
 
 | Filter | What |
 |---|---|
@@ -127,7 +127,7 @@ A provider is a `Human_Check_Provider`: its script and adapter (below), its widg
 
 | Config | Default | Meaning |
 |---|---|---|
-| `human_check` | `'login'` | The person check's action on sign-in and lost password; `false` leaves it out |
+| `human_check` | `'login'` | The person check's action on sign-in and lost password; `false` leaves it out, and with it the only throttle they have, beyond what a security plugin adds on WordPress's sign-in hooks |
 | `redirect` | `home_url('/')` | Where a sign-in goes when the form names nowhere valid |
 | `login_url` | `wp_login_url()` | The page drawing `Login_Form`, where a reset ends |
 | `lost_password_url` | `wp_lostpassword_url()` | The page drawing `Lost_Password_Form`; `false` hides the link |
