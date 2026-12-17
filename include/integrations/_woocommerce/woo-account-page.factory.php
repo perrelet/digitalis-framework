@@ -124,7 +124,8 @@ class Woo_Account_Page extends Registrant {
         self::$page_positions[$this->slug] = $position;
 
         $this->add_action('init', [$this, 'add_endpoints'], 10, 1);
-        $this->add_action('parse_request', [$this, 'maybe_add_permission_notice'], 10, 1);
+        // is_account_page() reads the main query, which parse_request runs before.
+        $this->add_action('template_redirect', [$this, 'maybe_add_permission_notice'], 10, 1);
         $this->add_filter('woocommerce_get_query_vars', [$this, 'get_query_vars'], 10, 1);
         if ($this->render) $this->add_action('woocommerce_account_content', [$this, 'maybe_render_content'], 9, 1);
 
@@ -291,7 +292,7 @@ class Woo_Account_Page extends Registrant {
 
     public function maybe_add_permission_notice () : void {
 
-        if (!$this->is_current()) return;
+        if (!$this->is_current() || !is_user_logged_in()) return; // a guest gets WooCommerce's login form
 
         if (!$this->can_access()) wc_add_notice(__('You do not have permission to access this page.', 'lattice'), 'error');
 

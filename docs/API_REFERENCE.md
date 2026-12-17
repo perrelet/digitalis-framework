@@ -1268,6 +1268,8 @@ class Dashboard_Account_Page extends Woo_Account_Page {
 }
 ```
 
+`$capability` hides the tab from a user who lacks it; one who opens its URL signed in sees an error notice, then `render_no_access()`, which prints nothing unless overridden (an override adds to the notice).
+
 ### Custom Order Status Flow
 
 ```php
