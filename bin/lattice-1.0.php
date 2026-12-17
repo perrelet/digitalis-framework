@@ -2436,6 +2436,24 @@ function inherited_return (?string $parent, array $implements, string $method, a
     return null;
 }
 
+// The nearest declaration up the parent chain decides: a framework method new since 0.x, or one 1.0 made public or non-static, can meet a consumer method.
+function narrowed_override (?string $parent, string $method, array $m, array $index): ?string {
+    for ($class = $parent, $hops = 0; $class !== null && $hops < 40; $hops++) {
+        $entry = $index[strtolower($class)] ?? null;
+        if (!$entry) return null;
+        $own = $entry[5][$method] ?? null;
+        if (!$own) { $class = $entry[1]; continue; }
+        if ($own[2] || !str_starts_with($entry[4], dirname(__DIR__) . '/include/')) return null;
+        // PHP checks a constructor's access only against an abstract one.
+        if ($method === '__construct' && !$own[3]) return null;
+        $theirs = $own[5] ? 'protected' : 'public';
+        $mine   = $m['private'] ? 'private' : ($m['protected'] ? 'protected' : 'public');
+        if ($own[4] !== $m['static']) return ($m['static'] ? 'is static where ' : 'is not static where ') . "{$entry[0]}::{$own[0]}() " . ($own[4] ? 'is' : 'is not');
+        return $mine !== $theirs && ($theirs === 'public' || $mine === 'private') ? "is $mine where {$entry[0]}::{$own[0]}() is $theirs" : null;
+    }
+    return null;
+}
+
 // [type, []] when the classes using the trait agree, [null, their types] when they disagree.
 function trait_return (string $trait, string $method, array $index, array $seen = []): array {
     $types = [];
@@ -2649,6 +2667,7 @@ function rule_return_types (array $t, array $lines, array &$out, array &$rewrite
             // The switch-on rule renames init() in this pass: type it as the run() it becomes.
             if (($out[$m['name_at']] ?? null) === 'run') $m['name'] = 'run';
             $method = strtolower($m['name']);
+            if ($type['kind'] !== 'trait' && ($narrowed = narrowed_override($type['parent'], $method, $m, $index)) !== null) $hand[] = [$lines[$m['line_at']], "{$type['name']}::{$m['name']}() $narrowed, which PHP refuses when the class is declared: declare it as the framework does, or rename it"];
             if (in_array($method, NO_RETURN_TYPE, true) || $m['private']) continue;
             $line = $lines[$m['line_at']];
             if ($type['kind'] === 'trait') {

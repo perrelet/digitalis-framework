@@ -176,6 +176,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | nailed | 🐌 | s-nailed |
 | names | 📛 | a name badge |
 | namespace | 🌌 | outer space: the space in the name |
+| narrow | 🛶 | a narrowboat |
 | nested | 🪆 | nesting dolls |
 | nits | 🪮 | the nit comb |
 | nonce | 🎟️ | a single-use ticket |

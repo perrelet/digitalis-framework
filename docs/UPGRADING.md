@@ -191,6 +191,7 @@ Every framework method declares its return type, and an override declares the sa
 | A body that returned nothing under a type that admits `null` | Each `return;` becomes `return null;` and a body that can end without a return gains a closing `return null;`: the value is the same |
 | A void hook that returned a value (`return $columns;`, `return parent::run();`) | A compile error: the script lists it, and the fix drops the value, which the framework never read |
 | A body that can end without a value under a type that refuses `null`, a generator, a trait method whose classes inherit different types, an override typed wider than the framework | Listed by hand with the framework's type |
+| A method named like a framework method (one added since 0.x, such as `Iterator::is_dry_run()`, or one 1.0 made public or non-static), declared narrower than it (protected or private where it is public, private where it is protected) or static where it is not, or the reverse | A compile error: the script lists it, and the fix declares it as the framework does or renames it |
 | `Some_Job::get_instance()` with no argument, while a job of another class ran, answered that running job | `null`: the running job answers only a class it belongs to, so `Job::get_instance()` still answers it |
 | `get_first_name()` and `get_last_name()` on a WooCommerce customer with no name anywhere answered `null` | `''` |
 | `get_display_name()`, `get_first_name()` and `get_last_name()` on an unsaved user answered `false` or `null` | `''` |
