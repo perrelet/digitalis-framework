@@ -117,8 +117,7 @@ A component drawn on the front end, which an htmx swap can bring in from another
 
 A module's URL is its identity, query string included: one file under two URLs runs as two modules, each with its own classes and statics. A relative import also reaches the framework copy inside the importing plugin, which on a site carrying several copies may be one that stood down.
 
-- `modules/query.js` reaches a consumer through `Query_Filters`, which imports it from the copy that loaded, at its version, and passes it as `boot()`'s second argument ([BUILTIN_VIEWS.md](./BUILTIN_VIEWS.md#query_filters)). A boot module takes the class from there, `export default function boot (params, { LatticeQuery })`, and imports nothing from the framework.
-- `modules/mapbox.js` is loaded by no framework view, so a module that extends `LatticeMapbox` imports it by path, with `?ver=` set to `LATTICE_VERSION` and kept in step at each release.
+`modules/query.js` reaches a consumer through `Query_Filters`, which imports it from the copy that loaded, at its version, and passes it as `boot()`'s second argument ([BUILTIN_VIEWS.md](./BUILTIN_VIEWS.md#query_filters)). A boot module takes the class from there, `export default function boot (params, { LatticeQuery })`, and imports nothing from the framework.
 
 ## Configuration
 
@@ -255,4 +254,4 @@ The scripts that predate this document are classic scripts in several shapes. Ea
 | `_features/lattice/page-loader` | Arrow IIFE reading the loader's data attributes |
 | `_features/lattice/scroll-classes` | Arrow IIFE over a localized global |
 | `_features/lattice/proposals` (two files) | Classic scripts in core's style, one on the block editor's `wp` global |
-| `modules/mapbox.js`, `modules/query.js` | Not yet read against this document |
+| `modules/query.js` | Not yet read against this document |

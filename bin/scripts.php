@@ -17,7 +17,6 @@ $legacy = [
     'include/_features/lattice/proposals/proposal-status.js',
     'include/_features/lattice/proposals/proposals.js',
     'include/_features/lattice/scroll-classes/scroll-classes.js',
-    'modules/mapbox.js',
     'modules/query.js',
 ];
 

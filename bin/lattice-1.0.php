@@ -2157,7 +2157,11 @@ const JS_EVENT = '#(?<=[\'"`])Digitalis/(?:Query/(?:Control/Submit|Auto_Submit|R
 
 const HUMAN_CHECK_ADAPTER = 'an adapter is a module with a default export in 1.0: docs/FORMS.md, Proving a person';
 
-function script_lines (string $source, string $relative, string $root): array {
+const MAPBOX_FILE = '#\bmodules/mapbox\.js\b#';
+
+const MAPBOX_GONE = 'names modules/mapbox.js, which 1.0 removes: take your own copy of it at fb31ec7 (UPGRADING.md, What leaves)';
+
+function script_lines (string $source): array {
     $found = [];
     $line  = fn (int $offset) => 1 + substr_count($source, "\n", 0, $offset);
     $renamed = fn (string $name) => "$name, which is Lattice" . substr($name, 10) . ' in 1.0';
@@ -2167,40 +2171,20 @@ function script_lines (string $source, string $relative, string $root): array {
     $boots = (bool) preg_match('/\bexport\s+default\s+(?:async\s+)?function\s+boot\b/', $source);
     preg_match_all('/\bimport\s*(?:([\w$]+)\s*,\s*)?\{([^}]*)\}\s*from\s*([\'"])(.*?)\3/s', $source, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
     foreach ($m as [, [$default], [$names, $from], , [$specifier, $at]]) {
-        if (!preg_match_all('/\bDigitalis_(?:Query|Mapbox)\b/', $names, $named, PREG_OFFSET_CAPTURE)) continue;
-        foreach ($named[0] as [$name, $offset]) $found[$line($from + $offset)][] = 'imports ' . $renamed($name);
-        $found[$line($at)][] = specifier_note($specifier, $relative, $root, $named[0][0][0], $boots && $default === '' && trim($names, " \t\n,") === 'Digitalis_Query');
+        if (!preg_match('/\bDigitalis_Query\b/', $names, $named, PREG_OFFSET_CAPTURE)) continue;
+        $found[$line($from + $named[0][1])][] = 'imports ' . $renamed('Digitalis_Query');
+        $found[$line($at)][] = $boots && $default === '' && trim($names, " \t\n,") === 'Digitalis_Query'
+            ? "drop this import: take LatticeQuery from boot's second argument, `export default function boot (params, { LatticeQuery })`, which Query_Filters passes from the framework copy the site loads"
+            : 'rewrite this file as a Query_Filters boot module (BUILTIN_VIEWS.md, Query_Filters)';
     }
     preg_match_all('/\bextends\s+(?:[\w$]+\.)?(Digitalis_(?:Query|Mapbox))\b/', $source, $m, PREG_OFFSET_CAPTURE);
-    foreach ($m[1] as [$name, $at]) $found[$line($at)][] = 'extends ' . $renamed($name);
+    foreach ($m[1] as [$name, $at]) $found[$line($at)][] = $name === 'Digitalis_Query' ? 'extends ' . $renamed($name) : 'extends Digitalis_Mapbox from modules/mapbox.js, which 1.0 removes: extend your own copy of it, taken at fb31ec7 (UPGRADING.md, What leaves)';
+    preg_match_all(MAPBOX_FILE, $source, $m, PREG_OFFSET_CAPTURE);
+    foreach ($m[0] as [, $at]) $found[$line($at)][] = MAPBOX_GONE;
     preg_match_all('/\bLatticeHumanCheck\b/', $source, $m, PREG_OFFSET_CAPTURE);
     foreach ($m[0] as [, $at]) $found[$line($at)][] = 'names LatticeHumanCheck, which 1.0 removes: ' . HUMAN_CHECK_ADAPTER;
     ksort($found);
     return $found;
-}
-
-// The module's URL is its identity: one framework file under two query strings loads two copies, each with its own statics.
-function specifier_note (string $specifier, string $relative, string $root, string $name, bool $boot_only): string {
-    if ($boot_only) return "drop this import: take LatticeQuery from boot's second argument, `export default function boot (params, { LatticeQuery })`, which Query_Filters passes from the framework copy the site loads";
-    if ($name === 'Digitalis_Query') return 'rewrite this file as a Query_Filters boot module (BUILTIN_VIEWS.md, Query_Filters)';
-    [$path, $query] = explode('?', $specifier, 2) + [1 => null];
-    $say = "set ?ver= on '$path' to the framework's version (LATTICE_VERSION) and keep it in step (" . ($query === null ? 'none now' : "now ?$query") . ')';
-    if (!str_starts_with($path, '.')) return $say;
-    $parts = [];
-    foreach (explode('/', dirname($relative) . "/$path") as $part) {
-        if ($part === '..' && $parts && end($parts) !== '..') array_pop($parts);
-        elseif ($part !== '' && $part !== '.') $parts[] = $part;
-    }
-    $copy   = preg_match('#^(.*)/modules/#', implode('/', $parts), $m) ? $m[1] : implode('/', array_slice($parts, 0, -1));
-    $plugin = dirname($copy);
-    $nested = submodule_paths($root);
-    $leaves = $parts[0] === '..';
-    for ($k = 1, $segments = explode('/', $plugin); !$leaves && $plugin !== '.' && $k <= count($segments); $k++) {
-        $dir    = "$root/" . implode('/', array_slice($segments, 0, $k));
-        $leaves = isset($nested[$dir]) || file_exists("$dir/.git");
-    }
-    $owner = basename(in_array(basename($plugin), ['.', '..'], true) ? $copy : $plugin);
-    return $leaves ? "$say; it loads $owner's framework copy ($copy), outside this plugin's own tree: the 1.0 names hold there only once $owner runs 1.0" : $say;
 }
 
 function asset_facts (array $files, string $root): array {
@@ -2298,6 +2282,7 @@ function rule_runtime_names (array $t, array $lines, array &$out, array &$rewrit
         $declared = tok_text($t[$prev] ?? '') === '=' && tok_text($t[sig($t, $prev, -1)] ?? '') === '$key_prefix';
         $built    = is_tok($tok, [T_CONSTANT_ENCAPSED_STRING]) ? str_starts_with((string) literal_value($tok), 'digitalis_') : tok_text($t[$i - 1] ?? '') === '"' && str_starts_with($text, 'digitalis_');
         if ($built && !$declared && $is_block($class)) $listed[$lines[$i]][] = "a block field key built from 'digitalis_': read \$this->key_prefix";
+        if (preg_match(MAPBOX_FILE, $text)) $listed[$lines[$i]][] = MAPBOX_GONE;
         if (stripos($text, 'digitalis') !== false) {
             foreach (name_listing($text, $lines[$i]) as $line => $says) $listed[$line] = array_merge($listed[$line] ?? [], $says);
         }
@@ -2744,7 +2729,7 @@ foreach (array_merge($files, array_map(fn ($path) => "$root/$path", array_keys($
         [$new, $more] = $stylesheets[$relative] ?? [$source, []];
         array_push($rewrites, ...$more);
         $type  = pathinfo($file, PATHINFO_EXTENSION);
-        $lines = $type === 'js' ? script_lines($source, $relative, $root) : style_lines($new, $type === 'scss');
+        $lines = $type === 'js' ? script_lines($source) : style_lines($new, $type === 'scss');
         foreach ($lines as $line => $says) $hand[] = [$line, implode('; ', array_unique($says))];
         if ($lines) $listed[$type] ??= [$relative, array_key_first($lines)];
         foreach ($hand as [$line, $reason]) $hand_edits[] = [$relative, $line, $reason];
