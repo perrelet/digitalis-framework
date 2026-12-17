@@ -37,7 +37,7 @@ framework/
 │   └── functions.php
 ├── templates/             # PHP template files
 ├── assets/                # Static assets (CSS, JS, images)
-├── bin/                   # Development tools: boundaries, variance, the 1.0 script
+├── bin/                   # Development tools: boundaries, scripts, returns, variance, the 1.0 script
 ├── tests/                 # PHPUnit suite
 └── load.php               # Bootstrap entry point
 ```

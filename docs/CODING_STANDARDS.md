@@ -61,7 +61,7 @@ The fix policy per crossing the declare turns into a `TypeError`: (a) a value fr
 
 ### Return types
 
-- Every non-private method declares its return type: after 1.0 a type on a non-final method breaks every untyped override, so it waits for the next major.
+- Every named function and method in the framework (`include/`) declares its return type, private methods too, from the commit that adds it; an overridable (non-private, non-final) method cannot wait, since after 1.0 a type added to one breaks every untyped override. `php bin/returns.php` checks it; closures, arrow functions and the constructor and destructor, which PHP allows none, are apart.
 - The type is the narrowest that admits every value the body returns: a method that returns nothing is `void`, `$this` is `static`, an id that may be missing is `?int`.
 - An override point's type is its contract, the narrowest the framework's own callers rely on (`condition(): bool`, `get_hooks(): array`, `view(): void`). Where the framework reads a hook's result the base leaves empty, the type admits the empty answer and the base returns it (`process_post(): ?bool` and `return null;`).
 - A value passed through from WordPress, WooCommerce or ACF takes the union that library documents, never narrower (`get_permalink()`: `string|false`); a permission callback answers `bool|WP_Error`, a REST callback `mixed`.
