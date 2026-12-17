@@ -138,6 +138,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | final | 🏁 | the chequered flag |
 | fixed | 🩹 | a plaster over the hurt |
 | fixture | 🧪 | a test tube, the tests repository's own |
+| flag | 🚩 | literal |
 | floor | 💃 | a dance floor |
 | folded | 📁 | a folder |
 | forms | 📝 | a form filled in, literal |
@@ -204,6 +205,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | reflection | 🪞 | literal, and the API |
 | refused | 🙅 | literal |
 | registrar | 🏫 | a school's registrar |
+| rehearsal | 👗 | a dress rehearsal |
 | renamed | 🍾 | a ship's christening |
 | render | 🖼️ | a rendering |
 | request | 🙏 | literal |
@@ -222,6 +224,7 @@ The house dialect: pick from it first, and add a word when you coin one.
 | setter | 🏐 | a volleyball setter, who sets up the hit |
 | shared | 🤝 | literal |
 | short / shortened | 🩳 | shorts |
+| shown | 📺 | a show |
 | site | 🏕️ | a campsite |
 | skipped | 🪢 | a skipping rope |
 | slashes | ⚔️ | a sword's slash |

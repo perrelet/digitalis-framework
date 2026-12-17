@@ -60,6 +60,7 @@ class Iterator_Command extends Command {
             'index'       => $iterator->get_index(),
             'total'       => $iterator->has_total() ? $iterator->get_total() : (($job || $iterator->live_lock()) ? null : $iterator->refresh_total()), // counted once per run, never under a driver, as the page does
             'stalled'     => !empty($store['stalled']),
+            'dry_run'     => $iterator->is_dry_run(),
             'failed'      => count($store['failed'] ?? []),
             'retry'       => count($store['retry'] ?? []),
             'started_at'  => $iterator->get_started_at(),
@@ -76,6 +77,8 @@ class Iterator_Command extends Command {
     public function start ($args, $assoc) : void {
 
         $iterator = $this->find((string) $args[0]);
+
+        $this->warn_dry_run($iterator);
 
         if (isset($assoc['foreground'])) { $this->foreground($iterator); return; }
 
@@ -128,7 +131,7 @@ class Iterator_Command extends Command {
                 $batch  = $iterator->run_batch((string) $token, $resume);
                 $resume = false;
 
-                if ($batch['ran'] && !$batch['refused']) WP_CLI::log(sprintf('%s: %d to %d of %s%s', $batch['status'], $batch['from'], $batch['index'], $batch['total'] ?? '?', $batch['retry'] ? " ({$batch['retry']} to retry)" : ''));
+                if ($batch['ran'] && !$batch['refused']) WP_CLI::log(sprintf('%s: %d to %d of %s%s', $batch['status'], $batch['from'], $batch['index'], $batch['total'] ?? '?', $batch['retry'] ? " ({$batch['retry']} to retry)" : '') . ($iterator->is_dry_run() ? ' (dry run)' : ''));
 
             } while ($batch['ran'] && !$batch['refused'] && !$batch['stalled'] && !in_array($batch['status'], ['complete', 'halted'], true));
 
@@ -149,7 +152,11 @@ class Iterator_Command extends Command {
 
     public function batch ($args, $assoc) : void {
 
-        $batch = $this->find((string) $args[0])->run_batch();
+        $iterator = $this->find((string) $args[0]);
+
+        $this->warn_dry_run($iterator);
+
+        $batch = $iterator->run_batch();
 
         $this->table([array_map(fn ($v) => is_bool($v) ? var_export($v, true) : $v, $batch)], array_keys($batch));
 
@@ -191,7 +198,14 @@ class Iterator_Command extends Command {
 
         $total = $iterator->get_total();
 
-        return $iterator->get_index() . (is_null($total) ? '' : " of {$total}");
+        return $iterator->get_index() . (is_null($total) ? '' : " of {$total}") . ($iterator->is_dry_run() ? ' (dry run)' : '');
+
+    }
+
+    // The flag lives in the record, so a page's dry run, stopped, is still set when the shell resumes the run.
+    protected function warn_dry_run (Iterator $iterator) : void {
+
+        if ($iterator->is_dry_run()) WP_CLI::warning('Dry run: the record carries the dry-run flag, so process_item() should write nothing. The page clears it on its next batch with Dry run unticked; reset clears it too.');
 
     }
 
