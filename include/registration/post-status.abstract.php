@@ -38,7 +38,7 @@ abstract class Post_Status extends Singleton {
 
             $this->_args = wp_parse_args($this->args, [
                 'label'                     => $this->get_singular(),
-                'label_count'               => _n_noop($this->get_singular(), $this->get_plural(), $this->text_domain),
+                'label_count'               => _n_noop($this->get_singular() . ' <span class="count">(%s)</span>', $this->get_plural() . ' <span class="count">(%s)</span>', $this->text_domain),
                 'exclude_from_search'       => null,
                 '_builtin'                  => false,
                 'public'                    => null,
