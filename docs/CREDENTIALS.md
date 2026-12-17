@@ -50,7 +50,7 @@ wp lattice credentials list [<user>]
 wp lattice credentials shared [<name>] [--input=<file>] [--delete]
 ```
 
-`set` refuses a policy naming a resource, field, action, view, role, route or ability that does not exist, or any ability rule before WordPress 7.1, unless the rule says `"waiting": true`. A stored shared policy keeps its id while its name is used; deleted, its name may be used again under a new id, which grants nothing to the passwords that held the old one. `list` with no user finds every scoped password, so a way back can revoke them first.
+`set` refuses a policy naming a resource, field, action, view, role, route or ability that does not exist, or any ability rule before WordPress 7.1, unless the rule says `"waiting": true`. A stored shared policy keeps its id while its name is used; deleted, its name may be used again under a new id, which grants nothing to the passwords that held the old one. `list` with no user finds every scoped password, so a removal can revoke them first.
 
 `explain` says what a policy allows on this site, where the promise is only coarse, and flags rules that match nothing, rules covering what is added later, single-record route denies, powers to approve others' sets and fields written but not read. A credential reads its own explanation in the guide, under `credential`.
 
@@ -88,7 +88,7 @@ A set is its account's and the scoped password's that wrote it; the journal name
 
 ## Limits
 
-- Removing the code makes a scoped password a full one, so a way back revokes them first.
+- Removing the code makes a scoped password a full one, so a removal revokes them first; a way back to 0.x keeps them scoped. A password whose stored hash is sealed (it begins `$lattice$`) is verified by Lattice alone, so with the code removed it is a wrong password, and with its policy gone it is refused; `clear` unseals it.
 - A route's own code is unseen: one with no capability check, or a `GET` handler that writes, is only as narrow as its route rule.
 - Before WordPress 7.1 no ability is asked: an allowed route that runs abilities runs any the account may run.
 - Plugin code before the gate, each route's argument callbacks, work scheduled for later and what an allowed verb causes elsewhere run as the account.

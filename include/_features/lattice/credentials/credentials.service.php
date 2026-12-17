@@ -14,6 +14,9 @@ class Credentials extends Service {
     const ENTRY_KEYS = ['version', 'expires', 'rules', 'policy'];
     const LAYER      = '/lattice/v1/';
     const MADE_BY    = '_lattice_made_by_credential';
+    // A sealed password's stored hash: core cannot read it, so with Lattice off the password is wrong, never full.
+    const SEAL       = '$lattice$';
+    const SEALS_READ = 'lattice_seals_read';
 
     // Shared policies defined in code, by name; false where two define one name.
     protected array $defined = [];
@@ -179,11 +182,63 @@ class Credentials extends Service {
 
         $entries ? update_user_meta($user_id, static::META, wp_slash($entries)) : delete_user_meta($user_id, static::META);
 
+        $this->unseal_password($user_id, $uuid);
+
         return true;
 
     }
 
-    // Every scoped password on the site, so a way back can revoke them first.
+    // Seals
+
+    public function is_sealed (string $hash) : bool {
+
+        return str_starts_with($hash, static::SEAL);
+
+    }
+
+    public function unseal (string $hash) : string {
+
+        while ($this->is_sealed($hash)) $hash = substr($hash, strlen(static::SEAL));
+
+        return $hash;
+
+    }
+
+    // Core deletes a revoked password before wp_delete_application_password fires, so a missing one is left alone.
+    public function unseal_password (int $user_id, string $uuid) : void {
+
+        $passwords = WP_Application_Passwords::get_user_application_passwords($user_id);
+        $sealed    = false;
+
+        foreach ($passwords as &$item) if ($item['uuid'] === $uuid && $this->is_sealed($item['password'])) {
+
+            $item['password'] = $this->unseal($item['password']);
+            $sealed           = true;
+
+        }
+
+        unset($item);
+
+        if ($sealed) update_user_meta($user_id, WP_Application_Passwords::USERMETA_KEY_APPLICATION_PASSWORDS, wp_slash($passwords));
+
+    }
+
+    // The first release this site ran that reads seals; a release that seals trusts it only when older than itself.
+    public function stamp_seals_read () : void {
+
+        if (is_multisite()) {
+
+            if (get_site_option(static::SEALS_READ) === false) add_site_option(static::SEALS_READ, LATTICE_VERSION);
+
+        } elseif (get_option(static::SEALS_READ) === false) {
+
+            add_option(static::SEALS_READ, LATTICE_VERSION, '', true);
+
+        }
+
+    }
+
+    // Every scoped password on the site, so a removal can revoke them first.
     public function get_scoped () : array {
 
         $scoped = [];

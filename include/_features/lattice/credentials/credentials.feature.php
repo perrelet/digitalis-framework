@@ -23,6 +23,7 @@ class Lattice_Credentials extends Feature {
         return [
             'cli_init'                                   => 'register_commands',
             'wp_delete_application_password'             => 'forget',
+            'check_password'                             => ['verify_sealed', PHP_INT_MAX],
             'wp_authenticate_application_password_errors' => ['refuse_password', 10],
             'application_password_did_authenticate'     => ['note_password', 10],
             'rest_request_before_callbacks'              => ['gate_dispatch', PHP_INT_MAX],
@@ -53,6 +54,8 @@ class Lattice_Credentials extends Feature {
 
         foreach (static::PRESETS as $name => $policy) Credentials::get_instance()->define($name, $policy);
 
+        Credentials::get_instance()->stamp_seals_read();
+
     }
 
     public function register_commands () : void {
@@ -74,7 +77,14 @@ class Lattice_Credentials extends Feature {
 
         $entry = Credentials::get_instance()->get_entry((int) $wp_user->ID, (string) ($item['uuid'] ?? ''));
 
-        if (is_null($entry)) return;
+        if (is_null($entry)) {
+
+            // A seal outlives a lost policy row, so the password stays narrowed to nothing rather than becoming full.
+            if (Credentials::get_instance()->is_sealed((string) ($item['password'] ?? ''))) $error->add('forbidden', 'This password may not do that.', ['status' => 403, 'reason' => 'lattice_credential_unreadable']);
+
+            return;
+
+        }
 
         $reason = Credentials::get_instance()->refuse_entry($entry);
 
@@ -84,6 +94,17 @@ class Lattice_Credentials extends Feature {
         if (!$reason && !Credentials::get_instance()->may_reach($entry, [$this->get_path()], $this->get_method())) $reason = 'lattice_credential';
 
         if ($reason) $error->add('forbidden', 'This password may not do that.', ['status' => 403, 'reason' => $reason]);
+
+    }
+
+    // Core sends any hash not starting $generic$ to wp_check_password(), which ends in this filter. The inner hash is checked by core's own rule: fast hashes began in 6.8 with wp_verify_fast_hash().
+    public function verify_sealed ($check, $password, $hash, $user_id = '') : mixed {
+
+        if (!Credentials::get_instance()->is_sealed((string) $hash)) return $check;
+
+        $inner = Credentials::get_instance()->unseal((string) $hash);
+
+        return str_starts_with($inner, '$generic$') ? wp_verify_fast_hash((string) $password, $inner) : wp_check_password((string) $password, $inner);
 
     }
 
